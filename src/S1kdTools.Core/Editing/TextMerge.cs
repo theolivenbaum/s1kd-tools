@@ -44,8 +44,13 @@ public static class TextMerge
         if (string.Equals(baseText, ours, StringComparison.Ordinal)) { merged = theirs; return true; }
         if (string.Equals(ours, theirs, StringComparison.Ordinal)) { merged = ours; return true; }
 
-        List<Hunk> mine = Diff(baseText, ours);
         List<Hunk> other = Diff(baseText, theirs);
+
+        // A change both sides made is one change, kept once. It is common rather than
+        // rare: the editor re-serializes the document it edits, so the first edit by
+        // each of two authors rewrites the same declaration and empty-element tags.
+        var made = new HashSet<Hunk>(other);
+        List<Hunk> mine = Diff(baseText, ours).Where(h => !made.Contains(h)).ToList();
 
         // Both lists are sorted and non-overlapping, so a single sweep finds a clash.
         int j = 0;

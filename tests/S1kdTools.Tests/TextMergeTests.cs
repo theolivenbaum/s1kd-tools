@@ -35,6 +35,21 @@ public class TextMergeTests
     }
 
     [Fact]
+    public void A_change_both_sides_made_is_kept_once()
+    {
+        // Each side re-serialized the document (as the editor does on its first edit)
+        // and then changed a different step: the shared rewrite is not a conflict.
+        string Reformat(string xml) => xml.Replace("encoding=\"UTF-8\"", "encoding=\"utf-8\"");
+        string withDeclaration = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + Module;
+
+        string ours = Reformat(withDeclaration).Replace("Lift the unit.", "Lift the unit with care.");
+        string theirs = Reformat(withDeclaration).Replace("Clean the flange.", "Clean and dry the flange.");
+
+        Assert.True(TextMerge.TryMerge(withDeclaration, ours, theirs, out string? merged));
+        Assert.Equal(Reformat(withDeclaration).Replace("Lift the unit.", "Lift the unit with care.").Replace("Clean the flange.", "Clean and dry the flange."), merged);
+    }
+
+    [Fact]
     public void An_edit_to_the_same_sentence_is_a_conflict()
     {
         string ours = Module.Replace("Fit the packing.", "Fit the gasket.");
