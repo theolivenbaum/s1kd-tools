@@ -1,11 +1,8 @@
-![s1kd-tools](doc/ICN-S1KDTOOLS-A-000000-A-KHZAE-00001-A-002-01.PNG)
+# S1kdTools
 
-A set of small, free and open source software tools for manipulating
-[S1000D](http://www.s1000d.org) data.
-
-S1kdTools is a C# / .NET reimplementation of the
-[s1kd-tools](http://github.com/kibook/s1kd-tools), the original C code base by
-khzae.net. It keeps the original tools' commands, options, exit codes
+S1kdTools is a C# / .NET toolkit for manipulating [S1000D](http://www.s1000d.org)
+data: a reimplementation of [s1kd-tools](http://github.com/kibook/s1kd-tools),
+the original C code base by khzae.net. It keeps the original tools' commands, options, exit codes
 and output, and is available as a NuGet library (`S1kdTools.Core`) and as a
 single `s1kd` executable whose sub-commands are the familiar tools:
 
@@ -167,42 +164,3 @@ management system, an object store or a zip is a resolver rather than a fork.
 
 See **[doc/EDITOR.md](doc/EDITOR.md)** for the design and
 [`samples/editor/`](samples/editor/README.md) for the running sample.
-
-## Documentation
-
-  - [Introduction](INTRO.md)
-
-  - [Installation](INSTALL.md)
-
-  - [Basic S1000D tutorial](TUTORIAL.md)
-
-  - [Usage examples](EXAMPLE.md)
-
-  - [List of .defaults file identifiers](DEFAULTS.md)
-
-Some examples of S1000D data sets produced with these tools are
-available here:
-
-  - [s1kd-tools-doc](http://github.com/kibook/s1kd-tools-doc)
-
-  - [FOSSIG](http://github.com/kibook/FOSSIG)
-
-  - [S1000D spec sample](http://github.com/kibook/S1000D)
-
-These tools are primarily developed around Issue 6 of the specification,
-and are generally compatible with the previous 5.0 and 4.X issues.
-Support for Issue 3.0 and lower is a work-in-progress. Support for SGML
-schemas is not planned.
-
-  - [Compatibility with each issue of the
-    specification](COMPATIBILITY.md)
-
-The original C implementation:
-
-  - [s1kd-tools GitHub repository](http://github.com/kibook/s1kd-tools)
-
-  - [s1kd-tools GitLab repository](http://gitlab.com/kibukj/s1kd-tools)
-
-  - [s1kd-tools GitHub Pages site](http://kibook.github.io/s1kd-tools)
-
-  - [s1kd-tools on khzae.net](http://khzae.net/1/s1000d/s1kd-tools)
