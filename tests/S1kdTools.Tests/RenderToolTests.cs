@@ -73,7 +73,7 @@ public class RenderToolTests
     [Fact]
     public void Render_Pdf_ProducesPdfBytes()
     {
-        byte[] pdf = RenderTool.Render(Fo, RenderTool.RenderFormat.Pdf);
+        byte[] pdf = FoRenderer.Render(Fo, RenderFormat.Pdf);
 
         Assert.True(pdf.Length > 0);
         // PDF files begin with the "%PDF-" magic.
@@ -83,7 +83,7 @@ public class RenderToolTests
     [Fact]
     public void Render_NativePdf_ProducesPdfBytes()
     {
-        byte[] pdf = RenderTool.Render(Fo, RenderTool.RenderFormat.Pdf, native: true);
+        byte[] pdf = FoRenderer.Render(Fo, RenderFormat.Pdf, native: true);
 
         Assert.True(pdf.Length > 0);
         Assert.Equal("%PDF-", Encoding.ASCII.GetString(pdf, 0, 5));
@@ -92,7 +92,7 @@ public class RenderToolTests
     [Fact]
     public void Render_Text_ContainsContent()
     {
-        string text = Encoding.UTF8.GetString(RenderTool.Render(Fo, RenderTool.RenderFormat.Text));
+        string text = Encoding.UTF8.GetString(FoRenderer.Render(Fo, RenderFormat.Text));
 
         Assert.Contains("Hello S1000D", text);
         Assert.Contains("Rendered via FOP.Sharp.", text);
@@ -101,7 +101,7 @@ public class RenderToolTests
     [Fact]
     public void Render_Markdown_EmitsHeading()
     {
-        string md = Encoding.UTF8.GetString(RenderTool.Render(Fo, RenderTool.RenderFormat.Markdown));
+        string md = Encoding.UTF8.GetString(FoRenderer.Render(Fo, RenderFormat.Markdown));
 
         // The bold/large first block becomes a Markdown heading.
         Assert.Contains("Hello S1000D", md);
@@ -111,7 +111,7 @@ public class RenderToolTests
     [Fact]
     public void Render_Html_IsHtmlDocument()
     {
-        string html = Encoding.UTF8.GetString(RenderTool.Render(Fo, RenderTool.RenderFormat.Html));
+        string html = Encoding.UTF8.GetString(FoRenderer.Render(Fo, RenderFormat.Html));
 
         Assert.Contains("<html>", html);
         Assert.Contains("Hello S1000D", html);
@@ -255,7 +255,7 @@ public class RenderToolTests
         var d2 = new System.Xml.XmlDocument { PreserveWhitespace = true };
         d2.LoadXml(Fo2);
 
-        System.Xml.XmlDocument merged = RenderTool.MergeFo(new[] { d1, d2 });
+        System.Xml.XmlDocument merged = FoRenderer.MergeFo(new[] { d1, d2 });
         var ns = new System.Xml.XmlNamespaceManager(merged.NameTable);
         ns.AddNamespace("fo", "http://www.w3.org/1999/XSL/Format");
 
@@ -274,7 +274,7 @@ public class RenderToolTests
         using var input = new MemoryStream(Encoding.UTF8.GetBytes(Fo));
         using var output = new MemoryStream();
 
-        RenderTool.Render(input, output, RenderTool.RenderFormat.Text);
+        FoRenderer.Render(input, output, RenderFormat.Text);
 
         string text = Encoding.UTF8.GetString(output.ToArray());
         Assert.Contains("Hello S1000D", text);

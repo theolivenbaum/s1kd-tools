@@ -1,12 +1,6 @@
 namespace S1kdTools.Editing;
 
 /// <summary>
-/// An edit made against a revision that is no longer the current one could not be
-/// put on top of what the document became meanwhile.
-/// </summary>
-public sealed class EditConflictException(string message) : Exception(message);
-
-/// <summary>
 /// Applying an edit to the revision its author saw, and carrying the result over to
 /// the document as it is now.
 ///

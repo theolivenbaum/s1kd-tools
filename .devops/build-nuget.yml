@@ -61,10 +61,10 @@ steps:
     arguments: '-c $(buildConfiguration) /p:Version=$(targetVersion) /p:LangVersion=latest'
   displayName: 'build solution'
 
-# Only 'S1kdTools.Core', 'S1kdTools.Editor.Server' and the 'S1kdTools.Cli' .NET
-# tool are packable; every other project in the solution (tests + samples) sets
-# <IsPackable>false</IsPackable>, so packing the whole solution produces exactly
-# those three packages.
+# Only 'S1kdTools.Interfaces', 'S1kdTools.Core', 'S1kdTools.Editor.Server' and
+# the 'S1kdTools.Cli' .NET tool are packable; every other project in the solution
+# (tests + samples) sets <IsPackable>false</IsPackable>, so packing the whole
+# solution produces exactly those four packages.
 - task: DotNetCoreCLI@2
   inputs:
     command: 'pack'

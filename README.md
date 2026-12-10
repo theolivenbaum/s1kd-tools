@@ -3,7 +3,8 @@
 S1kdTools is a C# / .NET toolkit for manipulating [S1000D](http://www.s1000d.org)
 data: a reimplementation of [s1kd-tools](http://github.com/kibook/s1kd-tools),
 the original C code base by khzae.net. It keeps the original tools' commands, options, exit codes
-and output, and is available as a NuGet library (`S1kdTools.Core`) and as a
+and output, and is available as a NuGet library (`S1kdTools.Core`), as an
+MIT-licensed set of interfaces over it (`S1kdTools.Interfaces`), and as a
 single `s1kd` executable whose sub-commands are the familiar tools:
 
 ```
@@ -44,6 +45,24 @@ Supported RIDs include `linux-x64`, `linux-arm64`, `win-x64`, `win-arm64`,
 in `src/S1kdTools.Cli/bin/Release/net10.0/<RID>/publish/`. The embedded XSLT,
 templates and data resources are read from the assembly's manifest, so they
 resolve correctly when bundled into the single-file host.
+
+## Using S1kdTools from an application
+
+Reference `S1kdTools.Core` and call its API directly, or — where linking a
+GPL-3.0-or-later library is not an option — reference only
+`S1kdTools.Interfaces` (MIT) and look for an implementation when the application
+runs:
+
+```csharp
+IS1kdTools? tools = S1kdToolsRuntime.TryCreate();   // null unless S1kdTools.Core is loaded
+string merged = tools!.Editing.Merge(baseText, editedText, currentText);
+```
+
+`S1kdTools.Core` names its implementation with
+`[assembly: S1kdToolsProvider(typeof(S1kdToolsGlue))]`, and the runtime finds it
+by reflection among the loaded assemblies or by loading `S1kdTools.Core` by name.
+The editing model, edit commands and the component palette cross the interfaces
+as the JSON the `S1kdTools.Editor` browser components read and send.
 
 ## Rendering (`s1kd-render`)
 

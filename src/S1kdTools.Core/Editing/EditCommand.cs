@@ -88,5 +88,3 @@ public sealed class EditCommand
     };
 }
 
-/// <summary>Raised when a command cannot be applied to the document it addresses.</summary>
-public sealed class EditCommandException(string message) : Exception(message);

@@ -13,7 +13,7 @@
     <Version>0.1.0</Version>
     <Authors>s1kd-tools contributors</Authors>
     <Company>s1kd-tools contributors</Company>
-    <Description>C#/.NET port of the s1kd-tools shared library (libs1kd): a programmatic API for creating and manipulating S1000D (technical publications) CSDB objects — metadata, applicability filtering (instance), and BREX checking.</Description>
+    <Description>C#/.NET reimplementation of the s1kd-tools shared library for S1000D (technical publications) CSDB objects: metadata, applicability filtering, BREX checking, WYSIWYG editing and concurrent-edit merging, XSL-FO rendering and PDF comparison. Implements S1kdTools.Interfaces; the command-line tools are in S1kdTools.Cli.</Description>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -21,6 +21,11 @@
     <PackageTags>s1000d;csdb;technical-publications;xml;brex;metadata</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <!-- The contract this library implements (S1kdTools.Glue), and which an application may reference alone. -->
+  <ItemGroup>
+    <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Ship the repository README at the package root. -->

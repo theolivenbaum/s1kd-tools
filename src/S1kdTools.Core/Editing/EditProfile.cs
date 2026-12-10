@@ -23,7 +23,7 @@ namespace S1kdTools.Editing;
 /// application builds one at start-up and hands it around; building one per
 /// request would recompile a thousand lines of XSLT per request.
 /// </summary>
-public sealed class EditProfile
+public sealed class EditProfile : IS1kdEditProfile
 {
     /// <summary>The stylesheet and catalogue this library ships.</summary>
     public static EditProfile Default { get; } = new();
@@ -42,6 +42,9 @@ public sealed class EditProfile
 
     /// <summary>What may be added to an object, and what a new element is made of.</summary>
     public EditTemplateCatalogue Templates { get; }
+
+    /// <summary>The editing stylesheet's name.</summary>
+    public string Name => Stylesheet.Name;
 
     /// <summary>This profile with a different stylesheet.</summary>
     public EditProfile With(EditStylesheet stylesheet) => new(stylesheet, Templates);

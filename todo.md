@@ -163,7 +163,7 @@ Publication:
       with an explicit `-o` are merged into ONE rendered document (`MergeFo`:
       unioned layout-master-set + concatenated page-sequences) — e.g. a set of
       data modules → a single PDF; without `-o` each input renders to its own
-      auto-named file (stdin→stdout). Stream-based API: `RenderTool.Render(Stream
+      auto-named file (stdin→stdout). Stream-based API: `FoRenderer.Render(Stream
       foInput, Stream output, format, fontDirs, native)` over FOP.Sharp's
       `Convert(Stream, Stream)`, plus a `Render(string) -> byte[]` wrapper.
       Package `FOP.Sharp` 26.6.2312. Tests in `RenderToolTests.cs`.
@@ -318,6 +318,22 @@ Publication:
 - Tool versions follow upstream (brexcheck 6.0.0, defaults 4.0.0, instance
   14.0.0, metadata 4.8.0, newdm 6.0.0, other new* 4.0.0, refs 5.2.3). The usage
   text of `-G` is unchanged upstream and here.
+
+## 6. Package split — Interfaces / Core / Cli
+
+- [x] `S1kdTools.Interfaces` (MIT): `IS1kdTools` (`Editing`, `Brex`, `Rendering`),
+      `IResourceResolver`, `EditCommandException` / `EditConflictException`,
+      `S1kdToolsProviderAttribute` + `S1kdToolsRuntime` (reflection discovery).
+- [x] Core implements it in `Glue/S1kdToolsGlue.cs`; `EditProfile` implements
+      `IS1kdEditProfile`; the editor's JSON options are `Editing/EditJson.cs`.
+- [x] The CLI tool classes (`Tools/*`, `ITool`, `ToolRegistry`) moved from Core to
+      `S1kdTools.Cli`. Rendering's library half is `S1kdTools.Core/FoRenderer.cs`
+      (`RenderFormat`, `Render`, `MergeFo`, `SerializeFo`); `RenderTool` is the CLI.
+      Breaking for a consumer of Core that called a tool class: reference
+      S1kdTools.Cli, or use the library API the tool is built on.
+- [x] `S1kdTools.Editor` (browser components) relicensed MIT.
+- [x] Tests: `S1kdToolsRuntimeTests` (discovery, every glue method against the
+      library's own API).
 
 ## Known risks / decisions
 - EXSLT coverage in `XslCompiledTransform` (str:/exsl:/dyn:) — shim per stylesheet.
