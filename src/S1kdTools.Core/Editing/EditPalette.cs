@@ -43,7 +43,7 @@ public static class EditPalette
 
         foreach ((string parent, string scaffold) in templates.PaletteContexts)
         {
-            foreach (EditTemplateCatalogue.InsertOption option in templates.SiblingOptions(parent))
+            foreach (InsertOption option in templates.SiblingOptions(parent))
             {
                 if (!seen.Add(option.Element))
                 {
@@ -111,12 +111,12 @@ public static class EditPalette
         var accepted = new HashSet<string>(StringComparer.Ordinal);
         foreach (EditBlock block in document.AllBlocks())
         {
-            foreach (EditTemplateCatalogue.InsertOption option in block.InsertSiblings)
+            foreach (InsertOption option in block.InsertSiblings)
             {
                 accepted.Add(option.Element);
             }
 
-            foreach (EditTemplateCatalogue.InsertOption option in block.InsertChildren)
+            foreach (InsertOption option in block.InsertChildren)
             {
                 accepted.Add(option.Element);
             }
@@ -161,24 +161,3 @@ public static class EditPalette
     }
 }
 
-/// <summary>
-/// One thing the palette offers: what it is called, what it is for, and the block
-/// it projects as.
-/// </summary>
-/// <param name="Element">The element name to send in an insert command.</param>
-/// <param name="Label">What the palette calls it.</param>
-/// <param name="Kind">The block kind it projects as, for the card's icon.</param>
-/// <param name="Summary">One line on what it is for.</param>
-/// <param name="PreviewedIn">
-/// The container the preview was built in. Not decoration: it is why a step's
-/// preview is numbered the way it is, and a front-end showing the preview out of
-/// that context would be showing something that does not happen.
-/// </param>
-/// <param name="Preview">The block, exactly as the surface would draw it.</param>
-public sealed record PaletteEntry(
-    string Element,
-    string Label,
-    string Kind,
-    string Summary,
-    string PreviewedIn,
-    EditBlock Preview);

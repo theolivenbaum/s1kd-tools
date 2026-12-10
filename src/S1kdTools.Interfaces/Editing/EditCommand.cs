@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 namespace S1kdTools.Editing;
 
 /// <summary>The kinds of edit the engine understands.</summary>
@@ -88,5 +90,3 @@ public sealed class EditCommand
     };
 }
 
-/// <summary>Raised when a command cannot be applied to the document it addresses.</summary>
-public sealed class EditCommandException(string message) : Exception(message);

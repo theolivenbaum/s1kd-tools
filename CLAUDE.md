@@ -28,8 +28,9 @@ option flags, exit codes, and output format. Each tool also has a manpage under
   tools/libs1kd/          Public C library + existing C# P/Invoke bindings
   tools/s1kd-*/           One directory per tool (source, docs, templates, tests)
 /src/
-  S1kdTools.Core/         Ported shared library + programmatic API (≈ libs1kd)
-  S1kdTools.Cli/          Command-line front-end (the `s1kd` executable)
+  S1kdTools.Interfaces/   MIT: the public interfaces + run-time discovery (S1kdToolsRuntime)
+  S1kdTools.Core/         Shared library + programmatic API (≈ libs1kd); implements the interfaces (Glue/)
+  S1kdTools.Cli/          Command-line front-end (the `s1kd` executable) and every tool's CLI (Tools/)
   S1kdTools.Editor.Server/ The editor's back-end: AddS1kdEditor / MapS1kdEditor
   S1kdTools.Editor/       Tesserae components for editing a CSDB object (Transpose)
 /samples/editor/          The editor sample: a host, a demo front-end, and a CSDB
@@ -88,7 +89,7 @@ Notes / gotchas:
 ### Rendering (FOP.Sharp)
 
 The .NET port adds one tool with **no C counterpart**: `s1kd-render`
-(`Tools/RenderTool.cs`). Upstream s1kd-tools leave rendering to an external
+(`S1kdTools.Cli/Tools/RenderTool.cs`, over `S1kdTools.Core/FoRenderer.cs`). Upstream s1kd-tools leave rendering to an external
 XSL-FO processor (Apache FOP, run as a separate Java process); the port brings
 that in-process via the [`FOP.Sharp`](https://www.nuget.org/packages/FOP.Sharp)
 NuGet package (a C# port of Apache FOP), referenced from `S1kdTools.Core`. A
@@ -96,12 +97,12 @@ presentation stylesheet (`-s`) transforms a CSDB object into XSL-FO, which
 FOP.Sharp renders to one of its supported targets: **PDF** (`FopProcessor` /
 the native PdfSharp-free renderer), plain **text**, **Markdown** or **HTML**
 (`Fop.Render.Text.*`). Rendering is stream-based: the core entry point is
-`RenderTool.Render(Stream foInput, Stream output, format, fontDirs, native)`
+`FoRenderer.Render(Stream foInput, Stream output, format, fontDirs, native)`
 (backed by FOP.Sharp's `Convert(Stream, Stream)` methods), with a
 `Render(string foXml, …) → byte[]` convenience wrapper. The CLI writes straight
 to the destination stream (a file or stdout) and handles format inference and
 output naming around it. Multiple inputs given with an explicit `-o` are merged
-into one FO document (`RenderTool.MergeFo`: unioned `layout-master-set`,
+into one FO document (`FoRenderer.MergeFo`: unioned `layout-master-set`,
 concatenated `page-sequence`s) and rendered once — a single combined PDF.
 
 ### Comparing renderings (PdfPig)
@@ -158,7 +159,7 @@ block back into a change to that element.
 | file | responsibility |
 |---|---|
 | `Resources/editing/edit.xsl` | the projection: blocks, runs, labels, insert points |
-| `EditModel.cs` | the model a front-end draws: `EditDocument`/`EditBlock`/`EditRun` |
+| `EditModel.cs` | the model a front-end draws: `EditDocument`/`EditBlock`/`EditRun` (in `S1kdTools.Interfaces/Editing/`, with `EditCommand.cs` and `EditJson.cs`) |
 | `EditProjection.cs` | run the stylesheet, read its output |
 | `EditCommands.cs` | apply an edit to the XML |
 | `EditTemplateCatalogue.cs` | what a new element is made of, and what may go where |
@@ -217,7 +218,7 @@ Conventions worth preserving when working here:
   on that interface as an optimisation only: it skips reading a file this process
   never needs to hold. An illustration that is only bytes is read once and named
   `s1kd-icn:<ident>` in the FO, and `ResolvedIllustrations` hands it back when
-  FOP.Sharp's own resolver asks — which is why `RenderTool.Render` takes a
+  FOP.Sharp's own resolver asks — which is why `FoRenderer.Render` takes a
   `resources` argument. That hook is `FOP.Sharp` 26.8.4328 and later; before it,
   the engine resolved an `external-graphic` by file path and by nothing else (a
   `data:` URI rendered identically to a missing image), and this code wrote every
@@ -263,10 +264,33 @@ For drop-in compatibility the host also performs **multi-call dispatch**: if it
 is invoked via a name like `s1kd-metadata` (argv[0]), it routes to that tool, so
 symlinks/renames reproduce the original command names.
 
-Each tool is a class in `S1kdTools.Core` (namespace `S1kdTools.Tools`) exposing
-a programmatic API plus an `int Run(IReadOnlyList<string> args, …)` entry point
-used by the CLI. This keeps the logic library-testable without spawning a
-process.
+Each tool is a class in `S1kdTools.Cli/Tools/` (namespace `S1kdTools.Tools`)
+with an `int Run(IReadOnlyList<string> args, …)` entry point, built on the
+library in `S1kdTools.Core` (`Csdb`, `XmlUtils`, `Metadata`, `BrexCheck`,
+`FoRenderer`, `Editing/`, `Pdf/`, …). Tests reference both projects, so a tool is
+still testable without spawning a process. A feature an application needs
+belongs in Core, not in a tool class: Core is the shared library, the CLI is a
+consumer of it.
+
+## The interfaces package and the glue
+
+`S1kdTools.Interfaces`, `S1kdTools.Editor` and `S1kdTools.Editor.Server` are **MIT**;
+Core and Cli are GPL-3.0-or-later. Editor.Server references Core, so a host using it
+still ships Core. An application that must
+not link GPL code compiles against the interfaces alone and finds Core at run time:
+
+- `IS1kdTools` (`Editing`, `Brex`, `Rendering`) is the contract. The editing model,
+  commands and palette entries (`EditModel.cs`, `EditCommand.cs`, `EditJson.cs`) live
+  in the interfaces assembly too, so they cross it typed; exceptions that callers catch
+  (`EditCommandException`, `EditConflictException`) and `IResourceResolver` live
+  in the interfaces assembly under their original namespaces.
+- Core names its implementation with
+  `[assembly: S1kdToolsProvider(typeof(S1kdToolsGlue))]` (`Glue/S1kdToolsGlue.cs`);
+  `S1kdToolsRuntime.TryCreate()` finds it by reflection among the loaded
+  assemblies (any load context), then by loading `S1kdTools.Core` by name.
+- Adding a member to an interface is a breaking change for every Core built
+  before it. Add it to the glue in the same change, and bump both packages
+  together.
 
 ## Conventions for this codebase
 
@@ -307,7 +331,7 @@ stylesheet stays in every consuming app's output, silently.
 
 1. Read `reference/tools/<tool>/<tool>.c` and its manpage.
 2. List its options, exit codes, and the XPath/XSLT it relies on.
-3. Add a `Tools/<Tool>.cs` in `Core`; reuse helpers in `Csdb`, `XmlUtils`,
+3. Add a `Tools/<Tool>.cs` in `S1kdTools.Cli`; put reusable logic in Core and reuse helpers in `Csdb`, `XmlUtils`,
    `Applicability`, `Metadata` rather than re-implementing.
 4. Register it in the CLI dispatcher (`S1kdTools.Cli/Program.cs`).
 5. Add tests; update `todo.md` (tick it off, note deviations).

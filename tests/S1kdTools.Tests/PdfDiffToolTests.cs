@@ -87,7 +87,7 @@ public class PdfDiffToolTests : IDisposable
     private string RenderPdf(string fo)
     {
         string path = Path.Combine(Path.GetTempPath(), $"s1kd-pdfdiff-{Guid.NewGuid():N}.pdf");
-        File.WriteAllBytes(path, RenderTool.Render(fo, RenderTool.RenderFormat.Pdf));
+        File.WriteAllBytes(path, FoRenderer.Render(fo, RenderFormat.Pdf));
         _paths.Add(path);
         return path;
     }

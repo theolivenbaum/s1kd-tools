@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Xml;
 using System.Xml.Xsl;
-using S1kdTools.Tools;
 
 namespace S1kdTools.Editor.Server;
 
@@ -118,7 +117,7 @@ public sealed class EditorPresentation
 
         input.Position = 0;
         using var output = new MemoryStream();
-        RenderTool.Render(input, output, RenderTool.RenderFormat.Pdf,
+        FoRenderer.Render(input, output, RenderFormat.Pdf,
             resources: layout.Illustrations);
         return output.ToArray();
     }

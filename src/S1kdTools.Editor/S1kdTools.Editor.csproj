@@ -39,7 +39,7 @@
     <Title>s1kd-tools — S1000D editing components for Tesserae</Title>
     <Description>A WYSIWYG editing surface for S1000D CSDB objects, built with Tesserae (Transpose C# to JavaScript). Draws the block projection produced by S1kdTools.Core's editing stylesheet and posts edits back as commands; includes a PDF preview of the laid-out page and a typed client for the editor endpoints.</Description>
     <PackageTags>s1000d;csdb;technical-publications;editor;wysiwyg;transpose;tesserae</PackageTags>
-    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/theolivenbaum/s1kd-tools</PackageProjectUrl>

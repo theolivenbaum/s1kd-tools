@@ -53,10 +53,10 @@ public static class EditInsertOptions
     /// that a third is allowed. One holding a single <c>techName</c> in a
     /// <c>dmTitle</c> has said nothing, and nothing is what is offered.
     /// </summary>
-    private static IReadOnlyList<EditTemplateCatalogue.InsertOption> Siblings(
+    private static IReadOnlyList<InsertOption> Siblings(
         EditTemplateCatalogue templates, string parent, EditBlock block, HashSet<string> repeated)
     {
-        IReadOnlyList<EditTemplateCatalogue.InsertOption> known = templates.SiblingOptions(parent);
+        IReadOnlyList<InsertOption> known = templates.SiblingOptions(parent);
         if (known.Count > 0)
         {
             return known;
