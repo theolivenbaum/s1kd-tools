@@ -9,7 +9,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked/ne
 ## Status (all 32 tools ported)
 
 All 32 `s1kd-*` tools are ported, registered (reflection-based), and exercised by
-the test suite (**794 xUnit tests passing**, clean build, 0 warnings). The CLI dispatches
+the test suite (**849 xUnit tests passing**, clean build, 0 warnings). The CLI dispatches
 them as `s1kd <tool>` with multi-call (`s1kd-<tool>`) support. Two tools expose
 libs1kd-style library APIs (`Instance`, `BrexCheck`); `Metadata` is a library
 too. The library API also has a parity test suite ported from the C
@@ -293,6 +293,31 @@ Publication:
       metadata/flatten/brexcheck/refs/syncrefs). The s1000d-spec corpus doubles
       as a negative-test fixture (dangling internalRefs → validate exit 1;
       missing reasonForUpdate → brexcheck exit 1), matching the C tools.
+
+## 5. Upstream sync — s1kd-tools fb42a9f (from 01ab538)
+`reference/tools`, `doc/` and the top-level docs match upstream fb42a9f.
+- [x] b90a553 Add support for Issue 7: issue 7 is the default of every new*
+      tool, newdm/defaults/metadata/brexcheck; issue 6 is a down-issue target
+      (`common/to6.xsl`, copied to `Resources/newdm/common` and `Resources/newupf`)
+      with `S1000D-H-04-10-0301-00A-022A-D` as its default BREX; the Issue 7 BREX
+      (`DMC-S1000D-J-…_001-00`) is embedded and is brexcheck's default for
+      `S1000D_7` and schema-less objects. Templates, SNS modules and `to*.xsl`
+      under `Resources/` refreshed. Upstream's templates still reference the
+      issue 6 (H) BREX in `brexDmRef`; kept as upstream has it.
+- [x] faa99f5 Fix logo ICN in ICN catalog: `doc/.icncatalog` only (the README
+      half does not apply to this repository's README).
+- [x] d2ed8f8 refs -U: titles come from `dmAddressItems/dmTitle` /
+      `pmAddressItems/pmTitle`, not the first `techName`/`infoName`/`pmTitle`.
+- [x] 0ee0ed4 + fb42a9f instance -G `ORIGCODE[/ORIGNAME[|RPCCODE[/RPCNAME]]]`,
+      `-` = default code/name. **Deviation:** the C splits with `strtok`, which
+      skips leading delimiters, so its own manpage examples `-G "/Company Name"`
+      (sets the code to "Company Name") and `-G "/|12345/Company Name"` do not do
+      what the manpage says. The port splits field by field and treats an empty
+      field as unset, which agrees with the C for every spec that has no empty
+      field and does what the manpage documents for the rest.
+- Tool versions follow upstream (brexcheck 6.0.0, defaults 4.0.0, instance
+  14.0.0, metadata 4.8.0, newdm 6.0.0, other new* 4.0.0, refs 5.2.3). The usage
+  text of `-G` is unchanged upstream and here.
 
 ## Known risks / decisions
 - EXSLT coverage in `XslCompiledTransform` (str:/exsl:/dyn:) — shim per stylesheet.
