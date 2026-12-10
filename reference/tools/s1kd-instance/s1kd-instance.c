@@ -17,7 +17,7 @@
 #include "xsl.h"
 
 #define PROG_NAME "s1kd-instance"
-#define VERSION "13.3.0"
+#define VERSION "14.0.0"
 
 /* Prefixes before messages printed to console */
 #define ERR_PREFIX PROG_NAME ": ERROR: "
@@ -2061,24 +2061,46 @@ static xmlNodePtr find_or_create_orig(xmlDocPtr doc)
  *
  * Otherwise, origspec is a string in the form of "CODE/NAME", where CODE is
  * the NCAGE code and NAME is the enterprise name.
+ *
+ * Additionally, the RPC code and name can be set with a string in the form of
+ * "ORIGCODE/ORIGNAME|RPCCODE/RPCCNAME".
+ *
+ * A "-" for any of the codes/names will also use the default values for that
+ * code/name.
  */
 static void set_orig(xmlDocPtr doc, const char *origspec)
 {
-	xmlNodePtr originator;
-	const char *code, *name;
+	xmlNodePtr originator, rpc;
+	char *s = NULL;
+	const char *orig_code = "-";
+	const char *orig_name = "-";
+	const char *rpc_code = NULL;
+	const char *rpc_name = NULL;
 	enum issue iss;
-	char *s;
 
 	if (origspec) {
 		s = strdup(origspec);
-		code = strtok(s, "/");
-		name = strtok(NULL, "");
-	} else {
-		code = DEFAULT_ORIG_CODE;
-		name = DEFAULT_ORIG_NAME;
+		orig_code = strtok(s, "/");
+		orig_name = strtok(NULL, "|");
+		rpc_code = strtok(NULL, "/");
+		rpc_name = strtok(NULL, "");
+	}
+
+	if (orig_code && strcmp(orig_code, "-") == 0) {
+		orig_code = DEFAULT_ORIG_CODE;
+	}
+	if (orig_name && strcmp(orig_name, "-") == 0) {
+		orig_name = DEFAULT_ORIG_NAME;
+	}
+	if (rpc_code && strcmp(rpc_code, "-") == 0) {
+		rpc_code = DEFAULT_ORIG_CODE;
+	}
+	if (rpc_name && strcmp(rpc_name, "-") == 0) {
+		rpc_name = DEFAULT_ORIG_NAME;
 	}
 
 	originator = find_or_create_orig(doc);
+	rpc = first_xpath_node(doc, NULL, BAD_CAST "//responsiblePartnerCompany|//rpc");
 
 	if (xmlStrcmp(originator->name, BAD_CAST "orig") == 0) {
 		iss = ISS_30;
@@ -2086,24 +2108,46 @@ static void set_orig(xmlDocPtr doc, const char *origspec)
 		iss = ISS_4X;
 	}
 
-	if (code && strcmp(code, "-") != 0) {
+	if (orig_code) {
 		if (iss == ISS_30) {
-			xmlNodeSetContent(originator, BAD_CAST code);
+			xmlNodeSetContent(originator, BAD_CAST orig_code);
 		} else {
-			xmlSetProp(originator, BAD_CAST "enterpriseCode", BAD_CAST code);
+			xmlSetProp(originator, BAD_CAST "enterpriseCode", BAD_CAST orig_code);
 		}
 	}
 
-	if (name) {
+	if (orig_name) {
 		if (iss == ISS_30) {
-			xmlSetProp(originator, BAD_CAST "origname", BAD_CAST name);
+			xmlSetProp(originator, BAD_CAST "origname", BAD_CAST orig_name);
 		} else {
 			xmlNodePtr enterpriseName;
 			enterpriseName = find_child(originator, "enterpriseName");	
 			if (enterpriseName) {
-				xmlNodeSetContent(enterpriseName, BAD_CAST name);
+				xmlNodeSetContent(enterpriseName, BAD_CAST orig_name);
 			} else {
-				xmlNewChild(originator, NULL, BAD_CAST "enterpriseName", BAD_CAST name);
+				xmlNewChild(originator, NULL, BAD_CAST "enterpriseName", BAD_CAST orig_name);
+			}
+		}
+	}
+
+	if (rpc_code) {
+		if (iss == ISS_30) {
+			xmlNodeSetContent(rpc, BAD_CAST rpc_code);
+		} else {
+			xmlSetProp(rpc, BAD_CAST "enterpriseCode", BAD_CAST rpc_code);
+		}
+	}
+
+	if (rpc_name) {
+		if (iss == ISS_30) {
+			xmlSetProp(rpc, BAD_CAST "rpcname", BAD_CAST rpc_name);
+		} else {
+			xmlNodePtr enterpriseName;
+			enterpriseName = find_child(rpc, "enterpriseName");
+			if (enterpriseName) {
+				xmlNodeSetContent(enterpriseName, BAD_CAST rpc_name);
+			} else {
+				xmlNewChild(rpc, NULL, BAD_CAST "enterpriseName", BAD_CAST rpc_name);
 			}
 		}
 	}
@@ -2113,6 +2157,7 @@ static void set_orig(xmlDocPtr doc, const char *origspec)
 	}
 }
 
+/* Retrieve the applicability of the whole DM or PM. */
 static xmlNodePtr get_wholedm_applic(xmlDocPtr dm)
 {
 	return first_xpath_node(dm, NULL, BAD_CAST "//dmStatus/applic|//pmStatus/applic");
