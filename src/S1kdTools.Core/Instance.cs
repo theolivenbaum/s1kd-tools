@@ -1812,41 +1812,90 @@ public static class Instance
     public const string DefaultOrigName = "s1kd-instance tool";
 
     /// <summary>
-    /// Set the originator of the instance. When <paramref name="origSpec"/> is
-    /// null, this tool's default code/name identify the originator; otherwise the
-    /// spec is <c>CODE/NAME</c>. Mirrors <c>set_orig</c>.
+    /// Set the originator (and optionally the responsible partner company) of
+    /// the instance. Mirrors <c>set_orig</c>.
+    /// <para>
+    /// When <paramref name="origSpec"/> is null, this tool's default code and
+    /// name identify the originator. Otherwise the spec is
+    /// <c>ORIGCODE[/ORIGNAME[|RPCCODE[/RPCNAME]]]</c>; an empty field is left
+    /// alone and a <c>-</c> in any field stands for the default code or name.
+    /// </para>
     /// </summary>
     public static void SetOrig(XmlDocument doc, string? origSpec)
     {
-        string? code, name;
+        string? origCode = "-", origName = "-", rpcCode = null, rpcName = null;
         if (origSpec != null)
         {
-            int slash = origSpec.IndexOf('/');
-            code = slash >= 0 ? origSpec[..slash] : origSpec;
-            name = slash >= 0 ? origSpec[(slash + 1)..] : null;
+            // The C splits with strtok(s, "/"), strtok(NULL, "|"),
+            // strtok(NULL, "/"), strtok(NULL, ""). strtok skips leading
+            // delimiters, so "/NAME" and "/|RPC/NAME" (both documented) came out
+            // as a code; here an empty field is simply unset (see todo.md).
+            string? rest = origSpec;
+            origCode = NextOrigField(ref rest, '/');
+            origName = NextOrigField(ref rest, '|');
+            rpcCode = NextOrigField(ref rest, '/');
+            rpcName = NextOrigField(ref rest, null);
         }
-        else
-        {
-            code = DefaultOrigCode;
-            name = DefaultOrigName;
-        }
+
+        if (origCode == "-") origCode = DefaultOrigCode;
+        if (origName == "-") origName = DefaultOrigName;
+        if (rpcCode == "-") rpcCode = DefaultOrigCode;
+        if (rpcName == "-") rpcName = DefaultOrigName;
 
         XmlElement? originator = FindOrCreateOrig(doc);
         if (originator == null)
         {
             return;
         }
+        XmlElement? rpc = doc.SelectSingleNode("//responsiblePartnerCompany|//rpc") as XmlElement;
         bool iss30 = originator.LocalName == "orig";
 
-        if (!string.IsNullOrEmpty(code) && code != "-")
+        SetEnterprise(originator, origCode, origName, iss30, "origname");
+        if (rpc != null)
+        {
+            SetEnterprise(rpc, rpcCode, rpcName, iss30, "rpcname");
+        }
+    }
+
+    /// <summary>
+    /// Take the next field of an originator spec up to <paramref name="delim"/>
+    /// (or the rest when null). Returns null for an empty or absent field.
+    /// </summary>
+    private static string? NextOrigField(ref string? rest, char? delim)
+    {
+        if (rest == null)
+        {
+            return null;
+        }
+
+        string field;
+        int i = delim is char d ? rest.IndexOf(d) : -1;
+        if (i >= 0)
+        {
+            field = rest[..i];
+            rest = rest[(i + 1)..];
+        }
+        else
+        {
+            field = rest;
+            rest = null;
+        }
+
+        return field.Length == 0 ? null : field;
+    }
+
+    /// <summary>Write an enterprise code/name onto an originator or RPC element.</summary>
+    private static void SetEnterprise(XmlElement enterprise, string? code, string? name, bool iss30, string iss30NameAttr)
+    {
+        if (code != null)
         {
             if (iss30)
             {
-                originator.InnerText = code;
+                enterprise.InnerText = code;
             }
             else
             {
-                originator.SetAttribute("enterpriseCode", code);
+                enterprise.SetAttribute("enterpriseCode", code);
             }
         }
 
@@ -1854,20 +1903,17 @@ public static class Instance
         {
             if (iss30)
             {
-                originator.SetAttribute("origname", name);
+                enterprise.SetAttribute(iss30NameAttr, name);
+            }
+            else if (enterprise.SelectSingleNode("enterpriseName") is XmlElement en)
+            {
+                en.InnerText = name;
             }
             else
             {
-                if (originator.SelectSingleNode("enterpriseName") is XmlElement en)
-                {
-                    en.InnerText = name;
-                }
-                else
-                {
-                    XmlElement enNew = doc.CreateElement("enterpriseName");
-                    enNew.InnerText = name;
-                    originator.AppendChild(enNew);
-                }
+                XmlElement enNew = enterprise.OwnerDocument.CreateElement("enterpriseName");
+                enNew.InnerText = name;
+                enterprise.AppendChild(enNew);
             }
         }
     }

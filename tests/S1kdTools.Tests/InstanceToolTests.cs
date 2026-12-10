@@ -1106,6 +1106,53 @@ public class InstanceToolTests
         finally { File.Delete(path); }
     }
 
+    // Upstream 0ee0ed4/fb42a9f: -G ORIGCODE[/ORIGNAME[|RPCCODE[/RPCNAME]]],
+    // "-" for the default code/name, an empty field left alone. The rows are the
+    // examples from the s1kd-instance manpage.
+    [Theory]
+    [InlineData("12345/Company Name", "12345", "Company Name", "ABCDE", "Old Co")]
+    [InlineData("12345", "12345", "Old Originator", "ABCDE", "Old Co")]
+    [InlineData("/Company Name", "OLDOR", "Company Name", "ABCDE", "Old Co")]
+    [InlineData("12345/Company Name|67890/Partner", "12345", "Company Name", "67890", "Partner")]
+    [InlineData("/|67890/Partner", "OLDOR", "Old Originator", "67890", "Partner")]
+    [InlineData("-/-|67890/Partner", "S1KDI", "s1kd-instance tool", "67890", "Partner")]
+    [InlineData("-", "S1KDI", "Old Originator", "ABCDE", "Old Co")]
+    [InlineData("12345/Company Name|-/-", "12345", "Company Name", "S1KDI", "s1kd-instance tool")]
+    public void CustomOrig_SetsOriginatorAndRpc(string spec, string origCode, string origName,
+        string rpcCode, string rpcName)
+    {
+        string path = WriteFixture(WholeApplicDm);
+        try
+        {
+            var (code, outText, err) = Run(path, "-G", spec);
+            Assert.True(code == 0, err);
+            var doc = XmlUtils.ReadMem(outText);
+            var orig = (XmlElement)doc.SelectSingleNode("//dmStatus/originator")!;
+            Assert.Equal(origCode, orig.GetAttribute("enterpriseCode"));
+            Assert.Equal(origName, orig.SelectSingleNode("enterpriseName")!.InnerText);
+            var rpc = (XmlElement)doc.SelectSingleNode("//dmStatus/responsiblePartnerCompany")!;
+            Assert.Equal(rpcCode, rpc.GetAttribute("enterpriseCode"));
+            Assert.Equal(rpcName, rpc.SelectSingleNode("enterpriseName")!.InnerText);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void CustomOrig_Issue30_SetsOrigAndRpcText()
+    {
+        var doc = new XmlDocument();
+        doc.LoadXml("<dmodule><idstatus><status><rpc>OLD</rpc></status></idstatus></dmodule>");
+        Instance.SetOrig(doc, "12345/Company|67890/Partner");
+        var orig = (XmlElement)doc.SelectSingleNode("//status/orig")!;
+        Assert.Equal("12345", orig.InnerText);
+        Assert.Equal("Company", orig.GetAttribute("origname"));
+        var rpc = (XmlElement)doc.SelectSingleNode("//status/rpc")!;
+        Assert.Equal("67890", rpc.InnerText);
+        Assert.Equal("Partner", rpc.GetAttribute("rpcname"));
+        // The new orig follows the rpc, as find_or_create_orig adds it.
+        Assert.Same(orig, rpc.NextSibling);
+    }
+
     [Fact]
     public void SetSkill_AddsSkillLevel()
     {
