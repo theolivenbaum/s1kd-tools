@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 namespace S1kdTools.Editing;
 
 /// <summary>The kinds of edit the engine understands.</summary>

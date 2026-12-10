@@ -159,7 +159,7 @@ block back into a change to that element.
 | file | responsibility |
 |---|---|
 | `Resources/editing/edit.xsl` | the projection: blocks, runs, labels, insert points |
-| `EditModel.cs` | the model a front-end draws: `EditDocument`/`EditBlock`/`EditRun` |
+| `EditModel.cs` | the model a front-end draws: `EditDocument`/`EditBlock`/`EditRun` (in `S1kdTools.Interfaces/Editing/`, with `EditCommand.cs` and `EditJson.cs`) |
 | `EditProjection.cs` | run the stylesheet, read its output |
 | `EditCommands.cs` | apply an edit to the XML |
 | `EditTemplateCatalogue.cs` | what a new element is made of, and what may go where |
@@ -279,9 +279,9 @@ Core and Cli are GPL-3.0-or-later. Editor.Server references Core, so a host usin
 still ships Core. An application that must
 not link GPL code compiles against the interfaces alone and finds Core at run time:
 
-- `IS1kdTools` (`Editing`, `Brex`, `Rendering`) is the contract. Commands and
-  models cross it as the editor's JSON (`EditJson.Options`), so the interfaces
-  carry no model types; exceptions that callers catch
+- `IS1kdTools` (`Editing`, `Brex`, `Rendering`) is the contract. The editing model,
+  commands and palette entries (`EditModel.cs`, `EditCommand.cs`, `EditJson.cs`) live
+  in the interfaces assembly too, so they cross it typed; exceptions that callers catch
   (`EditCommandException`, `EditConflictException`) and `IResourceResolver` live
   in the interfaces assembly under their original namespaces.
 - Core names its implementation with

@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text;
-using System.Text.Json;
 using System.Xml;
 using System.Xml.Xsl;
 using S1kdTools.Editing;
@@ -48,9 +47,9 @@ internal sealed class EditingGlue : IS1kdEditing
 
     public string Normalize(string xml) => EditSession.Parse(xml).Xml;
 
-    public string Apply(string xml, string commandsJson, IS1kdEditProfile? profile = null)
+    public string Apply(string xml, IReadOnlyList<EditCommand> commands, IS1kdEditProfile? profile = null)
     {
-        var commands = Commands(commandsJson);
+        ArgumentNullException.ThrowIfNull(commands);
 
         XmlDocument doc;
 
@@ -72,13 +71,13 @@ internal sealed class EditingGlue : IS1kdEditing
         return Encoding.UTF8.GetString(ms.ToArray());
     }
 
-    public string Describe(string commandsJson) => EditSession.Label(Commands(commandsJson));
+    public string Describe(IReadOnlyList<EditCommand> commands) => EditSession.Label(commands);
 
-    public string PaletteJson(string xml, IS1kdEditProfile? profile = null)
+    public IReadOnlyList<PaletteEntry> Palette(string xml, IS1kdEditProfile? profile = null)
     {
         var p = Profile(profile);
 
-        return JsonSerializer.Serialize(EditPalette.Build(EditSession.Parse(xml, p).Model, p), EditJson.Options);
+        return EditPalette.Build(EditSession.Parse(xml, p).Model, p);
     }
 
     public string Revision(string text) => EditRevision.Of(text);
@@ -92,32 +91,11 @@ internal sealed class EditingGlue : IS1kdEditing
         _ => throw new ArgumentException($"{profile.GetType().FullName} is not a profile this library made; use {nameof(CreateProfile)} or {nameof(DefaultProfile)}.", nameof(profile)),
     };
 
-    private static List<EditCommand> Commands(string commandsJson)
-    {
-        if (string.IsNullOrWhiteSpace(commandsJson)) return new List<EditCommand>();
-
-        try
-        {
-            return JsonSerializer.Deserialize<List<EditCommand>>(commandsJson, EditJson.Options) ?? new List<EditCommand>();
-        }
-        catch (JsonException e)
-        {
-            throw new EditCommandException("The edit commands are not what the editor sends: " + e.Message);
-        }
-    }
-
     private sealed class View(EditDocument model, string xml) : IS1kdEditView
     {
-        private string? _json;
-
-        public string Code => model.Code;
-        public string Title => model.Title;
-        public string ObjectType => model.ObjectType;
-        public string Schema => model.Schema;
+        public EditDocument Model => model;
         public string Xml => xml;
-        public string ModelJson => _json ??= JsonSerializer.Serialize(model, EditJson.Options);
-    }
-}
+    }}
 
 internal sealed class BrexGlue : IS1kdBrex
 {

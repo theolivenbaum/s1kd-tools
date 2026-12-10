@@ -14,9 +14,13 @@ if (tools is null)
 }
 else
 {
-    var view = tools.Editing.Project(xml);
+    var view = tools.Editing.Project(xml);   // view.Model is an EditDocument
 }
 ```
+
+The editing model (`EditDocument`, `EditBlock`, `EditRun`, …), the edit commands and the palette entries are part of
+this package, in the `S1kdTools.Editing` namespace, so they cross the interfaces as types. `EditJson.Options`
+serializes them as the S1kdTools.Editor browser components read and send them.
 
 The implementation is [S1kdTools.Core](https://www.nuget.org/packages/S1kdTools.Core), which is licensed
 **GPL-3.0-or-later**. It names its glue class with `[assembly: S1kdToolsProvider(typeof(...))]`, and

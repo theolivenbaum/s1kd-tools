@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: MIT
+
 namespace S1kdTools.Editing;
 
 /// <summary>
 /// A CSDB object as something to edit: the projection an editing front-end
 /// renders, and the coordinates an edit is expressed against.
 ///
-/// The model is produced by <see cref="EditProjection"/> from
+/// The model is produced by <c>EditProjection</c> (S1kdTools.Core) from
 /// <c>Resources/editing/edit.xsl</c> and is deliberately shallow in what it
 /// claims: it does not model S1000D, it models *what can be typed into*. A block
 /// is a thing on the page with a path back to the element it came from; a run is
@@ -18,7 +20,7 @@ namespace S1kdTools.Editing;
 /// revision of the document it was projected from.</b> Inserting a paragraph
 /// renumbers the positional predicates of its later siblings, so a front-end must
 /// re-read the model after each command rather than keep applying edits against
-/// paths it collected earlier. <see cref="EditSession"/> returns a fresh model
+/// paths it collected earlier. <c>EditSession</c> returns a fresh model
 /// from every call for that reason.
 /// </summary>
 public sealed class EditDocument
@@ -107,7 +109,7 @@ public sealed class EditBlock
 {
     /// <summary>
     /// The XPath of the element this block came from, positionally predicated at
-    /// every step, in the shape <see cref="XmlUtils.XPathOf"/> produces. This is
+    /// every step, in the shape <c>XmlUtils.XPathOf</c> produces. This is
     /// the address every command is expressed against.
     /// </summary>
     public string Path { get; init; } = "";
@@ -166,14 +168,14 @@ public sealed class EditBlock
 
     /// <summary>
     /// What the editor may insert beside this block, and inside it. Filled in
-    /// after projection by <see cref="EditInsertOptions.Decorate"/> rather than by
+    /// after projection by <c>EditInsertOptions.Decorate</c> rather than by
     /// the stylesheet: which elements are offered is a decision about the editor's
     /// vocabulary, and a stylesheet has no business holding it.
     /// </summary>
-    public IReadOnlyList<EditTemplateCatalogue.InsertOption> InsertSiblings { get; set; } = [];
+    public IReadOnlyList<InsertOption> InsertSiblings { get; set; } = [];
 
     /// <inheritdoc cref="InsertSiblings"/>
-    public IReadOnlyList<EditTemplateCatalogue.InsertOption> InsertChildren { get; set; } = [];
+    public IReadOnlyList<InsertOption> InsertChildren { get; set; } = [];
 
     /// <summary>The block's text with all runs joined, for search, tests and diffing.</summary>
     public string Text => string.Concat(Runs.Select(r => r.Text));
@@ -245,3 +247,31 @@ public sealed class EditAttribute
     /// <summary>The permitted values, when <see cref="Type"/> is <c>choice</c>.</summary>
     public IReadOnlyList<string> Options { get; init; } = [];
 }
+
+/// <summary>An element the author can insert, as the editor's menu shows it.</summary>
+/// <param name="Element">The element name.</param>
+/// <param name="Label">What the menu calls it.</param>
+/// <param name="Kind">The block kind it will project as, for the menu's icon.</param>
+public readonly record struct InsertOption(string Element, string Label, string Kind);
+
+/// <summary>
+/// One thing the palette offers: what it is called, what it is for, and the block
+/// it projects as.
+/// </summary>
+/// <param name="Element">The element name to send in an insert command.</param>
+/// <param name="Label">What the palette calls it.</param>
+/// <param name="Kind">The block kind it projects as, for the card's icon.</param>
+/// <param name="Summary">One line on what it is for.</param>
+/// <param name="PreviewedIn">
+/// The container the preview was built in. Not decoration: it is why a step's
+/// preview is numbered the way it is, and a front-end showing the preview out of
+/// that context would be showing something that does not happen.
+/// </param>
+/// <param name="Preview">The block, exactly as the surface would draw it.</param>
+public sealed record PaletteEntry(
+    string Element,
+    string Label,
+    string Kind,
+    string Summary,
+    string PreviewedIn,
+    EditBlock Preview);

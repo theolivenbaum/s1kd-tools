@@ -323,9 +323,14 @@ Publication:
 
 - [x] `S1kdTools.Interfaces` (MIT): `IS1kdTools` (`Editing`, `Brex`, `Rendering`),
       `IResourceResolver`, `EditCommandException` / `EditConflictException`,
-      `S1kdToolsProviderAttribute` + `S1kdToolsRuntime` (reflection discovery).
+      `S1kdToolsProviderAttribute` + `S1kdToolsRuntime` (reflection discovery), and
+      the editing model and commands (`Editing/EditModel.cs`: `EditDocument`,
+      `EditSection`, `EditBlock`, `EditRun`, `EditAttribute`, `InsertOption`,
+      `PaletteEntry`; `Editing/EditCommand.cs`; `Editing/EditJson.cs`), moved from
+      Core under the same namespace. `EditTemplateCatalogue.InsertOption` became the
+      top-level `InsertOption`.
 - [x] Core implements it in `Glue/S1kdToolsGlue.cs`; `EditProfile` implements
-      `IS1kdEditProfile`; the editor's JSON options are `Editing/EditJson.cs`.
+      `IS1kdEditProfile`.
 - [x] The CLI tool classes (`Tools/*`, `ITool`, `ToolRegistry`) moved from Core to
       `S1kdTools.Cli`. Rendering's library half is `S1kdTools.Core/FoRenderer.cs`
       (`RenderFormat`, `Render`, `MergeFo`, `SerializeFo`); `RenderTool` is the CLI.

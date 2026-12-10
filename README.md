@@ -61,8 +61,10 @@ string merged = tools!.Editing.Merge(baseText, editedText, currentText);
 `S1kdTools.Core` names its implementation with
 `[assembly: S1kdToolsProvider(typeof(S1kdToolsGlue))]`, and the runtime finds it
 by reflection among the loaded assemblies or by loading `S1kdTools.Core` by name.
-The editing model, edit commands and the component palette cross the interfaces
-as the JSON the `S1kdTools.Editor` browser components read and send.
+The editing model (`EditDocument`, `EditBlock`, `EditRun`), edit commands and the
+component palette are types in the interfaces package, so a host passes them
+across typed; `EditJson.Options` serializes them as the `S1kdTools.Editor`
+browser components read them.
 
 ## Rendering (`s1kd-render`)
 

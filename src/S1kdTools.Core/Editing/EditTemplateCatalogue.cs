@@ -46,12 +46,6 @@ namespace S1kdTools.Editing;
 /// </summary>
 public class EditTemplateCatalogue
 {
-    /// <summary>An element the author can insert, as the editor's menu shows it.</summary>
-    /// <param name="Element">The element name.</param>
-    /// <param name="Label">What the menu calls it.</param>
-    /// <param name="Kind">The block kind it will project as, for the menu's icon.</param>
-    public readonly record struct InsertOption(string Element, string Label, string Kind);
-
     /// <summary>
     /// Where the palette builds a preview of one element: the container it is
     /// offered in, and the ancestry it has to sit in to be projected the way it

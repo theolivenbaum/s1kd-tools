@@ -46,28 +46,29 @@ public class S1kdToolsRuntimeTests
 
         var model = EditSession.Parse(Fixtures.DataModule).Model;
 
-        Assert.Equal(model.Title, view.Title);
-        Assert.Equal(model.ObjectType, view.ObjectType);
-        Assert.Equal(model.Code, view.Code);
+        Assert.Equal(model.Title, view.Model.Title);
+        Assert.Equal(model.ObjectType, view.Model.ObjectType);
+        Assert.Equal(model.Code, view.Model.Code);
+        Assert.Equal(JsonSerializer.Serialize(model, EditJson.Options), JsonSerializer.Serialize(view.Model, EditJson.Options));
 
-        using var json = JsonDocument.Parse(view.ModelJson);
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(view.Model, EditJson.Options));
 
         Assert.True(json.RootElement.TryGetProperty("sections", out _));
         Assert.Equal(EditSession.Parse(Fixtures.DataModule).Xml, view.Xml);
     }
 
     [Fact]
-    public void Commands_sent_as_json_are_applied()
+    public void Commands_are_applied()
     {
         var editing = Tools().Editing;
         var session = EditSession.Parse(Fixtures.DataModule);
         var para    = session.Model.AllBlocks().First(b => b.Kind == "para");
-        var json    = JsonSerializer.Serialize(new[] { new EditCommand { Op = EditOps.SetText, Path = para.Path, Runs = [new EditRun { Text = "Rewritten through the interface." }] } }, EditJson.Options);
+        EditCommand[] commands = [new EditCommand { Op = EditOps.SetText, Path = para.Path, Runs = [new EditRun { Text = "Rewritten through the interface." }] }];
 
-        var edited = editing.Apply(Fixtures.DataModule, json);
+        var edited = editing.Apply(Fixtures.DataModule, commands);
 
         Assert.Contains("Rewritten through the interface.", edited);
-        Assert.Equal(EditSession.Label(JsonSerializer.Deserialize<List<EditCommand>>(json, EditJson.Options)!), editing.Describe(json));
+        Assert.Equal(EditSession.Label(commands), editing.Describe(commands));
     }
 
     [Fact]
@@ -75,9 +76,8 @@ public class S1kdToolsRuntimeTests
     {
         var editing = Tools().Editing;
 
-        Assert.Throws<EditCommandException>(() => editing.Apply(Fixtures.DataModule, """[{"op":"setText","path":"/nowhere[9]"}]"""));
-        Assert.Throws<EditCommandException>(() => editing.Apply("<dmodule>", "[]"));
-        Assert.Throws<EditCommandException>(() => editing.Apply(Fixtures.DataModule, "{not json"));
+        Assert.Throws<EditCommandException>(() => editing.Apply(Fixtures.DataModule, [new EditCommand { Op = EditOps.SetText, Path = "/nowhere[9]" }]));
+        Assert.Throws<EditCommandException>(() => editing.Apply("<dmodule>", []));
     }
 
     [Fact]
@@ -104,11 +104,9 @@ public class S1kdToolsRuntimeTests
         var profile = editing.CreateProfile(new MemoryStream(Encoding.UTF8.GetBytes(house)), "house.xsl", ResourceResolvers.None);
 
         Assert.Equal("house.xsl", profile.Name);
-        Assert.Equal(editing.Project(Fixtures.DataModule).ModelJson, editing.Project(Fixtures.DataModule, profile).ModelJson);
-
-        using var palette = JsonDocument.Parse(editing.PaletteJson(Fixtures.DataModule, profile));
-
-        Assert.Equal(JsonValueKind.Array, palette.RootElement.ValueKind);
+        Assert.Equal(JsonSerializer.Serialize(editing.Project(Fixtures.DataModule).Model, EditJson.Options),
+                     JsonSerializer.Serialize(editing.Project(Fixtures.DataModule, profile).Model, EditJson.Options));
+        Assert.NotEmpty(editing.Palette(Fixtures.DataModule, profile));
     }
 
     [Fact]

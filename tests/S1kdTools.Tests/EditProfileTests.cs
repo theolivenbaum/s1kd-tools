@@ -409,7 +409,7 @@ public class EditProfileTests
         // document holding two of something has said what no guess could: that a
         // third is allowed. So the offer is another entry - not a paragraph.
         EditBlock entry = model.AllBlocks().First(b => b.Element == "entry");
-        EditTemplateCatalogue.InsertOption option = Assert.Single(entry.InsertSiblings);
+        InsertOption option = Assert.Single(entry.InsertSiblings);
 
         Assert.Equal("entry", option.Element);
         Assert.Equal("Entry", option.Label);

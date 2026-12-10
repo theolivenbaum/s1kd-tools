@@ -2,6 +2,7 @@
 
 using System.Xml;
 using System.Xml.Xsl;
+using S1kdTools.Editing;
 
 namespace S1kdTools;
 
@@ -37,29 +38,17 @@ public interface IS1kdEditProfile
 /// <summary>A CSDB object projected into the addressed tree of editable blocks a front end draws.</summary>
 public interface IS1kdEditView
 {
-    /// <summary>The object's code (data module code, publication module code, …).</summary>
-    string Code { get; }
-
-    /// <summary>The object's title.</summary>
-    string Title { get; }
-
-    /// <summary>The kind of object (dmodule, pm, …).</summary>
-    string ObjectType { get; }
-
-    /// <summary>The schema the object names.</summary>
-    string Schema { get; }
+    /// <summary>The projected model. Serialize it with <see cref="EditJson.Options"/> for the S1kdTools.Editor components.</summary>
+    EditDocument Model { get; }
 
     /// <summary>The XML as the editor serializes it.</summary>
     string Xml { get; }
-
-    /// <summary>The projected model, as the JSON the S1kdTools.Editor components read (camelCase, enums as camelCase strings).</summary>
-    string ModelJson { get; }
 }
 
 /// <summary>Editing a CSDB object by blocks, and carrying edits made against old revisions over to the current one.</summary>
 /// <remarks>
-/// Commands travel as the JSON the S1kdTools.Editor components send (an array of edit commands), so a host passes them
-/// through without a model of its own.
+/// The model, the commands and the palette are the types in <see cref="S1kdTools.Editing"/>, which this package carries;
+/// a host that relays them to the S1kdTools.Editor components serializes them with <see cref="EditJson.Options"/>.
 /// </remarks>
 public interface IS1kdEditing
 {
@@ -77,16 +66,16 @@ public interface IS1kdEditing
     /// <exception cref="XmlException">The text is not well-formed.</exception>
     string Normalize(string xml);
 
-    /// <summary>Applies the edit commands in <paramref name="commandsJson"/> to <paramref name="xml"/>; answers the edited text.</summary>
-    /// <exception cref="Editing.EditCommandException">A command does not apply, or the text is not well-formed.</exception>
-    string Apply(string xml, string commandsJson, IS1kdEditProfile? profile = null);
+    /// <summary>Applies <paramref name="commands"/> to <paramref name="xml"/>; answers the edited text.</summary>
+    /// <exception cref="EditCommandException">A command does not apply, or the text is not well-formed.</exception>
+    string Apply(string xml, IReadOnlyList<EditCommand> commands, IS1kdEditProfile? profile = null);
 
-    /// <summary>What the commands in <paramref name="commandsJson"/> do, as an undo label ("Insert paragraph").</summary>
-    string Describe(string commandsJson);
+    /// <summary>What <paramref name="commands"/> do, as an undo label ("Insert paragraph").</summary>
+    string Describe(IReadOnlyList<EditCommand> commands);
 
-    /// <summary>The components <paramref name="xml"/> can take, each projected as the block it becomes, as the JSON the editor reads.</summary>
+    /// <summary>The components <paramref name="xml"/> can take, each projected as the block it becomes.</summary>
     /// <exception cref="XmlException">The text is not well-formed.</exception>
-    string PaletteJson(string xml, IS1kdEditProfile? profile = null);
+    IReadOnlyList<PaletteEntry> Palette(string xml, IS1kdEditProfile? profile = null);
 
     /// <summary>The revision stamp of a text: what a projection is drawn from and an edit names.</summary>
     string Revision(string text);
