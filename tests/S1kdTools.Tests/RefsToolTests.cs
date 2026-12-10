@@ -318,6 +318,37 @@ public class RefsToolTests
     }
 
     [Fact]
+    public void UpdateRefs_TakesInfoNameFromTargetTitleNotFromItsContent()
+    {
+        // Upstream d2ed8f8: -U read "//infoName", so a target without an infoName
+        // of its own lent the reference the infoName of a dmRef in its content.
+        string dir = Path.Combine(Path.GetTempPath(), $"s1kd-refs-{Guid.NewGuid():N}");
+        try
+        {
+            string src = WriteFixture(dir, "SRC.XML", ReferencingDm);
+            string target = "DMC-EX-A-00-00-01-00A-040A-D_001-00_EN-CA.XML";
+            string targetXml = TargetDm("001", "00")
+                .Replace("<infoName>Description</infoName>", "")
+                .Replace("<content/>",
+                    "<content><description><para><dmRef><dmRefIdent>" +
+                    "<dmCode modelIdentCode=\"EX\" systemDiffCode=\"A\" systemCode=\"00\" subSystemCode=\"0\" " +
+                    "subSubSystemCode=\"0\" assyCode=\"99\" disassyCode=\"00\" disassyCodeVariant=\"A\" " +
+                    "infoCode=\"040\" infoCodeVariant=\"A\" itemLocationCode=\"D\"/></dmRefIdent>" +
+                    "<dmRefAddressItems><dmTitle><techName>Other</techName><infoName>Wrong</infoName></dmTitle>" +
+                    "</dmRefAddressItems></dmRef></para></description></content>");
+            WriteFixture(dir, target, targetXml);
+
+            var (code, outText, _) = Run("-U", "-D", "-d", dir, src);
+
+            Assert.Equal(0, code);
+            Assert.Contains("<techName>Example assembly</techName>", outText);
+            Assert.DoesNotContain("Wrong", outText);
+            Assert.DoesNotContain("<infoName>", outText);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public void UpdateRefIdent_UpdatesIssueInfoFromLatest()
     {
         string dir = Path.Combine(Path.GetTempPath(), $"s1kd-refs-{Guid.NewGuid():N}");
@@ -708,7 +739,7 @@ public class RefsToolTests
     {
         var (code, outText, _) = Run("--version");
         Assert.Equal(0, code);
-        Assert.Contains("5.2.2", outText);
+        Assert.Contains("5.2.3", outText);
     }
 
     [Fact]

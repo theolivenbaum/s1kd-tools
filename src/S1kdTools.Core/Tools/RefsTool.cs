@@ -37,7 +37,7 @@ public sealed class RefsTool : ITool
 {
     public string Name => "refs";
     public string Description => "List references in CSDB objects.";
-    public string Version => "5.2.2";
+    public string Version => "5.2.3";
 
     private const int ExitUnmatchedRef = 1;
     private const int ExitBadStdin = 3;
@@ -919,8 +919,8 @@ public sealed class RefsTool : ITool
         XmlElement addressItems = owner.CreateElement("dmRefAddressItems");
         reff.AppendChild(addressItems);
 
-        string? techName = XmlUtils.XPathFirstValue(doc, null, "//techName|//techname");
-        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//infoName|//infoname");
+        string? techName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
+        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
         string? infoNameVariant = XmlUtils.XPathFirstValue(doc, null, "//infoNameVariant");
 
         XmlElement dmTitle = owner.CreateElement("dmTitle");
@@ -959,7 +959,7 @@ public sealed class RefsTool : ITool
         XmlElement addressItems = owner.CreateElement("pmRefAddressItems");
         reff.AppendChild(addressItems);
 
-        string? pmTitle = XmlUtils.XPathFirstValue(doc, null, "//pmTitle|//pmtitle");
+        string? pmTitle = XmlUtils.XPathFirstValue(doc, null, "//pmAddressItems/pmTitle|//pmaddres/pmtitle");
         AppendTextChild(addressItems, "pmTitle", pmTitle ?? "");
 
         if (opts.UpdateRefIdent)
@@ -1011,8 +1011,8 @@ public sealed class RefsTool : ITool
             if (oldLanguage != null) reff.RemoveChild(oldLanguage);
         }
 
-        string? techName = XmlUtils.XPathFirstValue(doc, null, "//techName|//techname");
-        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//infoName|//infoname");
+        string? techName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
+        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
 
         XmlElement newTitle = owner.CreateElement("dmtitle");
         XmlNode? oldTitle = FirstNode(reff, "dmtitle");

@@ -285,7 +285,7 @@ public class NewimfToolTests
         {
             var (vcode, vout, _) = Run(dir, "--version");
             Assert.Equal(0, vcode);
-            Assert.Contains("3.0.1", vout);
+            Assert.Contains("4.0.0", vout);
 
             var (hcode, hout, _) = Run(dir, "--help");
             Assert.Equal(0, hcode);
@@ -320,9 +320,35 @@ public class NewimfToolTests
             string path = Directory.GetFiles(dir, "*.XML").Single();
             string text = File.ReadAllText(path);
             // The down-issue stylesheet rewrites the schema location to the
-            // selected issue's directory; the document is no longer issue 6.
+            // selected issue's directory; the document is no longer issue 7.
             Assert.Contains("S1000D_4-2", text);
-            Assert.DoesNotContain("S1000D_6", text);
+            Assert.DoesNotContain("S1000D_7", text);
+
+            // The root element must survive down-conversion.
+            var doc = Load(path);
+            Assert.Equal("icnMetadataFile", doc.DocumentElement!.Name);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DowngradesToIssue6Schema()
+    {
+        string dir = NewWorkDir();
+        try
+        {
+            var (code, _, err) = Run(dir, "-N", "-$", "6", "ICN-TEST-1.PNG");
+            Assert.Equal(0, code);
+            Assert.Equal("", err);
+
+            string path = Directory.GetFiles(dir, "*.XML").Single();
+            string text = File.ReadAllText(path);
+            // The down-issue stylesheet rewrites the schema location to the
+            // selected issue's directory; the document is no longer issue 7.
+            Assert.Contains("S1000D_6/xml_schema_flat/", text);
+            Assert.DoesNotContain("S1000D_7", text);
+            // issue < 7 without -b applies ISS_6_DEFAULT_BREX.
+            Assert.Contains("systemDiffCode=\"H\"", text);
 
             // The root element must survive down-conversion.
             var doc = Load(path);

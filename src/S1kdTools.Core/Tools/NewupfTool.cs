@@ -21,7 +21,7 @@ public sealed class NewupfTool : ITool
 {
     public string Name => "newupf";
     public string Description => "Create a new data update file.";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitUpfExists = 1;
@@ -32,9 +32,9 @@ public sealed class NewupfTool : ITool
     private const int ExitBadTemplDir = 6;
     private const int ExitOsError = 7;
 
-    private enum Issue { NoIss, Iss41, Iss42, Iss50, Iss6 }
+    private enum Issue { NoIss, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultS1000DIssue = Issue.Iss6;
+    private const Issue DefaultS1000DIssue = Issue.Iss7;
 
     /* XPath matching every supported CIR object spec (mirror CIR_OBJECT_XPATH). */
     private const string CirObjectXPath =
@@ -174,7 +174,7 @@ public sealed class NewupfTool : ITool
                 update.AppendChild(replaceGroup);
             }
 
-            if (_issue < Issue.Iss6)
+            if (_issue < Issue.Iss7)
             {
                 updateFile = ToIssue(updateFile, _issue);
             }
@@ -229,6 +229,7 @@ public sealed class NewupfTool : ITool
     {
         return iss switch
         {
+            "7" => Issue.Iss7,
             "6" => Issue.Iss6,
             "5.0" => Issue.Iss50,
             "4.2" => Issue.Iss42,
@@ -740,6 +741,7 @@ public sealed class NewupfTool : ITool
     {
         string resource = iss switch
         {
+            Issue.Iss6 => "newupf/to6.xsl",
             Issue.Iss50 => "newupf/to50.xsl",
             Issue.Iss42 => "newupf/to42.xsl",
             Issue.Iss41 => "newupf/to41.xsl",

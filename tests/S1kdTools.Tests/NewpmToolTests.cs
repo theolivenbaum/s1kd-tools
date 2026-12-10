@@ -314,7 +314,7 @@ public class NewpmToolTests
         var stderr = new StringWriter();
         int code = tool.Run(new[] { "--version" }, stdout, stderr);
         Assert.Equal(0, code);
-        Assert.Contains("3.0.1", stdout.ToString());
+        Assert.Contains("4.0.0", stdout.ToString());
     }
 
     [Fact]
@@ -361,6 +361,40 @@ public class NewpmToolTests
             var (code, _, _) = Run(dir, "-~", dir);
             Assert.Equal(0, code);
             Assert.True(File.Exists(Path.Combine(dir, "pm.xml")));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DownIssuesToIssue6Schema()
+    {
+        string dir = NewTempDir();
+        try
+        {
+            var (code, _, err) = Run(dir, "-#", "EX-12345-00001-00", "-$", "6");
+            Assert.Equal(0, code);
+
+            string path = Path.Combine(dir, "PMC-EX-12345-00001-00_000-01_UND-ZZ.XML");
+            Assert.True(File.Exists(path), $"stderr: {err}");
+            string text = File.ReadAllText(path);
+            Assert.Contains("http://www.s1000d.org/S1000D_6/xml_schema_flat/pm.xsd", text);
+            Assert.DoesNotContain("S1000D_7", text);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void DefaultIssue_IsSeven()
+    {
+        string dir = NewTempDir();
+        try
+        {
+            var (code, _, err) = Run(dir, "-#", "EX-12345-00001-00");
+            Assert.Equal(0, code);
+
+            string path = Path.Combine(dir, "PMC-EX-12345-00001-00_000-01_UND-ZZ.XML");
+            Assert.True(File.Exists(path), $"stderr: {err}");
+            Assert.Contains("http://www.s1000d.org/S1000D_7/xml_schema_flat/pm.xsd", File.ReadAllText(path));
         }
         finally { Directory.Delete(dir, true); }
     }

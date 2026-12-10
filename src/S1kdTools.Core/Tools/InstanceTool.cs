@@ -54,7 +54,7 @@ public sealed class InstanceTool : ITool
 {
     public string Name => "instance";
     public string Description => "Produce filtered instances of S1000D CSDB objects.";
-    public string Version => "13.3.0";
+    public string Version => "14.0.0";
 
     // Exit codes (mirror the C #defines).
     private const int ExitSuccess = 0;

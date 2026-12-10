@@ -13,7 +13,7 @@ namespace S1kdTools.Tools;
 /// the automatic <c>DDN-…​.XML</c> filename.
 /// </summary>
 /// <remarks>
-/// Faithful to issue 6 (the default). For older S1000D issues (-$ 2.x..5.0) the
+/// Faithful to issue 7 (the default). For older S1000D issues (-$ 2.x..6) the
 /// C tool applies a downissue XSLT (<c>common/to*.xsl</c>); the port reuses those
 /// stylesheets (embedded under <c>Resources/newdm/common/</c>) via
 /// <see cref="XslCompiledTransform"/>, mirroring <c>toissue</c>: the default BREX
@@ -23,7 +23,7 @@ public sealed class NewddnTool : ITool
 {
     public string Name => "newddn";
     public string Description => "Create a new data dispatch note.";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitDdnExists = 1;
@@ -37,9 +37,9 @@ public sealed class NewddnTool : ITool
 
     private const string ErrPrefix = "s1kd-newddn: ERROR: ";
 
-    private enum Issue { NoIss, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6 }
+    private enum Issue { NoIss, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultIssue = Issue.Iss6;
+    private const Issue DefaultIssue = Issue.Iss7;
 
     /* DDN code components. */
     private string _modelIdentCode = "";
@@ -269,8 +269,8 @@ public sealed class NewddnTool : ITool
                 deliveryList.ParentNode?.RemoveChild(deliveryList);
             }
 
-            // Down-issue conversion (issue < 6) -------------------------------
-            if (_issue < Issue.Iss6)
+            // Down-issue conversion (issue < 7) -------------------------------
+            if (_issue < Issue.Iss7)
             {
                 if (_brexDmcode.Length == 0)
                 {
@@ -479,6 +479,7 @@ public sealed class NewddnTool : ITool
     {
         switch (iss)
         {
+            case "7": return Issue.Iss7;
             case "6": return Issue.Iss6;
             case "5.0": return Issue.Iss50;
             case "4.2": return Issue.Iss42;
@@ -504,6 +505,7 @@ public sealed class NewddnTool : ITool
         Issue.Iss41 => "S1000D-E-04-10-0301-00A-022A-D",
         Issue.Iss42 => "S1000D-F-04-10-0301-00A-022A-D",
         Issue.Iss50 => "S1000D-G-04-10-0301-00A-022A-D",
+        Issue.Iss6 => "S1000D-H-04-10-0301-00A-022A-D",
         _ => null,
     };
 
@@ -516,6 +518,7 @@ public sealed class NewddnTool : ITool
     {
         string? xsl = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             Issue.Iss41 => "newdm/common/to41.xsl",

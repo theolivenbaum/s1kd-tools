@@ -12,7 +12,7 @@ namespace S1kdTools.Tools;
 /// <c>.defaults</c>/<c>.dmtypes</c> configuration files.
 ///
 /// The flagship "new" tool. It mirrors the C tool's option set, exit codes, the
-/// generated data-module filename and the generated XML content. Issue 6 (the
+/// generated data-module filename and the generated XML content. Issue 7 (the
 /// default) is produced purely with the <see cref="XmlDocument"/> DOM; older
 /// S1000D issues are produced by applying the corresponding downgrade XSLT
 /// (the <c>common/toNN.xsl</c> stylesheets, pure XSLT 1.0).
@@ -25,7 +25,7 @@ public sealed class NewdmTool : ITool
 {
     public string Name => "newdm";
     public string Description => "Create a new S1000D data module.";
-    public string Version => "5.0.1";
+    public string Version => "6.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitDmExists = 1;
@@ -49,13 +49,14 @@ public sealed class NewdmTool : ITool
     private const string Iss41DefaultBrex = "S1000D-E-04-10-0301-00A-022A-D";
     private const string Iss42DefaultBrex = "S1000D-F-04-10-0301-00A-022A-D";
     private const string Iss50DefaultBrex = "S1000D-G-04-10-0301-00A-022A-D";
+    private const string Iss6DefaultBrex = "S1000D-H-04-10-0301-00A-022A-D";
 
     private const string BrexInfocodeUse = "The information code used is not in the allowed set.";
 
     /// <summary>S1000D issue, ordered the same as the C enum so comparisons match.</summary>
-    private enum Issue { NoIss = 0, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6 }
+    private enum Issue { NoIss = 0, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultIssue = Issue.Iss6;
+    private const Issue DefaultIssue = Issue.Iss7;
 
     /// <summary>Thrown internally to mirror the C tool's <c>exit()</c> calls.</summary>
     private sealed class ExitException(int code) : Exception
@@ -373,7 +374,7 @@ public sealed class NewdmTool : ITool
         FillMetadata(dm, brexRules);
 
         // BREX for older issues without an explicit -b.
-        if ((int)_issue < (int)Issue.Iss6)
+        if ((int)_issue < (int)Issue.Iss7)
         {
             if (_brexDmcode == "")
             {
@@ -386,6 +387,7 @@ public sealed class NewdmTool : ITool
                     Issue.Iss41 => Iss41DefaultBrex,
                     Issue.Iss42 => Iss42DefaultBrex,
                     Issue.Iss50 => Iss50DefaultBrex,
+                    Issue.Iss6 => Iss6DefaultBrex,
                     _ => null,
                 };
                 if (brex != null)
@@ -1040,18 +1042,18 @@ public sealed class NewdmTool : ITool
         int I20 = (int)Issue.Iss20, I22 = (int)Issue.Iss22,
             I23 = (int)Issue.Iss23, I30 = (int)Issue.Iss30, I40 = (int)Issue.Iss40,
             I41 = (int)Issue.Iss41, I42 = (int)Issue.Iss42, I50 = (int)Issue.Iss50,
-            I6 = (int)Issue.Iss6;
+            I6 = (int)Issue.Iss6, I7 = (int)Issue.Iss7;
 
         return dmtype switch
         {
             "descript" or "proced" or "process" or "ipd" or "fault" or "crew" or
-            "schedul" or "wrngdata" or "wrngflds" => v >= I20 && v <= I6,
-            "frontmatter" or "comrep" or "sb" or "scocontent" => v is var x && (x == I41 || x == I42 || x == I50 || x == I6),
-            "brex" => v == I22 || v == I23 || v == I30 || (v >= I40 && v <= I6),
-            "brdoc" => v == I42 || v == I50 || v == I6,
-            "appliccrossreftable" or "prdcrossreftable" or "condcrossreftable" => v >= I30 && v <= I6,
-            "checklist" or "learning" => v >= I40 && v <= I6,
-            "container" => v >= I23 && v <= I6,
+            "schedul" or "wrngdata" or "wrngflds" => v >= I20 && v <= I7,
+            "frontmatter" or "comrep" or "sb" or "scocontent" => v is var x && (x == I41 || x == I42 || x == I50 || x == I6 || x == I7),
+            "brex" => v == I22 || v == I23 || v == I30 || (v >= I40 && v <= I7),
+            "brdoc" => v == I42 || v == I50 || v == I6 || v == I7,
+            "appliccrossreftable" or "prdcrossreftable" or "condcrossreftable" => v >= I30 && v <= I7,
+            "checklist" or "learning" => v >= I40 && v <= I7,
+            "container" => v >= I23 && v <= I7,
             "techrep" => v == I23 || v == I30 || v == I40,
             _ => false,
         };
@@ -1063,6 +1065,7 @@ public sealed class NewdmTool : ITool
     {
         string? xsl = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             Issue.Iss41 => "newdm/common/to41.xsl",
@@ -1400,6 +1403,7 @@ public sealed class NewdmTool : ITool
     {
         switch (iss)
         {
+            case "7": return Issue.Iss7;
             case "6": return Issue.Iss6;
             case "5.0": return Issue.Iss50;
             case "4.2": return Issue.Iss42;
@@ -1417,6 +1421,7 @@ public sealed class NewdmTool : ITool
 
     private static string IssueName(Issue iss) => iss switch
     {
+        Issue.Iss7 => "7",
         Issue.Iss6 => "6",
         Issue.Iss50 => "5.0",
         Issue.Iss42 => "4.2",

@@ -26,14 +26,14 @@ namespace S1kdTools.Tools;
 /// <c>Resources/newdm/common/</c>) via <see cref="System.Xml.Xsl.XslCompiledTransform"/>,
 /// mirroring <c>toissue</c> (which for newimf only supports down to issue 4.2):
 /// the issue-specific default BREX is applied and the document is then
-/// down-converted. Issue 6 (the default) is fully supported.
+/// down-converted. Issue 7 (the default) is fully supported.
 /// </para>
 /// </remarks>
 public sealed class NewimfTool : ITool
 {
     public string Name => "newimf";
     public string Description => "Create a new ICN metadata file (IMF).";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitImfExists = 1;
@@ -47,10 +47,11 @@ public sealed class NewimfTool : ITool
 
     private const string Iss42DefaultBrex = "S1000D-F-04-10-0301-00A-022A-D";
     private const string Iss50DefaultBrex = "S1000D-G-04-10-0301-00A-022A-D";
+    private const string Iss6DefaultBrex = "S1000D-H-04-10-0301-00A-022A-D";
 
-    private enum Issue { None, Iss42, Iss50, Iss6 }
+    private enum Issue { None, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultS1000DIssue = Issue.Iss6;
+    private const Issue DefaultS1000DIssue = Issue.Iss7;
 
     /* Per-run metadata state (mirrors the C static globals). */
     private string _issueNumber = "";
@@ -277,7 +278,7 @@ public sealed class NewimfTool : ITool
 
                 SetRemarks(template, _remarks);
 
-                if (_issue < Issue.Iss6)
+                if (_issue < Issue.Iss7)
                 {
                     if (_brexDmcode.Length == 0)
                     {
@@ -288,6 +289,9 @@ public sealed class NewimfTool : ITool
                                 break;
                             case Issue.Iss50:
                                 SetBrex(template, Iss50DefaultBrex, stderr);
+                                break;
+                            case Issue.Iss6:
+                                SetBrex(template, Iss6DefaultBrex, stderr);
                                 break;
                         }
                     }
@@ -386,6 +390,7 @@ public sealed class NewimfTool : ITool
     {
         return iss switch
         {
+            "7" => Issue.Iss7,
             "6" => Issue.Iss6,
             "5.0" => Issue.Iss50,
             "4.2" => Issue.Iss42,
@@ -761,6 +766,7 @@ public sealed class NewimfTool : ITool
     {
         string? xsl = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             _ => null,
