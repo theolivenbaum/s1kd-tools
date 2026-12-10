@@ -40,6 +40,12 @@ public sealed record HistoryState(int Depth, string? Label);
 /// One open document, in full: the projection the WYSIWYG surface draws, the
 /// source the code editor shows, and the history the toolbar reflects — always
 /// from the same revision, because they are read from one document in one call.
+/// <para>
+/// <c>Revision</c> names the text the projection was made from
+/// (<see cref="EditRevision.Of"/>). A client sends it back with every edit, so an edit
+/// made while somebody else changed the document is applied to what its author saw
+/// and merged, rather than resolved against paths that have since been renumbered.
+/// </para>
 /// </summary>
 public sealed record EditorState(
     string Id,
@@ -53,13 +59,17 @@ public sealed record EditorState(
     HistoryState Undo,
     HistoryState Redo,
     bool Dirty,
-    string? SavedAt);
+    string? SavedAt,
+    string Revision);
 
 /// <summary>A batch of edits, applied as one undoable step.</summary>
 public sealed class CommandsRequest
 {
     /// <summary>The edits, in order.</summary>
     public List<EditCommand> Commands { get; set; } = [];
+
+    /// <summary>The revision the commands' paths were projected from, or null for the current one.</summary>
+    public string? Revision { get; set; }
 }
 
 /// <summary>The whole source, as the code editor holds it.</summary>
@@ -67,6 +77,9 @@ public sealed class XmlRequest
 {
     /// <summary>The document text.</summary>
     public string Xml { get; set; } = "";
+
+    /// <summary>The revision the text was edited from, or null to replace whatever is there.</summary>
+    public string? Revision { get; set; }
 }
 
 /// <summary>

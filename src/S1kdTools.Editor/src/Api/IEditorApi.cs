@@ -41,10 +41,10 @@ namespace S1kdTools.Editor
         Task<IEditorState> ReadAsync(string id);
 
         /// <summary>Apply a batch of edits as one undoable step.</summary>
-        Task<IEditorState> ApplyAsync(string id, EditCommand[] commands);
+        Task<IEditorState> ApplyAsync(string id, EditCommand[] commands, string revision);
 
         /// <summary>Replace the whole source - what a code editor saves.</summary>
-        Task<IEditorState> SetXmlAsync(string id, string xml);
+        Task<IEditorState> SetXmlAsync(string id, string xml, string revision);
 
         /// <summary>
         /// One of the session commands: <c>undo</c>, <c>redo</c>, <c>revert</c> or

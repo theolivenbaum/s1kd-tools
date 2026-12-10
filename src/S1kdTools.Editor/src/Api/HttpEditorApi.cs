@@ -67,17 +67,17 @@ namespace S1kdTools.Editor
         }
 
         /// <inheritdoc/>
-        public async Task<IEditorState> ApplyAsync(string id, EditCommand[] commands)
+        public async Task<IEditorState> ApplyAsync(string id, EditCommand[] commands, string revision)
         {
-            var request = new CommandsRequest { commands = commands };
+            var request = new CommandsRequest { commands = commands, revision = revision };
             object parsed = await SendAsync("POST", _routes.Commands(id), request);
             return Script.Write<IEditorState>("{0}", parsed);
         }
 
         /// <inheritdoc/>
-        public async Task<IEditorState> SetXmlAsync(string id, string xml)
+        public async Task<IEditorState> SetXmlAsync(string id, string xml, string revision)
         {
-            var request = new XmlRequest { xml = xml };
+            var request = new XmlRequest { xml = xml, revision = revision };
             object parsed = await SendAsync("PUT", _routes.Xml(id), request);
             return Script.Write<IEditorState>("{0}", parsed);
         }

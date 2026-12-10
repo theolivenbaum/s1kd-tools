@@ -80,6 +80,35 @@ around that:
 The redraw then happens while nobody is typing, and the caret is put back where
 the author moved it.
 
+## Several authors in one module
+
+Every state carries a `revision` — the hash of the text it was projected from —
+and every edit is sent with the revision of the page it was made on
+(`IEditorApi.ApplyAsync(id, commands, revision)`). A back end where several people
+edit one object resolves the edit's paths against *that* text and merges the result
+into the current one (`EditRebase` in `S1kdTools.Core`), so an edit made on a page
+somebody else has since inserted a step into still lands on the element its author
+pointed at. Two edits to the same stretch of text are refused (409) rather than
+guessed.
+
+A host that learns the document changed elsewhere hands the client the new state:
+
+```csharp
+await client.ReceiveLatestAsync();   // or client.Receive(state)
+```
+
+The surface does not throw away a sentence being typed for it: a state that arrives
+while the author has uncommitted text in a block waits until they leave the block,
+and a received state never moves the caret into the page. For a host that keeps the
+document itself:
+
+```csharp
+var editor = new S1kdEditor(client, surface, new S1kdEditorOptions { ShowSave = false, ShowRevert = false });
+editor.AddCommand(participants);                   // the host's own controls
+var source = new S1kdSourcePane(client).SyncedExternally();
+Bind(source.Editor, sharedText);                   // the source is the host's shared text
+```
+
 ## What survives an edit
 
 A reference inside a sentence is a **chip**: the author can move it, delete it or

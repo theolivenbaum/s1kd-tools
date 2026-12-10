@@ -131,10 +131,10 @@ public static class EditorEndpoints
 
         api.MapPost("/documents/{id}/commands",
             (string id, CommandsRequest request, EditorOperations editor) =>
-                Guarded(() => editor.Apply(id, request.Commands)));
+                Guarded(() => editor.Apply(id, request.Commands, request.Revision)));
 
         api.MapPut("/documents/{id}/xml", (string id, XmlRequest request, EditorOperations editor) =>
-            Guarded(() => editor.SetXml(id, request.Xml)));
+            Guarded(() => editor.SetXml(id, request.Xml, request.Revision)));
 
         api.MapPost("/documents/{id}/undo", (string id, EditorOperations editor) =>
             Guarded(() => editor.Undo(id)));
@@ -191,6 +191,10 @@ public static class EditorEndpoints
         catch (EditCommandException e)
         {
             return Results.BadRequest(new ErrorResponse(e.Message));
+        }
+        catch (EditConflictException e)
+        {
+            return Results.Conflict(new ErrorResponse(e.Message));
         }
         catch (XmlException e)
         {

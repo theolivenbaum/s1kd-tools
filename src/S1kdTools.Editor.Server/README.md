@@ -156,6 +156,14 @@ A house stylesheet is a handful of templates over the shipped one — it imports
 `edit.xsl` out of `S1kdTools.Core` and overrides what it disagrees with. See
 [`doc/EDITOR.md`](https://github.com/theolivenbaum/s1kd-tools/blob/master/doc/EDITOR.md).
 
+## Edits against an older revision
+
+Every `EditorState` carries `Revision` (`EditRevision.Of(xml)`), and `commands` and
+`xml` accept one back. An edit naming a revision that is no longer current is applied
+to that revision's text and merged into the current one (`EditRebase`), so two
+authors in one shared session do not edit each other's elements through renumbered
+paths. An edit that overlaps a concurrent one answers **409** with the reason.
+
 ## Sessions
 
 One session per document, shared. That is the honest shape for authoring — a real

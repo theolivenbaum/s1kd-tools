@@ -1,11 +1,10 @@
-<Project Sdk="Transpose.Build.Target/26.8.4125">
+<Project Sdk="Transpose.Build.Target/26.10.7421">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <DefineConstants>TRANSPOSE</DefineConstants>
     <AssemblyName>S1kdTools.Editor</AssemblyName>
     <RootNamespace>S1kdTools.Editor</RootNamespace>
-    <LangVersion>7.2</LangVersion>
     <!-- IsPackable, not GeneratePackageOnBuild: with the latter `dotnet pack` skips
          Build, so the Transpose compiler never runs and pack fails with NU5026. -->
     <IsPackable>true</IsPackable>
@@ -15,20 +14,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Transpose.BCL" Version="26.8.4275" />
-    <PackageReference Include="Transpose.Core" Version="26.8.4176" />
-    <PackageReference Include="Tesserae" Version="2026.8.69740" />
+    <PackageReference Include="Transpose.BCL" Version="26.11.7972" />
+    <PackageReference Include="Transpose.Core" Version="26.10.7420" />
+    <PackageReference Include="Tesserae" Version="2026.12.74423" />
     <!-- The page preview. Tesserae.Pdf wraps Mozilla's pdf.js and ships it inside
          the package, so the preview needs nothing added to the host page: no CDN,
          no worker path to keep in sync, and no dependence on the browser having a
          PDF plugin (headless Chrome does not - it downloads the file instead). -->
-    <PackageReference Include="Tesserae.Pdf" Version="26.8.4319" />
+    <PackageReference Include="Tesserae.Pdf" Version="26.11.8322" />
     <!-- The source pane. The editor is three views of one document and this is the
          third; shipping two of them would leave every consumer to rebuild the one
          where an author does what a structured editor is bad at - paste a block
          from another module, fix what the projection does not offer, read what an
          element actually says. -->
-    <PackageReference Include="Tesserae.Monaco" Version="26.8.4279" />
+    <PackageReference Include="Tesserae.Monaco" Version="26.11.8737" />
   </ItemGroup>
 
   <PropertyGroup>

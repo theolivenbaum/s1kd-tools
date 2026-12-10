@@ -194,7 +194,8 @@ public sealed class EditSession
 
     private const int MaxUndo = 100;
 
-    private static string Label(IReadOnlyList<EditCommand> commands) =>
+    /// <summary>What a batch of commands would be called on an undo button.</summary>
+    public static string Label(IReadOnlyList<EditCommand> commands) =>
         commands.Count == 1 ? commands[0].Describe() : $"{commands.Count} edits";
 
     private readonly record struct Snapshot(XmlDocument Document, string Label);
