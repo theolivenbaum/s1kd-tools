@@ -1,27 +1,12 @@
 {
-    // Both formattings, so a consuming app can be built either way: Transpose only
-    // includes the ".min.js" resources of a referenced project when the app is
-    // built in Release and only the non-minified ones in Debug. Declaring a
-    // "resources" section loses that default, so it is opted back into by hand -
-    // the same arrangement Tesserae.Monaco uses, for the same reason.
-    "outputFormatting": "Both",
+    // A package ships every variant of its compiled output (readable bundle, minified bundle, and,
+    // because of "outputBy": "Module", an ES module entry plus its chunks) and the consuming site
+    // picks the one its own configuration calls for. A chunked Release host (every Curiosity front
+    // end) needs the module entry: a classic bundle evaluated against a Tesserae that lives in ES
+    // modules is a combination nothing verifies. The compiler embeds the variants itself, so the
+    // project's own output is not re-declared here.
+    "outputBy": "Module",
     "resources": [
-        {
-            "name": "S1kdTools.Editor.js",
-            "files": [ "$(OutDir)tps/S1kdTools.Editor.js" ]
-        },
-        {
-            "name": "S1kdTools.Editor.meta.js",
-            "files": [ "$(OutDir)tps/S1kdTools.Editor.meta.js" ]
-        },
-        {
-            "name": "S1kdTools.Editor.min.js",
-            "files": [ "$(OutDir)tps/S1kdTools.Editor.min.js" ]
-        },
-        {
-            "name": "S1kdTools.Editor.meta.min.js",
-            "files": [ "$(OutDir)tps/S1kdTools.Editor.meta.min.js" ]
-        },
         {
             // The editing surface's stylesheet. A resource rather than something the
             // host app has to remember to link: a component that arrives unstyled is

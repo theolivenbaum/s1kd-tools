@@ -42,6 +42,8 @@ namespace S1kdTools.Editor
         private readonly TextBlock _status;
         private readonly Stack _root;
         private readonly Stack _findings;
+        private readonly S1kdEditorOptions _options;
+        private readonly Stack _extra = HStack().AlignItemsCenter();
 
         /// <summary>Build an editor over a client.</summary>
         /// <param name="client">The session this editor drives.</param>
@@ -50,10 +52,11 @@ namespace S1kdTools.Editor
         /// showing the surface in one tab and a source editor in another needs the
         /// same surface instance in both places. A new one is built when null.
         /// </param>
-        public S1kdEditor(EditorClient client, S1kdEditorSurface surface = null)
+        public S1kdEditor(EditorClient client, S1kdEditorSurface surface = null, S1kdEditorOptions options = null)
         {
             _client = client;
             _surface = surface ?? new S1kdEditorSurface(client);
+            _options = options ?? new S1kdEditorOptions();
 
             _undo = Button("Undo").SetIcon(UIcons.Undo).LessPadding().Disabled()
                 .OnClick(() => _client.UndoAsync().FireAndForget());
@@ -86,6 +89,17 @@ namespace S1kdTools.Editor
 
         /// <summary>The surface this editor commands, for a host laying it out itself.</summary>
         public S1kdEditorSurface Surface => _surface;
+
+        /// <summary>
+        /// Put a host's own control on the command bar, after the check and before the
+        /// status line - the place for what only the host knows about: who else is in
+        /// the document, a share button, a history.
+        /// </summary>
+        public S1kdEditor AddCommand(IComponent command)
+        {
+            _extra.Add(command);
+            return this;
+        }
 
         /// <summary>Open a document.</summary>
         public Task OpenAsync(string id) => _client.OpenAsync(id);
@@ -143,14 +157,16 @@ namespace S1kdTools.Editor
                 .Children(
                     _undo, _redo,
                     Separator(),
-                    _save, _revert,
-                    Separator(),
+                    _options.ShowSave ? (IComponent)_save : Empty(),
+                    _options.ShowRevert ? (IComponent)_revert : Empty(),
+                    _options.ShowSave || _options.ShowRevert ? Separator() : Empty(),
                     FormatButton("Bold", UIcons.Bold, "bold"),
                     FormatButton("Italic", UIcons.Italic, "italic"),
                     FormatButton("Subscript", UIcons.Subscript, "subscript"),
                     FormatButton("Superscript", UIcons.Superscript, "superscript"),
                     Separator(),
                     _check,
+                    _extra,
                     Empty().Grow(),
                     _status);
         }
@@ -217,7 +233,11 @@ namespace S1kdTools.Editor
             _undo.SetText(state.undo.label is null ? "Undo" : "Undo " + Lower(state.undo.label));
             _redo.SetText(state.redo.label is null ? "Redo" : "Redo " + Lower(state.redo.label));
 
-            _status.Text = state.dirty
+            // A host that saves on its own (no Save button) has nothing to report here
+            // but the name: "unsaved changes" would be a lie the moment it flushes.
+            _status.Text = !_options.ShowSave
+                ? state.fileName
+                : state.dirty
                 ? state.fileName + " — unsaved changes"
                 : state.savedAt is null
                     ? state.fileName
@@ -309,5 +329,19 @@ namespace S1kdTools.Editor
                 ? label
                 : label.Substring(0, 1).ToLower() + label.Substring(1);
         }
+    }
+
+    /// <summary>
+    /// What the command bar offers. The defaults are the stand-alone editor's; a host
+    /// that keeps the document itself - saving continuously, versioning it, sharing it
+    /// between authors - turns off what it already does.
+    /// </summary>
+    public sealed class S1kdEditorOptions
+    {
+        /// <summary>Whether to offer Save. Off for a host that saves on its own.</summary>
+        public bool ShowSave { get; set; } = true;
+
+        /// <summary>Whether to offer Revert. Off for a host where the session is shared and reverting it would undo other people's work.</summary>
+        public bool ShowRevert { get; set; } = true;
     }
 }

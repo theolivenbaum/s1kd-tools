@@ -61,6 +61,14 @@ namespace S1kdTools.Editor
 
         /// <summary>When the document was last saved, or null.</summary>
         string savedAt { get; }
+
+        /// <summary>
+        /// The revision of the text this state was projected from, or null from a back
+        /// end that does not name one. Sent back with every edit, so a back end where
+        /// several people edit one object can resolve an edit's paths against what its
+        /// author saw and merge, instead of against a document someone has since changed.
+        /// </summary>
+        string revision { get; }
     }
 
     /// <summary>One end of the undo history, for a toolbar button's label and enablement.</summary>

@@ -1,4 +1,5 @@
 using System;
+using Transpose;
 using System.Threading.Tasks;
 using Tesserae;
 using Transpose.Core;
@@ -72,6 +73,10 @@ namespace S1kdTools.Editor.App
             _client = new EditorClient(
                 routes: new EditorRoutes(RoutePrefix(), baseUrl: ""),
                 onFailed: message => Toast().Error("The server refused that", message));
+
+            // The page's client, for tests that play a host handing it a state that
+            // changed elsewhere (EditorClient.Receive) - the sample has no push channel.
+            Script.Write("window.s1kdClient = {0}", _client);
 
             _surface = new S1kdEditorSurface(_client);
             _editor = new S1kdEditor(_client, _surface);

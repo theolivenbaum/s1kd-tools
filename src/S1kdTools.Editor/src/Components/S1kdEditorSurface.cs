@@ -59,6 +59,18 @@ namespace S1kdTools.Editor
         /// </summary>
         private bool _redrawing;
 
+        /// <summary>
+        /// The state the page shows. Not always the client's latest: a state that
+        /// arrives while the author has uncommitted text in a block - somebody else's
+        /// edit, in a host where several people write one module - waits in
+        /// <see cref="_deferred"/> until that block is committed, because drawing it
+        /// would throw the sentence away. Every path the surface sends is read from
+        /// this state, and every edit names its revision, so the back end resolves
+        /// the paths against the text they came from.
+        /// </summary>
+        private IEditorState _drawn;
+        private IEditorState _deferred;
+
         /// <summary>Open a surface against a client. Nothing is drawn until the client has a document.</summary>
         public S1kdEditorSurface(EditorClient client)
         {
@@ -135,12 +147,34 @@ namespace S1kdTools.Editor
                 : Task.CompletedTask;
         }
 
+        /// <summary>Whether a newer state is waiting for the author to leave the block they are typing in.</summary>
+        public bool HasDeferredState => _deferred is object;
+
+        /// <summary>The revision the page shows, which every edit made on it is sent against.</summary>
+        public string DrawnRevision => _drawn is object ? _drawn.revision : null;
+
         // --------------------------------------------------------------------
         // drawing
         // --------------------------------------------------------------------
 
         private void Draw(IEditorState state)
         {
+            Draw(state, false);
+        }
+
+        private void Draw(IEditorState state, bool force)
+        {
+            HTMLElement active = document.activeElement as HTMLElement;
+            bool focusedHere = active is object && _root.contains(active);
+
+            if (!force && focusedHere && IsEditable(active) && WouldLoseTyping(active, state))
+            {
+                _deferred = state;
+                return;
+            }
+
+            _drawn = state;
+            _deferred = null;
             _redrawing = true;
 
             try
@@ -165,7 +199,41 @@ namespace S1kdTools.Editor
                 _redrawing = false;
             }
 
-            RestoreFocus();
+            // A state that arrived from elsewhere does not move the caret into the
+            // page: the author may be reading, or typing in the source pane.
+            if (focusedHere || !_client.LastStateWasReceived)
+            {
+                RestoreFocus();
+            }
+        }
+
+        /// <summary>
+        /// Whether drawing <paramref name="state"/> would replace text the author has
+        /// typed into <paramref name="text"/> and not committed. It would not when the
+        /// state already holds that text at that path - which is what the answer to the
+        /// block's own commit looks like.
+        /// </summary>
+        private bool WouldLoseTyping(HTMLElement text, IEditorState state)
+        {
+            string path = PathOf(text);
+            IEditBlock drawn = FindBlock(_drawn, path);
+
+            if (drawn is null || !RunCodec.Differs(text, drawn.runs))
+            {
+                return false;
+            }
+
+            IEditBlock incoming = FindBlock(state, path);
+            return incoming is null || RunCodec.Differs(text, incoming.runs);
+        }
+
+        /// <summary>Draw a state that waited for a commit that did not produce a newer one.</summary>
+        private void DrawDeferred()
+        {
+            if (_deferred is object)
+            {
+                Draw(_deferred, true);
+            }
         }
 
         private static HTMLElement PageHeader(IEditorState state)
@@ -393,7 +461,7 @@ namespace S1kdTools.Editor
                     : null;
                 _focusOffset = 0;
 
-                _client.ApplyAsync(EditCommand.Insert(path, position, element)).FireAndForget();
+                _client.ApplyAtAsync(DrawnRevision, EditCommand.Insert(path, position, element)).FireAndForget();
             });
         }
 
@@ -434,7 +502,8 @@ namespace S1kdTools.Editor
                 return;
             }
 
-            await _client.ApplyAsync(EditCommand.SetText(block.path, RunCodec.Read(text)));
+            await _client.ApplyAtAsync(DrawnRevision, EditCommand.SetText(block.path, RunCodec.Read(text)));
+            DrawDeferred();
         }
 
         /// <summary>Send an attribute field's value, if the author changed it.</summary>
@@ -448,7 +517,8 @@ namespace S1kdTools.Editor
                 return;
             }
 
-            await _client.ApplyAsync(EditCommand.SetAttr(block.path, block.attrName, value));
+            await _client.ApplyAtAsync(DrawnRevision, EditCommand.SetAttr(block.path, block.attrName, value));
+            DrawDeferred();
         }
 
         /// <summary>
@@ -483,7 +553,7 @@ namespace S1kdTools.Editor
             _focusPath = NextSiblingPath(block.path);
             _focusOffset = 0;
 
-            await _client.ApplyAsync(commands);
+            await _client.ApplyAtAsync(DrawnRevision, commands);
         }
 
         private async Task GutterAsync(string action, string path)
@@ -503,17 +573,17 @@ namespace S1kdTools.Editor
             {
                 case "up":
                     _focusPath = null;
-                    await _client.ApplyAsync(EditCommand.Move(path, MoveDirections.Up));
+                    await _client.ApplyAtAsync(DrawnRevision, EditCommand.Move(path, MoveDirections.Up));
                     break;
 
                 case "down":
                     _focusPath = null;
-                    await _client.ApplyAsync(EditCommand.Move(path, MoveDirections.Down));
+                    await _client.ApplyAtAsync(DrawnRevision, EditCommand.Move(path, MoveDirections.Down));
                     break;
 
                 case "delete":
                     _focusPath = null;
-                    await _client.ApplyAsync(EditCommand.Delete(path));
+                    await _client.ApplyAtAsync(DrawnRevision, EditCommand.Delete(path));
                     break;
             }
         }
@@ -708,7 +778,7 @@ namespace S1kdTools.Editor
                 : null;
             _focusOffset = 0;
 
-            await _client.ApplyAsync(
+            await _client.ApplyAtAsync(DrawnRevision, 
                 EditCommand.Insert(drop.Target.path, drop.Position, drop.Element));
         }
 
@@ -761,7 +831,7 @@ namespace S1kdTools.Editor
         /// <summary>The last block of the content section, for a palette click with no caret.</summary>
         private IEditBlock LastContentBlock()
         {
-            IEditorState state = _client.State;
+            IEditorState state = _drawn ?? _client.State;
 
             if (state is null || state.model is null)
             {
@@ -816,8 +886,11 @@ namespace S1kdTools.Editor
 
         private IEditBlock FindBlock(string path)
         {
-            IEditorState state = _client.State;
+            return FindBlock(_drawn ?? _client.State, path);
+        }
 
+        private static IEditBlock FindBlock(IEditorState state, string path)
+        {
             if (string.IsNullOrEmpty(path) || state is null || state.model is null)
             {
                 return null;

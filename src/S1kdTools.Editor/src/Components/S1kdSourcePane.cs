@@ -42,6 +42,8 @@ namespace S1kdTools.Editor
         private string _serverText = "";
 
         private bool _editing;
+        private bool _external;
+        private Stack _bar;
 
         public S1kdSourcePane(EditorClient client)
         {
@@ -53,6 +55,11 @@ namespace S1kdTools.Editor
 
             _editor.OnChanged(() =>
             {
+                if (_external)
+                {
+                    return;
+                }
+
                 bool changed = _editor.Text != _serverText;
                 _editing = changed;
                 _apply.Disabled(!changed);
@@ -74,8 +81,9 @@ namespace S1kdTools.Editor
 
             _status = TextBlock("No data module open").Tiny().Secondary();
 
+            _bar = HStack().WS();
             _root = VStack().S().Children(
-                HStack().WS().AlignItemsCenter().Class("s1kd-commandbar").PL(8).PR(8).PT(6).PB(6)
+                _bar.AlignItemsCenter().Class("s1kd-commandbar").PL(8).PR(8).PT(6).PB(6)
                     .Children(_apply, _revert, Empty().Grow(), _status),
                 VStack().S().Children(_editor.WS().HS()));
 
@@ -86,6 +94,24 @@ namespace S1kdTools.Editor
 
         /// <summary>Whether the author has typed something here that is not in the document.</summary>
         public bool HasPendingEdit => _editing;
+
+        /// <summary>The Monaco editor itself, for a host that configures or binds it.</summary>
+        public CodeEditor Editor => _editor;
+
+        /// <summary>
+        /// Hand the text over to the host. The pane stops loading the source from the
+        /// session and stops offering to apply it: the host has bound the editor to a
+        /// text it keeps itself - a shared document several people type into, say -
+        /// and that text is where the document lives. The other views follow it through
+        /// <see cref="EditorClient.Receive"/>, as they follow any change made elsewhere.
+        /// </summary>
+        public S1kdSourcePane SyncedExternally()
+        {
+            _external = true;
+            _editing = false;
+            _bar.Collapse();
+            return this;
+        }
 
         /// <summary>
         /// Send the text as the document.
@@ -107,7 +133,7 @@ namespace S1kdTools.Editor
 
         private void OnStateChanged(IEditorState state)
         {
-            if (state is null)
+            if (state is null || _external)
             {
                 return;
             }

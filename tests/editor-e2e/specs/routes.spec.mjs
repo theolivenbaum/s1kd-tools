@@ -27,7 +27,7 @@ test.describe('the back end the front end talks to', () => {
 
         await page.evaluate(async () => {
             const { EditorClient, EditorRoutes } = window.S1kdTools.Editor;
-            const client = new EditorClient.ctor('', null, null, new EditorRoutes.ctor('/somewhere-else', ''), null);
+            const client = new EditorClient('', null, null, new EditorRoutes('/somewhere-else', ''), null);
             await client.ListAsync();
             await client.OpenAsync('DM-1');
             await client.PaletteAsync();
@@ -76,7 +76,7 @@ test.describe('the back end the front end talks to', () => {
             api[slot('PdfUrl')]       = (id, revision) => 'blob:' + id + '#' + revision;
 
             const fired = [];
-            const client = new EditorClient.ctor('', s => fired.push(s.id), null, null, api);
+            const client = new EditorClient('', s => fired.push(s.id), null, null, api);
 
             await client.ListAsync();
             await client.OpenAsync('in-memory');

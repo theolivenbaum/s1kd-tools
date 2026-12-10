@@ -85,12 +85,12 @@ public sealed class CsdbLibrary
     public EditorState Read(string id) => Entry(id).Read();
 
     /// <summary>Apply a batch of edits as one undoable step.</summary>
-    public EditorState Apply(string id, IReadOnlyList<EditCommand> commands) =>
-        Entry(id).Mutate(session => session.Apply(commands));
+    public EditorState Apply(string id, IReadOnlyList<EditCommand> commands, string? revision = null) =>
+        Entry(id).Mutate(session => Entry(id).Rebased(session, revision, commands));
 
     /// <summary>Replace the whole source.</summary>
-    public EditorState SetXml(string id, string xml) =>
-        Entry(id).Mutate(session => session.SetXml(xml));
+    public EditorState SetXml(string id, string xml, string? revision = null) =>
+        Entry(id).Mutate(session => Entry(id).RebasedXml(session, revision, xml));
 
     /// <summary>Reverse the last edit; a no-op when there is nothing to undo.</summary>
     public EditorState Undo(string id) => Entry(id).Mutate(session => session.Undo());
@@ -119,6 +119,59 @@ public sealed class CsdbLibrary
         private EditSession? _session;
         private bool _dirty;
         private DateTimeOffset? _savedAt;
+
+        // The texts this entry has recently handed out, by revision, so an edit made
+        // against one of them can be applied there and merged into the current text.
+        private readonly Dictionary<string, string> _recent = new(StringComparer.Ordinal);
+        private readonly Queue<string> _recentOrder = new();
+        private const int RecentRevisions = 32;
+
+        /// <summary>Apply commands made against <paramref name="revision"/> to the session.</summary>
+        public void Rebased(EditSession session, string? revision, IReadOnlyList<EditCommand> commands)
+        {
+            string current = session.Xml;
+
+            if (revision is null || revision == EditRevision.Of(current))
+            {
+                session.Apply(commands);
+                return;
+            }
+
+            session.SetXml(EditRebase.Apply(BaseText(revision), commands, current, profile), EditSession.Label(commands));
+        }
+
+        /// <summary>Replace the text with one edited from <paramref name="revision"/>.</summary>
+        public void RebasedXml(EditSession session, string? revision, string xml)
+        {
+            string current = session.Xml;
+
+            if (revision is null || revision == EditRevision.Of(current))
+            {
+                session.SetXml(xml);
+                return;
+            }
+
+            session.SetXml(EditRebase.Merge(BaseText(revision), xml, current));
+        }
+
+        private string BaseText(string revision) =>
+            _recent.TryGetValue(revision, out string? text)
+                ? text
+                : throw new EditConflictException("The document changed since it was shown here, too long ago to carry this change over. Reload it and make the change again.");
+
+        private void Remember(string xml)
+        {
+            string revision = EditRevision.Of(xml);
+            if (_recent.ContainsKey(revision)) return;
+
+            _recent[revision] = xml;
+            _recentOrder.Enqueue(revision);
+
+            while (_recentOrder.Count > RecentRevisions)
+            {
+                _recent.Remove(_recentOrder.Dequeue());
+            }
+        }
 
         public string Id => id;
 
@@ -187,6 +240,8 @@ public sealed class CsdbLibrary
         private EditorState Snapshot(EditSession session)
         {
             EditDocument model = session.Model;
+            string xml = session.Xml;
+            Remember(xml);
             return new EditorState(
                 id,
                 Path.GetFileName(path),
@@ -194,12 +249,13 @@ public sealed class CsdbLibrary
                 model.Title,
                 model.ObjectType,
                 model.Schema,
-                session.Xml,
+                xml,
                 model,
                 new HistoryState(session.UndoDepth, session.UndoLabel),
                 new HistoryState(session.RedoDepth, session.RedoLabel),
                 _dirty,
-                _savedAt?.ToString("O"));
+                _savedAt?.ToString("O"),
+                EditRevision.Of(xml));
         }
     }
 }

@@ -40,11 +40,11 @@ public sealed class EditorOperations(
     public EditorState Read(string id) => library.Read(id);
 
     /// <summary>Apply a batch of edits as one undoable step.</summary>
-    public EditorState Apply(string id, IReadOnlyList<EditCommand> commands) =>
-        library.Apply(id, commands);
+    public EditorState Apply(string id, IReadOnlyList<EditCommand> commands, string? revision = null) =>
+        library.Apply(id, commands, revision);
 
     /// <summary>Replace the whole source.</summary>
-    public EditorState SetXml(string id, string xml) => library.SetXml(id, xml);
+    public EditorState SetXml(string id, string xml, string? revision = null) => library.SetXml(id, xml, revision);
 
     /// <summary>Reverse the last edit.</summary>
     public EditorState Undo(string id) => library.Undo(id);

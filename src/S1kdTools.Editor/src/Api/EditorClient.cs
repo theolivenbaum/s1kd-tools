@@ -128,13 +128,68 @@ namespace S1kdTools.Editor
         /// <summary>Apply a batch of edits as one undoable step.</summary>
         public Task<IEditorState> ApplyAsync(params EditCommand[] commands)
         {
-            return Adopt(_api.ApplyAsync(DocumentId, commands));
+            return ApplyAtAsync(CurrentRevision, commands);
+        }
+
+        /// <summary>
+        /// Apply a batch of edits whose paths were read from the state named
+        /// <paramref name="revision"/> - which, while somebody else is editing the same
+        /// module, may no longer be the latest one. The back end resolves the paths
+        /// against that revision and merges the result into the current text.
+        /// </summary>
+        public Task<IEditorState> ApplyAtAsync(string revision, params EditCommand[] commands)
+        {
+            return Adopt(_api.ApplyAsync(DocumentId, commands, revision ?? CurrentRevision));
         }
 
         /// <summary>Replace the whole source - what the code editor saves.</summary>
         public Task<IEditorState> SetXmlAsync(string xml)
         {
-            return Adopt(_api.SetXmlAsync(DocumentId, xml));
+            return SetXmlAsync(xml, CurrentRevision);
+        }
+
+        /// <summary>Replace the whole source with text edited from <paramref name="revision"/>.</summary>
+        public Task<IEditorState> SetXmlAsync(string xml, string revision)
+        {
+            return Adopt(_api.SetXmlAsync(DocumentId, xml, revision));
+        }
+
+        /// <summary>
+        /// Adopt a state the host obtained some other way - typically because the
+        /// document changed elsewhere (another author, an assistant, a source editor
+        /// bound to a shared text) and the host was told so. Raises
+        /// <see cref="StateChanged"/> like any other answer, with
+        /// <see cref="LastStateWasReceived"/> set, which is what keeps the views from
+        /// moving the caret or throwing away a sentence being typed.
+        /// </summary>
+        public IEditorState Receive(IEditorState state)
+        {
+            AdoptState(state, true);
+            return state;
+        }
+
+        /// <summary>Read the document again because it changed elsewhere; see <see cref="Receive"/>.</summary>
+        public async Task<IEditorState> ReceiveLatestAsync()
+        {
+            if (DocumentId is null)
+            {
+                return null;
+            }
+
+            IEditorState state = await _api.ReadAsync(DocumentId);
+            AdoptState(state, true);
+            return state;
+        }
+
+        /// <summary>
+        /// Whether the state <see cref="StateChanged"/> last announced came from
+        /// <see cref="Receive"/> rather than as the answer to something done here.
+        /// </summary>
+        public bool LastStateWasReceived { get; private set; }
+
+        private string CurrentRevision
+        {
+            get { return State is object ? State.revision : null; }
         }
 
         /// <summary>Reverse the last edit.</summary>
@@ -192,9 +247,15 @@ namespace S1kdTools.Editor
         private async Task<IEditorState> Adopt(Task<IEditorState> call)
         {
             IEditorState state = await call;
+            AdoptState(state, false);
+            return state;
+        }
 
+        private void AdoptState(IEditorState state, bool received)
+        {
             if (state is object)
             {
+                LastStateWasReceived = received;
                 State = state;
                 DocumentId = state.id;
                 _revision++;
@@ -202,8 +263,6 @@ namespace S1kdTools.Editor
                 if (_stateChanged is object) _stateChanged(state);
                 if (StateChanged is object) StateChanged(state);
             }
-
-            return state;
         }
     }
 
@@ -222,6 +281,9 @@ namespace S1kdTools.Editor
     {
         /// <summary>The edits, in order.</summary>
         public EditCommand[] commands;
+
+        /// <summary>The revision the commands' paths were read from.</summary>
+        public string revision;
     }
 
     /// <summary>The whole source, as the code editor holds it.</summary>
@@ -230,5 +292,8 @@ namespace S1kdTools.Editor
     {
         /// <summary>The document text.</summary>
         public string xml;
+
+        /// <summary>The revision the text was edited from.</summary>
+        public string revision;
     }
 }

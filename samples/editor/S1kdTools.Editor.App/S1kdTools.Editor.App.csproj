@@ -1,19 +1,18 @@
-<Project Sdk="Transpose.Build.Target/26.8.4125">
+<Project Sdk="Transpose.Build.Target/26.10.7421">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <DefineConstants>TRANSPOSE</DefineConstants>
     <AssemblyName>app</AssemblyName>
     <RootNamespace>S1kdTools.Editor.App</RootNamespace>
-    <LangVersion>7.2</LangVersion>
     <IsPackable>false</IsPackable>
     <MinifyLocalVariables>true</MinifyLocalVariables>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Transpose.BCL" Version="26.8.4275" />
-    <PackageReference Include="Transpose.Core" Version="26.8.4176" />
-    <PackageReference Include="Tesserae" Version="2026.8.69740" />
+    <PackageReference Include="Transpose.BCL" Version="26.11.7972" />
+    <PackageReference Include="Transpose.Core" Version="26.10.7420" />
+    <PackageReference Include="Tesserae" Version="2026.12.74423" />
   </ItemGroup>
 
   <ItemGroup>
