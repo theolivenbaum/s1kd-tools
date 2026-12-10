@@ -331,7 +331,7 @@ Publication:
       (`RenderFormat`, `Render`, `MergeFo`, `SerializeFo`); `RenderTool` is the CLI.
       Breaking for a consumer of Core that called a tool class: reference
       S1kdTools.Cli, or use the library API the tool is built on.
-- [x] `S1kdTools.Editor` (browser components) relicensed MIT.
+- [x] `S1kdTools.Editor` (browser components) and `S1kdTools.Editor.Server` relicensed MIT.
 - [x] Tests: `S1kdToolsRuntimeTests` (discovery, every glue method against the
       library's own API).
 

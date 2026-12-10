@@ -274,8 +274,9 @@ consumer of it.
 
 ## The interfaces package and the glue
 
-`S1kdTools.Interfaces` is **MIT**; Core, Cli and Editor.Server are GPL-3.0-or-later
-(`S1kdTools.Editor`, the browser components, is MIT too). An application that must
+`S1kdTools.Interfaces`, `S1kdTools.Editor` and `S1kdTools.Editor.Server` are **MIT**;
+Core and Cli are GPL-3.0-or-later. Editor.Server references Core, so a host using it
+still ships Core. An application that must
 not link GPL code compiles against the interfaces alone and finds Core at run time:
 
 - `IS1kdTools` (`Editing`, `Brex`, `Rendering`) is the contract. Commands and

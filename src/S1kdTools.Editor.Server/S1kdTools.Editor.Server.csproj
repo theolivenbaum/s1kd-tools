@@ -24,7 +24,7 @@
     <Title>s1kd-tools — the S1000D editor's back-end</Title>
     <Description>The server half of the S1000D WYSIWYG editor, as two calls on an ASP.NET Core application: AddS1kdEditor and MapS1kdEditor. Holds a CSDB and its open editing sessions, applies edit commands through S1kdTools.Core, checks a data module against the default BREX, and lays one out as a PDF. S1kdTools.Editor is the browser half and speaks this protocol.</Description>
     <PackageTags>s1000d;csdb;technical-publications;editor;wysiwyg;aspnetcore</PackageTags>
-    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/theolivenbaum/s1kd-tools</PackageProjectUrl>
