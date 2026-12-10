@@ -26,7 +26,7 @@ public class DefaultsToolTests
         var (code, outText, _) = Run("--version");
         Assert.Equal(0, code);
         Assert.Contains("defaults", outText);
-        Assert.Contains("3.0.0", outText);
+        Assert.Contains("4.0.0", outText);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class DefaultsToolTests
         Assert.Contains("<?xml version=\"1.0\"?>", outText);
         Assert.Contains("<defaults>", outText);
         Assert.Contains("ident=\"issue\"", outText);
-        Assert.Contains("value=\"6\"", outText);
+        Assert.Contains("value=\"7\"", outText);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class DefaultsToolTests
     {
         var (code, outText, _) = Run("-t");
         Assert.Equal(0, code);
-        Assert.Contains("issue\t6\n", outText);
+        Assert.Contains("issue\t7\n", outText);
         Assert.Contains("inWork\t01\n", outText);
         Assert.DoesNotContain("<defaults>", outText);
     }

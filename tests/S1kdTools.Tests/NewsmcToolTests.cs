@@ -32,7 +32,7 @@ public class NewsmcToolTests
         var (code, outText, _) = Run("--version");
         Assert.Equal(0, code);
         Assert.Contains("s1kd-newsmc", outText);
-        Assert.Contains("3.0.1", outText);
+        Assert.Contains("4.0.0", outText);
     }
 
     [Fact]
@@ -234,9 +234,35 @@ public class NewsmcToolTests
             string path = Directory.GetFiles(dir, "*.XML").Single();
             string text = File.ReadAllText(path);
             // The down-issue stylesheet rewrites the schema location to the
-            // selected issue's directory; the document is no longer issue 6.
+            // selected issue's directory; the document is no longer issue 7.
             Assert.Contains("S1000D_4-1", text);
-            Assert.DoesNotContain("S1000D_6", text);
+            Assert.DoesNotContain("S1000D_7", text);
+
+            // The root element must survive down-conversion.
+            var doc = Load(path);
+            Assert.Equal("scormContentPackage", doc.DocumentElement!.Name);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DowngradesToIssue6Schema()
+    {
+        string dir = TempDir();
+        try
+        {
+            var (code, _, err) = Run("-#", "TEST-12345-00001-00", "-@", dir, "-$", "6");
+            Assert.Equal(0, code);
+            Assert.Equal("", err);
+
+            string path = Directory.GetFiles(dir, "*.XML").Single();
+            string text = File.ReadAllText(path);
+            // The down-issue stylesheet rewrites the schema location to the
+            // selected issue's directory; the document is no longer issue 7.
+            Assert.Contains("S1000D_6/xml_schema_flat/", text);
+            Assert.DoesNotContain("S1000D_7", text);
+            // issue < 7 without -b applies ISS_6_DEFAULT_BREX.
+            Assert.Contains("systemDiffCode=\"H\"", text);
 
             // The root element must survive down-conversion.
             var doc = Load(path);

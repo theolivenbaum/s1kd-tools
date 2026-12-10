@@ -919,7 +919,11 @@ public static class BrexCheck
     {
         string schema = SchemaOf(doc);
 
-        if (string.IsNullOrEmpty(schema) || schema.Contains("S1000D_6"))
+        if (string.IsNullOrEmpty(schema) || schema.Contains("S1000D_7"))
+        {
+            return "DMC-S1000D-J-04-10-0301-00A-022A-D";
+        }
+        if (schema.Contains("S1000D_6"))
         {
             return "DMC-S1000D-H-04-10-0301-00A-022A-D";
         }
@@ -951,6 +955,7 @@ public static class BrexCheck
     {
         string? resource = code switch
         {
+            "DMC-S1000D-J-04-10-0301-00A-022A-D" => "brexcheck/DMC-S1000D-J-04-10-0301-00A-022A-D_001-00_EN-US.XML",
             "DMC-S1000D-H-04-10-0301-00A-022A-D" => "brexcheck/DMC-S1000D-H-04-10-0301-00A-022A-D_001-00_EN-US.XML",
             "DMC-S1000D-G-04-10-0301-00A-022A-D" => "brexcheck/DMC-S1000D-G-04-10-0301-00A-022A-D_001-00_EN-US.XML",
             "DMC-S1000D-F-04-10-0301-00A-022A-D" => "brexcheck/DMC-S1000D-F-04-10-0301-00A-022A-D_001-00_EN-US.XML",

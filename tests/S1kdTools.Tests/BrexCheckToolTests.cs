@@ -628,4 +628,28 @@ public class BrexCheckToolTests
         File.WriteAllText(path, xml);
         return path;
     }
+
+    [Theory]
+    [InlineData(null, "DMC-S1000D-J-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_7/xml_schema_flat/descript.xsd", "DMC-S1000D-J-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd", "DMC-S1000D-H-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd", "DMC-S1000D-G-04-10-0301-00A-022A-D")]
+    public void DefaultBrexDmc_FollowsSchemaIssue(string? schema, string expected)
+    {
+        var doc = new System.Xml.XmlDocument();
+        doc.LoadXml(schema == null
+            ? "<dmodule/>"
+            : $"<dmodule xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"{schema}\"/>");
+        Assert.Equal(expected, S1kdTools.BrexCheck.DefaultBrexDmc(doc));
+        Assert.NotNull(S1kdTools.BrexCheck.LoadDefaultBrex(expected));
+    }
+
+    [Fact]
+    public void Issue7Brex_IsTheBuiltInIssue7BusinessRules()
+    {
+        var brex = S1kdTools.BrexCheck.LoadDefaultBrex("DMC-S1000D-J-04-10-0301-00A-022A-D")!;
+        var dmCode = (System.Xml.XmlElement)brex.SelectSingleNode("//dmIdent/dmCode")!;
+        Assert.Equal("J", dmCode.GetAttribute("systemDiffCode"));
+        Assert.NotEmpty(brex.SelectNodes("//structureObjectRule")!.Cast<System.Xml.XmlNode>());
+    }
 }

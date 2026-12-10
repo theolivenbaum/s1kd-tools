@@ -11,7 +11,7 @@ namespace S1kdTools.Tools;
 /// assembly) and PM content.
 /// </summary>
 /// <remarks>
-/// The built-in <c>pm.xml</c> template is the default S1000D issue 6 skeleton.
+/// The built-in <c>pm.xml</c> template is the default S1000D issue 7 skeleton.
 /// Down-issuing to an older S1000D issue (the C tool's <c>-$</c> path) reuses the
 /// shared <c>common/to*.xsl</c> stylesheets (embedded under
 /// <c>Resources/newdm/common/</c>) via <see cref="XslCompiledTransform"/>,
@@ -22,7 +22,7 @@ public sealed class NewpmTool : ITool
 {
     public string Name => "newpm";
     public string Description => "Create a new S1000D publication module.";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitBadPmc = 1;        // EXIT_BAD_PMC
@@ -37,9 +37,9 @@ public sealed class NewpmTool : ITool
     private const string DefaultLanguageIsoCode = "und";
     private const string DefaultCountryIsoCode = "ZZ";
 
-    private enum Issue { None, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6 }
+    private enum Issue { None, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultIssue = Issue.Iss6;
+    private const Issue DefaultIssue = Issue.Iss7;
 
     // Default BREX DM codes for older issues (mirror the ISS_*_DEFAULT_BREX defines).
     private static string? DefaultBrexFor(Issue iss) => iss switch
@@ -51,6 +51,7 @@ public sealed class NewpmTool : ITool
         Issue.Iss41 => "S1000D-E-04-10-0301-00A-022A-D",
         Issue.Iss42 => "S1000D-F-04-10-0301-00A-022A-D",
         Issue.Iss50 => "S1000D-G-04-10-0301-00A-022A-D",
+        Issue.Iss6 => "S1000D-H-04-10-0301-00A-022A-D",
         _ => null,
     };
 
@@ -292,7 +293,7 @@ public sealed class NewpmTool : ITool
 
         // Older issues: apply default BREX, then down-issue via the shared
         // common/to*.xsl stylesheets (mirror toissue()).
-        if (_issue < Issue.Iss6)
+        if (_issue < Issue.Iss7)
         {
             string? defBrex = DefaultBrexFor(_issue);
             if (defBrex != null)
@@ -431,6 +432,7 @@ public sealed class NewpmTool : ITool
     {
         switch (iss)
         {
+            case "7": return Issue.Iss7;
             case "6": return Issue.Iss6;
             case "5.0": return Issue.Iss50;
             case "4.2": return Issue.Iss42;
@@ -471,6 +473,7 @@ public sealed class NewpmTool : ITool
     {
         string resource = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             Issue.Iss41 => "newdm/common/to41.xsl",

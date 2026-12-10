@@ -30,7 +30,7 @@ public class NewdmToolTests
         var (code, outText, _) = Run("--version");
         Assert.Equal(0, code);
         Assert.Contains("newdm", outText);
-        Assert.Contains("5.0.1", outText);
+        Assert.Contains("6.0.0", outText);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class NewdmToolTests
     }
 
     [Fact]
-    public void DefaultIssueIsSix_DescriptUsesIssue6Schema()
+    public void DefaultIssueIsSeven_DescriptUsesIssue7Schema()
     {
         string dir = NewTempDir();
         try
@@ -196,9 +196,34 @@ public class NewdmToolTests
 
             string path = Directory.GetFiles(dir, "*.XML").Single();
             string text = File.ReadAllText(path);
-            Assert.Contains("S1000D_6", text);
-            // Issue 6 keeps the modern element names (no downgrade to <idstatus>).
+            Assert.Contains("http://www.s1000d.org/S1000D_7/xml_schema_flat/descript.xsd", text);
+            // Issue 7 keeps the modern element names (no downgrade to <idstatus>).
             Assert.Contains("identAndStatusSection", text);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DowngradesSchemaAndSetsIssue6Brex()
+    {
+        // Mirrors the C: issue < ISS_7 sets ISS_6_DEFAULT_BREX and applies common/to6.xsl.
+        string dir = NewTempDir();
+        try
+        {
+            var (code, _, err) = Run("-#", FullCode, "-T", "descript", "-$", "6",
+                "-L", "en", "-C", "US", "-@", dir);
+            Assert.True(code == 0, err);
+
+            string path = Directory.GetFiles(dir, "*.XML").Single();
+            var doc = new System.Xml.XmlDocument();
+            doc.Load(path);
+            string schema = doc.DocumentElement!.GetAttribute("noNamespaceSchemaLocation",
+                "http://www.w3.org/2001/XMLSchema-instance");
+            Assert.Equal("http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd", schema);
+            var brex = (System.Xml.XmlElement)doc.SelectSingleNode("//brexDmRef/dmRef/dmRefIdent/dmCode")!;
+            Assert.Equal("S1000D", brex.GetAttribute("modelIdentCode"));
+            Assert.Equal("H", brex.GetAttribute("systemDiffCode"));
+            Assert.NotNull(doc.SelectSingleNode("//identAndStatusSection"));
         }
         finally { Directory.Delete(dir, true); }
     }

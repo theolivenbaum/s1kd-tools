@@ -42,7 +42,7 @@ public sealed class BrexCheckTool : ITool
 {
     public string Name => "brexcheck";
     public string Description => "Check CSDB objects against BREX data modules.";
-    public string Version => "5.2.2";
+    public string Version => "6.0.0";
 
     // Exit status codes (mirror the C #defines).
     private const int ExitSuccess = 0;

@@ -12,7 +12,7 @@ namespace S1kdTools.Tools;
 /// title handling, and the <c>.defaults</c> file lookup.
 /// </summary>
 /// <remarks>
-/// The built-in template (<c>comment.xml</c>, S1000D issue 6) is embedded under
+/// The built-in template (<c>comment.xml</c>, S1000D issue 7) is embedded under
 /// <c>Resources/newcom/</c> and populated entirely with the
 /// <see cref="XmlDocument"/> DOM — no XSLT is needed for the default issue.
 ///
@@ -27,7 +27,7 @@ public sealed class NewcomTool : ITool
 {
     public string Name => "newcom";
     public string Description => "Create a new S1000D comment.";
-    public string Version => "3.0.2";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitBadCode = 1;       // EXIT_BAD_CODE
@@ -42,10 +42,10 @@ public sealed class NewcomTool : ITool
     private const string DefaultLanguageIsoCode = "und";
     private const string DefaultCountryIsoCode = "ZZ";
 
-    // Issue ordering matches the C enum so "< ISS_6" comparisons work.
-    private enum Issue { None, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6 }
+    // Issue ordering matches the C enum so "< ISS_7" comparisons work.
+    private enum Issue { None, Iss20, Iss21, Iss22, Iss23, Iss30, Iss40, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultIssue = Issue.Iss6;
+    private const Issue DefaultIssue = Issue.Iss7;
 
     private static readonly Dictionary<Issue, string> DefaultBrex = new()
     {
@@ -56,6 +56,7 @@ public sealed class NewcomTool : ITool
         [Issue.Iss41] = "S1000D-E-04-10-0301-00A-022A-D",
         [Issue.Iss42] = "S1000D-F-04-10-0301-00A-022A-D",
         [Issue.Iss50] = "S1000D-G-04-10-0301-00A-022A-D",
+        [Issue.Iss6] = "S1000D-H-04-10-0301-00A-022A-D",
     };
 
     /* Per-run metadata state (mirrors the C static char buffers). */
@@ -322,7 +323,7 @@ public sealed class NewcomTool : ITool
             string languageFname = _languageIsoCode.ToUpperInvariant();
             _commentType = _commentType.ToUpperInvariant();
 
-            if (_issue < Issue.Iss6)
+            if (_issue < Issue.Iss7)
             {
                 if (_brexDmcode.Length == 0 && DefaultBrex.TryGetValue(_issue, out string? brex))
                 {
@@ -418,6 +419,7 @@ public sealed class NewcomTool : ITool
     {
         string? xsl = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             Issue.Iss41 => "newdm/common/to41.xsl",
@@ -455,6 +457,7 @@ public sealed class NewcomTool : ITool
     {
         return iss switch
         {
+            "7" => Issue.Iss7,
             "6" => Issue.Iss6,
             "5.0" => Issue.Iss50,
             "4.2" => Issue.Iss42,
@@ -758,6 +761,7 @@ public sealed class NewcomTool : ITool
     /// </summary>
     private Issue GetIssueLenient(string iss) => iss switch
     {
+        "7" => Issue.Iss7,
         "6" => Issue.Iss6,
         "5.0" => Issue.Iss50,
         "4.2" => Issue.Iss42,

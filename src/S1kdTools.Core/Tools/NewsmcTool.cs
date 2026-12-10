@@ -14,20 +14,20 @@ namespace S1kdTools.Tools;
 /// content of the generated <c>scormContentPackage</c> XML.
 /// </summary>
 /// <remarks>
-/// The skeleton is built from the embedded ISS_6 template
+/// The skeleton is built from the embedded ISS_7 template
 /// (<c>Resources/newsmc/scormcontentpackage.xml</c>) and populated with the DOM,
 /// mirroring the C code. Downgrading the result to an older S1000D issue
 /// (4.1/4.2/5.0) reuses the shared <c>to41/to42/to50</c> stylesheets (embedded
 /// under <c>Resources/newdm/common/</c>) via <see cref="XslCompiledTransform"/>,
 /// mirroring <c>toissue</c> (which for newsmc only supports down to issue 4.1):
 /// the issue-specific default BREX is applied and the document is then
-/// down-converted. The default issue (6) is fully supported.
+/// down-converted. The default issue (7) is fully supported.
 /// </remarks>
 public sealed class NewsmcTool : ITool
 {
     public string Name => "newsmc";
     public string Description => "Create a new SCORM content package (SMC).";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitBadSmc = 1;        // EXIT_BAD_SMC
@@ -45,10 +45,11 @@ public sealed class NewsmcTool : ITool
     private const string Iss41DefaultBrex = "S1000D-E-04-10-0301-00A-022A-D";
     private const string Iss42DefaultBrex = "S1000D-F-04-10-0301-00A-022A-D";
     private const string Iss50DefaultBrex = "S1000D-G-04-10-0301-00A-022A-D";
+    private const string Iss6DefaultBrex = "S1000D-H-04-10-0301-00A-022A-D";
 
-    private enum Issue { NoIss, Iss41, Iss42, Iss50, Iss6 }
+    private enum Issue { NoIss, Iss41, Iss42, Iss50, Iss6, Iss7 }
 
-    private const Issue DefaultS1000DIssue = Issue.Iss6;
+    private const Issue DefaultS1000DIssue = Issue.Iss7;
 
     /// <summary>Thrown internally to mirror the C tool's <c>exit()</c> calls.</summary>
     private sealed class ExitException(int code) : Exception
@@ -333,10 +334,13 @@ public sealed class NewsmcTool : ITool
             iss = $"_{_issueNumber}-{_inWork}";
         }
 
-        if (_issue < Issue.Iss6)
+        if (_issue < Issue.Iss7)
         {
             switch (_issue)
             {
+                case Issue.Iss6:
+                    SetBrex(smcDoc, Iss6DefaultBrex);
+                    break;
                 case Issue.Iss50:
                     SetBrex(smcDoc, Iss50DefaultBrex);
                     break;
@@ -421,6 +425,7 @@ public sealed class NewsmcTool : ITool
     {
         string? xsl = iss switch
         {
+            Issue.Iss6 => "newdm/common/to6.xsl",
             Issue.Iss50 => "newdm/common/to50.xsl",
             Issue.Iss42 => "newdm/common/to42.xsl",
             Issue.Iss41 => "newdm/common/to41.xsl",
@@ -474,6 +479,7 @@ public sealed class NewsmcTool : ITool
     {
         return iss switch
         {
+            "7" => Issue.Iss7,
             "6" => Issue.Iss6,
             "5.0" => Issue.Iss50,
             "4.2" => Issue.Iss42,

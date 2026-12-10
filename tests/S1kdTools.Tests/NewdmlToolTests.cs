@@ -309,7 +309,7 @@ public class NewdmlToolTests
             var (code, outText, _) = Run(dir, "--version");
             Assert.Equal(0, code);
             Assert.Contains("s1kd-newdml", outText);
-            Assert.Contains("3.0.1", outText);
+            Assert.Contains("4.0.0", outText);
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -329,9 +329,37 @@ public class NewdmlToolTests
             string path = Directory.GetFiles(dir, "*.XML").Single();
             string text = File.ReadAllText(path);
             // The down-issue stylesheet rewrites the schema location to the
-            // selected issue's directory; the document is no longer issue 6.
+            // selected issue's directory; the document is no longer issue 7.
             Assert.Contains("S1000D_5-0", text);
-            Assert.DoesNotContain("S1000D_6", text);
+            Assert.DoesNotContain("S1000D_7", text);
+
+            // The root DML element must survive down-conversion.
+            var doc = XmlUtils.ReadDoc(path);
+            Assert.Equal("dml", doc.DocumentElement!.Name);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DowngradesToIssue6Schema()
+    {
+        string dir = TempDir();
+        try
+        {
+            var (code, _, err) = Run(dir,
+                "-#", "DML-EX-12345-C-2026-00001",
+                "-n", "001", "-w", "02", "-$", "6");
+            Assert.Equal(0, code);
+            Assert.Equal("", err);
+
+            string path = Directory.GetFiles(dir, "*.XML").Single();
+            string text = File.ReadAllText(path);
+            // The down-issue stylesheet rewrites the schema location to the
+            // selected issue's directory; the document is no longer issue 7.
+            Assert.Contains("S1000D_6/xml_schema_flat/", text);
+            Assert.DoesNotContain("S1000D_7", text);
+            // issue < 7 without -b applies ISS_6_DEFAULT_BREX.
+            Assert.Contains("systemDiffCode=\"H\"", text);
 
             // The root DML element must survive down-conversion.
             var doc = XmlUtils.ReadDoc(path);

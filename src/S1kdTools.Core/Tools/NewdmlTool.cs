@@ -12,7 +12,7 @@ namespace S1kdTools.Tools;
 /// or from SNS rules via the bundled XSLT).
 /// </summary>
 /// <remarks>
-/// Faithful to issue 6 (the default). For older S1000D issues (-$ 2.x..5.0) the
+/// Faithful to issue 7 (the default). For older S1000D issues (-$ 2.x..6) the
 /// C tool applies a downissue XSLT (<c>common/to*.xsl</c>); the port reuses those
 /// stylesheets (embedded under <c>Resources/newdm/common/</c>) via
 /// <see cref="XslCompiledTransform"/>, mirroring <c>toissue</c>: the default BREX
@@ -22,7 +22,7 @@ public sealed class NewdmlTool : ITool
 {
     public string Name => "newdml";
     public string Description => "Create a new data management list (DML).";
-    public string Version => "3.0.1";
+    public string Version => "4.0.0";
 
     /* Exit codes (mirror the EXIT_* defines). */
     private const int ExitDmlExists = 1;
@@ -36,7 +36,7 @@ public sealed class NewdmlTool : ITool
     private const int ExitOsError = 9;
     private const int ExitBadSns = 10;
 
-    private const string DefaultIssue = "6";
+    private const string DefaultIssue = "7";
 
     // Default BREX DM codes per issue (mirrors the ISS_*_DEFAULT_BREX defines).
     private static string? DefaultBrex(string issue) => issue switch
@@ -46,6 +46,7 @@ public sealed class NewdmlTool : ITool
         "4.1" => "S1000D-E-04-10-0301-00A-022A-D",
         "4.2" => "S1000D-F-04-10-0301-00A-022A-D",
         "5.0" => "S1000D-G-04-10-0301-00A-022A-D",
+        "6" => "S1000D-H-04-10-0301-00A-022A-D",
         _ => null,
     };
 
@@ -387,6 +388,7 @@ public sealed class NewdmlTool : ITool
     {
         switch (iss)
         {
+            case "7":
             case "6":
             case "5.0":
             case "4.2":
@@ -1019,6 +1021,7 @@ public sealed class NewdmlTool : ITool
     {
         string? resource = issue switch
         {
+            "6" => "newdm/common/to6.xsl",
             "5.0" => "newdm/common/to50.xsl",
             "4.2" => "newdm/common/to42.xsl",
             "4.1" => "newdm/common/to41.xsl",

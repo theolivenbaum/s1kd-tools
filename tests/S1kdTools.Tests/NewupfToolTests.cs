@@ -271,7 +271,25 @@ public class NewupfToolTests
 
             string text = File.ReadAllText(outPath);
             Assert.Contains("S1000D_4-2", text);
-            Assert.DoesNotContain("S1000D_6/", text);
+            Assert.DoesNotContain("S1000D_7/", text);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Issue6_DowngradesToIssue6Schema()
+    {
+        var (dir, src, tgt) = WriteCirs();
+        try
+        {
+            string outPath = Path.Combine(dir, "out.xml");
+            var (code, _, err) = Run(dir, "-f", "-$", "6", "-@", outPath, src, tgt);
+            Assert.Equal(0, code);
+            Assert.True(File.Exists(outPath), err);
+
+            string text = File.ReadAllText(outPath);
+            Assert.Contains("S1000D_6/xml_schema_flat/", text);
+            Assert.DoesNotContain("S1000D_7/", text);
         }
         finally { Directory.Delete(dir, true); }
     }

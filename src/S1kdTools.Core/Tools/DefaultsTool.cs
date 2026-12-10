@@ -20,7 +20,7 @@ public sealed class DefaultsTool : ITool
 {
     public string Name => "defaults";
     public string Description => ".defaults, .dmtypes and .fmtypes files management tool.";
-    public string Version => "3.0.0";
+    public string Version => "4.0.0";
 
     private const int ExitNoFile = 2;   // EXIT_NO_FILE
     private const int ExitOsError = 3;  // EXIT_OS_ERROR
@@ -34,7 +34,7 @@ public sealed class DefaultsTool : ITool
         "<defaults>\n" +
         "  <default ident=\"countryIsoCode\" value=\"ZZ\"/>\n" +
         "  <default ident=\"inWork\" value=\"01\"/>\n" +
-        "  <default ident=\"issue\" value=\"6\"/>\n" +
+        "  <default ident=\"issue\" value=\"7\"/>\n" +
         "  <default ident=\"issueNumber\" value=\"000\"/>\n" +
         "  <default ident=\"languageIsoCode\" value=\"und\"/>\n" +
         "  <default ident=\"securityClassification\" value=\"01\"/>\n" +

@@ -416,6 +416,28 @@ public class MetadataToolTests
         int code = tool.Run(new[] { "--version" }, stdout, new StringWriter());
         Assert.Equal(0, code);
         Assert.Contains("s1kd-metadata", stdout.ToString());
-        Assert.Contains("4.7.0", stdout.ToString());
+        Assert.Contains("4.8.0", stdout.ToString());
+    }
+
+    [Theory]
+    [InlineData("7", "http://www.s1000d.org/S1000D_7/xml_schema_flat/descript.xsd")]
+    [InlineData("6", "http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd")]
+    [InlineData("5.0", "http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd")]
+    public void EditIssue_RewritesSchemaUrl(string issue, string expected)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"s1kd-md-{Guid.NewGuid():N}.XML");
+        File.WriteAllText(path, Fixtures.DataModule.Replace("<dmodule",
+            "<dmodule xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " +
+            "xsi:noNamespaceSchemaLocation=\"http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd\""));
+        try
+        {
+            var (code, _, err) = Run(path, "-n", "issue", "-v", issue, "-f");
+            Assert.True(code == 0, err);
+            var doc = new System.Xml.XmlDocument();
+            doc.Load(path);
+            Assert.Equal(expected, doc.DocumentElement!.GetAttribute("noNamespaceSchemaLocation",
+                "http://www.w3.org/2001/XMLSchema-instance"));
+        }
+        finally { File.Delete(path); }
     }
 }

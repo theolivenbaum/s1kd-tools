@@ -12,7 +12,7 @@ public sealed class MetadataTool : ITool
 {
     public string Name => "metadata";
     public string Description => "View and edit S1000D metadata on CSDB objects.";
-    public string Version => "4.7.0";
+    public string Version => "4.8.0";
 
     private const string ErrPrefix = "s1kd-metadata: ERROR: ";
 
