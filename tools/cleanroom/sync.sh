@@ -19,7 +19,9 @@ case "$1" in
     [ -d "$CLEAN/specs/s1000d/schemas" ] || rsync -a "$REPO/specs/s1000d/schemas" "$CLEAN/specs/s1000d/"
     ;;
   code)
-    for d in src/S1kdTools.Core src/S1kdTools.Cli tests/S1kdTools.Tests; do
+    # Core, Cli and tests are the clean room's own work; Schemas is new there; Interfaces and
+    # Editor.Server are shared MIT projects the clean room may extend (additively).
+    for d in src/S1kdTools.Core src/S1kdTools.Cli src/S1kdTools.Schemas src/S1kdTools.Interfaces src/S1kdTools.Editor.Server tests/S1kdTools.Tests; do
       [ -d "$CLEAN/$d" ] && rsync -a --delete --exclude bin/ --exclude obj/ "$CLEAN/$d/" "$REPO/$d/"
     done
     [ -f "$CLEAN/PROGRESS.md" ] && cp "$CLEAN/PROGRESS.md" "$REPO/PROGRESS.md"

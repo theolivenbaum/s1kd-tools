@@ -87,7 +87,11 @@ specification PDF, schema/DTD packages, data dictionary, default BREX, example S
 **Bike sample data sets**, front-matter samples, unit-of-measure list, patches. It is
 copyright the S1000D organisation with no published redistribution terms, so **never
 commit any of it to this repository** or to anything public: this repository only
-links to it (`specs/s1000d/README.md`).
+links to it (`specs/s1000d/README.md`). Two exceptions, decided by the user: the
+S1000D-issued **default BREX data modules** (embedded in Core) and the **flat XML
+schemas** of every hosted issue, shipped as the separate `S1kdTools.Schemas` package with
+the S1000D copyright notices; nothing else (no specification text, sample data, unit
+list or SNS).
 
 It is stored **unpacked**: every zip S1000D ships is replaced by its contents, every
 PDF has its extracted text beside it (`<name>.txt`), and the main specification of each
