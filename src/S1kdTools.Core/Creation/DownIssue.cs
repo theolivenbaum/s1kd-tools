@@ -113,6 +113,23 @@ public static class DownIssue
         if (code is null) return;
         if (TemplateEdit.First(doc, "//brexDmRef/dmRef/dmRefIdent/dmCode") is { } el) code.ApplyTo(el);
     }
+
+    /// <summary>
+    /// At the current issue (no down-issue step) the issue's default BREX replaces the template's
+    /// <c>brexDmRef</c> only when that names an S1000D default BREX (<c>S1000D-?-04-10-0301-00A-022A-D</c>),
+    /// so a custom template referencing a project BREX keeps it. S1000D Issue 7 Chap 4.10.3: the default
+    /// BREX of an issue is identified by its system difference code.
+    /// </summary>
+    public static void RefreshDefaultBrex(XmlDocument doc, string? brexCode)
+    {
+        if (TemplateEdit.First(doc, "//brexDmRef/dmRef/dmRefIdent/dmCode") is not { } el) return;
+        string A(string n) => el.GetAttribute(n);
+        bool isDefault = A("modelIdentCode") == "S1000D" && A("systemCode") == "04" && A("subSystemCode") == "1"
+            && A("subSubSystemCode") == "0" && A("assyCode") == "0301" && A("disassyCode") == "00"
+            && A("disassyCodeVariant") == "A" && A("infoCode") == "022" && A("infoCodeVariant") == "A"
+            && A("itemLocationCode") == "D";
+        if (isDefault) SetDefaultBrex(doc, brexCode);
+    }
 }
 
 /// <summary>Where a new object is written (new-common.md §8).</summary>

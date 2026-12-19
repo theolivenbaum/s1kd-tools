@@ -140,7 +140,7 @@ public sealed class InstanceTool : Tool
     private void LongErr(string text) { if (!_o.Quiet) _io.Err.WriteLine("s1kd-instance: ERROR: " + text); }
     private void LongWarn(string text) { if (!_o.Quiet) _io.Err.WriteLine("s1kd-instance: WARNING: " + text); }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         _o = new Options();
         _io = io;

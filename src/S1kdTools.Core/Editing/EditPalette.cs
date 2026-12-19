@@ -72,7 +72,7 @@ public static class EditPalette
         var created = profile.Templates.Create(doc, option.Element, "");
         slot.ParentNode!.ReplaceChild(created, slot);
 
-        var model = EditInsertOptions.Decorate(EditProjection.Project(doc, profile), profile);
+        var model = EditInsertOptions.Decorate(EditProjection.Project(doc, profile), doc, profile);
         return model.Find(XmlUtils.XPathOf(created));
     }
 }

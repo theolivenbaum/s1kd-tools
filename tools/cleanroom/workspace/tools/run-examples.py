@@ -9,10 +9,18 @@ Each example is a directory specs/examples/<tool>/<case>/ holding input files, `
 directory, `cmd` is run there by bash, with `s1kd` resolving to tools/s1kd, and the results
 are compared. Prints one line per case and a summary; exit 1 if any case fails.
 """
-import os, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
+
+# Stderr lines this build adds on purpose and the transcripts cannot have: the new* tools' warning
+# for an object written without a responsible partner company (PROGRESS.md, review F18). They are
+# removed before comparing, so the cases keep their coverage instead of being marked DEVIATION.
+DELIBERATE_STDERR = re.compile(
+    r"^[^\n]*: WARNING: [^\n]*: no responsible partner company given \(-R/-r or \.defaults\); "
+    r"S1000D requires its name or CAGE code\.\n", re.M)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EX = os.path.join(ROOT, "specs", "examples")
+LISTED = os.path.join(ROOT, "tests", "S1kdTools.Tests", "deliberate-deviations.txt")
 EXPECTED = {"cmd", "expected.stdout", "expected.stderr", "expected.exit", "expected-files", "expected.deleted", "README.md", "NOTES.md", "NOTE", "DEVIATION"}
 
 
@@ -81,7 +89,13 @@ def main():
     bindir = tempfile.mkdtemp(prefix="bin-", dir="/tmp/cleanroom")
     os.symlink(os.path.join(ROOT, "tools", "s1kd"), os.path.join(bindir, "s1kd"))
     env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"])
-    ok = bad = dev = 0
+    ok = bad = dev = listed_dev = 0
+    # Cases that differ on purpose but have no DEVIATION file yet (the dirty room marks them): they
+    # still run; a difference is reported as a listed deviation, a match as a stale list entry.
+    listed = set()
+    if os.path.isfile(LISTED):
+        with open(LISTED) as f:
+            listed = {l.split()[0] for l in f if l.strip() and not l.lstrip().startswith("#")}
     for tool in tools:
         tdir = os.path.join(EX, tool)
         if not os.path.isdir(tdir):
@@ -125,7 +139,10 @@ def main():
                     # Some transcripts write <cwd> for the same thing without a sed in `cmd` (Q-501).
                     if "<cwd>" not in cmd:
                         exp = exp.replace("<cwd>", work)
-                if exp is not None and exp != got.decode("utf-8", "replace"):
+                text = got.decode("utf-8", "replace")
+                if name == "stderr":
+                    text = DELIBERATE_STDERR.sub("", text)
+                if exp is not None and exp != text:
                     fails.append(name)
             ef = os.path.join(cdir, "expected-files")
             if os.path.isdir(ef):
@@ -139,6 +156,16 @@ def main():
                 if os.path.exists(os.path.join(work, rel)):
                     fails.append("not deleted " + rel)
             name = f"{tool}/{case}"
+            if name in listed:
+                if fails:
+                    listed_dev += 1
+                    if verbose:
+                        print(f"dev* {name}: {', '.join(fails)}")
+                    shutil.rmtree(scratch, ignore_errors=True)
+                else:
+                    bad += 1
+                    print(f"STALE {name}: listed in deliberate-deviations.txt but matches the oracle")
+                continue
             if fails:
                 bad += 1
                 print(f"FAIL {name}: {', '.join(fails)}" + (f"  [work: {work}]" if verbose else ""))
@@ -147,7 +174,8 @@ def main():
                 if verbose:
                     print(f"ok   {name}")
                 shutil.rmtree(scratch, ignore_errors=True)
-    print(f"{ok} passed, {bad} failed" + (f", {dev} deliberate deviations" if dev else ""))
+    print(f"{ok} passed, {bad} failed" + (f", {dev} deliberate deviations" if dev else "")
+          + (f", {listed_dev} listed deviations (deliberate-deviations.txt)" if listed_dev else ""))
     sys.exit(1 if bad else 0)
 
 

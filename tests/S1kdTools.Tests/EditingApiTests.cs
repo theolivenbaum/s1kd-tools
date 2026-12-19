@@ -78,7 +78,9 @@ public class EditingApiTests
         Assert.False(single.CanMove);
 
         var clean = model.AllBlocks().Single(b => b.Text == "Clean the flange.");
-        Assert.Contains(clean.InsertSiblings, o => o.Element == "warning");
+        // F14: a warning goes before the paragraphs of a step, so none is offered after one.
+        Assert.DoesNotContain(clean.InsertSiblings, o => o.Element == "warning");
+        Assert.Contains(clean.InsertSiblings, o => o.Element == "note");
         Assert.Contains(clean.InsertSiblings, o => o.Element == "proceduralStep");
     }
 
@@ -305,7 +307,7 @@ public class EditingApiTests
     public void PaletteSizesAndNarrowing()
     {
         var whole = EditPalette.Build();
-        Assert.Equal(17, whole.Count);
+        Assert.Equal(15, whole.Count); // F14: no list cards (lists live inside a paragraph)
         var procedure = EditSession.Parse(Fixture).Model;
         var pm = EditSession.Parse(Read(Dir("palette", "17-publication-module", "input.xml"))).Model;
         var forProcedure = EditPalette.Build(procedure);

@@ -25,7 +25,7 @@ public sealed class NewcomTool : Tool
 
     private static string Cut(string s, int n) => LocaleDefaults.Truncate(s, n);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, brex = null;
         string? country = null, security = null, date = null, remarks = null, language = null, origName = null;
@@ -184,6 +184,7 @@ public sealed class NewcomTool : Tool
         if (CreationSupport.Unset(priority)) priority = "cp01";
         var (lang, ctry) = LocaleDefaults.Resolve(language, country);
         type = type!.ToLowerInvariant();
+        foreach (var message in CodeRules.CheckCommentCode(mic!, sender!, year!, seq!, type, issueValue)) Warning(io, message);
 
         if (TemplateEdit.First(doc, "//commentAddress/commentIdent/commentCode") is { } cc)
         {
@@ -237,6 +238,10 @@ public sealed class NewcomTool : Tool
         {
             if (CreationSupport.Unset(brex)) DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
             doc = DownIssue.Transform(doc, issueValue);
+        }
+        else
+        {
+            if (CreationSupport.Unset(brex)) DownIssue.RefreshDefaultBrex(doc, issueValue.DefaultBrex());
         }
 
         string name = $"COM-{mic}-{sender}-{year}-{seq}-{type.ToUpperInvariant()}_{lang.ToUpperInvariant()}-{ctry}.XML";

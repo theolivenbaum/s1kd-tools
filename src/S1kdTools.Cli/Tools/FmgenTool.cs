@@ -41,6 +41,7 @@ public sealed class FmgenTool : Tool
         """;
 
     private int _verbosity = 1;
+    private bool _sawUnsupported;
     private ToolIO _io = null!;
     private string? _fmTypesFile, _date, _pmFile, _type, _xsl;
     private bool _overwrite, _list;
@@ -48,7 +49,7 @@ public sealed class FmgenTool : Tool
 
     private void Err(string text) { if (_verbosity >= 1) Error(_io, text); }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         _io = io;
         var operands = new List<string>();
@@ -184,7 +185,9 @@ public sealed class FmgenTool : Tool
             int r = ProcessDm(pm, dm, fmTypes);
             if (r != 0) return r;
         }
-        return 0;
+        // Deliberate deviation (review F16/F25/C2): a front-matter DM of a type this tool cannot
+        // generate is reported (the run goes on with the other DMs) and the exit status says so.
+        return _sawUnsupported ? ExitBadType : 0;
     }
 
     private List<string>? ReadList(string path)
@@ -219,6 +222,13 @@ public sealed class FmgenTool : Tool
     private XmlDocument? Generate(XmlDocument pm, string type, string? fmXsl, bool ignoreDel, string? dmName, out int code)
     {
         string? xsl = _xsl ?? fmXsl;
+        if (xsl is null && !FrontMatter.BuiltinTypes.Contains(type) && FrontMatter.FindUnsupported(type: type) is { } unsupported)
+        {
+            string message = FrontMatter.NotSupportedMessage(unsupported);
+            Err(dmName is null ? message : $"{dmName}: {message}");
+            code = ExitBadType;
+            return null;
+        }
         var doc = FrontMatter.Generate(pm, type, xsl, _params, ignoreDel, out var error);
         code = (int)error;
         if (doc is not null) return doc;
@@ -250,6 +260,12 @@ public sealed class FmgenTool : Tool
         {
             string code = FrontMatter.InfoCodeOf(dm);
             var entry = FrontMatter.FindType(fmTypes, code);
+            if (entry is null && FrontMatter.FindUnsupported(infoCode: code) is { } unsupported)
+            {
+                Err($"{path}: {FrontMatter.NotSupportedMessage(unsupported)}");
+                _sawUnsupported = true;
+                return 0;
+            }
             if (entry is null)
             {
                 if (_verbosity >= 3) Info(_io, $"Skipping {path} as no FM type is associated with info code: {code}");

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Xml;
+using System.Xml.Schema;
 using System.Xml.Xsl;
 
 namespace S1kdTools.Editing;
@@ -203,8 +204,10 @@ public class EditTemplateCatalogue
     private static readonly InsertOption Spare = new("spareDescr", "Spare", "requirement");
     private static readonly InsertOption Row = new("row", "Table row", "row");
 
-    private static readonly InsertOption[] InStep = [Para, Step, Warning, Caution, Note, Figure, Table, RandomList, SequentialList];
-    private static readonly InsertOption[] InDescription = [Para, LevelledPara, Warning, Caution, Note, Figure, Table, RandomList, SequentialList];
+    // Lists are not offered beside a paragraph: from Issue 4.0 on, randomList and sequentialList
+    // are content of para, not of a step, a description or a list item (REVIEW-data F14).
+    private static readonly InsertOption[] InStep = [Para, Step, Warning, Caution, Note, Figure, Table];
+    private static readonly InsertOption[] InDescription = [Para, LevelledPara, Warning, Caution, Note, Figure, Table];
 
     public virtual IReadOnlyList<InsertOption> SiblingOptions(string parentElement) => parentElement switch
     {
@@ -217,7 +220,7 @@ public class EditTemplateCatalogue
         "supplyDescrGroup" => [Supply],
         "spareDescrGroup" => [Spare],
         "randomList" or "sequentialList" => [ListItem],
-        "listItem" => [Para, RandomList, SequentialList, Note, Figure],
+        "listItem" => [Para, Note],
         "tbody" or "thead" or "tfoot" => [Row],
         "entry" => [Para],
         "figure" => [Title],
@@ -238,6 +241,139 @@ public class EditTemplateCatalogue
         "reqCondGroup" or "closeRqmts" => [Condition],
         "safetyRqmts" => [Warning, Caution],
         _ => [Para],
+    };
+
+    /// <summary>
+    /// The schema an object's inserts are checked against (<see cref="EditSchemas.For"/> by
+    /// default); null leaves the decision to <see cref="Fits"/>.
+    /// </summary>
+    public virtual XmlSchemaSet? Schema(XmlDocument doc) => EditSchemas.For(doc);
+
+    /// <summary>
+    /// The catalogue's own order rules, used where the object's schema is not available: may
+    /// <paramref name="element"/> go into <paramref name="parent"/> between the child elements
+    /// <paramref name="previous"/> and <paramref name="next"/> (null: the start / the end)?
+    /// Elements and parents it has no rule for are allowed.
+    /// </summary>
+    public virtual bool Fits(XmlElement parent, XmlElement? previous, XmlElement? next, string element)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        string p = parent.Name;
+
+        // From Issue 4.0 on, closeRqmts holds a reqCondGroup, not the conditions themselves; and
+        // the isolation main procedure is made of isolation steps, not procedural steps.
+        if (p == "closeRqmts" && element.StartsWith("reqCond", StringComparison.Ordinal) && element != "reqCondGroup") return false;
+        if (p == "isolationMainProcedure" && element == "proceduralStep") return false;
+
+        if (p is "reqCondGroup" or "closeRqmts")
+        {
+            // noConds stands alone; the conditions are a list of their own.
+            bool hasNoConds = parent.ChildNodes.OfType<XmlElement>().Any(c => c.Name == "noConds");
+            bool hasOthers = parent.ChildNodes.OfType<XmlElement>().Any(c => c.Name != "noConds");
+            return element == "noConds" ? !hasNoConds && !hasOthers : !hasNoConds;
+        }
+
+        int rank = Rank(p, element);
+        if (rank == Unranked)
+        {
+            // The catalogue offers a paragraph inside any container; without a schema, only those
+            // known to hold paragraphs, or already holding one, are taken at their word.
+            if (element == "para")
+                return p is "description" or "commonInfo" or "listItem" or "entry"
+                    || parent.ChildNodes.OfType<XmlElement>().Any(c => c.Name == "para");
+            return true;
+        }
+        if (rank == Never) return false;
+        if (rank == 0 && parent.ChildNodes.OfType<XmlElement>().Any(c => c.Name == element)) return false;
+
+        int before = previous is null ? Unranked : Rank(p, previous.Name);
+        int after = next is null ? Unranked : Rank(p, next.Name);
+        if (before >= 0 && before > rank) return false;
+        if (after >= 0 && after < rank) return false;
+        return true;
+    }
+
+    private const int Unranked = -1;
+    private const int Never = -2;
+
+    /// <summary>
+    /// Where a child goes in the parents whose order matters most (rank 0 = a single heading;
+    /// lower ranks come first). The S1000D content models of Issue 4.0 to 7: a step is title?,
+    /// warning*, caution*, then notes, paragraphs, figures and tables, then its sub-steps; a
+    /// levelled paragraph is title?, warning*, caution*, content, then levelled paragraphs; common
+    /// information is title?, figures, notes and paragraphs, then commonInfoDescrPara* (a
+    /// commonInfoDescrPara: title?, content, commonInfoDescrPara*); safety requirements are
+    /// warning*, caution*, note*; a figure is title, graphic+, legend?.
+    /// </summary>
+    private static int Rank(string parent, string child) => parent switch
+    {
+        "proceduralStep" => child switch
+        {
+            "title" => 0,
+            "warning" => 1,
+            "caution" => 2,
+            "proceduralStep" or "proceduralStepAlts" => 4,
+            "crewDrillStep" or "isolationStep" or "if" or "elseIf" or "case" => Never,
+            _ => 3,
+        },
+        "crewDrillStep" => child switch
+        {
+            "title" => 0,
+            "warning" => 1,
+            "caution" => 2,
+            "crewDrillStep" or "if" or "elseIf" or "case" => 4,
+            "proceduralStep" or "isolationStep" => Never,
+            _ => 3,
+        },
+        "isolationStep" => child switch
+        {
+            "title" => 0,
+            "warning" => 1,
+            "caution" => 2,
+            "isolationStepQuestion" => 4,
+            "isolationStepAnswer" => 5,
+            "para" or "proceduralStep" or "crewDrillStep" => Never,
+            _ => 3,
+        },
+        "levelledPara" => child switch
+        {
+            "title" => 0,
+            "captionGroup" => 1,
+            "warning" => 2,
+            "caution" => 3,
+            "levelledPara" or "levelledParaAlts" => 5,
+            _ => 4,
+        },
+        "commonInfo" => child switch
+        {
+            "title" => 0,
+            "figure" or "figureAlts" => 1,
+            "note" or "para" => 2,
+            "commonInfoDescrPara" or "commonInfoDescrParaAlts" => 3,
+            _ => Never,
+        },
+        "commonInfoDescrPara" => child switch
+        {
+            "title" => 0,
+            "commonInfoDescrPara" or "commonInfoDescrParaAlts" => 2,
+            "warning" or "caution" or "levelledPara" => Never,
+            _ => 1,
+        },
+        "safetyRqmts" => child switch
+        {
+            "warning" => 1,
+            "caution" => 2,
+            "note" => 3,
+            _ => Never,
+        },
+        "figure" => child switch
+        {
+            "title" => 0,
+            "graphic" => 1,
+            "legend" => 2,
+            _ => Unranked,
+        },
+        _ => Unranked,
     };
 
     public virtual XmlElement Create(XmlDocument doc, string element, string text = "")
@@ -271,7 +407,14 @@ public class EditTemplateCatalogue
             case "definitionListItem":
                 return Wrap(doc, element, Text(doc, "listItemTerm", text), doc.CreateElement("listItemDefinition"));
             case "figure":
-                return Wrap(doc, element, Text(doc, "title", text), doc.CreateElement("graphic"));
+            {
+                // graphic/@infoEntityIdent is required and is an xs:ENTITY: it must name an unparsed
+                // entity of the document. The new figure points at a placeholder ICN (CAGE-code form,
+                // Chap 4.4 Para 2.1), which the insert command declares, for the author to replace.
+                var graphic = doc.CreateElement("graphic");
+                graphic.SetAttribute("infoEntityIdent", PlaceholderIcn);
+                return Wrap(doc, element, Text(doc, "title", text), graphic);
+            }
             case "table":
             {
                 var tgroup = doc.CreateElement("tgroup");
@@ -301,9 +444,64 @@ public class EditTemplateCatalogue
                     Text(doc, "reqQuantity", "1"));
             default:
                 // para, simplePara, notePara, warningAndCautionPara, title, reqCond, name,
-                // shortName, reqQuantity, descrForPart, and anything else.
-                return Text(doc, element, text);
+                // shortName, reqQuantity, descrForPart, and anything else. Where the object's schema
+                // says the element holds no text (element-only or empty content), the text is left out.
+                return Text(doc, element, text.Length > 0 && !HoldsText(doc, element) ? "" : text);
         }
+    }
+
+    /// <summary>The ICN a new figure's graphic points at until the author gives the real one.</summary>
+    public const string PlaceholderIcn = "ICN-00000-00000-001-01";
+
+    private const string PlaceholderNotation = "cgm";
+
+    /// <summary>
+    /// Whether the object's schema lets <paramref name="element"/> (its global declaration) hold
+    /// text; true when there is no schema or no such declaration.
+    /// </summary>
+    private bool HoldsText(XmlDocument doc, string element)
+    {
+        if (Schema(doc) is not { } schema) return true;
+        if (schema.GlobalElements[new XmlQualifiedName(element)] is not XmlSchemaElement { ElementSchemaType: { } type }) return true;
+        return type is not XmlSchemaComplexType complex
+            || complex.IsMixed
+            || complex.ContentType is XmlSchemaContentType.TextOnly or XmlSchemaContentType.Mixed;
+    }
+
+    /// <summary>
+    /// After an insert: when the inserted element (or one inside it) points at
+    /// <see cref="PlaceholderIcn"/>, the document declares that entity.
+    /// </summary>
+    internal static void DeclarePlaceholders(XmlDocument doc, XmlElement inserted)
+    {
+        bool uses = inserted.GetAttribute("infoEntityIdent") == PlaceholderIcn
+            || inserted.SelectSingleNode(".//*[@infoEntityIdent='" + PlaceholderIcn + "']") is not null;
+        if (uses) DeclarePlaceholderIcn(doc);
+    }
+
+    /// <summary>
+    /// Declares <see cref="PlaceholderIcn"/> as an unparsed entity (and its notation) in the internal
+    /// DTD subset of <paramref name="doc"/>, appending to what is there, unless it is declared already.
+    /// </summary>
+    protected static void DeclarePlaceholderIcn(XmlDocument doc)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        var old = doc.DocumentType;
+        string subset = old?.InternalSubset ?? "";
+        if (old?.Entities?.GetNamedItem(PlaceholderIcn) is not null) return;
+
+        var sb = new System.Text.StringBuilder(subset.TrimEnd());
+        sb.Append('\n');
+        if (old?.Notations?.GetNamedItem(PlaceholderNotation) is null)
+            sb.Append("<!NOTATION ").Append(PlaceholderNotation).Append(" SYSTEM \"").Append(PlaceholderNotation).Append("\">\n");
+        sb.Append("<!ENTITY ").Append(PlaceholderIcn).Append(" SYSTEM \"").Append(PlaceholderIcn).Append(".CGM\" NDATA ")
+          .Append(PlaceholderNotation).Append(">\n");
+
+        string name = old?.Name ?? doc.DocumentElement?.Name ?? "dmodule";
+        var created = doc.CreateDocumentType(name, old?.PublicId, old?.SystemId, sb.ToString());
+        if (old is not null) doc.ReplaceChild(created, old);
+        else if (doc.DocumentElement is { } root) doc.InsertBefore(created, root);
+        else doc.AppendChild(created);
     }
 
     private static XmlElement EmptyRow(XmlDocument doc) =>

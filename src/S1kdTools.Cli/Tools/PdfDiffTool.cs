@@ -51,7 +51,7 @@ public sealed class PdfDiffTool : Tool
 
     private enum Format { Markdown, Json, Summary }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var options = new PdfCompareOptions();
         var format = Format.Markdown;

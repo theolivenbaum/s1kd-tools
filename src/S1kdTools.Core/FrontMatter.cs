@@ -22,6 +22,32 @@ public static class FrontMatter
     public static IReadOnlyList<string> BuiltinTypes { get; } =
         ["TITLE", "TOC", "HIGH", "LOEDM", "LOA", "LOT", "LOS", "LOASD", "LOI", "LOTBL"];
 
+    /// <summary>A front-matter data module type S1000D defines that fmgen cannot generate.</summary>
+    public sealed record UnsupportedType(string InfoCode, string Type, string Name, string Reason);
+
+    /// <summary>
+    /// Front matter S1000D defines (Chap 3.9.5.2.16, Chap 6.2.3.1, info codes of Chap 8.4.1) with no
+    /// generator: the list of effective pages needs the page numbers of a page-oriented
+    /// presentation, which the tool does not have; the technical standard record and the change
+    /// record are authored with the descriptive schema (Chap 3.9.5.2.16 §1: the front matter other
+    /// than TITLE, TOC, LOEP, LOEDM and HIGH uses the Descriptive Schema).
+    /// </summary>
+    public static IReadOnlyList<UnsupportedType> UnsupportedTypes { get; } =
+    [
+        new("00R", "LOEP", "list of effective pages", "it needs the page numbers of the presented publication"),
+        new("008", "TSR", "technical standard record", "it is authored as a descriptive data module, not generated"),
+        new("00T", "CR", "change record", "it is authored as a descriptive data module, not generated"),
+    ];
+
+    /// <summary>The unsupported type of a <c>-t</c> name or of an info code (variant ignored), if any.</summary>
+    public static UnsupportedType? FindUnsupported(string? type = null, string? infoCode = null) =>
+        UnsupportedTypes.FirstOrDefault(u =>
+            (type is not null && u.Type == type) || (infoCode is not null && infoCode.Length >= 3 && u.InfoCode == infoCode[..3]));
+
+    /// <summary>The message for an unsupported type.</summary>
+    public static string NotSupportedMessage(UnsupportedType u) =>
+        $"Front matter type {u.Type} ({u.Name}, info code {u.InfoCode}) is not supported: {u.Reason}.";
+
     /// <summary>The built-in <c>.fmtypes</c> in text form.</summary>
     public static string BuiltinFmTypesText => EmbeddedResources.ReadText("new/fmtypes.txt");
 

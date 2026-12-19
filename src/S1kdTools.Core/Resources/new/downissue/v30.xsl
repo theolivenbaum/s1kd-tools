@@ -2,17 +2,18 @@
 <!-- SPDX-License-Identifier: MIT
      Down-issue to 3.0 (new-common.md §10.5): the pre-4.0 vocabulary. Also the base of 2.3 and older.
 
-     Rules that turn an attribute into an element, or into an attribute of another name, build the
-     new node from the attribute's child nodes. An attribute has none in the XPath data model, so the
-     value does not survive (new-common.md §10.7: reproduced for parity with the reference program). -->
+     Rules that turn an attribute into an element, or into an attribute of another name, carry the
+     attribute's value (new-common.md §10.7: the reference program loses it; this build follows the
+     stylesheet's intent, so the output validates against the 3.0/2.x schemas). -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:import href="base.xsl"/>
   <xsl:include href="csn.xsl"/>
 
-  <!-- Attribute content as element/attribute content: empty (§10.7). -->
+  <!-- Attribute value as element/attribute content (§10.7). An empty value adds no text node, so
+       an empty element still serialises as before. -->
   <xsl:template name="attr-content">
-    <xsl:apply-templates select="node()"/>
+    <xsl:if test="string(.)"><xsl:value-of select="."/></xsl:if>
   </xsl:template>
 
   <!-- ===== Identification and status ===== -->
@@ -235,6 +236,15 @@
   <xsl:template match="applicCrossRefTable"><act><xsl:apply-templates select="@*|node()"/></act></xsl:template>
   <xsl:template match="condCrossRefTable"><cct><xsl:apply-templates select="@*|node()"/></cct></xsl:template>
   <xsl:template match="productCrossRefTable"><pct><xsl:apply-templates select="@*|node()"/></pct></xsl:template>
+  <!-- The placeholder entries of the ACT and CCT templates in their 3.0 vocabulary. -->
+  <xsl:template match="productAttributeList"><productattributes><xsl:apply-templates select="@*|node()"/></productattributes></xsl:template>
+  <xsl:template match="productAttribute"><prodattr><xsl:apply-templates select="@*|node()"/></prodattr></xsl:template>
+  <xsl:template match="condTypeList"><conditiontypelist><xsl:apply-templates select="@*|node()"/></conditiontypelist></xsl:template>
+  <xsl:template match="condType"><conditiontype><xsl:apply-templates select="@*|node()"/></conditiontype></xsl:template>
+  <xsl:template match="condList"><conditionlist><xsl:apply-templates select="@*|node()"/></conditionlist></xsl:template>
+  <xsl:template match="cond"><condition><xsl:apply-templates select="@*|node()"/></condition></xsl:template>
+  <xsl:template match="cond/@condTypeRefId"><xsl:attribute name="condtyperef"><xsl:value-of select="."/></xsl:attribute></xsl:template>
+  <xsl:template match="productAttribute/descr|condType/descr|cond/descr"><description><xsl:apply-templates select="@*|node()"/></description></xsl:template>
 
   <xsl:template match="dmSeq"><dm-seq><xsl:apply-templates select="@*|node()"/></dm-seq></xsl:template>
   <xsl:template match="dmNode"><dm-node><xsl:apply-templates select="@*|node()"/></dm-node></xsl:template>

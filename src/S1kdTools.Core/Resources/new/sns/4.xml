@@ -558,10 +558,10 @@
           </snsSystem>
           <snsSystem>
             <snsCode>D0</snsCode>
-            <snsTitle>Electical systems, General</snsTitle>
+            <snsTitle>Electrical systems, General</snsTitle>
             <snsSubSystem>
               <snsCode>0</snsCode>
-              <snsTitle>Electical systems, General</snsTitle>
+              <snsTitle>Electrical systems, General</snsTitle>
             </snsSubSystem>
           </snsSystem>
           <snsSystem>
@@ -619,10 +619,6 @@
               <snsCode>1</snsCode>
               <snsTitle>Internal electrical systems</snsTitle>
             </snsSubSystem>
-          </snsSystem>
-          <snsSystem>
-            <snsCode>B2</snsCode>
-            <snsTitle>Batteries</snsTitle>
             <snsSubSystem>
               <snsCode>2</snsCode>
               <snsTitle>Batteries</snsTitle>
@@ -631,10 +627,6 @@
               <snsCode>3</snsCode>
               <snsTitle>Internal lights</snsTitle>
             </snsSubSystem>
-          </snsSystem>
-          <snsSystem>
-            <snsCode>D2</snsCode>
-            <snsTitle>External electrical systems</snsTitle>
             <snsSubSystem>
               <snsCode>4</snsCode>
               <snsTitle>External electrical systems</snsTitle>
@@ -1521,11 +1513,11 @@
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>4</snsCode>
-              <snsTitle>STTE</snsTitle>
+              <snsTitle>GPTE</snsTitle>
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>5</snsCode>
-              <snsTitle>GPTE</snsTitle>
+              <snsTitle>STTE</snsTitle>
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>6</snsCode>

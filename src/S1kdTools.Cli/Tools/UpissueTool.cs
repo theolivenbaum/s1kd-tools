@@ -124,7 +124,7 @@ public sealed class UpissueTool : Tool
             "change", ["qa", "sbc", "fic", "skill", "rfu"], "idstatus", "ein");
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
         foreach (var p in Spec.ParseGetopt(args))
@@ -292,6 +292,7 @@ public sealed class UpissueTool : Tool
         int issue, inwork = 0;
         bool hasInwork = true;
         int position = -1; // where the issue number is in the file name, -1 when it has none
+        int icnIssueWidth = 3; // the width of an ICN name's issue field
 
         if (issueEl is not null)
         {
@@ -307,8 +308,17 @@ public sealed class UpissueTool : Tool
                 Fail(io, ExitNoOverwrite, "Cannot use -m, -N or read from stdin when file does not contain issue info metadata.", true, o);
 
             const string noInfo = "Filename does not contain issue info and -N not specified.";
+            string baseName = Path.GetFileName(path);
+            // Comments and data dispatch notes have no issue numbering (S1000D Chap 4.6.1, Chap 7.5.1):
+            // their code parts are not an issue and an inwork number.
+            bool noIssueKind = baseName.StartsWith("COM-", StringComparison.Ordinal) || baseName.StartsWith("DDN-", StringComparison.Ordinal);
             int u = path.IndexOf('_');
-            if (u >= 0)
+            if (noIssueKind)
+            {
+                Fail(io, ExitBadFilename, noInfo, true, o);
+                return;
+            }
+            else if (u >= 0)
             {
                 int i = u + 1;
                 if (path.Length - i < 6) Fail(io, ExitBadFilename, noInfo, true, o);
@@ -316,14 +326,17 @@ public sealed class UpissueTool : Tool
                 inwork = Atoi(path.Substring(i + 4, 2));
                 position = i;
             }
-            else if (path.Contains('-'))
+            else if (baseName.StartsWith("ICN-", StringComparison.Ordinal))
             {
                 if (!o.Official) Fail(io, ExitIcnInwork, "ICNs cannot have inwork issues.", true, o);
                 int last = path.LastIndexOf('-');
                 int second = last > 0 ? path.LastIndexOf('-', last - 1) : -1;
                 if (second < 0 || path.Length - (second + 1) < 6) Fail(io, ExitBadFilename, noInfo, true, o);
                 position = second + 1;
-                issue = Atoi(path.Substring(position, 3));
+                // The issue is the field between the last two hyphens: three digits, or two in the
+                // pre-4.0 ICN form (…-A-02-1.CGM, S1000D Chap 4.4), whose width is kept.
+                icnIssueWidth = last - position is 2 ? 2 : 3;
+                issue = Atoi(path.Substring(position, icnIssueWidth));
                 hasInwork = false;
             }
             else
@@ -339,19 +352,19 @@ public sealed class UpissueTool : Tool
             return;
         }
 
-        if (issue >= 999) Fail(io, ExitIssueTooLarge, $"{path} is at the max issue number.", true, o);
+        if (issue >= (icnIssueWidth == 2 ? 99 : 999)) Fail(io, ExitIssueTooLarge, $"{path} is at the max issue number.", true, o);
         if (hasInwork && inwork >= 99) Fail(io, ExitIssueTooLarge, $"{path} is at the max inwork number.", true, o);
 
         int newIssue = o.Official ? issue + 1 : issue;
         int newInwork = o.Official ? 0 : inwork + 1;
-        string issueText = newIssue.ToString("D3", CultureInfo.InvariantCulture);
+        string issueText = newIssue.ToString(icnIssueWidth == 2 ? "D2" : "D3", CultureInfo.InvariantCulture);
         string inworkText = newInwork.ToString("D2", CultureInfo.InvariantCulture);
 
         if (issueEl is not null)
         {
             issueEl.SetAttribute(v.IssueAttr, issueText);
             issueEl.SetAttribute(v.InworkAttr, inworkText);
-            ApplyUpissueChanges(o, doc!, v, inwork == 0);
+            ApplyUpissueChanges(o, doc!, v, inwork == 0, newIssue);
         }
 
         string newName = path;
@@ -417,8 +430,9 @@ public sealed class UpissueTool : Tool
         }
     }
 
-    private void ApplyUpissueChanges(Options o, XmlDocument doc, Vocab v, bool wasOfficial)
+    private void ApplyUpissueChanges(Options o, XmlDocument doc, Vocab v, bool wasOfficial, int newIssue)
     {
+        string oldType = GetIssueType(doc, v);
         if (!v.Is30 && o.CleanRfus) CleanRfus(doc);
 
         if (wasOfficial)
@@ -437,10 +451,27 @@ public sealed class UpissueTool : Tool
         AddReasons(o, doc, v);
 
         if (o.IssueType is not null) SetIssueType(doc, v, o.IssueType);
-        else if (wasOfficial) SetIssueType(doc, v, "status");
+        else if (NextIssueType(oldType, wasOfficial, newIssue) is { } next) SetIssueType(doc, v, next);
 
         if (o.RemoveMarks) RemoveMarks(doc, v, true);
     }
+
+    /// <summary>
+    /// The issue type of the new issue when <c>-z</c> is not given, or null to keep the old one
+    /// (S1000D Chap 3.9.5.1): after <c>deleted</c> only a reinstatement is permitted (Table 2), so an
+    /// official deleted issue becomes <c>rinstate-status</c>; issue numbers 000 and 001, inwork versions
+    /// included, keep <c>new</c>, and from 002 on <c>new</c> is not permitted (Table 3). Otherwise
+    /// leaving an official issue gives <c>status</c>.
+    /// </summary>
+    internal static string? NextIssueType(string oldType, bool wasOfficial, int newIssue)
+    {
+        if (oldType == "deleted") return wasOfficial ? "rinstate-status" : null;
+        if (oldType == "new") return newIssue <= 1 ? null : "status";
+        return wasOfficial ? "status" : null;
+    }
+
+    private static string GetIssueType(XmlDocument doc, Vocab v) =>
+        v.Is30 ? First(doc, "issno")?.GetAttributeNode("type")?.Value ?? "new" /* the 3.0 schema default */ :First(doc, "dmStatus", "pmStatus")?.GetAttribute("issueType") ?? "";
 
     private static IEnumerable<XmlElement> Elements(XmlDocument doc) =>
         doc.GetElementsByTagName("*").OfType<XmlElement>().ToList();

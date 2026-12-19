@@ -35,7 +35,7 @@ public sealed class IndexTool : Tool
 
     private static readonly string[] Levels = ["indexLevelOne", "indexLevelTwo", "indexLevelThree", "indexLevelFour"];
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool delete = false, overwrite = false, ignoreCase = false, list = false;
         int verbosity = 1;

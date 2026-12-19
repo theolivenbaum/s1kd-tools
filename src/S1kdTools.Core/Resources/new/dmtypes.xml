@@ -131,7 +131,7 @@
   <!-- 108 thru 109 not available for projects -->
   <type infoCode="110" schema="descript" infoName="Controls and indicators"/>
   <type infoCode="111" schema="descript" infoName="Controls and indicators"/>
-  <type infoCode="112" schema="descript" infoName="Modes of operations"/>
+  <type infoCode="112" schema="descript" infoName="Modes of operation"/>
   <!-- 113 thru 114 not available for projects -->
   <type infoCode="115" schema="descript" infoName="Displays and alerts"/>
   <!-- 116 thru 119 not available for projects -->
@@ -198,7 +198,7 @@
   <!-- 208 thru 209 not available for projects -->
   <type infoCode="210" schema="proced" infoName="Fill"/>
   <type infoCode="211" schema="proced" infoName="Refuel"/>
-  <type infoCode="212" schema="proced" infoName="Fill with oik"/>
+  <type infoCode="212" schema="proced" infoName="Fill with oil"/>
   <type infoCode="213" schema="proced" infoName="Fill with oxygen"/>
   <type infoCode="214" schema="proced" infoName="Fill with nitrogen"/>
   <type infoCode="215" schema="proced" infoName="Fill with air"/>
@@ -222,7 +222,7 @@
   <type infoCode="233" schema="proced" infoName="Dry"/>
   <type infoCode="234" schema="proced" infoName="Facility requirements associated with servicing"/>
   <type infoCode="235" schema="proced" infoName="Flush"/>
-  <type infoCode="236" schema="proced" infoName="Fill with inert has/inert liquid"/>
+  <type infoCode="236" schema="proced" infoName="Fill with inert gas/inert liquid"/>
   <type infoCode="237" schema="proced" infoName="Evacuate"/>
   <!-- 238 thru 239 not available for projects -->
   <type infoCode="240" schema="proced" infoName="Lubrication"/>
@@ -239,7 +239,7 @@
   <type infoCode="256" schema="proced" infoName="Polish and apply wax"/>
   <type infoCode="257" schema="proced" infoName="Paint and apply marking"/>
   <type infoCode="258" schema="proced" infoName="Other procedure to clean"/>
-  <type infoCode="259" schema="proced" infoName="Other procedure to protect surface"/>
+  <type infoCode="259" schema="proced" infoName="Other procedure to protect surfaces"/>
   <type infoCode="260" schema="proced" infoName="Remove and prevent ice and remove contamination"/>
   <type infoCode="261" schema="proced" infoName="Remove ice"/>
   <type infoCode="262" schema="proced" infoName="Prevent ice"/>
@@ -255,7 +255,7 @@
   <type infoCode="276" schema="proced" infoName="Rig"/>
   <type infoCode="277" schema="proced" infoName="Compensate"/>
   <type infoCode="278" schema="proced" infoName="Easily and quickly adjust after a battle damage repair"/>
-  <type infoCode="279" schema="proced" infoName="Easily and quicky align after a battle damage repair"/>
+  <type infoCode="279" schema="proced" infoName="Easily and quickly align after a battle damage repair"/>
   <type infoCode="280" schema="proced" infoName="Inspection"/>
   <type infoCode="281" schema="proced" infoName="Scheduled inspection"/>
   <type infoCode="282" schema="proced" infoName="Unscheduled inspection"/>
@@ -266,7 +266,7 @@
   <!-- 287 not available for projects -->
   <type infoCode="288" schema="descript" infoName="Overhaul and retirement schedule"/>
   <type infoCode="289" schema="proced" infoName="Check filling quantity"/>
-  <type infoCode="290" schema="proced" infoName="Change of liquid/has"/>
+  <type infoCode="290" schema="proced" infoName="Change of liquid/gas"/>
   <!-- 291 not available for projects -->
   <type infoCode="292" schema="proced" infoName="Change of oil"/>
   <type infoCode="293" schema="proced" infoName="Change of oxygen"/>
@@ -277,7 +277,7 @@
   <type infoCode="298" schema="proced" infoName="Change of other liquid"/>
   <type infoCode="299" schema="proced" infoName="Change of other gas"/>
   <type infoCode="300" schema="descript" infoName="Examinations, tests and checks"/>
-  <type infoCode="301" schema="descript" infoName="List of consumables associated with examinations, test and checks"/>
+  <type infoCode="301" schema="descript" infoName="List of consumables associated with examinations, tests and checks"/>
   <type infoCode="302" schema="descript" infoName="List of materials associated with examinations, tests and checks"/>
   <type infoCode="303" schema="descript" infoName="List of expendables associated with examinations, tests and checks"/>
   <type infoCode="304" schema="descript" infoName="List of special support equipment and tools associated with examinations, tests and checks"/>
@@ -306,7 +306,7 @@
   <type infoCode="341" schema="proced" infoName="Manual test"/>
   <type infoCode="342" schema="proced" infoName="Automatic test"/>
   <type infoCode="343" schema="proced" infoName="BIT"/>
-  <type infoCode="344" schema="proced" infoName="Compatability test"/>
+  <type infoCode="344" schema="proced" infoName="Compatibility test"/>
   <type infoCode="345" schema="proced" infoName="System test"/>
   <type infoCode="346" schema="proced" infoName="Other check"/>
   <type infoCode="347" schema="proced" infoName="Start-up procedure for test"/>
@@ -314,7 +314,7 @@
   <type infoCode="349" schema="descript" infoName="Test records"/>
   <type infoCode="350" schema="proced" infoName="Structure test"/>
   <type infoCode="351" schema="proced" infoName="Test for surface cracks with dye penetrant"/>
-  <type infoCode="352" schema="proced" infoName="Test for surface cracks wth magnetic particles"/>
+  <type infoCode="352" schema="proced" infoName="Test for surface cracks with magnetic particles"/>
   <type infoCode="353" schema="proced" infoName="Test for cracks and other defects with eddy current"/>
   <type infoCode="354" schema="proced" infoName="Test for cracks and other defects with X-rays"/>
   <type infoCode="355" schema="proced" infoName="Test for cracks and other defects with ultrasonics"/>
@@ -381,7 +381,7 @@
   <type infoCode="443" schema="proced" infoName="Post-troubleshooting shutdown procedure"/>
   <!-- 444 thru 449 not available for projects -->
   <!-- 450 thru 499 not available for projects -->
-  <type infoCode="500" schema="proced" infoName="Disconnect, remove and disassembly procedures"/>
+  <type infoCode="500" schema="proced" infoName="Disconnect, remove and disassemble procedures"/>
   <type infoCode="501" schema="descript" infoName="List of consumables associated with removal"/>
   <type infoCode="502" schema="descript" infoName="List of materials associated with removal"/>
   <type infoCode="503" schema="descript" infoName="List of expendables associated with removal"/>
@@ -479,18 +479,18 @@
   <type infoCode="666" schema="descript" infoName="Material classification"/>
   <type infoCode="667" schema="descript" infoName="Structure classification"/>
   <type infoCode="668" schema="descript" infoName="Allowable damage of composite structures"/>
-  <type infoCode="669" schema="descript" infoName="Allowable damange of mixed structures"/>
+  <type infoCode="669" schema="descript" infoName="Allowable damage of mixed structures"/>
   <type infoCode="670" schema="descript" infoName="Locally make procedure and data"/>
   <type infoCode="671" schema="proced" infoName="Making of parts"/>
   <!-- 672 thru 679 not available for projects -->
-  <type infoCode="680" schema="descript" infoName="Battle damange repair procedure and data"/>
+  <type infoCode="680" schema="descript" infoName="Battle damage repair procedure and data"/>
   <type infoCode="681" schema="proced" infoName="Damage repair symbol marking"/>
   <type infoCode="682" schema="proced" infoName="Identification of damaged hardware"/>
   <type infoCode="683" schema="proced" infoName="Damage assessment"/>
   <type infoCode="684" schema="descript" infoName="Utilization degradation"/>
   <type infoCode="685" schema="proced" infoName="Repair procedure"/>
   <type infoCode="686" schema="proced" infoName="Isolation procedure"/>
-  <type infoCode="687" schema="proced" infoName="Function test after battle damange repair"/>
+  <type infoCode="687" schema="proced" infoName="Function test after battle damage repair"/>
   <type infoCode="688" schema="descript" infoName="Battle damage repair kit"/>
   <type infoCode="689" schema="proced" infoName="Damage repair"/>
   <type infoCode="690" schema="descript" infoName="Miscellaneous"/>
@@ -590,6 +590,7 @@
   <type infoCode="920" schema="proced" infoName="Change = Remove and install"/>
   <type infoCode="921" schema="proced" infoName="Change = Remove and install a new item"/>
   <type infoCode="922" schema="proced" infoName="Change = Remove and install the removed item"/>
+  <type infoCode="923" schema="proced" infoName="Change = Disconnect and connect an item"/>
   <!-- 924 thru 929 not available for projects -->
   <type infoCode="930" schema="sb" infoName="Service bulletin"/>
   <type infoCode="931" schema="descript" infoName="Service bulletin data"/>
@@ -609,7 +610,7 @@
   <!-- 962 thru 969 not available for projects -->
   <type infoCode="970" schema="descript" infoName="Approved vendor processes"/>
   <!-- 971 thru 979 not available for projects -->
-  <type infoCode="980" schema="descript" infoName="Environmentmal protection, fire-fighting and rescue"/>
+  <type infoCode="980" schema="descript" infoName="Environmental protection, fire-fighting and rescue"/>
   <type infoCode="981" schema="descript" infoName="Air cleaning"/>
   <type infoCode="982" schema="descript" infoName="Sewage treatment"/>
   <!-- 983 thru 988 not available for projects -->
@@ -650,7 +651,7 @@
   <type infoCode="C33" schema="descript" infoName="Disk mirroring"/>
   <type infoCode="C34" schema="proced" infoName="Clear interference"/>
   <type infoCode="C35" schema="proced" infoName="Time check"/>
-  <type infoCode="C36" schema="proced" infoName="Compatability check"/>
+  <type infoCode="C36" schema="proced" infoName="Compatibility check"/>
   <!-- C37 thru C49 not available for projects -->
   <type infoCode="C50" schema="proced" infoName="Manage data"/>
   <type infoCode="C51" schema="proced" infoName="Move data"/>

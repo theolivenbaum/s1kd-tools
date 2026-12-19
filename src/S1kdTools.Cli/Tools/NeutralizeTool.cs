@@ -43,7 +43,7 @@ public sealed class NeutralizeTool : Tool
         public Level Verbosity = Level.Normal;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
         var operands = new List<string>();

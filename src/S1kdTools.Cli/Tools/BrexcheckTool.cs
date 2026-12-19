@@ -33,6 +33,7 @@ public sealed class BrexcheckTool : Tool
           -n, --notations        Check notation rules.
           -q, --quiet            Quiet mode. Do not print errors.
           -S, --sns              Check SNS rules.
+          -s, --short            Short (single-line) error messages.
           -t, --strict           Strict SNS checking.
           -u, --unstrict         Unstrict SNS checking.
           -v, --verbose          Verbose mode.
@@ -67,13 +68,13 @@ public sealed class BrexcheckTool : Tool
         public readonly List<string> SearchDirs = [];
         public readonly List<string> Operands = [];
         public string Dir = ".";
-        public bool DefaultBrex, IgnoreEmpty, List, Layered, Quiet, Verbose, Xml, RemoveDeleted;
+        public bool DefaultBrex, IgnoreEmpty, List, Layered, Quiet, Verbose, Xml, RemoveDeleted, Short;
         public int Filenames; // 0 none, 1 invalid (-f), 2 valid (-F)
         public string? SeverityFile;
         public BrexCheckOptions Check;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
         foreach (var p in Spec.ParseLiteral(args))
@@ -117,6 +118,7 @@ public sealed class BrexcheckTool : Tool
                     }
                     break;
                 case "-x": o.Xml = true; break;
+                case "-s": o.Short = true; break;
                 case "-^": o.RemoveDeleted = true; break;
                 case "-h": io.Out.Write(Usage); return 0;
                 case "--version": io.Out.WriteLine(VersionLine); return 0;
@@ -199,6 +201,8 @@ public sealed class BrexcheckTool : Tool
                 return ExitBadArgs;
             }
 
+            bool text = !o.Quiet && !o.Xml;
+            var lines = text && path != "-" ? LineInfo.BuildFromFile(doc, path) : null;
             if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
 
             var chain = ResolveChain(o, io, doc, path, objects);
@@ -213,6 +217,8 @@ public sealed class BrexcheckTool : Tool
             }
             var docEl = report.DocumentElement!["document"]!;
             combinedRoot.AppendChild(combined.ImportNode(docEl, true));
+
+            if (text) PrintFindings(io, doc, lines, path, docEl, o.Short);
 
             if (o.Verbose && !o.Quiet)
             {
@@ -319,11 +325,127 @@ public sealed class BrexcheckTool : Tool
                     }
                     throw new Stop(ExitNoBrex);
                 }
-                if (!chain.Any(m => m.Path == module.Value.Path)) chain.Add(module.Value);
+                // Each module once, recognised by its data module code: the default BREX references itself
+                // (Chap 4.10.3) through a pattern that differs from the project BREX's reference to it.
+                string? code = ModuleCode(module.Value.Document);
+                if (!chain.Any(m => m.Path == module.Value.Path || (code is not null && ModuleCode(m.Document) == code)))
+                    chain.Add(module.Value);
             }
         }
 
         return chain;
+    }
+
+    /// <summary>
+    /// The plain-text report on stderr (the default when neither <c>-x</c> nor <c>-q</c> is given): each error
+    /// with its rule, <c>objectUse</c> message, line number and a copy of the offending element, as the
+    /// upstream manual describes; <c>-s</c> gives one line per finding. Errors whose severity level does not
+    /// fail are printed as warnings; rules that could not be applied (an object path or value pattern that
+    /// cannot be evaluated) are reported as warnings.
+    /// </summary>
+    private void PrintFindings(ToolIO io, XmlDocument doc, LineInfo? lines, string path, XmlElement docEl, bool shortForm)
+    {
+        string where = path == "-" ? "stdin" : path;
+
+        int LineOf(string xpath)
+        {
+            if (lines is null) return 0;
+            try
+            {
+                return lines.LineOfNode(doc.SelectSingleNode(xpath));
+            }
+            catch (System.Xml.XPath.XPathException)
+            {
+                return 0;
+            }
+        }
+
+        static string Flat(string s) => string.Join(' ', s.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        void Emit(bool fails, string head, List<string> details, List<(int Line, string Xpath, string Xml)> objects)
+        {
+            string level = fails ? "ERROR" : "WARNING";
+            if (shortForm)
+            {
+                string body = string.Join(": ", new[] { head }.Concat(details));
+                if (objects.Count == 0) io.Err.WriteLine($"{Prefix}: {level}: {where}: {body}");
+                foreach (var (line, xpath, _) in objects)
+                    io.Err.WriteLine($"{Prefix}: {level}: {where}{(line > 0 ? $" ({line})" : "")}: {body} ({xpath})");
+                return;
+            }
+            io.Err.WriteLine($"{Prefix}: {level}: {where}: {head}");
+            foreach (var d in details) io.Err.WriteLine("  " + d);
+            foreach (var (line, xpath, xml) in objects)
+            {
+                io.Err.WriteLine(line > 0 ? $"  line {line}: {xpath}" : $"  {xpath}");
+                if (xml.Length > 0) io.Err.WriteLine("    " + xml);
+            }
+        }
+
+        foreach (XmlElement section in docEl.ChildNodes.OfType<XmlElement>())
+        {
+            if (section.Name == "sns")
+            {
+                foreach (XmlElement e in section.SelectNodes("error")!)
+                    Emit(true, "SNS error", [$"invalid {e["code"]?.InnerText} {e["invalidValue"]?.InnerText}"], []);
+            }
+            else if (section.Name == "notations")
+            {
+                foreach (XmlElement e in section.SelectNodes("error")!)
+                {
+                    var details = new List<string>();
+                    if (e["objectUse"] is { } use) details.Add(Flat(use.InnerText));
+                    Emit(true, $"notation {e["invalidNotation"]?.InnerText} is not allowed", details, []);
+                }
+            }
+            else if (section.Name == "brex")
+            {
+                string brex = section.GetAttribute("path");
+                foreach (XmlElement e in section.ChildNodes.OfType<XmlElement>())
+                {
+                    switch (e.Name)
+                    {
+                        case "xpathError":
+                            Emit(false, $"BREX {brex}: rule not applied, its object path cannot be evaluated", [Flat(e.InnerText)], []);
+                            break;
+                        case "patternError":
+                            Emit(false, $"BREX {brex}: values of a rule not checked, its pattern is not an XML Schema regular expression",
+                                 [Flat(e.InnerText)], []);
+                            break;
+                        case "error":
+                        {
+                            var details = new List<string>();
+                            string rule = e["brDecisionRef"]?.GetAttribute("brDecisionIdentNumber") ?? "";
+                            string type = e["type"]?.InnerText ?? "";
+                            if (rule.Length > 0) details.Add(rule + (type.Length > 0 ? $" ({type})" : ""));
+                            else if (type.Length > 0) details.Add(type);
+                            details.Add(Flat(e["objectUse"]?.InnerText ?? ""));
+                            var objects = new List<(int, string, string)>();
+                            foreach (XmlElement obj in e.SelectNodes("object")!)
+                            {
+                                string xpath = obj.GetAttribute("xpath");
+                                string xml = obj.FirstChild is XmlElement copy ? copy.OuterXml : "";
+                                objects.Add((LineOf(xpath), xpath, xml));
+                            }
+                            if (!shortForm) details.Add("object path: " + Flat(e["objectPath"]?.InnerText ?? ""));
+                            Emit(e.GetAttribute("fail") != "no", $"BREX {brex}", details, objects);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>The data module code (without issue and language) a BREX module identifies itself by, or null.</summary>
+    private static string? ModuleCode(XmlDocument doc)
+    {
+        if (doc.SelectSingleNode("//identAndStatusSection/dmAddress/dmIdent/dmCode|//idstatus/dmaddres/dmc/avee") is not XmlElement c)
+            return null;
+        if (c.Name == "avee")
+            return string.Join("-", c.ChildNodes.OfType<XmlElement>().Select(e => e.InnerText.Trim()));
+        string A(string n) => c.GetAttribute(n);
+        return $"{A("modelIdentCode")}-{A("systemDiffCode")}-{A("systemCode")}-{A("subSystemCode")}{A("subSubSystemCode")}-{A("assyCode")}-{A("disassyCode")}{A("disassyCodeVariant")}-{A("infoCode")}{A("infoCodeVariant")}-{A("itemLocationCode")}-{A("learnCode")}{A("learnEventCode")}";
     }
 
     /// <summary>The file-name pattern of the BREX the document references, or null when it references none.</summary>

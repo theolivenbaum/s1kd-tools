@@ -48,6 +48,10 @@
     </dmStatus>
   </identAndStatusSection>
   <content>
-    <learning/>
+    <learning>
+      <learningContent>
+        <title/>
+      </learningContent>
+    </learning>
   </content>
 </dmodule>

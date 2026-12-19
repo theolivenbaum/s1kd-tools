@@ -117,7 +117,7 @@
 107  descript             Parts list associated with operation
 110  descript             Controls and indicators
 111  descript             Controls and indicators
-112  descript             Modes of operations
+112  descript             Modes of operation
 115  descript             Displays and alerts
 120  proced               Pre-operation
 121  proced               Pre-operation procedure
@@ -172,7 +172,7 @@
 207  descript             Parts list associated with servicing
 210  proced               Fill
 211  proced               Refuel
-212  proced               Fill with oik
+212  proced               Fill with oil
 213  proced               Fill with oxygen
 214  proced               Fill with nitrogen
 215  proced               Fill with air
@@ -196,7 +196,7 @@
 233  proced               Dry
 234  proced               Facility requirements associated with servicing
 235  proced               Flush
-236  proced               Fill with inert has/inert liquid
+236  proced               Fill with inert gas/inert liquid
 237  proced               Evacuate
 240  proced               Lubrication
 241  proced               Oil
@@ -211,7 +211,7 @@
 256  proced               Polish and apply wax
 257  proced               Paint and apply marking
 258  proced               Other procedure to clean
-259  proced               Other procedure to protect surface
+259  proced               Other procedure to protect surfaces
 260  proced               Remove and prevent ice and remove contamination
 261  proced               Remove ice
 262  proced               Prevent ice
@@ -226,7 +226,7 @@
 276  proced               Rig
 277  proced               Compensate
 278  proced               Easily and quickly adjust after a battle damage repair
-279  proced               Easily and quicky align after a battle damage repair
+279  proced               Easily and quickly align after a battle damage repair
 280  proced               Inspection
 281  proced               Scheduled inspection
 282  proced               Unscheduled inspection
@@ -236,7 +236,7 @@
 286  proced               Structure inspection for repair
 288  descript             Overhaul and retirement schedule
 289  proced               Check filling quantity
-290  proced               Change of liquid/has
+290  proced               Change of liquid/gas
 292  proced               Change of oil
 293  proced               Change of oxygen
 294  proced               Change of nitrogen
@@ -246,7 +246,7 @@
 298  proced               Change of other liquid
 299  proced               Change of other gas
 300  descript             Examinations, tests and checks
-301  descript             List of consumables associated with examinations, test and checks
+301  descript             List of consumables associated with examinations, tests and checks
 302  descript             List of materials associated with examinations, tests and checks
 303  descript             List of expendables associated with examinations, tests and checks
 304  descript             List of special support equipment and tools associated with examinations, tests and checks
@@ -270,7 +270,7 @@
 341  proced               Manual test
 342  proced               Automatic test
 343  proced               BIT
-344  proced               Compatability test
+344  proced               Compatibility test
 345  proced               System test
 346  proced               Other check
 347  proced               Start-up procedure for test
@@ -278,7 +278,7 @@
 349  descript             Test records
 350  proced               Structure test
 351  proced               Test for surface cracks with dye penetrant
-352  proced               Test for surface cracks wth magnetic particles
+352  proced               Test for surface cracks with magnetic particles
 353  proced               Test for cracks and other defects with eddy current
 354  proced               Test for cracks and other defects with X-rays
 355  proced               Test for cracks and other defects with ultrasonics
@@ -337,7 +337,7 @@
 441  descript             Fault code index
 442  descript             Maintenance message index
 443  proced               Post-troubleshooting shutdown procedure
-500  proced               Disconnect, remove and disassembly procedures
+500  proced               Disconnect, remove and disassemble procedures
 501  descript             List of consumables associated with removal
 502  descript             List of materials associated with removal
 503  descript             List of expendables associated with removal
@@ -424,17 +424,17 @@
 666  descript             Material classification
 667  descript             Structure classification
 668  descript             Allowable damage of composite structures
-669  descript             Allowable damange of mixed structures
+669  descript             Allowable damage of mixed structures
 670  descript             Locally make procedure and data
 671  proced               Making of parts
-680  descript             Battle damange repair procedure and data
+680  descript             Battle damage repair procedure and data
 681  proced               Damage repair symbol marking
 682  proced               Identification of damaged hardware
 683  proced               Damage assessment
 684  descript             Utilization degradation
 685  proced               Repair procedure
 686  proced               Isolation procedure
-687  proced               Function test after battle damange repair
+687  proced               Function test after battle damage repair
 688  descript             Battle damage repair kit
 689  proced               Damage repair
 690  descript             Miscellaneous
@@ -513,6 +513,7 @@
 920  proced               Change = Remove and install
 921  proced               Change = Remove and install a new item
 922  proced               Change = Remove and install the removed item
+923  proced               Change = Disconnect and connect an item
 930  sb                   Service bulletin
 931  descript             Service bulletin data
 932  descript             Planning information
@@ -526,7 +527,7 @@
 952  learning             Generic learning content
 961  descript             Calculation worksheets
 970  descript             Approved vendor processes
-980  descript             Environmentmal protection, fire-fighting and rescue
+980  descript             Environmental protection, fire-fighting and rescue
 981  descript             Air cleaning
 982  descript             Sewage treatment
 989  descript             Fire-fighting and rescue
@@ -560,7 +561,7 @@ C32  descript             Input/Output media
 C33  descript             Disk mirroring
 C34  proced               Clear interference
 C35  proced               Time check
-C36  proced               Compatability check
+C36  proced               Compatibility check
 C50  proced               Manage data
 C51  proced               Move data
 C52  proced               Manipulate/Use data

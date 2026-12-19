@@ -411,7 +411,7 @@ public static partial class Metadata
         return code;
     }
 
-    [GeneratedRegex(@"^([^-]{1,14})-([^-]{1,4})-([^-]{1,3})-(.)(.)-([^-]{1,4})-(..)([^-]{1,3})-(...)(.)-(.)(?:-(...)(.))?$", RegexOptions.Singleline)]
+    [GeneratedRegex(@"^([^-]{1,14})-([^-]{1,4})-([^-]{1,3})-(.)(.)-([^-]{1,4})-(..)([^-]{1,3})-(...)(.)-(.)(?:-(...)-?(.))?$", RegexOptions.Singleline)]
     private static partial Regex DmCodePattern();
 
     private static bool EditDmCode(XmlElement e, string value)
@@ -868,7 +868,7 @@ public static partial class Metadata
         var lang = children.FirstOrDefault(c => c.Name == "language");
         if (code is null || issue is null || lang is null) return null;
 
-        string prefix = code.Name == "pmCode" ? "PMC-" : "DMC-";
+        string prefix = code.Name == "pmCode" ? IdentCodes.PmPrefix(code) : IdentCodes.DmPrefix(code);
         string codeText = (code.Name == "pmCode" ? ShowPmCode(code) : ShowDmCode(code)) ?? "";
         return $"{prefix}{codeText}_{ShowIssueNumber(issue)}-{ShowInWork(issue)}_{ShowLanguage(lang)}";
     }

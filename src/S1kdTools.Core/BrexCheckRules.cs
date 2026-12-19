@@ -44,9 +44,9 @@ public static partial class BrexCheck
             errors += CheckSns(doc, brexChain, opts, document);
 
         if (opts.HasFlag(BrexCheckOptions.Notations))
-            errors += CheckNotations(doc, brexChain, document);
+            errors += CheckNotations(doc, brexChain, document, SchemaUrl(doc));
 
-        string schemaUrl = doc.DocumentElement?.GetAttributeNode("noNamespaceSchemaLocation", XsiNamespace)?.Value ?? "";
+        string schemaUrl = SchemaUrl(doc);
         foreach (var module in brexChain)
         {
             var brexEl = report.CreateElement("brex");
@@ -58,6 +58,9 @@ public static partial class BrexCheck
 
         return errors;
     }
+
+    private static string SchemaUrl(XmlDocument doc) =>
+        doc.DocumentElement?.GetAttributeNode("noNamespaceSchemaLocation", XsiNamespace)?.Value ?? "";
 
     /// <summary>The structure object rules (4.x and 3.0 names) that apply to an object with this schema URL, in document order.</summary>
     private static IEnumerable<XmlElement> Rules(XmlDocument brex, string schemaUrl)
@@ -89,12 +92,24 @@ public static partial class BrexCheck
         return null;
     }
 
-    /// <summary>Evaluates an object path as an XPath 1.0 node-set; null when it cannot be evaluated.</summary>
+    /// <summary>
+    /// Evaluates an object path as an XPath 1.0 node-set, falling back to the XPath 2.0 binding expressions
+    /// of <see cref="XPathBinders"/> (for/let/some/every); null when it cannot be evaluated.
+    /// </summary>
     private static List<XmlNode>? Evaluate(XmlDocument doc, string path)
     {
+        XPathExpression expr;
         try
         {
-            var expr = XPathExpression.Compile(path);
+            expr = XPathExpression.Compile(path);
+        }
+        catch (XPathException)
+        {
+            return XPathBinders.Select(doc, path);
+        }
+
+        try
+        {
             if (expr.ReturnType != XPathResultType.NodeSet) return null;
             var it = doc.CreateNavigator()!.Select(expr);
             var nodes = new List<XmlNode>();
@@ -151,9 +166,24 @@ public static partial class BrexCheck
 
             var values = rule.ChildNodes.OfType<XmlElement>().Where(c => c.Name is "objectValue" or "objval").ToList();
 
+            // allowedObjectFlag="0" with objectValues restricts the values (the Chap 4.10.2 example BREX:
+            // "applies a small subset of information codes"): only values outside the list violate it.
+            bool valueRestriction = flag == "0" && values.Count > 0;
+
+            // A pattern that is not an XSD regular expression: the rule's values cannot be checked.
+            if (checkValues && values.Count > 0 && matched.Count > 0 && InvalidPattern(values) is { } bad)
+            {
+                var pe = report.CreateElement("patternError");
+                pe.SetAttribute("xpath", XmlUtils.XPathOf(bad.Value));
+                pe.SetAttribute("pattern", PatternOf(bad.Value));
+                pe.AppendChild(report.CreateTextNode(bad.Message));
+                brexEl.AppendChild(pe);
+                values = [];
+            }
+
             bool violated = flag switch
             {
-                "0" => matched.Count > 0,
+                "0" => !valueRestriction && matched.Count > 0,
                 "1" => matched.Count == 0,
                 _ => false,
             };
@@ -244,16 +274,23 @@ public static partial class BrexCheck
         return false;
     }
 
-    private static bool PatternMatches(string pattern, string value)
+    /// <summary>valueForm="pattern" is an XML Schema regular expression matching the whole value (Chap 4.10.2.2 Para 2.1.3).</summary>
+    private static bool PatternMatches(string pattern, string value) =>
+        XsdRegex.TryCompile(pattern, out var regex, out _) && regex!.IsMatch(value);
+
+    private static string PatternOf(XmlElement v) =>
+        v.Name == "objval" ? v.GetAttribute("val1") : v.GetAttribute("valueAllowed");
+
+    private static bool IsPattern(XmlElement v) =>
+        (v.Name == "objval" ? v.GetAttribute("valtype") : v.GetAttribute("valueForm")) == "pattern";
+
+    /// <summary>The first pattern value that is not a valid XSD regular expression, with the reason.</summary>
+    private static (XmlElement Value, string Message)? InvalidPattern(List<XmlElement> values)
     {
-        try
-        {
-            return Regex.IsMatch(value, "^(?:" + pattern + ")$");
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
+        foreach (var v in values)
+            if (IsPattern(v) && !XsdRegex.TryCompile(PatternOf(v), out _, out var error))
+                return (v, error!);
+        return null;
     }
 
     private static readonly (string Element, string Code, string General1, string General2)[] SnsLevels =
@@ -329,17 +366,22 @@ public static partial class BrexCheck
         return 0;
     }
 
-    private static int CheckNotations(XmlDocument doc, IReadOnlyList<BrexModule> chain, XmlElement document)
+    /// <summary>
+    /// Notation rules (S1000D Issue 7 Chap 4.10.2.2 Para 2.2): a <c>notationRuleList</c> whose
+    /// <c>contextRules</c> names no schema gives the base set; one under <c>contextRules</c> whose
+    /// <c>rulesContext</c> is the object's schema restricts it for that schema. In a list,
+    /// <c>allowedNotationFlag="0"</c> excludes the notation; <c>"1"</c> (or no flag) includes it, and a list
+    /// with inclusions allows only what it includes (a schema-specific list with inclusions redefines the
+    /// set for that schema). With no applicable list the BREX does not restrict notations. A notation
+    /// matches a <c>notationName</c> by name (case ignored) or by its public or system identifier.
+    /// Every module of the chain must allow the notation.
+    /// </summary>
+    private static int CheckNotations(XmlDocument doc, IReadOnlyList<BrexModule> chain, XmlElement document, string schemaUrl)
     {
         if (doc.DocumentType is not { } doctype) return 0;
         var report = document.OwnerDocument;
         var notations = report.CreateElement("notations");
         document.AppendChild(notations);
-
-        var rules = new List<XmlElement>();
-        foreach (var m in chain)
-            if (m.Document.GetElementsByTagName("notationRuleList") is { Count: > 0 } l && l[0] is XmlElement list)
-                rules.AddRange(list.GetElementsByTagName("notationRule").OfType<XmlElement>());
 
         var names = new List<string>();
         foreach (XmlEntity entity in doctype.Entities)
@@ -349,20 +391,70 @@ public static partial class BrexCheck
         int errors = 0;
         foreach (var name in names)
         {
-            bool allowed = rules.Any(r => r.ChildNodes.OfType<XmlElement>().Any(n =>
-                n.Name == "notationName" && n.InnerText == name
-                && n.GetAttributeNode("allowedNotationFlag") is { } f && f.Value != "0"));
+            var declared = doctype.Notations.GetNamedItem(name) as XmlNotation;
+            XmlElement? failing = null;
+            bool allowed = true;
+            foreach (var m in chain)
+            {
+                (allowed, failing) = NotationVerdict(m.Document, schemaUrl, name, declared);
+                if (!allowed) break;
+            }
             if (allowed) continue;
 
             errors++;
             var err = report.CreateElement("error");
             err.AppendChild(TextElement(report, "invalidNotation", name));
-            if (rules.Count > 0 && Child(rules[0], "objectUse") is { } use)
+            if (failing is not null && Child(failing, "objectUse") is { } use)
                 err.AppendChild(report.ImportNode(use, true));
             notations.AppendChild(err);
         }
 
         if (errors == 0) notations.AppendChild(report.CreateElement("noErrors"));
         return errors;
+    }
+
+    /// <summary>Whether one BREX module allows the notation, and the rule that decides a refusal.</summary>
+    private static (bool Allowed, XmlElement? Rule) NotationVerdict(XmlDocument brex, string schemaUrl, string name, XmlNotation? declared)
+    {
+        var baseRules = new List<(XmlElement Rule, XmlElement Name)>();
+        var contextRules = new List<(XmlElement Rule, XmlElement Name)>();
+        foreach (XmlElement list in brex.GetElementsByTagName("notationRuleList"))
+        {
+            XmlElement? ctx = null;
+            for (var a = list.ParentNode as XmlElement; a is not null; a = a.ParentNode as XmlElement)
+            {
+                if (a.Name == "contextRules")
+                {
+                    ctx = a;
+                    break;
+                }
+            }
+            var context = ctx?.GetAttributeNode("rulesContext");
+            List<(XmlElement, XmlElement)> target;
+            if (context is null) target = baseRules;
+            else if (context.Value == schemaUrl) target = contextRules;
+            else continue;
+            foreach (var rule in list.ChildNodes.OfType<XmlElement>().Where(r => r.Name == "notationRule"))
+                if (Child(rule, "notationName") is { } n) target.Add((rule, n));
+        }
+
+        bool Matches(XmlElement n)
+        {
+            string t = n.InnerText.Trim();
+            return string.Equals(t, name, StringComparison.OrdinalIgnoreCase)
+                || (!string.IsNullOrEmpty(declared?.PublicId) && t == declared.PublicId)
+                || (!string.IsNullOrEmpty(declared?.SystemId) && t == declared.SystemId);
+        }
+        static bool Excludes(XmlElement n) => n.GetAttribute("allowedNotationFlag") == "0";
+
+        foreach (var set in new[] { contextRules, baseRules })
+        {
+            if (set.FirstOrDefault(r => Excludes(r.Name) && Matches(r.Name)) is { Rule: not null } excluded)
+                return (false, excluded.Rule);
+            var inclusions = set.Where(r => !Excludes(r.Name)).ToList();
+            if (inclusions.Count > 0)
+                return inclusions.Any(r => Matches(r.Name)) ? (true, null) : (false, inclusions[0].Rule);
+        }
+        return (true, null);
     }
 }

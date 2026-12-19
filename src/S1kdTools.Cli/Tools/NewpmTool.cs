@@ -25,7 +25,7 @@ public sealed class NewpmTool : Tool
         .Arg('I', "--date").Arg('L', "--language").Arg('m', "--remarks").Arg('n', "--issno").Arg('R', "--rpccode")
         .Arg('r', "--rpcname").Arg('s', "--short-title").Arg('t', "--title").Arg('w', "--inwork").Arg('z', "--issue-type");
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, act = null, brex = null;
         string? country = null, security = null, date = null, language = null, remarks = null, issueNumber = null;
@@ -164,6 +164,7 @@ public sealed class NewpmTool : Tool
             Error(io, $"Missing required PMC components: PMC-{Q(mic)}-{Q(issuer)}-{Q(number)}-{Q(volume)}");
             return ExitBadCode;
         }
+        foreach (var message in CodeRules.CheckPublicationModuleCode(mic!, issuer!, number!, volume!, issueValue)) Warning(io, message);
 
         if (CreationSupport.Unset(issueNumber)) issueNumber = "000";
         if (CreationSupport.Unset(inWork)) inWork = "01";
@@ -230,6 +231,10 @@ public sealed class NewpmTool : Tool
         {
             DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
             DownIssue.Reroot(doc, issueValue);
+        }
+        else
+        {
+            DownIssue.RefreshDefaultBrex(doc, issueValue.DefaultBrex());
         }
 
         string name = $"PMC-{mic}-{issuer}-{number}-{volume}";

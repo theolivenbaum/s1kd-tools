@@ -60,7 +60,7 @@ public sealed class NewupfTool : Tool
         ["terminologySpec"] = "terminologyIdentNumber",
     };
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? issue = null, outPath = null, templates = null, defaultsFile = null;
         bool overwrite = false, quiet = false, verbose = false;

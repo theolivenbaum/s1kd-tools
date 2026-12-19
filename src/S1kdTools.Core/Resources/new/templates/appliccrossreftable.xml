@@ -48,6 +48,13 @@
     </dmStatus>
   </identAndStatusSection>
   <content>
-    <applicCrossRefTable/>
+    <applicCrossRefTable>
+      <productAttributeList>
+        <productAttribute id="prodattr-0001">
+          <name/>
+          <descr/>
+        </productAttribute>
+      </productAttributeList>
+    </applicCrossRefTable>
   </content>
 </dmodule>

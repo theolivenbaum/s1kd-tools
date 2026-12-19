@@ -196,6 +196,97 @@ public static class EditInsertOptions
         return document;
     }
 
+    /// <summary>
+    /// <see cref="Decorate(EditDocument, EditProfile?)"/>, then each option is kept only where it
+    /// fits <paramref name="source"/> (the document <paramref name="document"/> was projected from):
+    /// a sibling option right after the block's element, a child option as its last child. What
+    /// fits is decided by the object's schema (<see cref="EditTemplateCatalogue.Schema"/>) where it
+    /// is available and the parent's content is valid, and by <see cref="EditTemplateCatalogue.Fits"/>
+    /// otherwise. This only narrows what is offered: commands are applied whatever they insert.
+    /// </summary>
+    public static EditDocument Decorate(EditDocument document, XmlDocument source, EditProfile? profile = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(source);
+        Decorate(document, profile);
+
+        var templates = (profile ?? EditProfile.Default).Templates;
+        var elements = ElementsByPath(source);
+        EditContentCheck? check = null;
+        if (source.DocumentElement is not null && templates.Schema(source) is { } schema)
+            check = new EditContentCheck(schema, templates);
+
+        foreach (var block in document.AllBlocks())
+        {
+            if (block.Kind == "metaField") continue;
+            if (!elements.TryGetValue(block.Path, out var element)) continue;
+
+            if (block.InsertSiblings.Count > 0 && element.ParentNode is XmlElement parent)
+                block.InsertSiblings = Keep(block.InsertSiblings, parent, element.NextSibling, check, templates);
+            if (block.InsertChildren.Count > 0)
+                block.InsertChildren = Keep(block.InsertChildren, element, null, check, templates);
+        }
+
+        return document;
+    }
+
+    private static IReadOnlyList<InsertOption> Keep(IReadOnlyList<InsertOption> options, XmlElement parent, XmlNode? before,
+        EditContentCheck? check, EditTemplateCatalogue templates)
+    {
+        List<InsertOption>? kept = null;
+        for (int i = 0; i < options.Count; i++)
+        {
+            var o = options[i];
+            bool fits = check?.Allows(parent, before, o.Element)
+                ?? templates.Fits(parent, PreviousElement(parent, before), NextElement(before), o.Element);
+            if (fits)
+            {
+                kept?.Add(o);
+            }
+            else if (kept is null)
+            {
+                kept = new List<InsertOption>(options.Count);
+                for (int j = 0; j < i; j++) kept.Add(options[j]);
+            }
+        }
+        return kept is null ? options : kept;
+    }
+
+    private static XmlElement? PreviousElement(XmlElement parent, XmlNode? before)
+    {
+        for (var n = before is null ? parent.LastChild : before.PreviousSibling; n is not null; n = n.PreviousSibling)
+            if (n is XmlElement e) return e;
+        return null;
+    }
+
+    private static XmlElement? NextElement(XmlNode? from)
+    {
+        for (var n = from; n is not null; n = n.NextSibling)
+            if (n is XmlElement e) return e;
+        return null;
+    }
+
+    /// <summary>Every element of <paramref name="doc"/> by the path <c>XmlUtils.XPathOf</c> gives it.</summary>
+    private static Dictionary<string, XmlElement> ElementsByPath(XmlDocument doc)
+    {
+        var map = new Dictionary<string, XmlElement>(StringComparer.Ordinal);
+        if (doc.DocumentElement is { } root) Walk(root, "/" + root.Name + "[1]");
+        return map;
+
+        void Walk(XmlElement e, string path)
+        {
+            map[path] = e;
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (XmlNode n in e.ChildNodes)
+            {
+                if (n is not XmlElement c) continue;
+                int k = seen.TryGetValue(c.Name, out int m) ? m + 1 : 1;
+                seen[c.Name] = k;
+                Walk(c, path + "/" + c.Name + "[" + k.ToString(CultureInfo.InvariantCulture) + "]");
+            }
+        }
+    }
+
     private static string Sibship(string path)
     {
         if (string.IsNullOrEmpty(path)) return "";

@@ -23,7 +23,7 @@ public sealed class NewdmlTool : Tool
         .Arg('#', "--code").Arg('b', "--brex").Arg('c', "--security").Arg('I', "--date").Arg('m', "--remarks")
         .Arg('n', "--issno").Arg('R', "--rpccode").Arg('r', "--rpcname").Arg('w', "--inwork").Arg('z', "--issue-type");
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, sns = null;
         string? brex = null, security = null, date = null, remarks = null, issueNumber = null, rpcCode = null;
@@ -118,7 +118,8 @@ public sealed class NewdmlTool : Tool
         {
             string c = code.StartsWith("DML-", StringComparison.Ordinal) ? code[4..] : code;
             var parts = c.Split('-');
-            if (parts.Length < 5)
+            // Exactly the five parts: extra parts are not dropped.
+            if (parts.Length != 5)
             {
                 Error(io, "Bad DML code.");
                 return ExitBadCode;
@@ -138,6 +139,8 @@ public sealed class NewdmlTool : Tool
         string typeAttr = char.ToLowerInvariant(type![0]) + type[1..];
         string typeName = char.ToUpperInvariant(type[0]) + type[1..];
         bool csl = typeAttr[0] == 's';
+        var issueValue = S1000dIssues.TryParse(issue, out var parsedIssue) ? parsedIssue : S1000dIssue.Issue70;
+        foreach (var message in CodeRules.CheckDmlCode(mic!, sender!, typeAttr, year!, seq!, issueValue)) Warning(io, message);
 
         XmlDocument doc;
         if (templates is not null)
@@ -236,6 +239,10 @@ public sealed class NewdmlTool : Tool
         {
             if (CreationSupport.Unset(brex)) DownIssue.SetDefaultBrex(doc, S1000dIssues.DefaultBrexFor(issue!));
             if (S1000dIssues.TryParse(issue, out var iv)) doc = DownIssue.Transform(doc, iv);
+        }
+        else
+        {
+            if (CreationSupport.Unset(brex)) DownIssue.RefreshDefaultBrex(doc, S1000dIssue.Issue70.DefaultBrex());
         }
 
         string name = $"DML-{mic}-{sender}-{typeName}-{year}-{seq}";

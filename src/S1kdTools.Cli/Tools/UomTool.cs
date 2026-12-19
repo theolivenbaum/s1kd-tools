@@ -45,25 +45,27 @@ public sealed class UomTool : Tool
 
     private const string ConversionSyntax = "Unit conversions must be specified as: -u <uom> -t <uom> [-e <expr>] [-F <fmt>]";
 
-    /// <summary>The built-in presets (from → to; no formulas).</summary>
+    /// <summary>The built-in presets (from → to; no formulas). Beyond the oracle's lists, a preset that
+    /// converts an absolute temperature also converts the matching temperature difference and
+    /// per-degree unit (review F07: those units now have their own linear formulas).</summary>
     private static readonly Dictionary<string, (string From, string To)[]> Presets = new(StringComparer.Ordinal)
     {
         ["SI"] =
         [
-            ("degF", "degC"), ("ft", "m"), ("ft2", "m2"), ("ft3", "m3"), ("in", "cm"), ("in2", "cm2"), ("in3", "cm3"),
+            ("degF", "degC"), ("ddegF", "ddegC"), ("1/degF", "1/degC"), ("ft", "m"), ("ft2", "m2"), ("ft3", "m3"), ("in", "cm"), ("in2", "cm2"), ("in3", "cm3"),
             ("in4", "cm4"), ("lbm", "kg"), ("mi", "km"), ("mi/h", "km/h"), ("mi2", "km2"), ("mi3", "km3"),
             ("lbf.ft", "N.m"), ("lbf.in", "N.m"), ("lbf/ft", "N/m"), ("lbf/in", "N/m"), ("tonUK", "kg"),
             ("tonUS", "kg"), ("yd", "m"), ("yd2", "m2"), ("yd3", "m3"),
         ],
         ["US"] =
         [
-            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("kg", "lbm"), ("km", "mi"),
+            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("ddegC", "ddegF"), ("1/degC", "1/degF"), ("kg", "lbm"), ("km", "mi"),
             ("km2", "mi2"), ("km3", "mi3"), ("km/h", "mi/h"), ("L", "galUS"), ("m", "ft"), ("m2", "ft2"), ("m3", "ft3"),
             ("mm", "in"), ("mm2", "in2"), ("mm3", "in3"), ("N.m", "lbf.ft"), ("N/m", "lbf/ft"),
         ],
         ["imperial"] =
         [
-            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("kg", "lbm"), ("km", "mi"),
+            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("ddegC", "ddegF"), ("1/degC", "1/degF"), ("kg", "lbm"), ("km", "mi"),
             ("km/h", "mi/h"), ("L", "galUK"), ("m", "ft"), ("m2", "ft2"), ("m3", "ft3"), ("mm", "in"), ("mm2", "in2"),
             ("mm3", "in3"), ("N.m", "lbf.ft"), ("N/m", "lbf/ft"),
         ],
@@ -76,7 +78,7 @@ public sealed class UomTool : Tool
         public bool Consumed;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool duplicate = false, overwrite = false, list = false, dumpUom = false, dumpDisplay = false;
         int verbosity = 1;

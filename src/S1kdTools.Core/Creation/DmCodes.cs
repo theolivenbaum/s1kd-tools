@@ -121,6 +121,31 @@ public static class DmCodeParsers
     }
 
     /// <summary>
+    /// newdm's own code (<c>-#</c>): 8 fields, or 9 whose last is a combined learn segment
+    /// <c>LLLE</c> (S1000D Chap 4.3.9), or 10 with learn code and event apart. Fields 1, 2, 3 and 5
+    /// are taken whole; field 4 must have exactly 2 characters, field 6 at least 2 (disassembly code
+    /// and variant), field 7 exactly 4, field 8 exactly 1, and the learn parts 3 and 1. A code whose
+    /// characters cannot all be placed in a component is rejected (null), so nothing is truncated;
+    /// length and character rules are checked separately (<see cref="CodeRules"/>).
+    /// </summary>
+    public static DmCodeParts? ParseNewdmCode(string code)
+    {
+        if (code.StartsWith("DMC-", StringComparison.Ordinal)) code = code[4..];
+        var f = code.Split('-');
+        if (f.Length is < 8 or > 10) return null;
+        if (f[0].Length == 0 || f[1].Length == 0 || f[2].Length == 0 || f[3].Length != 2 || f[4].Length == 0
+            || f[5].Length < 2 || f[6].Length != 4 || f[7].Length != 1) return null;
+        var p = Common(f, int.MaxValue);
+        if (f.Length > 8)
+        {
+            if (!IdentCodes.TryReadLearn(f, 8, out string learn, out string ev) || learn.Length != 3 || ev.Length != 1) return null;
+            p.LearnCode = learn;
+            p.LearnEventCode = ev;
+        }
+        return p;
+    }
+
+    /// <summary>
     /// newpm (newpm.md §4.3): directory and <c>DMC-</c> dropped; 8 fields, or 9 whose 9th has ≥ 4
     /// characters; field 4 ≥ 2, 6 ≥ 3, 7 ≥ 4, 8 ≥ 1; no truncation.
     /// </summary>

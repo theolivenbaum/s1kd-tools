@@ -70,7 +70,7 @@ public sealed class RepcheckTool : Tool
 
     private readonly Dictionary<string, XmlDocument?> _docs = new(StringComparer.Ordinal);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         // The instance is shared (ToolRegistry) and paths are relative to this run's directory.
         _docs.Clear();

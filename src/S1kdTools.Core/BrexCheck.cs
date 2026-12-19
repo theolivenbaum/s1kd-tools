@@ -58,10 +58,11 @@ public static partial class BrexCheck
     private static readonly Dictionary<string, string> DefaultBrexFiles = new(StringComparer.Ordinal)
     {
         ["DMC-S1000D-J-04-10-0301-00A-022A-D"] = "DMC-S1000D-J-04-10-0301-00A-022A-D_001-00_EN-US.XML",
-        ["DMC-S1000D-H-04-10-0301-00A-022A-D"] = "DMC-S1000D-H-04-10-0301-00A-022A-D_001-00_EN-US.XML",
-        ["DMC-S1000D-G-04-10-0301-00A-022A-D"] = "DMC-S1000D-G-04-10-0301-00A-022A-D_001-00_EN-US.XML",
-        ["DMC-S1000D-F-04-10-0301-00A-022A-D"] = "DMC-S1000D-F-04-10-0301-00A-022A-D_001-00_EN-US.XML",
-        ["DMC-S1000D-E-04-10-0301-00A-022A-D"] = "DMC-S1000D-E-04-10-0301-00A-022A-D_012-00_EN-US.XML",
+        // The latest official issue of each: patches 6.0.A, 5.0.C, 4.2.B and 4.1.E.
+        ["DMC-S1000D-H-04-10-0301-00A-022A-D"] = "DMC-S1000D-H-04-10-0301-00A-022A-D_002-00_EN-US.XML",
+        ["DMC-S1000D-G-04-10-0301-00A-022A-D"] = "DMC-S1000D-G-04-10-0301-00A-022A-D_002-00_EN-US.XML",
+        ["DMC-S1000D-F-04-10-0301-00A-022A-D"] = "DMC-S1000D-F-04-10-0301-00A-022A-D_002-00_EN-US.XML",
+        ["DMC-S1000D-E-04-10-0301-00A-022A-D"] = "DMC-S1000D-E-04-10-0301-00A-022A-D_013-00_EN-US.XML",
         ["DMC-S1000D-D-04-10-0301-00A-022A-D"] = "DMC-S1000D-D-04-10-0301-00A-022A-D_006-00_EN-US.XML",
         ["DMC-S1000D-A-04-10-0301-00A-022A-D"] = "DMC-S1000D-A-04-10-0301-00A-022A-D_005-00_EN-US.XML",
         ["DMC-AE-A-04-10-0301-00A-022A-D"] = "DMC-AE-A-04-10-0301-00A-022A-D_003-00.XML",
@@ -77,7 +78,10 @@ public static partial class BrexCheck
         if (url.Contains("S1000D_5-0", StringComparison.Ordinal)) return "DMC-S1000D-G-04-10-0301-00A-022A-D";
         if (url.Contains("S1000D_4-2", StringComparison.Ordinal)) return "DMC-S1000D-F-04-10-0301-00A-022A-D";
         if (url.Contains("S1000D_4-1", StringComparison.Ordinal)) return "DMC-S1000D-E-04-10-0301-00A-022A-D";
-        if (url.Contains("S1000D_4-0", StringComparison.Ordinal)) return "DMC-S1000D-D-04-10-0301-00A-022A-D";
+        // The D module came with patch 4.0.2 (its own schema is S1000D_4-0-2); Issue 4.0 and 4.0.1 objects
+        // take the A module (issue 005, patch 4.0.1), which is also what the creation tools reference.
+        if (url.Contains("S1000D_4-0-2", StringComparison.Ordinal)) return "DMC-S1000D-D-04-10-0301-00A-022A-D";
+        if (url.Contains("S1000D_4-0", StringComparison.Ordinal)) return "DMC-S1000D-A-04-10-0301-00A-022A-D";
         return "DMC-AE-A-04-10-0301-00A-022A-D";
     }
 

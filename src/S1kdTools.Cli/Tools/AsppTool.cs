@@ -53,7 +53,7 @@ public sealed class AsppTool : Tool
     private int _verbosity = 1;
     private ToolIO _io = null!;
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         _io = io;
         var operands = new List<string>();

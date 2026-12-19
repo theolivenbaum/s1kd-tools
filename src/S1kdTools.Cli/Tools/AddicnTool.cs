@@ -32,7 +32,7 @@ public sealed class AddicnTool : Tool
         .Flag('F', "--full-path").Flag('f', "--overwrite").Flag('h', "--help").Flag('?')
         .Arg('o', "--out").Arg('s', "--source").Long("--version", false, "--version");
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string src = "-";
         string? output = null;

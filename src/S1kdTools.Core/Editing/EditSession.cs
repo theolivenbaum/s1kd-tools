@@ -35,7 +35,7 @@ public sealed class EditSession
     public string? UndoLabel => _undo.Count == 0 ? null : _undo.Last!.Value.Label;
     public string? RedoLabel => _redo.Count == 0 ? null : _redo.Peek().Label;
 
-    public EditDocument Model => _model ??= EditInsertOptions.Decorate(EditProjection.Project(Document, Profile), Profile);
+    public EditDocument Model => _model ??= EditInsertOptions.Decorate(EditProjection.Project(Document, Profile), Document, Profile);
 
     public string Xml => XmlUtils.ToXmlString(Document);
 

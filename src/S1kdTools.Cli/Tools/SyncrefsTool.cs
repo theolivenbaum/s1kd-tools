@@ -31,7 +31,7 @@ public sealed class SyncrefsTool : Tool
 
         """;
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool delete = false, overwrite = false, list = false;
         int verbosity = 1;

@@ -62,21 +62,41 @@ internal static class TestUtil
 
     public static readonly object CwdLock = new();
 
-    public static string Utf8(byte[] bytes) => new UTF8Encoding(false).GetString(bytes);
+    private static readonly HashSet<string> PendingDeviations = LoadPendingDeviations();
+
+    private static HashSet<string> LoadPendingDeviations()
+    {
+        string file = Sample("tests", "S1kdTools.Tests", "deliberate-deviations.txt");
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        if (!File.Exists(file)) return set;
+        foreach (var line in File.ReadAllLines(file))
+        {
+            string t = line.Trim();
+            if (t.Length > 0 && !t.StartsWith('#')) set.Add(t.Split(' ', 2)[0]);
+        }
+        return set;
+    }
 
     /// <summary>
-    /// Captured examples whose oracle output differs on purpose (PROGRESS.md "Deliberate deviations"),
-    /// as <c>tool/case</c>, or marked with a <c>DEVIATION</c> file. Their replay is covered by targeted tests.
+    /// Whether an example case (<c>specs/examples/&lt;tool&gt;/&lt;case&gt;</c>) differs from the oracle on purpose
+    /// (PROGRESS.md "Deliberate deviations"): its case directory has a <c>DEVIATION</c> file, or, until the
+    /// dirty room marks it, it is listed in <c>tests/S1kdTools.Tests/deliberate-deviations.txt</c>. The in-process
+    /// replay tests skip such cases; targeted tests cover the new behaviour.
     /// </summary>
     public static bool IsDeliberateDeviation(string tool, string name) =>
-        DeliberateDeviations.Contains(tool + "/" + name)
-        || File.Exists(Sample("specs", "examples", tool, name, "DEVIATION"));
+        File.Exists(Sample("specs", "examples", tool, name, "DEVIATION")) || PendingDeviations.Contains(tool + "/" + name);
 
-    private static readonly HashSet<string> DeliberateDeviations = new(StringComparer.Ordinal)
-    {
-        "newupf/12-identical",       // REVIEW-rules F17: no empty <update />
-        "appcheck/19-all-no-cct",    // REVIEW-samples B10: an unassigned property does not make content inapplicable
-    };
+    /// <summary>
+    /// Stderr with the lines this build adds on purpose removed (review F18: the warning about an
+    /// object written without a responsible partner company), so replayed transcripts keep their
+    /// coverage. tools/run-examples.py applies the same rule.
+    /// </summary>
+    public static string WithoutDeliberateWarnings(string stderr) =>
+        System.Text.RegularExpressions.Regex.Replace(stderr,
+            @"^[^\n]*: WARNING: [^\n]*: no responsible partner company given \(-R/-r or \.defaults\); S1000D requires its name or CAGE code\.\n",
+            "", System.Text.RegularExpressions.RegexOptions.Multiline);
+
+    public static string Utf8(byte[] bytes) => new UTF8Encoding(false).GetString(bytes);
 
     /// <summary>appcheck's real line numbers (REVIEW-samples B13) replaced by the oracle's 0.</summary>
     public static string ZeroAppcheckLines(string text) =>

@@ -28,8 +28,14 @@
   <!-- Every file under Resources/ is embedded, addressed by its forward-slash path relative to Resources/. -->
   <ItemGroup>
     <EmbeddedResource Include="Resources\**\*" LogicalName="S1kdTools.Resources/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
-    <!-- The S1000D-issued default BREX data modules, embedded byte-for-byte from specs/. -->
-    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\*.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+    <!-- The S1000D-issued default BREX data modules, embedded byte-for-byte: the latest official issue of each
+         (specs/core/brexcheck.md §3.7). Those still current come from specs/; the patched issues of
+         4.1 (4.1.E), 4.2 (4.2.B), 5.0 (5.0.C) and 6 (6.0.A) are copied unchanged from the S1000D patch
+         packages into Resources/brexcheck/ (embedded by the line above). -->
+    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\DMC-AE-A-04-10-0301-00A-022A-D_003-00.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\DMC-S1000D-A-04-10-0301-00A-022A-D_005-00_EN-US.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\DMC-S1000D-D-04-10-0301-00A-022A-D_006-00_EN-US.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\DMC-S1000D-J-04-10-0301-00A-022A-D_001-00_EN-US.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

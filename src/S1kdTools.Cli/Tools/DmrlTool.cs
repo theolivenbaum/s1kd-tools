@@ -26,7 +26,7 @@ public sealed class DmrlTool : Tool
         public bool Fail, Overwrite, Remarks, OmitIssue, Quiet, Commands, Verbose;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var s = new Settings();
         var files = new List<string>();
@@ -129,9 +129,8 @@ public sealed class DmrlTool : Tool
         {
             case "dmCode":
             {
-                string code = $"{Attr(el, "modelIdentCode")}-{Attr(el, "systemDiffCode")}-{Attr(el, "systemCode")}-{Attr(el, "subSystemCode")}{Attr(el, "subSubSystemCode")}-{Attr(el, "assyCode")}-{Attr(el, "disassyCode")}{Attr(el, "disassyCodeVariant")}-{Attr(el, "infoCode")}{Attr(el, "infoCodeVariant")}-{Attr(el, "itemLocationCode")}";
-                if (el.HasAttribute("learnCode")) code += $"-{Attr(el, "learnCode")}{Attr(el, "learnEventCode")}";
-                args.AddRange(["-#", code]);
+                // The standard learn spelling -LLLE, which newdm accepts (S1000D Chap 4.3.9).
+                args.AddRange(["-#", IdentCodes.DmCodeText(el)]);
                 return;
             }
             case "dmc":

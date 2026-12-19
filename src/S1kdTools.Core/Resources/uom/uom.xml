@@ -69,18 +69,18 @@
   <convert from="yd" to="yd" />
   <convert from="yd2" to="yd2" />
   <convert from="yd3" to="yd3" />
-  <convert from="1/degC" to="1/degF" formula="$value * (9 div 5) + 32" />
-  <convert from="1/degC" to="1/degR" formula="$value * (9 div 5) + 491.67" />
-  <convert from="1/degC" to="1/K" formula="$value + 273.15" />
-  <convert from="1/degF" to="1/degC" formula="($value - 32) * (5 div 9)" />
-  <convert from="1/degF" to="1/degR" formula="$value + 459.67" />
-  <convert from="1/degF" to="1/K" formula="($value - 32) * (5 div 9) + 273.15" />
-  <convert from="1/degR" to="1/degC" formula="($value - 491.67) * (5 div 9)" />
-  <convert from="1/degR" to="1/degF" formula="$value - 459.67" />
-  <convert from="1/degR" to="1/K" formula="$value * (5 div 9)" />
-  <convert from="1/K" to="1/degC" formula="$value - 273.15" />
-  <convert from="1/K" to="1/degF" formula="($value - 273.15) * (9 div 5) + 32" />
-  <convert from="1/K" to="1/degR" formula="$value * 1.8" />
+  <convert from="1/degC" to="1/degF" formula="$value * (5 div 9)" />
+  <convert from="1/degC" to="1/degR" formula="$value * (5 div 9)" />
+  <convert from="1/degC" to="1/K" formula="$value" />
+  <convert from="1/degF" to="1/degC" formula="$value * (9 div 5)" />
+  <convert from="1/degF" to="1/degR" formula="$value" />
+  <convert from="1/degF" to="1/K" formula="$value * (9 div 5)" />
+  <convert from="1/degR" to="1/degC" formula="$value * (9 div 5)" />
+  <convert from="1/degR" to="1/degF" formula="$value" />
+  <convert from="1/degR" to="1/K" formula="$value * (9 div 5)" />
+  <convert from="1/K" to="1/degC" formula="$value" />
+  <convert from="1/K" to="1/degF" formula="$value * (5 div 9)" />
+  <convert from="1/K" to="1/degR" formula="$value * (5 div 9)" />
   <convert from="cm" to="fathom" formula="$value div 182.88" />
   <convert from="cm" to="ft" formula="$value div 30.48" />
   <convert from="cm" to="in" formula="$value div 2.54" />
@@ -104,18 +104,18 @@
   <convert from="cm3" to="mi3" formula="$value div 4.168e+15" />
   <convert from="cm3" to="mm3" formula="$value * 1000" />
   <convert from="cm3" to="yd3" formula="$value div 764554.858" />
-  <convert from="cm4" to="in4" formula="$value * 0.24025147994538" />
-  <convert from="ddegC" to="ddegF" formula="$value * (9 div 5) + 32" />
-  <convert from="ddegC" to="ddegK" formula="$value + 273.15" />
-  <convert from="ddegC" to="ddegR" formula="$value * (9 div 5) + 491.67" />
-  <convert from="ddegF" to="ddegC" formula="($value - 32) * (5 div 9)" />
-  <convert from="ddegF" to="ddegK" formula="($value - 32) * (5 div 9) + 273.15" />
-  <convert from="ddegF" to="ddegR" formula="$value + 459.67" />
-  <convert from="ddegK" to="ddegC" formula="$value - 273.15" />
-  <convert from="ddegK" to="ddegF" formula="($value - 273.15) * (9 div 5) + 32" />
+  <convert from="cm4" to="in4" formula="$value div 41.62314256" />
+  <convert from="ddegC" to="ddegF" formula="$value * (9 div 5)" />
+  <convert from="ddegC" to="ddegK" formula="$value" />
+  <convert from="ddegC" to="ddegR" formula="$value * (9 div 5)" />
+  <convert from="ddegF" to="ddegC" formula="$value * (5 div 9)" />
+  <convert from="ddegF" to="ddegK" formula="$value * (5 div 9)" />
+  <convert from="ddegF" to="ddegR" formula="$value" />
+  <convert from="ddegK" to="ddegC" formula="$value" />
+  <convert from="ddegK" to="ddegF" formula="$value * (9 div 5)" />
   <convert from="ddegK" to="ddegR" formula="$value * 1.8" />
-  <convert from="ddegR" to="ddegC" formula="($value - 491.67) * (5 div 9)" />
-  <convert from="ddegR" to="ddegF" formula="$value - 459.67" />
+  <convert from="ddegR" to="ddegC" formula="$value * (5 div 9)" />
+  <convert from="ddegR" to="ddegF" formula="$value" />
   <convert from="ddegR" to="ddegK" formula="$value * (5 div 9)" />
   <convert from="dega" to="rad" formula="$value * ($pi div 180)" />
   <convert from="degC" to="degF" formula="$value * (9 div 5) + 32" />
@@ -201,7 +201,7 @@
   <convert from="in3" to="mi3" formula="$value div 2.544e+14" />
   <convert from="in3" to="mm3" formula="$value * 16387.064" />
   <convert from="in3" to="yd3" formula="$value div 46656" />
-  <convert from="in4" to="cm4" formula="$value div 0.24025147994538" />
+  <convert from="in4" to="cm4" formula="$value * 41.62314256" />
   <convert from="K" to="degC" formula="$value - 273.15" />
   <convert from="K" to="degF" formula="($value - 273.15) * (9 div 5) + 32" />
   <convert from="K" to="degR" formula="$value * 1.8" />
@@ -245,9 +245,9 @@
   <convert from="lbf.ft" to="N.m" formula="$value * 1.356" />
   <convert from="lbf.in" to="lbf.ft" formula="$value div 12" />
   <convert from="lbf.in" to="N.m" formula="$value div 8.851" />
-  <convert from="lbf/ft" to="lbf/in" formula="$value * 12" />
+  <convert from="lbf/ft" to="lbf/in" formula="$value div 12" />
   <convert from="lbf/ft" to="N/m" formula="$value * 14.594" />
-  <convert from="lbf/in" to="lbf/ft" formula="$value div 12" />
+  <convert from="lbf/in" to="lbf/ft" formula="$value * 12" />
   <convert from="lbf/in" to="N/m" formula="$value * 175.127" />
   <convert from="lbm" to="g" formula="$value * 453.592" />
   <convert from="lbm" to="kg" formula="$value div 2.205" />
@@ -279,7 +279,7 @@
   <convert from="mg" to="g" formula="$value div 1000" />
   <convert from="mg" to="kg" formula="$value div 1e+6" />
   <convert from="mg" to="lbm" formula="$value div 453592.37" />
-  <convert from="mg" to="tonUS" formula="$value div 9.027e+8" />
+  <convert from="mg" to="tonUS" formula="$value div 9.0718474e+8" />
   <convert from="MHz" to="GHz" formula="$value div 1000" />
   <convert from="mHz" to="GHz" formula="$value div 1e+12" />
   <convert from="MHz" to="Hz" formula="$value * 1e+6" />

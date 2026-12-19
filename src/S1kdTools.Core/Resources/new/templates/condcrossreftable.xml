@@ -48,6 +48,19 @@
     </dmStatus>
   </identAndStatusSection>
   <content>
-    <condCrossRefTable/>
+    <condCrossRefTable>
+      <condTypeList>
+        <condType id="condtype-0001">
+          <name/>
+          <descr/>
+        </condType>
+      </condTypeList>
+      <condList>
+        <cond id="cond-0001" condTypeRefId="condtype-0001">
+          <name/>
+          <descr/>
+        </cond>
+      </condList>
+    </condCrossRefTable>
   </content>
 </dmodule>

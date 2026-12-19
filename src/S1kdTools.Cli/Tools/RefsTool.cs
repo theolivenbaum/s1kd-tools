@@ -110,7 +110,7 @@ public sealed class RefsTool : Tool
         public readonly List<string> Operands = [];
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
 
@@ -330,11 +330,30 @@ public sealed class RefsTool : Tool
 
         // ---- reading ------------------------------------------------------------------
 
+        /// <summary>Source line numbers of the documents read, for <c>-n</c>, <c>%line%</c> and <c>-x</c>.</summary>
+        private readonly Dictionary<XmlDocument, LineInfo> _lines = new(ReferenceEqualityComparer.Instance);
+
+        private bool NeedLines => PrintMode is Mode.LineNo or Mode.Xml || PrintMode == Mode.Custom && o.Format!.Contains("%line%");
+
         private XmlDocument? Load(string path)
         {
             try
             {
-                return CliCommon.LoadXml(path, io);
+                if (path == "-")
+                {
+                    using var stdin = io.OpenStdin();
+                    var buffer = new MemoryStream();
+                    stdin.CopyTo(buffer);
+                    buffer.Position = 0;
+                    var fromStdin = XmlUtils.ReadStream(buffer);
+                    buffer.Position = 0;
+                    using var reader = new StreamReader(buffer);
+                    if (NeedLines) _lines[fromStdin] = LineInfo.Build(fromStdin, reader.ReadToEnd());
+                    return fromStdin;
+                }
+                var doc = XmlUtils.ReadDoc(path);
+                if (NeedLines) _lines[doc] = LineInfo.BuildFromFile(doc, path);
+                return doc;
             }
             catch (Exception e) when (CliCommon.IsReadError(e))
             {
@@ -508,7 +527,7 @@ public sealed class RefsTool : Tool
                 }
                 case Kind.Icn:
                     if (node is XmlElement icnRef) return icnRef.GetAttribute("infoEntityRefIdent");
-                    return IcnAttributeCode(node.Value ?? "");
+                    return IcnAttributeCode(IcnFileName((XmlAttribute)node));
                 case Kind.Epr:
                 {
                     var e = (XmlElement)node;
@@ -526,6 +545,23 @@ public sealed class RefsTool : Tool
                 default:
                     return null;
             }
+        }
+
+        /// <summary>
+        /// The ICN an attribute names: the base name of the system identifier of the entity it names
+        /// when the document declares one (the entity is the ICN, so its file is the one declared,
+        /// e.g. the CGM and not a PNG of the same code), else the attribute value.
+        /// </summary>
+        private static string IcnFileName(XmlAttribute? attribute)
+        {
+            if (attribute is null) return "";
+            if (attribute.OwnerDocument?.DocumentType?.Entities.GetNamedItem(attribute.Value) is XmlEntity { SystemId: { Length: > 0 } system })
+            {
+                string name = system.Replace('\\', '/');
+                int slash = name.LastIndexOf('/');
+                return slash >= 0 ? name[(slash + 1)..] : name;
+            }
+            return attribute.Value;
         }
 
         private string IcnAttributeCode(string value)
@@ -603,9 +639,7 @@ public sealed class RefsTool : Tool
             var apsids = graphic.SelectNodes(".//hotspot/@applicationStructureIdent|.//hotspot/@apsid");
             if (apsids is null || apsids.Count == 0) return 0;
 
-            string icn = IcnAttributeCode(graphic.HasAttribute("infoEntityIdent")
-                ? graphic.GetAttribute("infoEntityIdent")
-                : graphic.GetAttribute("boardno"));
+            string icn = IcnAttributeCode(IcnFileName((graphic.GetAttributeNode("infoEntityIdent") ?? graphic.GetAttributeNode("boardno"))!));
 
             string? icnFile = o.NoMatch ? null : Resolve(icn);
             XmlDocument? icnDoc = null;
@@ -694,7 +728,9 @@ public sealed class RefsTool : Tool
                 }
             }
 
-            if (best is not null && o.StrictMatch && bestName!.LastIndexOf('.') != code.Length) return null;
+            // Strict: the name minus extension is the code, or (an ICN named by its entity's file) the name is.
+            if (best is not null && o.StrictMatch && bestName!.LastIndexOf('.') != code.Length
+                && !bestName.Equals(code, StringComparison.OrdinalIgnoreCase)) return null;
             return best;
         }
 
@@ -762,8 +798,7 @@ public sealed class RefsTool : Tool
                       .Append(Part(code, a, "infoCode", "incode"))
                       .Append(Part(code, a, "infoCodeVariant", "incodev")).Append('-')
                       .Append(Part(code, a, "itemLocationCode", "itemloc"));
-                    if (a && code.HasAttribute("learnCode"))
-                        sb.Append('-').Append(code.GetAttribute("learnCode")).Append(code.GetAttribute("learnEventCode"));
+                    if (a) sb.Append(IdentCodes.LearnSuffix(code));
                 }
             }
 
@@ -1106,7 +1141,7 @@ public sealed class RefsTool : Tool
             {
                 case Mode.Plain: io.Out.Write(Display(h) + "\n"); break;
                 case Mode.FileName: io.Out.Write($"{h.Src}: {Display(h)}\n"); break;
-                case Mode.LineNo: io.Out.Write($"{h.Src} (0): {Display(h)}\n"); break;
+                case Mode.LineNo: io.Out.Write($"{h.Src} ({LineOf(h)}): {Display(h)}\n"); break;
                 case Mode.WhereUsed: io.Out.Write(h.Src + "\n"); break;
                 case Mode.Xml: io.Out.Write(XmlRecord("found", h)); break;
                 case Mode.Custom: io.Out.Write(Expand(o.Format!, h) + "\n"); break;
@@ -1123,16 +1158,20 @@ public sealed class RefsTool : Tool
                 case Mode.FileName:
                 case Mode.WhereUsed:
                     io.Err.Write($"{p}: ERROR: {h.Src}: Unmatched reference: {shown}\n"); break;
-                case Mode.LineNo: io.Err.Write($"{p}: ERROR: {h.Src} (0): Unmatched reference: {shown}\n"); break;
+                case Mode.LineNo: io.Err.Write($"{p}: ERROR: {h.Src} ({LineOf(h)}): Unmatched reference: {shown}\n"); break;
                 case Mode.Xml: io.Out.Write(XmlRecord("missing", h)); break;
                 case Mode.Custom: io.Err.Write($"{p}: ERROR: Unmatched reference: {Expand(o.Format!, h)}\n"); break;
             }
         }
 
+        /// <summary>The source line of a reference (0 when unknown, e.g. a source printed by -s).</summary>
+        private int LineOf(Hit h) =>
+            h.Node?.OwnerDocument is { } d && _lines.TryGetValue(d, out var info) ? info.LineOfNode(h.Node) : 0;
+
         private static string Escape(string s) =>
             s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
 
-        private static string XmlRecord(string tag, Hit h)
+        private string XmlRecord(string tag, Hit h)
         {
             var sb = new StringBuilder();
             sb.Append('<').Append(tag).Append("><ref>");
@@ -1141,7 +1180,7 @@ public sealed class RefsTool : Tool
                 var element = h.Node as XmlElement ?? ((XmlAttribute)h.Node).OwnerElement!;
                 sb.Append(element.OuterXml).Append('\n');
             }
-            sb.Append("</ref><source line=\"0\" xpath=\"").Append(Escape(h.Node is null ? "" : XmlUtils.XPathOf(h.Node)))
+            sb.Append("</ref><source line=\"").Append(LineOf(h)).Append("\" xpath=\"").Append(Escape(h.Node is null ? "" : XmlUtils.XPathOf(h.Node)))
               .Append("\">").Append(Escape(h.Src)).Append("</source><code>").Append(Escape(h.Code)).Append("</code>");
             if (h.Fragment is not null) sb.Append("<fragment>").Append(Escape(h.Fragment)).Append("</fragment>");
             if (h.File is not null) sb.Append("<filename>").Append(Escape(h.File)).Append("</filename>");
@@ -1149,7 +1188,7 @@ public sealed class RefsTool : Tool
             return sb.ToString();
         }
 
-        private static string Expand(string format, Hit h)
+        private string Expand(string format, Hit h)
         {
             var sb = new StringBuilder();
             for (int i = 0; i < format.Length; i++)
@@ -1168,7 +1207,7 @@ public sealed class RefsTool : Tool
                         "code" => h.Code,
                         "fragment" => h.Fragment ?? "",
                         "file" => h.File ?? "",
-                        "line" => "0",
+                        "line" => LineOf(h).ToString(System.Globalization.CultureInfo.InvariantCulture),
                         "xpath" => h.Node is null ? "" : XmlUtils.XPathOf(h.Node),
                         _ => "",
                     });

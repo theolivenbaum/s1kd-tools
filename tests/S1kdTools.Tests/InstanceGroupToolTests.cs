@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+using System.Xml;
 using S1kdTools.Tools;
 using Xunit;
 
@@ -151,7 +152,9 @@ public class InstanceGroupToolTests
     {
         var r = RunIn(Ex("fmgen", name), new FmgenTool(), "-P", "FLAT.XML", "-t", type);
         Assert.Equal(0, r.Exit);
-        Assert.Equal(Expected("fmgen", name), r.Out);
+        // TOC: a tocEntry's annotation is renamed on purpose (the oracle keeps the dangling old id).
+        static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s, "(<tocEntry[^>]*?) applicRefId=\"[^\"]*\"", "$1");
+        Assert.Equal(Norm(Expected("fmgen", name)), Norm(r.Out));
     }
 
     [Fact]
@@ -159,6 +162,106 @@ public class InstanceGroupToolTests
     {
         var r = RunIn(Ex("fmgen", "16-merge-title-page"), new FmgenTool(), "-P", "FLAT.XML", "-v", "DMC-EX-A-00-00-00-00A-001A-D_002-00_EN-CA.XML");
         Assert.Equal(Expected("fmgen", "16-merge-title-page"), r.Out);
+    }
+
+    [Theory]
+    // Review F16/F25, samples C2: LOEP, TSR and change record have no generator; say so and fail.
+    [InlineData("00R", "LOEP", "list of effective pages")]
+    [InlineData("008", "TSR", "technical standard record")]
+    [InlineData("00T", "CR", "change record")]
+    public void FmgenReportsUnsupportedFrontMatter(string infoCode, string type, string name)
+    {
+        string dir = TestUtil.TempDir();
+        foreach (var f in Directory.GetFiles(Ex("fmgen", "16-merge-title-page"))) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)));
+        string src = File.ReadAllText(Path.Combine(dir, "DMC-EX-A-00-00-00-00A-040A-D_002-00_EN-CA.XML"));
+        Assert.Contains("infoCode=\"040\"", src);
+        File.WriteAllText(Path.Combine(dir, "unsupported.xml"), src.Replace("infoCode=\"040\"", "infoCode=\"" + infoCode + "\""));
+        string message = $"Front matter type {type} ({name}, info code {infoCode}) is not supported: ";
+
+        var r = RunIn(dir, new FmgenTool(), "-P", "FLAT.XML", "-v", "unsupported.xml", "DMC-EX-A-00-00-00-00A-001A-D_002-00_EN-CA.XML");
+        Assert.Equal(3, r.Exit);
+        Assert.Contains("s1kd-fmgen: ERROR: unsupported.xml: " + message, r.Err);
+        Assert.Equal(Expected("fmgen", "16-merge-title-page"), r.Out);   // the other DMs are still processed
+
+        var quiet = RunIn(dir, new FmgenTool(), "-P", "FLAT.XML", "-q", "unsupported.xml");
+        Assert.Equal(3, quiet.Exit);
+        Assert.Equal("", quiet.Err + quiet.Out);
+
+        var byType = RunIn(dir, new FmgenTool(), "-P", "FLAT.XML", "-t", type);
+        Assert.Equal(3, byType.Exit);
+        Assert.StartsWith("s1kd-fmgen: ERROR: " + message, byType.Err);
+        Assert.Equal("", byType.Out);
+    }
+
+    private static readonly string FlatPm =
+        "<pm><identAndStatusSection><pmAddress><pmIdent><pmCode modelIdentCode=\"EX\" pmIssuer=\"12345\" pmNumber=\"00001\" pmVolume=\"00\"/>" +
+        "<language languageIsoCode=\"en\" countryIsoCode=\"US\"/><issueInfo issueNumber=\"002\" inWork=\"00\"/></pmIdent>" +
+        "<pmAddressItems><issueDate year=\"2026\" month=\"01\" day=\"02\"/><pmTitle>Outer</pmTitle></pmAddressItems></pmAddress>" +
+        "<pmStatus issueType=\"changed\"><security securityClassification=\"01\"/><dataRestrictions><restrictionInfo><copyright><copyrightPara>See " +
+        "<dmRef><dmRefIdent><dmCode modelIdentCode=\"EX\" systemDiffCode=\"A\" systemCode=\"00\" subSystemCode=\"0\" subSubSystemCode=\"0\" assyCode=\"00\" disassyCode=\"00\" disassyCodeVariant=\"A\" infoCode=\"021\" infoCodeVariant=\"A\" itemLocationCode=\"D\"/>" +
+        "<issueInfo issueNumber=\"009\" inWork=\"00\"/></dmRefIdent></dmRef></copyrightPara></copyright></restrictionInfo></dataRestrictions>" +
+        "<responsiblePartnerCompany enterpriseCode=\"12345\"/><applic><displayText><simplePara>All</simplePara></displayText></applic></pmStatus></identAndStatusSection>" +
+        "<content><referencedApplicGroup><applic id=\"app-0001\"><displayText><simplePara>Some</simplePara></displayText></applic></referencedApplicGroup>" +
+        "<pmEntry applicRefId=\"app-0001\"><pmEntryTitle>Kept</pmEntryTitle>" + FmDm("040", "new") + "</pmEntry>" +
+        "<pmEntry><pmEntryTitle>Gone</pmEntryTitle>" + FmDm("041", "deleted") + "</pmEntry>" +
+        "<pmEntry><pmEntryTitle>Publications</pmEntryTitle><pm><identAndStatusSection><pmAddress><pmIdent>" +
+        "<pmCode modelIdentCode=\"EX\" pmIssuer=\"12345\" pmNumber=\"00002\" pmVolume=\"00\"/><language languageIsoCode=\"en\" countryIsoCode=\"US\"/>" +
+        "<issueInfo issueNumber=\"007\" inWork=\"01\"/></pmIdent><pmAddressItems><issueDate year=\"2025\" month=\"05\" day=\"06\"/><pmTitle>Inner</pmTitle></pmAddressItems></pmAddress>" +
+        "<pmStatus><security securityClassification=\"01\"/><applic><displayText><simplePara>Inner all</simplePara></displayText></applic></pmStatus></identAndStatusSection>" +
+        "<content><pmEntry><pmEntryTitle>Inner entry</pmEntryTitle>" + FmDm("042", "new") + "</pmEntry></content></pm></pmEntry>" +
+        "</content></pm>";
+
+    private static string FmDm(string infoCode, string issueType) =>
+        "<dmodule><identAndStatusSection><dmAddress><dmIdent><dmCode modelIdentCode=\"EX\" systemDiffCode=\"A\" systemCode=\"00\" subSystemCode=\"0\" subSubSystemCode=\"0\" assyCode=\"00\" disassyCode=\"00\" disassyCodeVariant=\"A\" infoCode=\"" +
+        infoCode + "\" infoCodeVariant=\"A\" itemLocationCode=\"D\"/><language languageIsoCode=\"en\" countryIsoCode=\"US\"/><issueInfo issueNumber=\"001\" inWork=\"00\"/></dmIdent>" +
+        "<dmAddressItems><issueDate year=\"2026\" month=\"01\" day=\"01\"/><dmTitle><techName>T" + infoCode + "</techName><infoName>I</infoName></dmTitle></dmAddressItems></dmAddress>" +
+        "<dmStatus issueType=\"" + issueType + "\"><security securityClassification=\"01\"/></dmStatus></identAndStatusSection><content><description/></content></dmodule>";
+
+    [Fact]
+    public void FmgenTocOfInlinedPublication()
+    {
+        string dir = TestUtil.TempDir();
+        File.WriteAllText(Path.Combine(dir, "flat.xml"), FlatPm);
+        var r = RunIn(dir, new FmgenTool(), "-P", "flat.xml", "-t", "TOC");
+        Assert.Equal(0, r.Exit);
+        var doc = new XmlDocument();
+        doc.LoadXml(r.Out);
+        var list = doc.SelectSingleNode("/content/frontMatter/frontMatterTableOfContent/tocList")!;
+        // Deliberate deviation (fmgen, nested TOC): the reference program writes a whole TOC (content/
+        // frontMatter/…) inside the entry, which the frontmatter schema does not allow. The inlined publication
+        // is a plain tocEntry titled with its pmTitle, holding its entries in order.
+        Assert.Null(doc.SelectSingleNode("//pm"));
+        Assert.Null(doc.SelectSingleNode("//tocEntry//content | //tocEntry//frontMatter"));
+        var outer = list.SelectSingleNode("tocEntry[title='Publications']")!;
+        Assert.Equal(["title", "tocEntry"], outer.ChildNodes.OfType<XmlElement>().Select(e => e.Name).ToArray());
+        var inner = (XmlElement)outer.SelectSingleNode("tocEntry[title='Inner']")!;
+        Assert.Equal(["title", "tocEntry"], inner.ChildNodes.OfType<XmlElement>().Select(e => e.Name).ToArray());
+        Assert.NotNull(inner.SelectSingleNode("tocEntry[title='Inner entry']/dmRef/dmRefIdent/dmCode[@infoCode='042']"));
+        // The inlined publication's applicability is kept, as an annotation of its entry.
+        Assert.NotNull(doc.SelectSingleNode($"/content/referencedApplicGroup/applic[@id='{inner.GetAttribute("applicRefId")}']/displayText[simplePara='Inner all']"));
+        // Deliberate deviations: no empty entry for the deleted DM; the entry's annotation is renamed.
+        Assert.Equal(2, list.SelectNodes("tocEntry")!.Count);
+        Assert.Empty(list.SelectNodes("tocEntry[not(*[not(self::title)])]")!.Cast<XmlNode>());
+        string id = ((XmlElement)list.SelectSingleNode("tocEntry[title='Kept']")!).GetAttribute("applicRefId");
+        Assert.NotEqual("app-0001", id);
+        Assert.NotNull(doc.SelectSingleNode($"/content/referencedApplicGroup/applic[@id='{id}']/displayText[simplePara='Some']"));
+    }
+
+    [Fact]
+    public void FmgenTitlePageHasOneIssueInfo()
+    {
+        string dir = TestUtil.TempDir();
+        File.WriteAllText(Path.Combine(dir, "flat.xml"), FlatPm);
+        var r = RunIn(dir, new FmgenTool(), "-P", "flat.xml", "-t", "TITLE");
+        Assert.Equal(0, r.Exit);
+        var doc = new XmlDocument();
+        doc.LoadXml(r.Out);
+        var page = doc.SelectSingleNode("//frontMatterTitlePage")!;
+        var infos = page.SelectNodes("issueInfo")!;
+        Assert.Equal(1, infos.Count);
+        Assert.Equal("002", ((XmlElement)infos[0]!).GetAttribute("issueNumber"));
+        Assert.Equal(["pmTitle", "pmCode", "issueInfo", "issueDate", "security", "dataRestrictions", "responsiblePartnerCompany"],
+            page.ChildNodes.OfType<XmlElement>().Select(e => e.Name).ToArray());
     }
 
     [Fact]
