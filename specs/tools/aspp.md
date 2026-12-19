@@ -96,7 +96,7 @@ immediately when reached and exit 0.
   (.NET), e.g. `Could not find file '<absolute path>'.` or `Root element is
   missing.` — the exit status stays 0.
 * `.disptext`: the `-G` file; else the first file named `.disptext` found by walking
-  from the current directory up to the root; else the built-in one. A `-G` file that
+  from the current directory up to the root (`Csdb.FindConfig`, `specs/core/foundation.md` §3.6); else the built-in one. A `-G` file that
   cannot be read makes the oracle **crash** (unhandled exception, abort). Not
   consulted when `-x` is given.
 * `-A`/`-C` files that cannot be read: `aspp: WARNING: Could not read referenced

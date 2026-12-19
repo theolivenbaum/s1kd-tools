@@ -72,7 +72,7 @@ clamped.
   `s1kd-fmgen: ERROR: Could not read list: <file>` (normal verbosity), skipped (exit
   status unaffected). A DM that cannot be read or parsed is **silently skipped**.
 * `.fmtypes`: the `-F` file; else the first file named `.fmtypes` found from the
-  current directory upwards to the root; else the built-in one. Format (§7.1) is
+  current directory upwards to the root (`Csdb.FindConfig`, `specs/core/foundation.md` §3.6); else the built-in one. Format (§7.1) is
   detected by trying to parse it as XML; if that fails it is read as text.
 * With no DM arguments: if `-t` is given, the generated content is printed to stdout;
   else if `-l`, the list is read from stdin; else

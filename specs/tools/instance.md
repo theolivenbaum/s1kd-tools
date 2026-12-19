@@ -391,8 +391,7 @@ After applicability filtering:
 * `-K <levels>`: the same for `skillLevelCode`.
 * `-^`: remove deleted elements anywhere in the document: every element with
   `changeType="delete"` (S1000D 4.x) or `change="delete"` (issue 3.0) is removed
-  (shared helper, see `specs/core/` change-markup helpers; same rule as elsewhere in
-  the tools).
+  (shared helper `XmlUtils.RemoveDeleteElements`, `specs/core/foundation.md` §2.5).
 
 When the object was loaded through `-@`, the instance's own security classification
 and skill level replace `-U`/`-K` here (§4.14).
@@ -412,15 +411,19 @@ Each setter acts on the first matching element in document order. Unless stated,
 2. **`-E`**: remove the `identExtension` (`dmcextension`).
 3. **`-c code`**: only for `dmCode` and `pmCode`; for other object types nothing
    happens (silently).
-   * DM: `MIC-SDC-SC-SS S-AC-DC DCV-IC ICV-ILC[-LC LEC]` written as
-     `^([^-]{1,14})-([^-]{1,4})-([^-]{1,3})-(.)(.)-([^-]{1,4})-(..)([^-]{1,3})-(...)(.)-(.)(-(...)(.))?$`
-     in regular-expression terms (fields: modelIdentCode, systemDiffCode, systemCode,
-     subSystemCode, subSubSystemCode, assyCode, disassyCode, disassyCodeVariant,
-     infoCode, infoCodeVariant, itemLocationCode, then optional learnCode (3 chars)
-     and learnEventCode (1 char)). All eleven attributes are set; learn attributes
-     only when present (existing learn attributes are not removed).
-   * PM: `MIC-ISSUER-NUMBER-VV` = `^([^-]{1,14})-([^-]{1,5})-([^-]{1,5})-(..)$`
-     → modelIdentCode, pmIssuer, pmNumber, pmVolume.
+   * DM: the whole argument must consist of hyphen-separated fields:
+     modelIdentCode (1–14 characters other than `-`); systemDiffCode (1–4); systemCode
+     (1–3); then exactly two characters (any characters) = subSystemCode and
+     subSubSystemCode; assyCode (1–4 non-hyphen); then exactly two characters =
+     disassyCode followed by 1–3 non-hyphen characters = disassyCodeVariant; then
+     exactly three characters = infoCode followed by one character = infoCodeVariant;
+     then one character = itemLocationCode; optionally followed by `-`, three
+     characters = learnCode and one character = learnEventCode. Example:
+     `EX-A-00-00-00-00B-040A-D` or `EX-A-00-00-00-00A-040A-D-T81A`. All eleven
+     attributes are set; learn attributes only when present (existing learn
+     attributes are not removed).
+   * PM: `MIC-ISSUER-NUMBER-VV`: modelIdentCode (1–14 non-hyphen), pmIssuer (1–5),
+     pmNumber (1–5), then exactly two characters = pmVolume, nothing else.
    * No match: `s1kd-instance: ERROR: Bad data module code: <code>.` (or
      `… Bad publication module code: <code>.`), the code is left unchanged, the exit
      status is **not** affected. A source ident is still added (§4.3 step 7).
@@ -462,15 +465,15 @@ Each setter acts on the first matching element in document order. Unless stated,
      `-y` combines with no display text; `-Y` combines with display text. When `-W`
      and `-y`/`-Y` are both given, `-W` wins (overwrite) and `-Y` still supplies the
      display text.
-7. **`-n NNN-NN`**: must match `^\d{1,3}-\d{1,2}$`; target the first `issueInfo` of
+7. **`-n NNN-NN`**: must be 1–3 ASCII digits, `-`, 1–2 ASCII digits (nothing else); target the first `issueInfo` of
    `dmIdent`, `pmIdent`, `dmlIdent`, `imfIdent`, `updateIdent` or `issno` of
    `dmaddres`, `pmaddres`, `dml`. Sets `issueNumber`/`inWork` (3.0 `issno`/`inwork`)
    to the two parts **as typed** (not zero-padded). If no target exists nothing is
    checked or set. Bad format:
    `s1kd-instance: ERROR: Invalid format for issue/in-work number.`, the object is
    still output unchanged in this respect, and the final exit status becomes **1**.
-8. **`-I date`**: validated before any file is processed: `-` or `^\d{4}-\d{2}-\d{2}$`
-   (no calendar check), else `instance: ERROR: Bad issue date: <date>`, exit **8**.
+8. **`-I date`**: validated before any file is processed: `-`, or exactly four digits,
+   `-`, two digits, `-`, two digits (no calendar check), else `instance: ERROR: Bad issue date: <date>`, exit **8**.
    Sets `year`, `month`, `day` on the first `issueDate` (3.0 `issdate`).
 9. **`-z type`**: on the first `dmStatus`, `pmStatus`, `commentStatus`, `dmlStatus`,
    `scormContentPackageStatus` set `issueType`; on 3.0 `issno` set `type`.
@@ -769,7 +772,8 @@ Examples 41–43 show all three modes on the same CSDB.
 
 ## 5. Outputs
 
-* XML output uses the shared serialiser (`specs/core/` XML I/O): XML declaration
+* XML output uses the shared serialiser (`XmlUtils.ToXmlString`/`SaveDoc`,
+  `specs/core/foundation.md`): XML declaration
   `<?xml version="1.0" encoding="utf-8"?>`, no indentation added, existing white
   space preserved, empty elements written `<x />`, DOCTYPE kept (an empty internal
   subset is written as `<!DOCTYPE name []>`), attributes in original order. Elements

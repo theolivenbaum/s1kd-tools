@@ -275,7 +275,7 @@ For every `assert` in the object (document order) with ident, type and values
   `<undefined … applicPropertyValue="value" line="0" xpath="…"/>`, 1 error each.
 
 `xpath` is the absolute positional path of the `assert` as produced by the shared
-`XmlUtils.XPathOf` (`/dmodule[1]/content[1]/…/assert[2]`). Line numbers are always
+`XmlUtils.XPathOf` (`specs/core/foundation.md` §2.4) (`/dmodule[1]/content[1]/…/assert[2]`). Line numbers are always
 **0** (the original has no line information).
 
 ### 4.8 Nested (`-n`, `-u`) and redundant (`-R`) checks
