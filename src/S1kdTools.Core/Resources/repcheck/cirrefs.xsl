@@ -6,7 +6,7 @@
   repository (CIR) gets three attributes in the namespace urn:s1kd-tools:s1kd-repcheck:
 
     r:type  the kind of reference (acp, app, caut, cbr, cin, ent, fin, part, supply, tool,
-            warn, zone, identno)
+            warn, zone, sreq, fpa, haz, term, identno)
     r:name  how the item is named in messages
     r:test  an XPath 1.0 expression that selects the item in a CIR document
 
@@ -199,6 +199,67 @@
       <xsl:with-param name="type">zone</xsl:with-param>
       <xsl:with-param name="name" select="concat('Zone ', $n)"/>
       <xsl:with-param name="test" select="concat(&quot;//zoneIdent[@zoneNumber='&quot;, $n, &quot;']|//zoneid[@zonenbr='&quot;, $n, &quot;']&quot;)"/>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!--
+    The CIR types of comrep.xsd that the reference program does not handle (REVIEW-rules F15):
+    supply requirements and functional/physical areas (Issue 4.1+), hazards and terminology
+    (Issue 6+). Info codes 00M, 0A1, 0A6, 0A7 (S1000D Chap 8.4.1).
+  -->
+
+  <!-- Supply requirements -->
+  <xsl:template match="*[local-name()='supplyRqmtRef' and @supplyRqmtNumber]">
+    <xsl:variable name="n" select="string(@supplyRqmtNumber)"/>
+    <xsl:variable name="c" select="string(@materialCategory)"/>
+    <xsl:call-template name="mark">
+      <xsl:with-param name="type">sreq</xsl:with-param>
+      <xsl:with-param name="name" select="concat('Supply requirement ', $n)"/>
+      <xsl:with-param name="test">
+        <xsl:value-of select="concat(&quot;//supplyRqmtIdent[@supplyRqmtNumber='&quot;, $n, &quot;'&quot;)"/>
+        <xsl:if test="$c != ''"><xsl:value-of select="concat(&quot; and @materialCategory='&quot;, $c, &quot;'&quot;)"/></xsl:if>
+        <xsl:text>]</xsl:text>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- Functional/physical areas: all seven code attributes must agree (an absent one is empty) -->
+  <xsl:template match="*[local-name()='functionalPhysicalAreaRef' and @systemCode]">
+    <xsl:variable name="label">
+      <xsl:if test="string(@systemDiffCode) != ''"><xsl:value-of select="concat(@systemDiffCode, '-')"/></xsl:if>
+      <xsl:value-of select="@systemCode"/>
+      <xsl:if test="concat(@subSystemCode, @subSubSystemCode) != ''"><xsl:value-of select="concat('-', @subSystemCode, @subSubSystemCode)"/></xsl:if>
+      <xsl:if test="string(@assyCode) != ''"><xsl:value-of select="concat('-', @assyCode)"/></xsl:if>
+      <xsl:if test="concat(@disassyCode, @disassyCodeVariant) != ''"><xsl:value-of select="concat('-', @disassyCode, @disassyCodeVariant)"/></xsl:if>
+    </xsl:variable>
+    <xsl:call-template name="mark">
+      <xsl:with-param name="type">fpa</xsl:with-param>
+      <xsl:with-param name="name" select="concat('Functional/physical area ', $label)"/>
+      <xsl:with-param name="test" select="concat(&quot;//functionalPhysicalAreaIdent[string(@systemDiffCode)='&quot;, @systemDiffCode,
+        &quot;' and string(@systemCode)='&quot;, @systemCode,
+        &quot;' and string(@subSystemCode)='&quot;, @subSystemCode,
+        &quot;' and string(@subSubSystemCode)='&quot;, @subSubSystemCode,
+        &quot;' and string(@assyCode)='&quot;, @assyCode,
+        &quot;' and string(@disassyCode)='&quot;, @disassyCode,
+        &quot;' and string(@disassyCodeVariant)='&quot;, @disassyCodeVariant, &quot;']&quot;)"/>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- Hazards -->
+  <xsl:template match="*[local-name()='hazardRef' and @hazardIdentNumber]">
+    <xsl:call-template name="mark">
+      <xsl:with-param name="type">haz</xsl:with-param>
+      <xsl:with-param name="name" select="concat('Hazard ', @hazardIdentNumber)"/>
+      <xsl:with-param name="test" select="concat(&quot;//hazardIdent[@hazardIdentNumber='&quot;, @hazardIdentNumber, &quot;']&quot;)"/>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- Terminology -->
+  <xsl:template match="*[local-name()='terminologyRef' and @terminologyIdentNumber]">
+    <xsl:call-template name="mark">
+      <xsl:with-param name="type">term</xsl:with-param>
+      <xsl:with-param name="name" select="concat('Terminology ', @terminologyIdentNumber)"/>
+      <xsl:with-param name="test" select="concat(&quot;//terminologyIdent[@terminologyIdentNumber='&quot;, @terminologyIdentNumber, &quot;']&quot;)"/>
     </xsl:call-template>
   </xsl:template>
 

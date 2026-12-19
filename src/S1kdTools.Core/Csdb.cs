@@ -72,6 +72,67 @@ public static class Csdb
         return false;
     }
 
+    /// <summary>
+    /// <see cref="IsInSet(string, string)"/> for a property of the declared S1000D <c>valueDataType</c>
+    /// (<c>integer</c>, <c>real</c>, <c>boolean</c>, <c>string</c>; null = undeclared). Integer and real
+    /// values are compared as numbers, so <c>007</c> equals <c>7</c> and <c>1.0</c> equals <c>1</c>
+    /// (S1000D Chap 7.8 §2.2.1.2: values are tested according to the declared data type).
+    /// </summary>
+    public static bool IsInSet(string value, string set, string? dataType)
+    {
+        if (!IsNumericType(dataType)) return IsInSet(value, set);
+        foreach (var member in set.Split('|'))
+            if (IsInRange(value, member, dataType)) return true;
+        return false;
+    }
+
+    /// <summary><see cref="IsInRange(string, string)"/> for a property of the declared <c>valueDataType</c>.</summary>
+    public static bool IsInRange(string value, string range, string? dataType)
+    {
+        if (!IsNumericType(dataType) || range.Contains('~')) return IsInRange(value, range);
+        if (TryDecimal(value, out var v) && TryDecimal(range, out var r)) return v == r;
+        if (TryNumber(value, out var dv) && TryNumber(range, out var dr)) return dv == dr;
+        return string.Equals(value, range, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Whether two values/ranges/sets are written the same for the declared <c>valueDataType</c>:
+    /// piece by piece, numbers compared as numbers for integer and real.
+    /// </summary>
+    public static bool ValuesEqual(string a, string b, string? dataType)
+    {
+        if (string.Equals(a, b, StringComparison.Ordinal)) return true;
+        if (!IsNumericType(dataType)) return false;
+        var pa = a.Split('|', '~');
+        var pb = b.Split('|', '~');
+        if (pa.Length != pb.Length) return false;
+        for (int i = 0; i < pa.Length; i++)
+        {
+            if (!IsInRange(pa[i], pb[i], dataType)) return false;
+        }
+        // The separators must be in the same places.
+        return a.Where(c => c is '|' or '~').SequenceEqual(b.Where(c => c is '|' or '~'));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="value"/> is lexically a value of the S1000D data type (Chap 3.9.5.3.1:
+    /// boolean "true"/"false"; integer numeric without a decimal point; real numeric). A string or an
+    /// undeclared type accepts anything.
+    /// </summary>
+    public static bool IsValidOfType(string value, string? dataType) => dataType switch
+    {
+        "boolean" => value is "true" or "false",
+        "integer" => value.Length > 0 && value.All(c => char.IsAsciiDigit(c) || c is '+' or '-')
+                     && TryDecimal(value, out _),
+        "real" => TryDecimal(value, out _) || TryNumber(value, out _),
+        _ => true,
+    };
+
+    private static bool IsNumericType(string? dataType) => dataType is "integer" or "real";
+
+    private static bool TryDecimal(string s, out decimal d) =>
+        decimal.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+
     /// <summary>Compares the base names of two paths, ordinal ignore-case.</summary>
     public static int CompareBaseName(string a, string b) =>
         string.Compare(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase);

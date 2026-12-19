@@ -63,4 +63,24 @@ internal static class TestUtil
     public static readonly object CwdLock = new();
 
     public static string Utf8(byte[] bytes) => new UTF8Encoding(false).GetString(bytes);
+
+    /// <summary>
+    /// Captured examples whose oracle output differs on purpose (PROGRESS.md "Deliberate deviations"),
+    /// as <c>tool/case</c>, or marked with a <c>DEVIATION</c> file. Their replay is covered by targeted tests.
+    /// </summary>
+    public static bool IsDeliberateDeviation(string tool, string name) =>
+        DeliberateDeviations.Contains(tool + "/" + name)
+        || File.Exists(Sample("specs", "examples", tool, name, "DEVIATION"));
+
+    private static readonly HashSet<string> DeliberateDeviations = new(StringComparer.Ordinal)
+    {
+        "newupf/12-identical",       // REVIEW-rules F17: no empty <update />
+        "appcheck/19-all-no-cct",    // REVIEW-samples B10: an unassigned property does not make content inapplicable
+    };
+
+    /// <summary>appcheck's real line numbers (REVIEW-samples B13) replaced by the oracle's 0.</summary>
+    public static string ZeroAppcheckLines(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(text, @"\bline \d+", "line 0"),
+            @"\b(line|parentLine|duplicateOfLine)=""\d+""", "$1=\"0\"");
 }

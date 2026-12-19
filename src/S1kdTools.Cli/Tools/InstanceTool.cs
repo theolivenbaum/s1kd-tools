@@ -507,6 +507,8 @@ public sealed class InstanceTool : Tool
 
         if (!string.IsNullOrEmpty(o.Product) && o.Pct is null) LoadProductPerObject(doc);
 
+        ApplyDataTypes(doc);
+
         if (o.WholeObjects && !Instance.CreateInstance(doc, _defs, o.Skills, o.Securities, o.RemoveDeleted))
         {
             if (o.PrintNonApplic) _io.Out.WriteLine(outputName);
@@ -544,6 +546,31 @@ public sealed class InstanceTool : Tool
     }
 
     // ------------------------------------------------------------------ steps
+
+    private readonly Dictionary<string, XmlDocument?> _tables = new(StringComparer.Ordinal);
+
+    private XmlDocument? ReadTable(string path)
+    {
+        if (!_tables.TryGetValue(path, out var doc)) _tables[path] = doc = TryRead(path);
+        return doc;
+    }
+
+    /// <summary>
+    /// Records the declared data types of the defined properties, from the object's ACT (-1, else
+    /// the referenced one) and CCT (-2, else the one the ACT references), so that integer and real
+    /// values are compared as numbers (S1000D Chap 7.8 §2.2.1.2; the reference program compares
+    /// text only).
+    /// </summary>
+    private void ApplyDataTypes(XmlDocument doc)
+    {
+        if (!Instance.HasElementChild(_defs)) return;
+        XmlDocument? act = null, cct = null;
+        if (_o.Act is not null) act = ReadTable(_o.Act);
+        else if (RefIdent(doc, "applicCrossRefTableRef", "actref") is { } r && FindByIdent(r, false) is { } p) act = ReadTable(p);
+        if (_o.Cct is not null) cct = ReadTable(_o.Cct);
+        else if (act is not null && RefIdent(act, "condCrossRefTableRef", "cctref") is { } r2 && FindByIdent(r2, false) is { } p2) cct = ReadTable(p2);
+        Applicability.ApplyDataTypes(_defs, act, cct);
+    }
 
     private void LoadProductPerObject(XmlDocument doc)
     {
@@ -723,9 +750,19 @@ public sealed class InstanceTool : Tool
                 }
             }
 
-            Instance.ResolveCir(doc, _defs, cir, addSource, xsl);
+            if (!Instance.ResolveCir(doc, _defs, cir, addSource, xsl) && xsl is null
+                && _unsupportedCirs.Add(file))
+            {
+                // The reference program silently does nothing (REVIEW-rules F16).
+                string? type = Instance.CirTypeOf(cir);
+                Warn(type is null || type == cir.DocumentElement?.Name
+                    ? $"{file} has no common information repository: nothing resolved."
+                    : $"No built-in XSLT for CIR type {type}: references to {file} are not resolved.");
+            }
         }
     }
+
+    private readonly HashSet<string> _unsupportedCirs = new(StringComparer.Ordinal);
 
     private IEnumerable<string> FindAllCirs()
     {

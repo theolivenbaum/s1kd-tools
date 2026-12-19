@@ -335,9 +335,13 @@ public static class Aspp
 
             if (provider is not null)
             {
+                // Values are compared by the declared data type (Chap 7.8 §2.2.1.2): an integer "007"
+                // finds the label of the enumeration "7".
+                string? dataType = provider.GetAttributeNode("valueDataType")?.Value;
                 foreach (var en in Instance.ChildElements(provider))
                 {
-                    if (en.Name != "enumeration" || en.GetAttributeNode("applicPropertyValues")?.Value != values) continue;
+                    if (en.Name != "enumeration" || en.GetAttributeNode("applicPropertyValues")?.Value is not { } ev
+                        || !Csdb.ValuesEqual(ev, values, dataType)) continue;
                     string label = en.GetAttribute("enumerationLabel");
                     if (label.Length > 0) return label;
                 }

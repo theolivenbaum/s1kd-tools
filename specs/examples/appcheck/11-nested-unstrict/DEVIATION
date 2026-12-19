@@ -1,0 +1,1 @@
+Deliberate deviation (S1000D conformance fix, review samples B13; see PROGRESS.md "Deliberate deviations from the oracle"): appcheck reports real source line numbers where the original always reports 0.

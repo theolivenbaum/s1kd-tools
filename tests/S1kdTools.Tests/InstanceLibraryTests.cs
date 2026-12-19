@@ -133,7 +133,7 @@ public class InstanceLibraryTests
     [Fact]
     public void CirTypesAndStylesheets()
     {
-        Assert.Equal(16, Instance.SupportedCirTypes.Count);
+        Assert.Equal(17, Instance.SupportedCirTypes.Count);
         foreach (var t in Instance.SupportedCirTypes)
         {
             Assert.Equal("instance/" + t + ".xsl", Instance.GetCirXslResource(t));

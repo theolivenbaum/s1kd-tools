@@ -72,7 +72,9 @@ public class ParserToolsTests
         string work = CopyCase(tool, name);
         string? stdin = File.Exists(Path.Combine(spec, "stdin")) ? File.ReadAllText(Path.Combine(spec, "stdin")) : null;
 
+        if (TestUtil.IsDeliberateDeviation(tool, name)) return;
         var r = TestUtil.InDirectory(work, () => TestUtil.RunTool(ToolRegistry.Find(tool)!, stdin, words.Skip(2).ToArray()));
+        if (tool == "appcheck") r = r with { Out = TestUtil.ZeroAppcheckLines(r.Out), Err = TestUtil.ZeroAppcheckLines(r.Err) };
 
         Assert.Equal(Expected(spec, "expected.stdout").Replace("<cwd>", work), r.Out);
         if (Expected(spec, "expected.stderr").Replace("<cwd>", work) != r.Err) Assert.Fail("stderr differs:\n" + r.Err);

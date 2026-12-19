@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -12,6 +13,13 @@ public sealed class AppcheckTool : Tool
     public override string Name => "appcheck";
     public override string Description => "Validate the applicability of S1000D CSDB objects.";
     public override string VersionLine => "s1kd-appcheck (s1kd-tools) 6.9.2";
+
+    // Source lines of the object being checked, for the messages and the report (the reference
+    // program always says line 0; REVIEW-samples B13). Unknown lines (standard input) stay 0.
+    private LineInfo _lines = LineInfo.Build(XmlUtils.NewDocument(), "");
+
+    // The ACT/CCT lookups of the object being checked.
+    private Tables? _tables;
 
     private const int ExitInvalid = 1;
     private const int ExitBadOption = 1;
@@ -94,6 +102,12 @@ public sealed class AppcheckTool : Tool
     {
         private bool _actDone, _cctDone, _pctDone;
         private XmlDocument? _act, _cct, _pct;
+
+        /// <summary>The ACT if it has already been looked up (no lookup, no report entry).</summary>
+        public XmlDocument? LoadedAct => _actDone ? _act : null;
+
+        /// <summary>The CCT if it has already been looked up.</summary>
+        public XmlDocument? LoadedCct => _cctDone ? _cct : null;
 
         public XmlDocument? Act
         {
@@ -236,6 +250,7 @@ public sealed class AppcheckTool : Tool
                 return ExitBadObject;
             }
 
+            _lines = path == "-" ? LineInfo.Build(doc, "") : LineInfo.BuildFromFile(doc, path);
             if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
 
             var obj = reportDoc.CreateElement("object");
@@ -294,6 +309,7 @@ public sealed class AppcheckTool : Tool
     private int CheckObject(Options o, XmlDocument doc, string path, XmlElement report, ToolIO io)
     {
         var tables = new Tables(o, doc, report);
+        _tables = tables;
         int errors = 0;
 
         if (o.Depends)
@@ -301,7 +317,11 @@ public sealed class AppcheckTool : Tool
             _ = tables.Act; // looked up (and reported) first, as for -s
             if (tables.Cct is { } cct) Applicability.AddCctDepends(doc, cct, null);
         }
-        if (o.Strict) errors += CheckDefinitions(o, doc, path, report, tables, io);
+        // As the reference program: with -a or -t, an object whose ACT cannot be found gets only the
+        // "no ACT" error of the mode, not the -s errors for each property (REVIEW-samples A1).
+        bool modeNeedsAct = o.Mode == Mode.All || (o.Mode == Mode.Products && o.Pct is null);
+        if (o.Strict && !(modeNeedsAct && tables.Act is null && doc.SelectSingleNode("//assert") is not null))
+            errors += CheckDefinitions(o, doc, path, report, tables, io);
         if (o.Duplicate) errors += CheckDuplicates(o, doc, path, report, io);
         if (o.Nested || o.Redundant) errors += CheckNesting(o, doc, path, report, io);
 
@@ -479,6 +499,9 @@ public sealed class AppcheckTool : Tool
     {
         var defs = new Applicability();
         foreach (var (ident, type, value) in assigns) defs.Assign(ident, type, value);
+        // Compare values by their declared data type (Chap 7.8 §2.2.1.2), from the tables the mode
+        // has already looked up.
+        defs.ApplyDataTypes(_tables?.LoadedAct, _tables?.LoadedCct);
 
         var copy = (XmlDocument)doc.CloneNode(true);
         Filter(copy, defs);
@@ -518,7 +541,10 @@ public sealed class AppcheckTool : Tool
             string id = Attr(e, "applicRefId") ?? Attr(e, "refapplic")!;
             if (!applics.TryGetValue(id, out var applic)) continue;
             var test = FirstAnnotation(applic);
-            if (test is not null && !defs.Eval(test, false)) remove.Add(e);
+            // A property the combination or product does not assign makes its assert true: content
+            // that cannot be shown to be inappropriate is kept (Chap 7.8 §2.2.1.2, rule 4;
+            // REVIEW-samples B10). The reference program takes it as false.
+            if (test is not null && !defs.Eval(test, true)) remove.Add(e);
         }
         foreach (var e in remove) e.ParentNode?.RemoveChild(e);
     }
@@ -621,9 +647,12 @@ public sealed class AppcheckTool : Tool
             if (o.Ignored.Contains(ident + ":" + type)) continue;
 
             XmlElement? def = null;
+            bool external = false;
             if (type == "condition" && cct is not null)
             {
-                var cond = Elements(cct, "//cond|//condition").FirstOrDefault(c => Attr(c, "id") == ident);
+                // An externalCond (Chap 3.9.5.3.2 §2.4.2) names a condType of this CCT, so it is
+                // checked like a cond.
+                var cond = Elements(cct, "//cond|//condition|//externalCond").FirstOrDefault(c => Attr(c, "id") == ident);
                 if (cond is not null)
                 {
                     string? typeRef = Attr(cond, "condTypeRefId") ?? Attr(cond, "condtyperef");
@@ -635,35 +664,66 @@ public sealed class AppcheckTool : Tool
             else if (type == "prodattr" && act is not null)
             {
                 def = Elements(act, "//productAttribute|//prodattr").FirstOrDefault(p => Attr(p, "id") == ident);
+                if (def is null)
+                {
+                    // An externalProductAttribute (Chap 3.9.5.3.1 §2.3.2) is declared here but defined in
+                    // another ACT, found through the ACT catalog (Chap 4.14.4), which is not supported.
+                    def = Elements(act, "//externalProductAttribute").FirstOrDefault(p => Attr(p, "id") == ident);
+                    external = def is not null;
+                }
             }
 
+            int line = _lines.LineOf(a);
             string xpath = XmlUtils.XPathOf(a);
             if (def is null)
             {
-                if (o.Verbosity >= Normal) Error(io, $"{path}: {type} {ident} is not defined (line 0)");
-                report.AppendChild(Undefined(rd, ident, type, null, xpath));
+                if (o.Verbosity >= Normal) Error(io, $"{path}: {type} {ident} is not defined (line {line})");
+                report.AppendChild(Undefined(rd, ident, type, null, xpath, line));
                 errors++;
                 continue;
             }
-
-            // valuePattern (3.0 pattern) is an attribute of the definition, as in the S1000D schemas.
-            string? pattern = Attr(def, "valuePattern") ?? Attr(def, "pattern");
-            var enumerated = new HashSet<string>(StringComparer.Ordinal);
-            if (pattern is null)
-                foreach (var en in Elements(def, "enumeration|enum"))
-                    if ((Attr(en, "applicPropertyValues") ?? Attr(en, "actvalues")) is { } ev)
-                        foreach (string piece in SplitValues(ev)) enumerated.Add(piece);
+            if (external)
+            {
+                if (o.Verbosity >= Normal)
+                    io.Err.WriteLine($"{Prefix}: WARNING: {path}: {type} {ident} is an external product attribute; its values are not checked (the ACT catalog is not supported) (line {line})");
+                continue;
+            }
 
             foreach (string value in SplitValues(values))
             {
-                bool ok = pattern is not null ? MatchesWhole(pattern, value) : enumerated.Contains(value);
-                if (ok) continue;
-                if (o.Verbosity >= Normal) Error(io, $"{path}: {value} is not a defined value of {type} {ident} (line 0)");
-                report.AppendChild(Undefined(rd, ident, type, value, xpath));
+                if (IsDefinedValue(def, value)) continue;
+                if (o.Verbosity >= Normal) Error(io, $"{path}: {value} is not a defined value of {type} {ident} (line {line})");
+                report.AppendChild(Undefined(rd, ident, type, value, xpath, line));
                 errors++;
             }
         }
         return errors;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="value"/> is allowed by a product attribute or condition type
+    /// (S1000D Chap 4.14.1 §2.1.2.1, Chap 3.9.5.3.1): it must be of the declared
+    /// <c>valueDataType</c>; a <c>valuePattern</c> attribute (3.0 <c>pattern</c>) and the
+    /// enumerations each further restrict it, where an enumeration lists values and ranges
+    /// (<c>1~999</c> holds 7). With neither, any value of the type is allowed (open text,
+    /// BRDP-S1-00320).
+    /// </summary>
+    private static bool IsDefinedValue(XmlElement def, string value)
+    {
+        string? dataType = Attr(def, "valueDataType");
+        if (!Csdb.IsValidOfType(value, dataType)) return false;
+
+        string? pattern = Attr(def, "valuePattern") ?? Attr(def, "pattern");
+        if (pattern is not null && !MatchesWhole(pattern, value)) return false;
+
+        bool anyEnumeration = false;
+        foreach (var en in Elements(def, "enumeration|enum"))
+        {
+            if ((Attr(en, "applicPropertyValues") ?? Attr(en, "actvalues")) is not { } ev) continue;
+            anyEnumeration = true;
+            if (Csdb.IsInSet(value, ev, dataType)) return true;
+        }
+        return !anyEnumeration;
     }
 
     private static bool MatchesWhole(string pattern, string value)
@@ -678,13 +738,13 @@ public sealed class AppcheckTool : Tool
         }
     }
 
-    private static XmlElement Undefined(XmlDocument rd, string ident, string type, string? value, string xpath)
+    private static XmlElement Undefined(XmlDocument rd, string ident, string type, string? value, string xpath, int line)
     {
         var u = rd.CreateElement("undefined");
         u.SetAttribute("applicPropertyIdent", ident);
         u.SetAttribute("applicPropertyType", type);
         if (value is not null) u.SetAttribute("applicPropertyValue", value);
-        u.SetAttribute("line", "0");
+        u.SetAttribute("line", line.ToString(CultureInfo.InvariantCulture));
         u.SetAttribute("xpath", xpath);
         return u;
     }
@@ -702,11 +762,12 @@ public sealed class AppcheckTool : Tool
             for (int j = i + 1; j < applics.Count; j++)
             {
                 if (applics[j].Test is not { } tj || !Applicability.SameAnnotation(ti, tj)) continue;
-                if (o.Verbosity >= Normal) Error(io, $"{path}: Annotation on line 0 is a duplicate of annotation on line 0.");
+                int lj = _lines.LineOf(applics[j].Applic), li = _lines.LineOf(applics[i].Applic);
+                if (o.Verbosity >= Normal) Error(io, $"{path}: Annotation on line {lj} is a duplicate of annotation on line {li}.");
                 var e = rd.CreateElement("duplicateApplicError");
-                e.SetAttribute("line", "0");
+                e.SetAttribute("line", Num(lj));
                 e.SetAttribute("xpath", XmlUtils.XPathOf(applics[j].Applic));
-                e.SetAttribute("duplicateOfLine", "0");
+                e.SetAttribute("duplicateOfLine", Num(li));
                 e.SetAttribute("duplicateOfXPath", XmlUtils.XPathOf(applics[i].Applic));
                 report.AppendChild(e);
                 any = true;
@@ -742,9 +803,9 @@ public sealed class AppcheckTool : Tool
                     foreach (var (ident, type, values) in NotSubset(o, app, parentApplic))
                     {
                         if (o.Verbosity >= Normal)
-                            Error(io, $"{path}: {e.Name} on line 0 is applicable when {type} {ident} = {values}, which is not a subset of the applicability of the parent {anc.Name} on line 0");
-                        var n = NestedError(rd, ident, type, values, XmlUtils.XPathOf(e));
-                        n.SetAttribute("parentLine", "0");
+                            Error(io, $"{path}: {e.Name} on line {_lines.LineOf(e)} is applicable when {type} {ident} = {values}, which is not a subset of the applicability of the parent {anc.Name} on line {_lines.LineOf(anc)}");
+                        var n = NestedError(rd, ident, type, values, XmlUtils.XPathOf(e), _lines.LineOf(e));
+                        n.SetAttribute("parentLine", Num(_lines.LineOf(anc)));
                         n.SetAttribute("parentXpath", XmlUtils.XPathOf(anc));
                         report.AppendChild(n);
                         elementFailed = true;
@@ -754,11 +815,11 @@ public sealed class AppcheckTool : Tool
                 if (o.Redundant && id == pid)
                 {
                     if (o.Verbosity >= Normal)
-                        Error(io, $"{path}: {e.Name} on line 0 has the same applicability as its parent {anc.Name} on line 0 ({id})");
+                        Error(io, $"{path}: {e.Name} on line {_lines.LineOf(e)} has the same applicability as its parent {anc.Name} on line {_lines.LineOf(anc)} ({id})");
                     var r = rd.CreateElement("redundantApplicError");
-                    r.SetAttribute("line", "0");
+                    r.SetAttribute("line", Num(_lines.LineOf(e)));
                     r.SetAttribute("xpath", XmlUtils.XPathOf(e));
-                    r.SetAttribute("parentLine", "0");
+                    r.SetAttribute("parentLine", Num(_lines.LineOf(anc)));
                     r.SetAttribute("parentXpath", XmlUtils.XPathOf(anc));
                     report.AppendChild(r);
                     elementFailed = true;
@@ -770,8 +831,8 @@ public sealed class AppcheckTool : Tool
                 foreach (var (ident, type, values) in NotSubset(o, app, whole))
                 {
                     if (o.Verbosity >= Normal)
-                        Error(io, $"{path}: {e.Name} on line 0 is applicable when {type} {ident} = {values}, which is not a subset of the applicability of the whole object.");
-                    report.AppendChild(NestedError(rd, ident, type, values, XmlUtils.XPathOf(e)));
+                        Error(io, $"{path}: {e.Name} on line {_lines.LineOf(e)} is applicable when {type} {ident} = {values}, which is not a subset of the applicability of the whole object.");
+                    report.AppendChild(NestedError(rd, ident, type, values, XmlUtils.XPathOf(e), _lines.LineOf(e)));
                     elementFailed = true;
                 }
             }
@@ -782,7 +843,7 @@ public sealed class AppcheckTool : Tool
     }
 
     /// <summary>The asserts of <paramref name="app"/> that are not within the parent annotation.</summary>
-    private static List<(string Ident, string Type, string Values)> NotSubset(Options o, XmlElement app, XmlElement parent)
+    private List<(string Ident, string Type, string Values)> NotSubset(Options o, XmlElement app, XmlElement parent)
     {
         var failing = new List<(string, string, string)>();
         var test = FirstAnnotation(parent);
@@ -794,6 +855,7 @@ public sealed class AppcheckTool : Tool
         {
             var all = new Applicability();
             foreach (var (ident, type, values) in asserts) all.Assign(ident ?? "", type ?? "", values ?? "");
+            all.ApplyDataTypes(_tables?.LoadedAct, _tables?.LoadedCct);
             if (all.Eval(test, true)) return failing;
         }
 
@@ -801,18 +863,21 @@ public sealed class AppcheckTool : Tool
         {
             var one = new Applicability();
             one.Assign(ident ?? "", type ?? "", values ?? "");
+            one.ApplyDataTypes(_tables?.LoadedAct, _tables?.LoadedCct);
             if (!one.Eval(test, true)) failing.Add((ident ?? "", type ?? "", values ?? ""));
         }
         return failing;
     }
 
-    private static XmlElement NestedError(XmlDocument rd, string ident, string type, string values, string xpath)
+    private static string Num(int n) => n.ToString(CultureInfo.InvariantCulture);
+
+    private static XmlElement NestedError(XmlDocument rd, string ident, string type, string values, string xpath, int line)
     {
         var n = rd.CreateElement("nestedApplicError");
         n.SetAttribute("applicPropertyIdent", ident);
         n.SetAttribute("applicPropertyType", type);
         n.SetAttribute("applicPropertyValue", values);
-        n.SetAttribute("line", "0");
+        n.SetAttribute("line", Num(line));
         n.SetAttribute("xpath", xpath);
         return n;
     }

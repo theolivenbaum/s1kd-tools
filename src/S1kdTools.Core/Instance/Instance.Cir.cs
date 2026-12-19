@@ -14,7 +14,13 @@ public static partial class Instance
         "controlIndicatorRepository", "enterpriseRepository", "functionalItemRepository", "einlist",
         "partRepository", "illustratedPartsCatalog", "supplyRepository", "toolRepository",
         "warningRepository", "zoneRepository", "hazardRepository", "terminologyRepository",
+        // Not in the reference program (REVIEW-rules F16). A functionalPhysicalAreaRepository has no
+        // stylesheet: its references occur only inside other CIRs and have no content to fill in.
+        "supplyRqmtRepository",
     ];
+
+    /// <summary>The CIR type of <paramref name="cir"/> (the name of its type element; see <see cref="ResolveCir(XmlDocument, XmlNode, XmlDocument, bool, string?)"/>).</summary>
+    public static string? CirTypeOf(XmlDocument cir) => CirTypeNode(cir)?.Name;
 
     /// <summary>The CIR types with a built-in resolution stylesheet.</summary>
     public static IReadOnlyCollection<string> SupportedCirTypes { get; } = CirTypes;

@@ -331,12 +331,12 @@ public static partial class Instance
             var single = def.GetAttributeNode("applicPropertyValues");
             if (single is not null)
             {
-                if (Csdb.IsInSet(single.Value, values)) def.RemoveAttributeNode(single);
+                if (Csdb.IsInSet(single.Value, values, Applicability.DataTypeOf(def))) def.RemoveAttributeNode(single);
             }
             else
             {
                 foreach (var v in ChildElementsList(def))
-                    if (Csdb.IsInSet(v.InnerText, values)) def.RemoveChild(v);
+                    if (Csdb.IsInSet(v.InnerText, values, Applicability.DataTypeOf(def))) def.RemoveChild(v);
             }
             if (def.GetAttributeNode("applicPropertyValues") is null && !HasElementChild(def))
                 copyDefs.RemoveChild(def);

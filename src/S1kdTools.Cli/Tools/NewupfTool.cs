@@ -25,6 +25,19 @@ public sealed class NewupfTool : Tool
         "accessPointRepository", "applicRepository", "cautionRepository", "circuitBreakerRepository",
         "controlIndicatorRepository", "enterpriseRepository", "functionalItemRepository", "partRepository",
         "supplyRepository", "toolRepository", "warningRepository",
+        // Not handled by the reference program, which wrote an empty, schema-invalid <update />
+        // for them (REVIEW-rules F17). update.xsd (4.1+) covers them all; hazards and terminology
+        // from Issue 6.
+        "zoneRepository", "supplyRqmtRepository", "functionalPhysicalAreaRepository",
+        "hazardRepository", "terminologyRepository",
+    ];
+
+    private static readonly string[] Issue6Repositories = ["hazardRepository", "terminologyRepository"];
+
+    /// <summary>The code attributes of a functionalPhysicalAreaIdent, all of which identify it.</summary>
+    private static readonly string[] FpaAttributes =
+    [
+        "systemDiffCode", "systemCode", "subSystemCode", "subSubSystemCode", "assyCode", "disassyCode", "disassyCodeVariant",
     ];
 
     private static readonly Dictionary<string, string> ObjectKeys = new(StringComparer.Ordinal)
@@ -40,6 +53,11 @@ public sealed class NewupfTool : Tool
         ["supplySpec"] = "supplyNumber",
         ["toolSpec"] = "toolNumber",
         ["warningSpec"] = "warningIdentNumber",
+        ["zoneSpec"] = "zoneNumber",
+        ["supplyRqmtSpec"] = "supplyRqmtNumber",
+        ["functionalPhysicalAreaSpec"] = "systemCode",
+        ["hazardSpec"] = "hazardIdentNumber",
+        ["terminologySpec"] = "terminologyIdentNumber",
     };
 
     public override int Run(IReadOnlyList<string> args, ToolIO io)
@@ -141,9 +159,23 @@ public sealed class NewupfTool : Tool
         }
         else doc = Templates.Load("update");
 
-        if (CirType(source) != CirType(target))
+        string? sourceType = CirType(source), targetType = CirType(target);
+        if (sourceType != targetType)
         {
             Error(io, "Source CIR and target CIR are of different types.");
+            return ExitBadCir;
+        }
+        // Refuse what is not a known repository instead of writing an empty update (REVIEW-rules F17).
+        if (sourceType is null || !RepositoryNames.Contains(sourceType))
+        {
+            Error(io, sourceType is null
+                ? "Source and target are not common information repositories."
+                : $"Unsupported CIR type: {sourceType}");
+            return ExitBadCir;
+        }
+        if (issueValue < S1000dIssue.Issue60 && Issue6Repositories.Contains(sourceType))
+        {
+            Error(io, $"A {sourceType} update needs issue 6 or later.");
             return ExitBadCir;
         }
 
@@ -174,7 +206,12 @@ public sealed class NewupfTool : Tool
         if (section is not null && target.SelectSingleNode("//dmStatus") is XmlElement tStatus)
             section.AppendChild(Renamed(doc, tStatus, "targetDmStatus"));
 
-        BuildGroups(doc, source, target);
+        if (!BuildGroups(doc, source, target))
+        {
+            // An update must hold at least one group (update.xsd); the reference program wrote <update />.
+            Error(io, "Source CIR and target CIR have the same repository objects: no update file written.");
+            return ExitBadCir;
+        }
 
         if (issueValue != S1000dIssue.Issue70) DownIssue.Reroot(doc, issueValue);
 
@@ -202,7 +239,7 @@ public sealed class NewupfTool : Tool
     private static string? CirType(XmlDocument doc)
     {
         var first = doc.SelectSingleNode("//content/commonRepository/*[1]") as XmlElement;
-        return first is not null && RepositoryNames.Contains(first.Name) ? first.Name : null;
+        return first?.Name;
     }
 
     /// <summary>A deep copy of <paramref name="el"/> into <paramref name="doc"/> under another name.</summary>
@@ -246,6 +283,9 @@ public sealed class NewupfTool : Tool
             {
                 case "partSpec":
                     return ($"//partSpec[partIdent/@partNumberValue={Literal(first?.GetAttribute("partNumberValue") ?? "")} and partIdent/@manufacturerCodeValue={Literal(first?.GetAttribute("manufacturerCodeValue") ?? "")}]", first);
+                case "functionalPhysicalAreaSpec" when first is not null:
+                    return ($"//functionalPhysicalAreaSpec[{first.Name}[" + string.Join(" and ",
+                        FpaAttributes.Select(a => $"string(@{a})={Literal(first.GetAttribute(a))}")) + "]]", first);
                 case "toolSpec":
                     return ($"//toolSpec[toolIdent/@toolNumber={Literal(first?.GetAttribute("toolNumber") ?? "")} and toolIdent/@manufacturerCodeValue={Literal(first?.GetAttribute("manufacturerCodeValue") ?? "")}]", first);
                 case "controlIndicatorSpec":
@@ -275,7 +315,8 @@ public sealed class NewupfTool : Tool
         catch (System.Xml.XPath.XPathException) { return null; }
     }
 
-    private static void BuildGroups(XmlDocument doc, XmlDocument source, XmlDocument target)
+    /// <summary>Builds the groups; false when there is no difference to record.</summary>
+    private static bool BuildGroups(XmlDocument doc, XmlDocument source, XmlDocument target)
     {
         var ids = new Identity();
         var srcObjects = Objects(source);
@@ -333,6 +374,7 @@ public sealed class NewupfTool : Tool
             if (insert.HasChildNodes) update.AppendChild(insert);
             if (replace.HasChildNodes) update.AppendChild(replace);
         }
+        return delete.HasChildNodes || insert.HasChildNodes || replace.HasChildNodes;
     }
 
     private static XmlElement? Sibling(XmlElement el, int dir)

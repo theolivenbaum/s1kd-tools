@@ -203,6 +203,46 @@ documented bug the spec allows us to fix, or a stylesheet the clean room had to 
 - The XML namespace schema (`xml.xsd`) the S1000D schemas import is answered locally instead of
   downloaded (Q-100).
 
+**S1000D conformance — applicability and CIRs** (fix wave; review findings in brackets)
+- appcheck `-s`: a product attribute / condition type with no `enumeration` and no `valuePattern`
+  accepts any value of its `valueDataType` (oracle: every value "not a defined value"); a value inside
+  an enumerated range (`7` in `1~999`) is defined; a pattern and the enumerations each restrict
+  (both must hold); integer/real/boolean values are type-checked. Chap 4.14.1 §2.1.2.1,
+  Chap 3.9.5.3.1 BRDP-S1-00320. [rules F6, samples B9]
+- appcheck `-s`: an `externalProductAttribute` id is declared (oracle: "is not defined"); its values
+  cannot be checked because the ACT catalog (Chap 4.14.4) is not supported, which is said in a
+  WARNING. An `externalCond` is checked against the `condType` it names. [rules F7]
+- Values compared by declared data type (`valueDataType` of the ACT `productAttribute` / CCT
+  `condType`): integer and real numerically (`007` = `7`, `1.0` = `1`), string and boolean exactly; an
+  asserted value not of the type makes the assert true. Used by instance (from `-1`/`-2` or the
+  referenced ACT/CCT), appcheck (tables the mode has loaded) and aspp's enumeration labels. Chap 7.8
+  §2.2.1.2. [rules F8]
+- appcheck `-a`/`-t`: a property the combination or product does not assign makes its assert true
+  (oracle: false, so content asserting an open-text attribute fails every product). Chap 7.8
+  §2.2.1.2 rule 4. Example `appcheck/19-all-no-cct` differs. [samples B10]
+- appcheck `-~`: a CCT dependency whose test asserts its own condition (Issue 6/7 Bike CCT `SB-S001`)
+  is expanded once instead of recursing until the stack overflows (oracle crashes too). [samples B8]
+- appcheck: messages and the XML report give the source line of the assert/element/annotation
+  (oracle: always 0; 0 remains for standard input and for asserts added by `-~`). Examples
+  `appcheck/08`–`14` differ only in the numbers. [samples B13]
+- appcheck `-s` with `-a`/`-t` and no ACT found: only the mode's "no ACT" error, as the oracle (this
+  build used to add the `-s` errors too). [samples A1; parity fix, not a deviation]
+- repcheck: also extracts `supplyRqmtRef` (type `sreq`, "Supply requirement N", matched with
+  `materialCategory` when given), `functionalPhysicalAreaRef` (`fpa`, all seven code attributes),
+  `hazardRef` (`haz`) and `terminologyRef` (`term`). comrep.xsd repositories; Chap 8.4.1 info codes
+  00M, 0A1, 0A6, 0A7. [rules/data F15, samples C1]
+- instance `-R`: new built-in `supplyRqmtRepository` (a `supplyDescr` with a `supplyRqmtRef` and no
+  `supplyRef` gets the first alternative's `name`/`shortName`); a CIR with no built-in stylesheet
+  (e.g. `functionalPhysicalAreaRepository`, whose references occur only inside other CIRs) or no
+  repository at all gives a WARNING instead of silence. Example `instance/34-cir-errors` has one more
+  warning line. [rules F16]
+- newupf: zone, supply-requirement, functional/physical-area, hazard and terminology repositories are
+  handled (`update.xsd` lists their idents/specs); hazard/terminology need issue 6+ (error otherwise).
+  Inputs that are not a known repository, or that give no difference, are refused with an error,
+  exit 3, no file (oracle: an empty, schema-invalid `<update />`). Example `newupf/12-identical`
+  differs. `reinstateObjectGroup` is still never written (nothing in two issues marks a reinstated
+  object). [rules F17]
+
 **Editing library** (editing.md §16)
 - B1 fixed: `setText` keeps the target's attributes (parity still testable through
   `EditCommands.Apply(…, reproduceB1: true)`).

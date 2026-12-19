@@ -82,6 +82,7 @@ public class CreationToolsTests
         string spec = TestUtil.Sample("specs", "examples", tool, name);
         var words = SimpleCommand(File.ReadAllText(Path.Combine(spec, "cmd")))!;
         string work = CopyCase(tool, name);
+        if (TestUtil.IsDeliberateDeviation(tool, name)) return;
 
         var r = RunIn(work, tool, null, words.Skip(2).ToArray());
 

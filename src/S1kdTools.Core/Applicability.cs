@@ -52,16 +52,86 @@ public sealed class Applicability
         var def = FindDefinition(defs, ident, type);
         if (def is null) return assume;
 
+        string? dataType = DataTypeOf(def);
+        // Chap 7.8 §2.2.1.2: an asserted value that does not conform to the property's data type
+        // makes the test true (the content cannot be shown to be inappropriate).
+        if (dataType is not null && !AllOfType(value, dataType)) return true;
         var single = def.GetAttributeNode("applicPropertyValues");
-        if (single is not null) return Csdb.IsInSet(single.Value, value);
+        if (single is not null) return Csdb.IsInSet(single.Value, value, dataType);
 
         if (!assume) return false;
 
         foreach (XmlNode child in def.ChildNodes)
-            if (Csdb.IsInSet(child.InnerText, value)) return true;
+            if (Csdb.IsInSet(child.InnerText, value, dataType)) return true;
 
         return false;
     }
+
+    /// <summary>Whether every value and range end of <paramref name="values"/> is valid for the data type.</summary>
+    public static bool AllOfType(string values, string? dataType)
+    {
+        if (dataType is null or "string") return true;
+        foreach (var piece in values.Split('|', '~'))
+            if (!Csdb.IsValidOfType(piece, dataType)) return false;
+        return true;
+    }
+
+    /// <summary>The name of the definition attribute that holds a property's declared data type.</summary>
+    public const string DataTypeAttribute = "valueDataType";
+
+    /// <summary>The data type recorded on a definition by <see cref="ApplyDataTypes(XmlNode, XmlDocument?, XmlDocument?)"/>, or null.</summary>
+    public static string? DataTypeOf(XmlElement def) => def.GetAttributeNode(DataTypeAttribute)?.Value;
+
+    /// <summary>
+    /// The declared <c>valueDataType</c> of a property: for <c>prodattr</c> the ACT's
+    /// <c>productAttribute</c>; for <c>condition</c> the CCT's <c>condType</c> named by the
+    /// <c>cond</c> (or <c>externalCond</c>), else the cond itself. Absent means <c>string</c> (the
+    /// schema default); null when the property or the table is not known.
+    /// </summary>
+    public static string? DeclaredDataType(XmlDocument? act, XmlDocument? cct, string ident, string type)
+    {
+        XmlElement? decl;
+        if (type == "prodattr" && act is not null)
+        {
+            decl = FindById(act, ident, "productAttribute");
+        }
+        else if (type == "condition" && cct is not null)
+        {
+            var cond = FindById(cct, ident, "cond", "externalCond");
+            string? typeRef = cond?.GetAttributeNode("condTypeRefId")?.Value;
+            decl = typeRef is null ? cond : FindById(cct, typeRef, "condType");
+        }
+        else return null;
+        if (decl is null) return null;
+        return decl.GetAttributeNode("valueDataType")?.Value ?? "string";
+    }
+
+    private static XmlElement? FindById(XmlDocument doc, string id, params string[] names)
+    {
+        foreach (XmlElement e in doc.GetElementsByTagName("*"))
+            if (Array.IndexOf(names, e.LocalName) >= 0 && e.GetAttribute("id") == id) return e;
+        return null;
+    }
+
+    /// <summary>
+    /// Records on each definition in <paramref name="defs"/> the data type its property is declared
+    /// with in the ACT/CCT (removing a stale one), so that evaluation compares values by type.
+    /// </summary>
+    public static void ApplyDataTypes(XmlNode defs, XmlDocument? act, XmlDocument? cct)
+    {
+        foreach (XmlNode n in defs.ChildNodes)
+        {
+            if (n is not XmlElement d) continue;
+            string? ident = d.GetAttributeNode("applicPropertyIdent")?.Value;
+            string? type = d.GetAttributeNode("applicPropertyType")?.Value;
+            string? dt = ident is null || type is null ? null : DeclaredDataType(act, cct, ident, type);
+            if (dt is null) d.RemoveAttribute(DataTypeAttribute);
+            else d.SetAttribute(DataTypeAttribute, dt);
+        }
+    }
+
+    /// <summary>Records the declared data types on these definitions.</summary>
+    public void ApplyDataTypes(XmlDocument? act, XmlDocument? cct) => ApplyDataTypes(Definitions, act, cct);
 
     private static string? Attr(XmlNode node, string name, string legacy)
     {
@@ -123,9 +193,17 @@ public sealed class Applicability
     }
 
     /// <summary>ANDs each CCT dependency test onto the assertions in <paramref name="doc"/> that use a dependant value.</summary>
-    public static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id)
+    public static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id) =>
+        AddCctDepends(doc, cct, id, new HashSet<string>(StringComparer.Ordinal));
+
+    // A dependency test may (directly or through other conditions) assert the condition it belongs
+    // to (the Issue 6/7 Bike CCT: SB-S001 depends on A-1, which asserts SB-S001). A condition whose
+    // dependencies are already being expanded further up the recursion is not expanded again, so
+    // such a cycle ends; acyclic dependencies are expanded as before.
+    private static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id, HashSet<string> expanding)
     {
         if (doc.DocumentElement is null || cct.DocumentElement is null) return;
+        if (id is not null && expanding.Contains(id)) return;
 
         var deps = new List<XmlElement>();
         foreach (XmlElement dep in cct.GetElementsByTagName("dependency"))
@@ -167,7 +245,9 @@ public sealed class Applicability
                 if (a.HasAttribute("applicPropertyIdent") && a.GetAttribute("applicPropertyType") == "condition")
                     subs.Add(a.GetAttribute("applicPropertyIdent"));
             }
-            foreach (var sub in subs) AddCctDepends(doc, cct, sub);
+            bool added = expanding.Add(condId);
+            foreach (var sub in subs) AddCctDepends(doc, cct, sub, expanding);
+            if (added) expanding.Remove(condId);
         }
     }
 

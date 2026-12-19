@@ -1,0 +1,1 @@
+Deliberate deviation (S1000D conformance fix, review rules F16): an input that is not a common information repository now gets a warning ("... has no common information repository: nothing resolved.") where the original was silent.

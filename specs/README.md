@@ -60,6 +60,15 @@ fine: their output is a data file, and the reimplementation must produce the sam
 | `s1000d/` | official S1000D material: schemas (via `fetch-schemas.sh`), the S1000D-issued default BREX data modules, pointers to the specification |
 | `questions/` | the clean room's questions and the dirty room's answers |
 
+## Where the reimplementation deliberately differs
+
+The specs describe the original program. Where the reimplementation deliberately
+behaves differently — a crash turned into an error, a bug of the original fixed, or a
+**S1000D-conformance fix** (behaviour corrected to what the S1000D specification
+requires, decided after a review against the official specification) — the list in
+`PROGRESS.md`, "Deliberate deviations from the oracle", is authoritative and overrides
+the spec text. Examples affected carry a `DEVIATION` file.
+
 ## Asking for guidance
 
 If a clean-room implementer is stuck — a spec is wrong, silent, or contradicts the

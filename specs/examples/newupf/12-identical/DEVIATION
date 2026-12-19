@@ -1,0 +1,1 @@
+Deliberate deviation (S1000D conformance fix, review rules F17): identical inputs produce an error (exit 3) and no file, instead of an empty, schema-invalid <update />.
