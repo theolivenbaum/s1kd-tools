@@ -7,14 +7,27 @@ namespace S1kdTools.Tools;
 /// <summary>Where a tool reads and writes: the process's streams, or captured ones in tests.</summary>
 public sealed class ToolIO
 {
-    public ToolIO(TextWriter stdout, TextWriter stderr, Func<Stream>? openStdin = null)
+    public ToolIO(TextWriter stdout, TextWriter stderr, Func<Stream>? openStdin = null, Func<Stream>? openStdout = null)
     {
         Out = stdout;
         Err = stderr;
         _openStdin = openStdin ?? Console.OpenStandardInput;
+        _openStdout = openStdout;
     }
 
     private readonly Func<Stream> _openStdin;
+    private readonly Func<Stream>? _openStdout;
+
+    /// <summary>
+    /// Standard output as bytes, for tools that write binary output. The text writer is flushed
+    /// first; without a byte stream of its own, the bytes are decoded as UTF-8 into <see cref="Out"/>.
+    /// The caller disposes the stream.
+    /// </summary>
+    public Stream OpenStdout()
+    {
+        Out.Flush();
+        return _openStdout is not null ? _openStdout() : new TextWriterStream(Out);
+    }
 
     public TextWriter Out { get; }
     public TextWriter Err { get; }
@@ -54,6 +67,29 @@ public abstract class Tool
     protected void Warning(ToolIO io, string text) => io.Err.WriteLine($"{Prefix}: WARNING: {text}");
     protected void Info(ToolIO io, string text) => io.Err.WriteLine($"{Prefix}: INFO: {text}");
     protected void Success(ToolIO io, string text) => io.Err.WriteLine($"{Prefix}: SUCCESS: {text}");
+}
+
+/// <summary>A write-only stream that decodes UTF-8 bytes into a text writer.</summary>
+internal sealed class TextWriterStream(TextWriter writer) : Stream
+{
+    private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
+
+    public override bool CanRead => false;
+    public override bool CanSeek => false;
+    public override bool CanWrite => true;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override void Flush() => writer.Flush();
+    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        var chars = new char[_decoder.GetCharCount(buffer, offset, count)];
+        int n = _decoder.GetChars(buffer, offset, count, chars, 0);
+        writer.Write(chars, 0, n);
+    }
 }
 
 /// <summary>A tool that is listed but not implemented in this build: only <c>--version</c> works.</summary>

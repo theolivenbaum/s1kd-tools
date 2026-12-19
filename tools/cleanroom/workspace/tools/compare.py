@@ -4,7 +4,7 @@
     tools/compare.py [-C DIR] [--stdin FILE] [--keep] -- <tool> [args...]
 
 The working directory (DIR, default the current one) is copied twice into
-/tmp/cleanroom/compare/{oracle,new}; the command runs in each copy, as
+a fresh /tmp/cleanroom/compare-*/{oracle,new}; the command runs in each copy, as
 `s1kd-oracle <tool> args` and `tools/s1kd <tool> args`. Then stdout, stderr, the
 exit code and every file created, changed or deleted in the copy are compared.
 Exit status: 0 identical, 1 different, 2 usage error.
@@ -12,11 +12,10 @@ Exit status: 0 identical, 1 different, 2 usage error.
 Program names are normalised before comparing, so "s1kd-original"/"s1kd" in
 messages do not count as a difference.
 """
-import argparse, difflib, filecmp, os, shutil, subprocess, sys
+import argparse, difflib, filecmp, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEW = os.path.join(ROOT, "tools", "s1kd")
-WORK = "/tmp/cleanroom/compare"
 
 
 def snapshot(d):
@@ -61,6 +60,8 @@ def main():
         ap.error("no command")
     src = os.path.abspath(a.dir)
     before = snapshot(src)
+    os.makedirs("/tmp/cleanroom", exist_ok=True)
+    WORK = tempfile.mkdtemp(prefix="compare-", dir="/tmp/cleanroom")
     results = {}
     for side, prog in (("oracle", ["s1kd-oracle"]), ("new", [NEW])):
         d = os.path.join(WORK, side)
@@ -87,6 +88,8 @@ def main():
             show(f"file {f}", norm(ob), norm(nb))
     if not a.keep:
         shutil.rmtree(WORK, ignore_errors=True)
+    else:
+        print("kept:", WORK)
     print("IDENTICAL" if not diff else "DIFFERENT")
     sys.exit(1 if diff else 0)
 

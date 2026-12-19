@@ -20,7 +20,7 @@ public static class Program
 
         try
         {
-            return Dispatch(InvokedName(), args, new ToolIO(stdout, stderr));
+            return Dispatch(InvokedName(), args, new ToolIO(stdout, stderr, openStdout: Console.OpenStandardOutput));
         }
         finally
         {

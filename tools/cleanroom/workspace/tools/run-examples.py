@@ -24,6 +24,55 @@ def read(p):
         return None
 
 
+def png_pixels(p):
+    """Decode a non-interlaced 8-bit PNG: (width, height, colour type, raw pixel rows), or None."""
+    import struct, zlib
+    try:
+        with open(p, "rb") as f:
+            data = f.read()
+    except FileNotFoundError:
+        return None
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos, idat, hdr = 8, b"", None
+    while pos < len(data):
+        n, typ = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if typ == b"IHDR":
+            hdr = struct.unpack(">IIBBBBB", body)
+        elif typ == b"IDAT":
+            idat += body
+        pos += 12 + n
+    w, h, depth, ctype = hdr[0], hdr[1], hdr[2], hdr[3]
+    bpp = {0: 1, 2: 3, 4: 2, 6: 4}[ctype] * depth // 8
+    raw = zlib.decompress(idat)
+    stride = w * bpp
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(h):
+        ft = raw[i]; line = bytearray(raw[i + 1:i + 1 + stride]); i += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0
+            b = prev[x]
+            c = prev[x - bpp] if x >= bpp else 0
+            if ft == 1: line[x] = (line[x] + a) & 255
+            elif ft == 2: line[x] = (line[x] + b) & 255
+            elif ft == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif ft == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(bytes(line)); prev = line
+    return (w, h, ctype, b"".join(rows))
+
+
+def same_file(expected, got):
+    """Expected vs produced file. PNGs compare decoded (size, colour type, pixels): the
+    deflate stream inside depends on the zlib build (specs/examples/pdfdiff/README.md)."""
+    if expected.lower().endswith(".png"):
+        e = png_pixels(expected)
+        return e is not None and e == png_pixels(got)
+    return read(expected) == read(got)
+
+
 def main():
     verbose = "-v" in sys.argv
     tools = [a for a in sys.argv[1:] if not a.startswith("-")] or sorted(os.listdir(EX)) if os.path.isdir(EX) else []
@@ -46,13 +95,16 @@ def main():
                 s = os.path.join(cdir, f)
                 (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, os.path.join(work, f))
             cmd = read(os.path.join(cdir, "cmd")).strip()
-            p = subprocess.run(["bash", "-c", cmd], cwd=work, env=env, capture_output=True, timeout=600)
+            p = subprocess.run(["bash", "-c", cmd], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
             fails = []
             exp_exit = read(os.path.join(cdir, "expected.exit"))
             if exp_exit is not None and int(exp_exit.strip() or 0) != p.returncode:
                 fails.append(f"exit {p.returncode} != {exp_exit.strip()}")
             for name, got in (("stdout", p.stdout), ("stderr", p.stderr)):
                 exp = read(os.path.join(cdir, "expected." + name))
+                if exp is not None:
+                    # <DIR> in a transcript stands for the directory the command ran in.
+                    exp = exp.replace("<DIR>", work)
                 if exp is not None and exp != got.decode("utf-8", "replace"):
                     fails.append(name)
             ef = os.path.join(cdir, "expected-files")
@@ -60,7 +112,7 @@ def main():
                 for base, _, files in os.walk(ef):
                     for f in files:
                         rel = os.path.relpath(os.path.join(base, f), ef)
-                        if read(os.path.join(ef, rel)) != read(os.path.join(work, rel)):
+                        if not same_file(os.path.join(ef, rel), os.path.join(work, rel)):
                             fails.append("file " + rel)
             gone = read(os.path.join(cdir, "expected.deleted"))
             for rel in (gone or "").split():

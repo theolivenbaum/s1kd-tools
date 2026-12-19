@@ -56,6 +56,9 @@ public static class ToolRegistry
     private static readonly Dictionary<string, Func<Tool>> Implemented = new(StringComparer.Ordinal)
     {
         ["metadata"] = () => new MetadataTool(),
+        ["render"] = () => new RenderTool(),
+        ["pdfdump"] = () => new PdfDumpTool(),
+        ["pdfdiff"] = () => new PdfDiffTool(),
     };
 
     /// <summary>Every tool, ordered by name.</summary>

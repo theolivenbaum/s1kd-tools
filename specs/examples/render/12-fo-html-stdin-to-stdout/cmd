@@ -1,1 +1,1 @@
-s1kd render -F -t html
+s1kd render -F -t html < a.fo
