@@ -865,7 +865,7 @@ public sealed class InstanceTool : Tool
             try
             {
                 XmlUtils.SaveDoc(doc, target);
-                if (o.ReadOnly)
+                if (o.ReadOnly && !OperatingSystem.IsWindows())
                 {
                     var mode = File.GetUnixFileMode(target);
                     File.SetUnixFileMode(target, mode & ~(UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite));

@@ -107,7 +107,8 @@ public sealed class Applicability
     /// <summary>Whether two annotations are the same structure, ignoring whitespace-only text.</summary>
     public static bool SameAnnotation(XmlNode a, XmlNode b) => Normalized(a) == Normalized(b);
 
-    private static string Normalized(XmlNode node)
+    /// <summary>The node re-parsed without whitespace-only text, as markup (its own markup if it does not parse).</summary>
+    internal static string Normalized(XmlNode node)
     {
         var doc = new XmlDocument { PreserveWhitespace = false };
         try

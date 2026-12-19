@@ -92,7 +92,7 @@ public class ReferenceToolsTests
         var argv = SplitSimple(File.ReadAllText(Path.Combine(src, "cmd")).Trim())!;
         string? stdin = File.Exists(Path.Combine(src, "stdin")) ? File.ReadAllText(Path.Combine(src, "stdin")) : null;
         var t = ToolRegistry.Find(tool)!;
-        Assert.True(ToolRegistry.IsImplemented(tool));
+        Assert.True(ToolRegistry.Find(tool) is not null);
 
         var r = TestUtil.InDirectory(work, () => TestUtil.RunTool(t, stdin, argv.Skip(2).ToArray()));
 
@@ -284,5 +284,23 @@ public class ReferenceToolsTests
             r.Out);
         var deleted = TestUtil.RunTool(new AcronymsTool(), r.Out, "-P");
         Assert.Contains("<para>A Data Module (DM) and DM.</para>", deleted.Out);
+    }
+
+    [Theory]
+    // Q-502 item 6: CDATA is scanned; only the first physical node of a run of character data is.
+    [InlineData("<para><![CDATA[DM]]> tail DM</para>", "<para><acronym><acronymTerm>DM</acronymTerm><acronymDefinition id=\"acr-0001\">Data Module</acronymDefinition></acronym> tail DM</para>")]
+    [InlineData("<para>DM <![CDATA[DM two]]></para>", "<para><acronym><acronymTerm>DM</acronymTerm><acronymDefinition id=\"acr-0001\">Data Module</acronymDefinition></acronym> DM two</para>")]
+    [InlineData("<para>x &e; y DM</para>", "<para>x see it y DM</para>")]
+    // Where the original crashes (a match in entity text that starts the run), this build marks it up.
+    [InlineData("<para>&d; DM three</para>", "<para>see <acronym><acronymTerm>DM</acronymTerm><acronymDefinition id=\"acr-0001\">Data Module</acronymDefinition></acronym> here DM three</para>")]
+    public void AcronymsMarkupCharacterDataRuns(string body, string expected)
+    {
+        string dir = TestUtil.TempDir();
+        string list = Path.Combine(dir, "list.xml");
+        File.WriteAllText(list, "<acronyms><acronym><acronymTerm>DM</acronymTerm><acronymDefinition>Data Module</acronymDefinition></acronym></acronyms>");
+        string dm = "<!DOCTYPE dmodule [<!ENTITY e \"see it\"><!ENTITY d \"see DM here\">]><dmodule>" + body + "</dmodule>";
+        var r = TestUtil.RunTool(new AcronymsTool(), dm, "-M", list);
+        Assert.Equal(0, r.Exit);
+        Assert.Contains("<dmodule>" + expected + "</dmodule>", r.Out);
     }
 }

@@ -100,7 +100,7 @@ public class CheckToolsTests
     [Fact]
     public void AllFiveAreRegistered()
     {
-        foreach (var t in Tools) Assert.True(ToolRegistry.IsImplemented(t), t);
+        foreach (var t in Tools) Assert.True(ToolRegistry.Find(t) is not null, t);
         Assert.Equal("brexcheck (s1kd-tools) 6.0.0\n", TestUtil.RunTool(ToolRegistry.Find("brexcheck")!, null, "--version").Out);
         Assert.Equal("s1kd-upissue (s1kd-tools) 5.0.1\n", TestUtil.RunTool(ToolRegistry.Find("upissue")!, null, "--version").Out);
     }

@@ -499,8 +499,8 @@ public sealed class RefTool : Tool
         return (head.Split('-'), suffix);
     }
 
-    private static readonly Regex IssueFromCode = new(@"^_([^-_]{1,3})-([^-_]{2})");
-    private static readonly Regex LanguageFromCode = new(@"^([^-_]{1,3})-([^-_]{2})");
+    private static readonly Regex IssueFromCode = new(@"^_([^-]{1,3})-([^_]{2})");
+    private static readonly Regex LanguageFromCode = new(@"^([^-]{1,3})-([^_]{2})");
 
     /// <summary>An issueInfo from the code's suffix, or null (with a warning when the suffix has none).</summary>
     private XmlElement? IssueFromSuffix(string code, string suffix, string kind)
@@ -518,7 +518,10 @@ public sealed class RefTool : Tool
         return ii;
     }
 
-    /// <summary>A language from the text after the code's second <c>_</c>, or null.</summary>
+    /// <summary>
+    /// A language from the text after the code's second <c>_</c>, or null. A text that does not
+    /// match warns only for comments and SCORM content packages (as in the oracle).
+    /// </summary>
     private XmlElement? LanguageFromSuffix(string code, string kind)
     {
         int first = code.IndexOf('_');
@@ -529,7 +532,11 @@ public sealed class RefTool : Tool
             return null;
         }
         var m = LanguageFromCode.Match(code[(second + 1)..]);
-        if (!m.Success) return null;
+        if (!m.Success)
+        {
+            if (kind is "comment" or "SCORM content package") Warn($"Could not read language from {kind}: {code}");
+            return null;
+        }
         var l = _doc.CreateElement("language");
         l.SetAttribute("languageIsoCode", m.Groups[1].Value.ToLowerInvariant());
         l.SetAttribute("countryIsoCode", m.Groups[2].Value);
@@ -868,10 +875,17 @@ public sealed class RefTool : Tool
         if (issue == "5.0") return e;
         bool old = string.CompareOrdinal(issue, "3.0") <= 0;
 
-        if (e.Name is "scormContentPackageRef" or "sourceScormContentPackageIdent" && old || old && e.SelectSingleNode("dmRefIdent/identExtension") is not null)
+        if (e.Name is "scormContentPackageRef" or "sourceScormContentPackageIdent" && old)
         {
             // The original dies with an unhandled XSLT exception here; this build reports it.
             Err($"{e.Name} cannot be converted to issue {issue}.");
+            throw new RefException(ExitBadInput);
+        }
+
+        if (old && e.SelectSingleNode("descendant-or-self::dmCode[@learnCode]") is not null)
+        {
+            // Likewise for a data module code with a learn code (Q-701): the oracle crashes.
+            Err($"{e.Name} with a learn code cannot be converted to issue {issue}.");
             throw new RefException(ExitBadInput);
         }
 

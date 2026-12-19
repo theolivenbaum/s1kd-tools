@@ -91,26 +91,3 @@ internal sealed class TextWriterStream(TextWriter writer) : Stream
         writer.Write(chars, 0, n);
     }
 }
-
-/// <summary>A tool that is listed but not implemented in this build: only <c>--version</c> works.</summary>
-internal sealed class PendingTool(string name, string description, string versionLine) : Tool
-{
-    /// <summary>The exit code of every run of a tool that is not implemented.</summary>
-    public const int NotImplementedExit = 70;
-
-    public override string Name { get; } = name;
-    public override string Description { get; } = description;
-    public override string VersionLine { get; } = versionLine;
-
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
-    {
-        if (args.Contains("--version"))
-        {
-            io.Out.WriteLine(VersionLine);
-            return 0;
-        }
-
-        Error(io, $"s1kd-{Name} is not implemented in this build yet.");
-        return NotImplementedExit;
-    }
-}

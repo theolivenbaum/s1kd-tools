@@ -7,9 +7,15 @@
     <RootNamespace>S1kdTools</RootNamespace>
     <AssemblyName>S1kdTools.Core</AssemblyName>
     <Version>0.1.0</Version>
+    <IsPackable>true</IsPackable>
     <PackageId>S1kdTools.Core</PackageId>
+    <Authors>S1kdTools contributors</Authors>
+    <Company>S1kdTools contributors</Company>
+    <Title>S1kdTools.Core: an S1000D CSDB library</Title>
+    <Description>An independent, MIT-licensed .NET implementation of the s1kd-tools library for S1000D technical publications: reading and writing CSDB objects, file names and codes, applicability, metadata, BREX checking, filtered instances, front matter, object creation from templates, block editing with undo and merge, XSL-FO rendering (FOP.Sharp) and PDF comparison (PdfPig). Implements S1kdTools.Interfaces.</Description>
+    <PackageTags>s1000d;csdb;technical-publications;xml;brex;xsl-fo</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>S1000D CSDB library: XML utilities, CSDB naming, applicability, metadata, BREX, editing and rendering.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
@@ -24,6 +30,10 @@
     <EmbeddedResource Include="Resources\**\*" LogicalName="S1kdTools.Resources/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
     <!-- The S1000D-issued default BREX data modules, embedded byte-for-byte from specs/. -->
     <EmbeddedResource Include="..\..\specs\s1000d\default-brex\*.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

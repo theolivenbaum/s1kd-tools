@@ -344,7 +344,7 @@ element). Observable results for reference elements (see `examples/ref/11-issue-
 | 4.2, 4.1 | `dmTitle/infoNameVariant` merged into `infoName` as `infoName + ", " + variant`; an `infoNameVariant` with **no** `infoName` is dropped (the `dmTitle` keeps only `techName`); `issueDate` in `dmRefAddressItems` **and** in `pmRefAddressItems` is **kept** (`s1kd-oracle ref -$ 4.1 -t -d PMC-….XML` gives `<pmRefAddressItems><pmTitle>…</pmTitle><issueDate …/></pmRefAddressItems>`); rest unchanged |
 | 4.0 | as 4.1, plus `catalogSeqNumberRef` becomes `<catalogSeqNumberRef catalogSeqNumberValue="…"/>` where the value is SYS+SUB+SUBSUB+ASSY+FIG+FIGV+ITEM+ITEMV (MIC/SDC/ILC dropped), e.g. `00000001A004A`; a missing figure or item variant is written as **one space** (`CSN-EX-A-00-00-00-01-004-D` → `00000001 004 `, `…-01A-004-D` → `00000001A004 `); the `xlink:href` of `-u` is **lost** |
 | 3.0, 2.3 … 2.0 | `dmRef` → `refdm` with `avee` children and `issno`/`language` (3.0 attribute names), `dmtitle`/`techname`/`infoname`; `pmRef` keeps its name but contains `pmc` and `pmRefAddressItems/pmtitle`; `commentCode` → `ccode` with `ctype type`; `dmlCode` → `dmlc` with `dmltype type`; `catalogSeqNumberRef` → `<csnref refcsn="…"/>` (value and space rule as 4.0); `sourceDmIdent` → `srcdmaddres` (3.0) or `sourceDmIdent` with `avee` (2.x); **in the oracle all code values become empty elements/attributes** (`<modelic />`, `issno=""`) — see §8. Details below. |
-| ≤ 3.0 with SCORM refs | the oracle **crashes** (unhandled exception, exit 134) |
+| ≤ 3.0 with SCORM refs, or with a `dmRef` whose code carries a learn code (`…-T-C01`, from a `DMC-` or `DME-` code) | the oracle **crashes** (unhandled exception, exit 134); converting the same learn-code reference to 4.x works (Q-701) |
 
 `infoEntityRef` and `externalPubRef` are unchanged at every issue.
 
@@ -381,7 +381,7 @@ the files of `examples/ref/11-issue-3.0`):
 - **`DME-` references** do **not** crash: the `identExtension` is dropped and the rest
   is converted as for `DMC-` (`s1kd-oracle ref -$ 3.0 -i -l DME-12345-ABC-EX-A-00-00-01-00A-040A-D_003-00_EN-CA`
   gives a `refdm` with empty `avee`, `issno` and `language`, exit 0; likewise `PME-`).
-  Only SCORM references crash (next row of the table above).
+  Only SCORM references and references with a learn code crash (see the table above).
 
 ### 4.7 Transforming textual references (`-T`)
 

@@ -256,7 +256,10 @@
       <rdf:Description>
         <xsl:call-template name="common">
           <xsl:with-param name="title">
-            <xsl:value-of select="(//pmTitle|//pmtitle)[1]"/>
+            <!-- No title: no text node, so the element is written empty (<dc:title />). -->
+            <xsl:for-each select="(//pmTitle|//pmtitle)[1]">
+              <xsl:value-of select="."/>
+            </xsl:for-each>
           </xsl:with-param>
           <xsl:with-param name="creator">
             <xsl:call-template name="enterprise">

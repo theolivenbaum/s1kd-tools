@@ -515,7 +515,9 @@ public sealed class AcronymsTool : Tool
                 }
                 if (nodes is null) continue;
 
-                foreach (var text in nodes.Cast<XmlNode>().Where(n => n.NodeType == XmlNodeType.Text).Cast<XmlText>().ToList())
+                // An XPath text node over a document is the first physical node of a run of
+                // character data (text, CDATA, entity-reference text); only that node is scanned.
+                foreach (var text in nodes.Cast<XmlNode>().OfType<XmlCharacterData>().Where(IsCharacterData).ToList())
                     MarkText(text, term, entry);
             }
 
@@ -525,10 +527,71 @@ public sealed class AcronymsTool : Tool
         private static bool Before(char c) => c is ' ' or '(' or '/' or '"' or '\'' or '\n';
         private static bool After(char c) => c is ' ' or '.' or ',' or ')' or '/' or '?' or '!' or ':' or '"' or '\'' or '\n';
 
-        private void MarkText(XmlText node, string term, XmlElement entry)
+        private static bool IsCharacterData(XmlNode n) => n.NodeType is XmlNodeType.Text or XmlNodeType.CDATA
+            or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace;
+
+        /// <summary>Whether <paramref name="text"/> holds a delimited occurrence of <paramref name="term"/>.</summary>
+        private static bool HasMatch(string text, string term)
+        {
+            for (int i = 0; i + term.Length <= text.Length; i++)
+            {
+                if (!Before(i == 0 ? ' ' : text[i - 1]) || string.CompareOrdinal(text, i, term, 0, term.Length) != 0) continue;
+                int end = i + term.Length;
+                if (After(end >= text.Length ? ' ' : text[end])) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether the node is below an entity reference (and so read-only).</summary>
+        private static bool InEntity(XmlNode node)
+        {
+            for (var p = node.ParentNode; p is not null; p = p.ParentNode)
+                if (p is XmlEntityReference) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Text inside an entity reference is read-only (the original crashes trying to split it).
+        /// This build replaces the reference(s) around the node by a copy of their content, which
+        /// the output would have expanded anyway, and returns the copy of the node to split.
+        /// </summary>
+        private static XmlNode Detach(XmlNode node)
+        {
+            while (true)
+            {
+                // The outermost entity reference around the node, and the node's path below it.
+                XmlEntityReference? outer = null;
+                for (var p = node.ParentNode; p is not null; p = p.ParentNode)
+                    if (p is XmlEntityReference er) outer = er;
+                if (outer?.ParentNode is not { } parent) return node;
+
+                var path = new List<int>();
+                for (var n = node; n != outer; n = n.ParentNode!)
+                {
+                    int index = 0;
+                    for (var c = n.ParentNode!.FirstChild; c is not null && c != n; c = c.NextSibling) index++;
+                    path.Insert(0, index);
+                }
+
+                var copies = new List<XmlNode>();
+                foreach (XmlNode c in outer.ChildNodes) copies.Add(parent.InsertBefore(c.CloneNode(true), outer)!);
+                parent.RemoveChild(outer);
+
+                XmlNode found = copies[path[0]];
+                for (int k = 1; k < path.Count; k++) found = found.ChildNodes[path[k]]!;
+                node = found;
+            }
+        }
+
+        private void MarkText(XmlCharacterData node, string term, XmlElement entry)
         {
             var doc = node.OwnerDocument!;
             string text = node.Value ?? "";
+            if (InEntity(node))
+            {
+                if (!HasMatch(text, term)) return;
+                node = (XmlCharacterData)Detach(node);
+            }
             int i = 0;
 
             while (i + term.Length <= text.Length)

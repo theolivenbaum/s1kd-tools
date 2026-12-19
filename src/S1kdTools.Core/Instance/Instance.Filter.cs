@@ -364,7 +364,7 @@ public static partial class Instance
         if (stmts.Count > 1)
         {
             var refs = Descendants(doc).Where(e => e.HasAttribute("applicRefId")).ToList();
-            var norm = stmts.Select(Normalized).ToList();
+            var norm = stmts.Select(Applicability.Normalized).ToList();
             for (int i = 0; i < stmts.Count; i++)
             {
                 for (int j = i + 1; j < stmts.Count; j++)
@@ -400,20 +400,6 @@ public static partial class Instance
         }
 
         return referencedApplicGroup;
-    }
-
-    private static string Normalized(XmlNode node)
-    {
-        var d = new XmlDocument { PreserveWhitespace = false };
-        try
-        {
-            d.LoadXml(node.OuterXml);
-            return d.DocumentElement?.OuterXml ?? "";
-        }
-        catch (XmlException)
-        {
-            return node.OuterXml;
-        }
     }
 
     /// <summary>Removes the group's annotations that nothing references.</summary>

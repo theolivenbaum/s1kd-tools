@@ -9,14 +9,25 @@
     <RootNamespace>S1kdTools</RootNamespace>
     <Version>0.1.0</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>true</IsPackable>
     <PackageId>S1kdTools.Cli</PackageId>
+    <Authors>S1kdTools contributors</Authors>
+    <Company>S1kdTools contributors</Company>
+    <Title>s1kd: S1000D command-line tools</Title>
+    <Description>The s1kd command-line program: an independent, MIT-licensed .NET implementation of the 35 s1kd-tools for S1000D technical publications (newdm, metadata, brexcheck, validate, instance, refs, acronyms, render, and the rest) as sub-commands of one .NET tool, with multi-call dispatch for the s1kd-tool names. Built on S1kdTools.Core.</Description>
+    <PackageTags>s1000d;csdb;technical-publications;xml;cli;dotnet-tool</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>s1kd</ToolCommandName>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\S1kdTools.Core\S1kdTools.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

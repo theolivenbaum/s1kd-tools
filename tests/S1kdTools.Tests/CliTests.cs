@@ -85,12 +85,22 @@ public class CliHostTests
     }
 
     [Fact]
-    public void PendingToolsSayTheyAreNotImplemented()
+    public void EveryListedToolIsImplemented()
     {
-        var pending = ToolRegistry.All.First(t => !ToolRegistry.IsImplemented(t.Name));
-        var r = TestUtil.Dispatch("s1kd", pending.Name, "-h");
-        Assert.Equal(70, r.Exit);
-        Assert.Contains("not implemented", r.Err);
+        string[] expected =
+        [
+            "acronyms", "addicn", "appcheck", "aspp", "brexcheck", "defaults", "dmrl", "flatten",
+            "fmgen", "icncatalog", "index", "instance", "ls", "metadata", "mvref", "neutralize",
+            "newcom", "newddn", "newdm", "newdml", "newimf", "newpm", "newsmc", "newupf",
+            "pdfdiff", "pdfdump", "ref", "refs", "render", "repcheck", "sns", "syncrefs", "uom",
+            "upissue", "validate",
+        ];
+        Assert.Equal(expected, ToolRegistry.All.Select(t => t.Name));
+        foreach (var tool in ToolRegistry.All)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(tool.Description), tool.Name);
+            Assert.Same(tool, ToolRegistry.Find("s1kd-" + tool.Name));
+        }
     }
 
     [Fact]

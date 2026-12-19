@@ -23,13 +23,13 @@ public static class FrontMatter
         ["TITLE", "TOC", "HIGH", "LOEDM", "LOA", "LOT", "LOS", "LOASD", "LOI", "LOTBL"];
 
     /// <summary>The built-in <c>.fmtypes</c> in text form.</summary>
-    public static string BuiltinFmTypesText => EmbeddedResources.ReadText("fmgen/fmtypes.txt");
+    public static string BuiltinFmTypesText => EmbeddedResources.ReadText("new/fmtypes.txt");
 
     /// <summary>The built-in <c>.fmtypes</c> in XML form.</summary>
-    public static string BuiltinFmTypesXmlText => EmbeddedResources.ReadText("fmgen/fmtypes.xml");
+    public static string BuiltinFmTypesXmlText => EmbeddedResources.ReadText("new/fmtypes.xml");
 
     /// <summary>The built-in <c>.fmtypes</c> as a document.</summary>
-    public static XmlDocument BuiltinFmTypesXml() => EmbeddedResources.LoadXml("fmgen/fmtypes.xml");
+    public static XmlDocument BuiltinFmTypesXml() => EmbeddedResources.LoadXml("new/fmtypes.xml");
 
     /// <summary>The text of the built-in stylesheet for a type, or null.</summary>
     public static string? BuiltinXsl(string type) =>

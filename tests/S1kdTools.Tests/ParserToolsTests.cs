@@ -87,7 +87,7 @@ public class ParserToolsTests
     [Fact]
     public void AllFourAreRegistered()
     {
-        foreach (var t in Tools) Assert.True(ToolRegistry.IsImplemented(t), t);
+        foreach (var t in Tools) Assert.True(ToolRegistry.Find(t) is not null, t);
         Assert.Contains(SimpleExamples(), e => (string)e[0] == "appcheck");
         Assert.Contains(SimpleExamples(), e => (string)e[0] == "ref");
         Assert.Equal("ref (3.8.1)\n", TestUtil.RunTool(ToolRegistry.Find("ref")!, null, "--version").Out);
@@ -259,10 +259,30 @@ public class ParserToolsTests
     }
 
     [Fact]
+    public void RefIssueAndLanguageMatchingFromCode()
+    {
+        // Q-700 item 8: the issue may contain '_', the in-work part '-'; a failed language match
+        // warns only for comments and SCORM content packages.
+        var r = Ref("-i", "-l", "DMC-EX-A-00-00-00-00A-040A-D_0_1-00_EN-CA");
+        Assert.Contains("<issueInfo issueNumber=\"0_1\" inWork=\"00\" /><language languageIsoCode=\"1\" countryIsoCode=\"00\" />", r.Out);
+        Assert.Contains("<issueInfo issueNumber=\"1\" inWork=\"-0\" />", Ref("-i", "DMC-EX-A-00-00-00-00A-040A-D_1--0").Out);
+        Assert.Equal("", Ref("-l", "DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-C").Err);
+        Assert.Equal("ref: WARNING: Could not read language from comment: COM-EX-12345-2020-00001-Q_001-00_EN-C\n",
+            Ref("-l", "COM-EX-12345-2020-00001-Q_001-00_EN-C").Err);
+    }
+
+    [Fact]
     public void RefDowngradeCrashesBecomeErrors()
     {
         Assert.Equal((2, "ref: ERROR: scormContentPackageRef cannot be converted to issue 3.0.\n"), Pair(Ref("-$", "3.0", "SMC-EX-12345-00001-00")));
-        Assert.Equal(2, Ref("-$", "2.1", "DME-12345-XYZ-EX-A-00-00-00-00A-040A-D").Exit);
+        // Q-700 item 6: a DME- reference does not crash; its identExtension is dropped.
+        var dme = Ref("-$", "2.1", "-i", "-l", "DME-12345-XYZ-EX-A-00-00-00-00A-040A-D_001-00_EN-CA");
+        Assert.Equal(0, dme.Exit);
+        Assert.Equal(Ref("-$", "2.1", "-i", "-l", "DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA").Out, dme.Out);
+        Assert.DoesNotContain("identExtension", dme.Out);
+        // Q-701: a learn code at <= 3.0 crashes the oracle; here it is a clean error.
+        Assert.Equal((2, "ref: ERROR: dmRef with a learn code cannot be converted to issue 3.0.\n"), Pair(Ref("-$", "3.0", "DMC-EX-A-00-00-01-00A-040A-D-T-C01")));
+        Assert.Equal(0, Ref("-$", "4.0", "DMC-EX-A-00-00-01-00A-040A-D-T-C01").Exit);
         Assert.Equal("<catalogSeqNumberRef catalogSeqNumberValue=\"00000001 004 \" />\n", Ref("-$", "4.0", "CSN-EX-A-00-00-00-01*-004*-D").Out);
     }
 

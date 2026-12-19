@@ -7,7 +7,7 @@ implementations, kept apart on purpose:
 | | licence | where | status |
 |---|---|---|---|
 | **The original** — a C# port of the upstream C tools, plus that C | GPL-3.0-or-later | `original/` | frozen; the behavioural reference |
-| **The reimplementation** — written from scratch from `specs/` | MIT | `src/S1kdTools.Core`, `src/S1kdTools.Cli`, `tests/S1kdTools.Tests` | in progress (`PROGRESS.md`) |
+| **The reimplementation** — written from scratch from `specs/` | MIT | `src/S1kdTools.Core`, `src/S1kdTools.Cli`, `tests/S1kdTools.Tests` | all 35 tools + editing, rendering, PDF; status and deviations in `PROGRESS.md` |
 
 `S1kdTools.Interfaces`, `S1kdTools.Editor` and `S1kdTools.Editor.Server` were always
 MIT and are shared: the original's test suite compiles Editor.Server in against the
@@ -36,6 +36,12 @@ never see `original/`, its git history, or anything derived from it except
   out into `src/` and `tests/`. Nothing else crosses.
 - **Questions**: a stuck implementer writes `specs/questions/Q-NNN-*.md`; the dirty
   room answers by updating the spec, never by sending code.
+- **Audit**: `tools/cleanroom/provenance-audit.py [-v]` counts lines of the
+  reimplementation that are textually identical to the original. At the end of the
+  first full pass: 512 of 6,642 substantial lines (7.7%) — 215 public signatures the
+  spec prescribes, 139 XSLT lines that are S1000D element lists, 32 message texts, and
+  ~125 short idiomatic lines and catalogue entries built from the spec's tables. Re-run
+  it after clean-room work; a jump in the "other" group is worth a look.
 
 Consequences for anyone working here:
 
@@ -59,7 +65,7 @@ specs/                          the specification the clean room works from
 src/                            MIT: Interfaces, Editor, Editor.Server, and the reimplemented Core + Cli
 tests/S1kdTools.Tests/          the reimplementation's tests
 samples/                        datasets and the editor sample
-tools/cleanroom/                boundary tooling (sync)
+tools/cleanroom/                boundary tooling: setup, sync, merge-wave, capture, provenance-audit
 ```
 
 ## Build & test

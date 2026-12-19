@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: MIT
+
+using System.Xml;
+using S1kdTools.Creation;
+
+namespace S1kdTools.Tools;
+
+/// <summary>s1kd-newpm: create a new publication module (specs/tools/newpm.md).</summary>
+public sealed class NewpmTool : Tool
+{
+    public override string Name => "newpm";
+    public override string Description => "Create a new S1000D publication module.";
+    public override string VersionLine => "newpm (4.0.0)";
+
+    private const int ExitBadCode = 1, ExitExists = 2, ExitBadActBrex = 3, ExitBadDate = 4, ExitBadIssue = 5,
+        ExitNoTemplate = 6, ExitBadTemplDir = 7, ExitBadArg = 8;
+
+    private static readonly OptionSpec Spec = new OptionSpec()
+        .Arg('$', "--issue").Arg('@', "--out").Arg('%', "--templates").Arg('~', "--dump-templates")
+        .Flag('D', "--include-date").Arg('d', "--defaults").Flag('f', "--overwrite").Flag('i', "--include-issue")
+        .Flag('l', "--include-lang").Flag('N', "--omit-issue").Flag('p', "--prompt").Flag('q', "--quiet")
+        .Flag('v', "--verbose").Flag('T', "--include-title").Long("--version", false, "--version")
+        .Flag('h', "--help").Flag('?')
+        .Arg('#', "--code").Arg('a', "--act").Arg('b', "--brex").Arg('C', "--country").Arg('c', "--security")
+        .Arg('I', "--date").Arg('L', "--language").Arg('m', "--remarks").Arg('n', "--issno").Arg('R', "--rpccode")
+        .Arg('r', "--rpcname").Arg('s', "--short-title").Arg('t', "--title").Arg('w', "--inwork").Arg('z', "--issue-type");
+
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    {
+        string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, act = null, brex = null;
+        string? country = null, security = null, date = null, language = null, remarks = null, issueNumber = null;
+        string? rpcCode = null, rpcName = null, shortTitle = null, title = null, inWork = null, issueType = null;
+        bool incDate = false, incIssue = false, incLang = false, incTitle = false, overwrite = false, omitIssue = false;
+        bool quiet = false, verbose = false;
+        var issueValue = S1000dIssue.Issue70;
+        var files = new List<string>();
+
+        foreach (var a in Spec.ParseGetopt(args))
+        {
+            switch (a.Kind)
+            {
+                case ParsedKind.Unknown:
+                    Error(io, $"Unknown option: {(a.Name.StartsWith("--", StringComparison.Ordinal) ? "--" : a.Name)}");
+                    return ExitBadArg;
+                case ParsedKind.MissingArgument:
+                    Error(io, $"{a.Name} requires an argument");
+                    return ExitBadArg;
+                case ParsedKind.Operand:
+                    files.Add(a.Name);
+                    continue;
+            }
+            string? v = a.Value;
+            switch (a.Name)
+            {
+                case "-h" or "-?": io.Out.Write(CreationHelp.Newpm); return 0;
+                case "--version": io.Out.WriteLine(VersionLine); return 0;
+                case "-~":
+                    if (!CreationSupport.DumpTemplates(v!, "pm"))
+                    {
+                        Error(io, $"Cannot dump template to directory: {v}");
+                        return ExitBadTemplDir;
+                    }
+                    return 0;
+                case "-$":
+                    if (!S1000dIssues.TryParse(v, out issueValue))
+                    {
+                        Error(io, $"Unsupported issue: {v}");
+                        return ExitBadIssue;
+                    }
+                    issue = v;
+                    break;
+                case "-@": outPath = v; break;
+                case "-%": templates = v; break;
+                case "-D": incDate = true; break;
+                case "-d": defaultsFile = v; break;
+                case "-f": overwrite = true; break;
+                case "-i": incIssue = true; break;
+                case "-l": incLang = true; break;
+                case "-N": omitIssue = true; break;
+                case "-p": break;
+                case "-q": quiet = true; break;
+                case "-v": verbose = true; break;
+                case "-T": incTitle = true; break;
+                case "-#": code = string.IsNullOrEmpty(v) ? null : v; break;
+                case "-a": act = v; break;
+                case "-b": brex = v; break;
+                case "-C": country = v; break;
+                case "-c": security = v; break;
+                case "-I": date = string.IsNullOrEmpty(v) ? null : v; break;
+                case "-L": language = v; break;
+                case "-m": remarks = v; break;
+                case "-n": issueNumber = v; break;
+                case "-R": rpcCode = v; break;
+                case "-r": rpcName = v; break;
+                case "-s": shortTitle = v; break;
+                case "-t": title = v; break;
+                case "-w": inWork = v; break;
+                case "-z": issueType = v; break;
+            }
+        }
+
+        string? mic = null, issuer = null, number = null, volume = null;
+        foreach (var (key, value) in DefaultsFile.Read(DefaultsFile.Locate(defaultsFile)).Entries)
+        {
+            switch (key)
+            {
+                case "modelIdentCode": CreationSupport.Fill(ref mic, value); break;
+                case "pmIssuer": CreationSupport.Fill(ref issuer, value); break;
+                case "pmNumber": CreationSupport.Fill(ref number, value); break;
+                case "pmVolume": CreationSupport.Fill(ref volume, value); break;
+                case "languageIsoCode": CreationSupport.Fill(ref language, value); break;
+                case "countryIsoCode": CreationSupport.Fill(ref country, value); break;
+                case "securityClassification": CreationSupport.Fill(ref security, value); break;
+                case "responsiblePartnerCompany": CreationSupport.Fill(ref rpcName, value); break;
+                case "responsiblePartnerCompanyCode": CreationSupport.Fill(ref rpcCode, value); break;
+                case "issueNumber": CreationSupport.Fill(ref issueNumber, value); break;
+                case "inWork": CreationSupport.Fill(ref inWork, value); break;
+                case "brex": CreationSupport.Fill(ref brex, value); break;
+                case "act": CreationSupport.FillNull(ref act, value); break;
+                case "templates": CreationSupport.FillNull(ref templates, value); break;
+                case "remarks": CreationSupport.FillNull(ref remarks, value); break;
+                case "issueType": CreationSupport.FillNull(ref issueType, value); break;
+                case "issue":
+                    if (CreationSupport.Unset(issue))
+                    {
+                        if (!S1000dIssues.TryParse(value, out issueValue))
+                        {
+                            Error(io, $"Unsupported issue: {value}");
+                            return ExitBadIssue;
+                        }
+                        issue = value;
+                    }
+                    break;
+            }
+        }
+
+        XmlDocument doc;
+        if (templates is not null)
+        {
+            var custom = Templates.LoadFrom(templates!, "pm");
+            if (custom is null)
+            {
+                Error(io, $"No schema pm in template directory \"{templates}\".");
+                return ExitNoTemplate;
+            }
+            doc = custom;
+        }
+        else doc = Templates.Load("pm");
+
+        if (code is not null)
+        {
+            string c = code.StartsWith("PMC-", StringComparison.Ordinal) ? code[4..] : code;
+            var parts = c.Split('-');
+            if (parts.Length != 4)
+            {
+                Error(io, "Bad publication module code.");
+                return ExitBadCode;
+            }
+            (mic, issuer, number, volume) = (parts[0], parts[1], parts[2], parts[3]);
+        }
+        if (CreationSupport.Unset(mic) || CreationSupport.Unset(issuer) || CreationSupport.Unset(number) || CreationSupport.Unset(volume))
+        {
+            static string Q(string? s) => CreationSupport.Unset(s) ? "???" : s!;
+            Error(io, $"Missing required PMC components: PMC-{Q(mic)}-{Q(issuer)}-{Q(number)}-{Q(volume)}");
+            return ExitBadCode;
+        }
+
+        if (CreationSupport.Unset(issueNumber)) issueNumber = "000";
+        if (CreationSupport.Unset(inWork)) inWork = "01";
+        if (CreationSupport.Unset(security)) security = "01";
+        var (lang, ctry) = LocaleDefaults.Resolve(language, country);
+
+        if (TemplateEdit.First(doc, "//pmAddress/pmIdent/pmCode") is { } pmCode)
+        {
+            pmCode.SetAttribute("modelIdentCode", mic);
+            pmCode.SetAttribute("pmIssuer", issuer);
+            pmCode.SetAttribute("pmNumber", number);
+            pmCode.SetAttribute("pmVolume", volume);
+        }
+        if (TemplateEdit.First(doc, "//pmAddress/pmIdent/language") is { } langEl)
+        {
+            langEl.SetAttribute("languageIsoCode", lang);
+            langEl.SetAttribute("countryIsoCode", ctry);
+        }
+        if (TemplateEdit.First(doc, "//pmAddress/pmIdent/issueInfo") is { } issueInfo)
+        {
+            issueInfo.SetAttribute("issueNumber", issueNumber);
+            issueInfo.SetAttribute("inWork", inWork);
+        }
+        (string, string, string) d;
+        if (date is null) d = IssueDates.Today();
+        else if (!IssueDates.TrySplit(date, exact: true, allowEmpty: false, out d)) return ExitBadDate;
+        if (TemplateEdit.First(doc, "//pmAddressItems/issueDate") is { } issueDate) IssueDates.Apply(issueDate, d);
+        if (issueType is not null) TemplateEdit.First(doc, "//pmStatus")?.SetAttribute("issueType", issueType);
+        if (TemplateEdit.First(doc, "//pmAddressItems/pmTitle") is { } pmTitle) TemplateEdit.SetText(pmTitle, title ?? "");
+        if (!CreationSupport.Unset(shortTitle) && TemplateEdit.First(doc, "//pmAddressItems") is { } items)
+            TemplateEdit.AppendTextChild(items, "shortPmTitle", shortTitle!);
+        if (TemplateEdit.First(doc, "//pmStatus/security") is { } sec) sec.SetAttribute("securityClassification", security);
+        if (TemplateEdit.First(doc, "//pmStatus/responsiblePartnerCompany") is { } rpc) TemplateEdit.SetEnterprise(rpc, rpcCode, rpcName);
+
+        if (act is not null)
+        {
+            var parsed = DmCodeParsers.ParseNewpm(act!);
+            if (parsed is null) return ExitBadActBrex;
+            if (TemplateEdit.First(doc, "//applicCrossRefTableRef/dmRef/dmRefIdent/dmCode") is { } el) parsed.ApplyTo(el);
+        }
+        else TemplateEdit.Remove(TemplateEdit.First(doc, "//applicCrossRefTableRef"));
+        if (!CreationSupport.Unset(brex))
+        {
+            var parsed = DmCodeParsers.ParseNewpm(brex!);
+            if (parsed is null) return ExitBadActBrex;
+            if (TemplateEdit.First(doc, "//brexDmRef/dmRef/dmRefIdent/dmCode") is { } el) parsed.ApplyTo(el);
+        }
+        TemplateEdit.SetRemarks(doc, remarks);
+
+        var entry = TemplateEdit.First(doc, "//content/pmEntry");
+        foreach (var file in files)
+        {
+            var dm = CreationSupport.TryLoad(file, io);
+            if (dm is null)
+            {
+                Error(io, $"Could not find referenced data module '{file}'.");
+                continue;
+            }
+            if (entry is not null)
+                entry.AppendChild(CreationSupport.DmRefTo(doc, dm, incIssue, incLang, incTitle, incDate));
+        }
+
+        if (issueValue != S1000dIssue.Issue70)
+        {
+            DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
+            DownIssue.Reroot(doc, issueValue);
+        }
+
+        string name = $"PMC-{mic}-{issuer}-{number}-{volume}";
+        if (!omitIssue) name += $"_{issueNumber}-{inWork}";
+        name += $"_{lang.ToUpperInvariant()}-{ctry}.XML";
+        string path = NewOutput.Resolve(name, outPath);
+        return CreationSupport.Write(this, io, doc, path, overwrite, quiet, verbose) switch
+        {
+            CreationSupport.WriteOutcome.Exists => ExitExists,
+            CreationSupport.WriteOutcome.Failed => CreationSupport.CrashExit,
+            _ => 0,
+        };
+    }
+}
