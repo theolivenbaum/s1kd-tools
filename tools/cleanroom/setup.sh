@@ -42,6 +42,7 @@ rsync -a "$REPO/tools/cleanroom/workspace/" "$CLEAN/"
 # copy it as it is.
 if [ -f "$SPECS/text/S1000D_Issue_7.txt" ]; then
   rsync -a --delete --exclude .git "$SPECS/" "$CLEAN/specs/s1000d/spec/"
+  ln -sfn spec "$CLEAN/specs/s1000d/spec-unpacked"   # older name, kept for scripts that use it
 elif [ -d "$SPECS" ]; then
   echo "warning: $SPECS is not the unpacked s1kd-specs layout (no text/); not copied" >&2
 fi
