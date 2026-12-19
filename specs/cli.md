@@ -202,9 +202,9 @@ their option spellings. Parity with the oracle therefore means *per-tool* parsin
 behaviour. The tool specs state the behaviour of their tool; this section gives the
 classes and the probes that reveal which class a tool is in.
 
-### 7.2 The two parser classes
+### 7.2 The three parser classes
 
-**Literal parsers** (the default; 29 of the 35 tools):
+**Literal parsers** (the default; 26 of the 35 tools):
 
 - Each argument is matched as a whole against the tool's spellings, e.g. `-n` or
   `--name`. Short and long spellings are listed side by side in the tool's help.
@@ -221,16 +221,29 @@ classes and the probes that reveal which class a tool is in.
   and anything that is not an option is an operand.
 - `-` on its own is an operand (stdin, §8), never an option.
 
-**getopt-style parsers** — `appcheck`, `defaults`, `newdml`, `newpm`, `ref`, `upissue`:
+**getopt-style parsers** — `appcheck`, `defaults`, `newdml`, `newpm`, `upissue`:
 
 - An argument starting with `-` (other than `-` itself and, where supported, long
-  options) is a cluster of short options, processed left to right: `ref -dt` ≡ `ref -d -t`,
+  options) is a cluster of short options, processed left to right:
   `appcheck -av` ≡ `appcheck -a -v`.
 - An option that takes an argument takes the **rest of the cluster** if any, otherwise
   the next argument (`defaults -o.` sets the directory to `.`).
 - An unknown letter in a cluster reports `Unknown option: -<letter>` (just that letter).
 - Long options are still matched literally (`--opt=value` is not split). `--` is
   rejected by `upissue` (`Unknown option: --`); `appcheck` treats it per its spec.
+
+**Flag-cluster parsers** — `ref`, `neutralize`, `addicn`:
+
+- An argument that is not one of the tool's spellings, starts with `-` and is longer
+  than two characters is accepted as a cluster **only if every letter in it is a flag
+  that takes no argument**; the flags are then applied left to right
+  (`ref -dt` ≡ `ref -d -t`, `neutralize -qf` ≡ `neutralize -q -f`).
+- Options that take an argument are never bundled and never take an attached argument:
+  they must be given alone, with the argument as the next word.
+- If any letter is unknown, or takes an argument, the **whole argument** is reported:
+  `ref: ERROR: Unknown option: -tz`, `s1kd-neutralize: ERROR: Unknown option: -Zq`
+  (exit 2). The flag letters `ref` accepts in a cluster are `c d f g i L l r R S t u`;
+  for the others, see their tool specs.
 
 ### 7.3 Unknown options — four different behaviours
 
@@ -239,9 +252,14 @@ classes and the probes that reveal which class a tool is in.
 | `<prefix>: ERROR: Unknown option: <arg>` on stderr, non-zero exit | most tools (exit code per tool: 2 for most; 1 for appcheck, newcom, validate; 3 for newupf; 8 for newpm; 7 for an unknown long option in instance, whose message is `Unknown or unsupported option: <arg>`) |
 | same message but exit **0** | repcheck |
 | show the tool's usage on stdout, exit 0 | metadata |
-| silently ignored (any unrecognised argument that starts with `-` and is longer than one character); with no other operand the tool then reads stdin | index, acronyms; defaults for unknown *long* options only (an unknown short letter is an error, exit 2); refs and instance for unknown *short* options only (unknown long options are errors: refs exit 2, instance exit 7) |
+| silently ignored (any unrecognised argument that starts with `-` and is longer than one character); with no other operand the tool then reads stdin | index, acronyms; defaults for unknown *long* options only (an unknown short letter is an error, exit 2); instance for unknown *short* options only (unknown long options are errors, exit 7) |
 
-Probe any tool with `s1kd-oracle <tool> -Z` and `s1kd-oracle <tool> --zzz`. The tool
+`refs` is in the first row: any unknown option, short or long, is an error with exit 2
+(`refs: ERROR: Unknown option: -Mc`). Beware that `-Z` is a real `refs` option
+(`--source`), so probe `refs` with a letter it does not define.
+
+Probe any tool with `s1kd-oracle <tool> -Z` and `s1kd-oracle <tool> --zzz` (choosing a
+letter the tool does not define). The tool
 specs carry the exact behaviour.
 
 ### 7.4 Help and version
