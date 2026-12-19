@@ -204,7 +204,7 @@ classes and the probes that reveal which class a tool is in.
 
 ### 7.2 The three parser classes
 
-**Literal parsers** (the default; 26 of the 35 tools):
+**Literal parsers** (the default; 27 of the 35 tools):
 
 - Each argument is matched as a whole against the tool's spellings, e.g. `-n` or
   `--name`. Short and long spellings are listed side by side in the tool's help.
