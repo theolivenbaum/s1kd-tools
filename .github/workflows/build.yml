@@ -1,17 +1,32 @@
 name: Build s1kd-tools
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
-  build:
-
+  reimplementation:
+    name: MIT reimplementation (S1kdTools.slnx)
     runs-on: ubuntu-latest
-    
     steps:
-    - uses: actions/checkout@v2
-    - name: Update repositories
-      run: sudo apt-get update -qq
-    - name: Install dependencies
-      run: sudo apt-get install -y -qq libxml2-dev libxslt1-dev vim-common
-    - name: make
-      run: make
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+    - name: Fetch the S1000D schemas (used by validate tests)
+      run: specs/s1000d/fetch-schemas.sh
+    - name: Build
+      run: dotnet build S1kdTools.slnx -c Release
+    - name: Test
+      run: dotnet test S1kdTools.slnx -c Release --no-build
+
+  original:
+    name: Original GPL port (original/S1kdTools.Original.slnx)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+    - name: Build
+      run: dotnet build original/S1kdTools.Original.slnx -c Release
+    - name: Test
+      run: dotnet test original/S1kdTools.Original.slnx -c Release --no-build

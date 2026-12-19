@@ -231,8 +231,15 @@ classes and the probes that reveal which class a tool is in.
 - An unknown letter in a cluster reports `Unknown option: -<letter>` (just that letter).
 - Long options are still matched literally (`--opt=value` is not split). `--` is
   rejected by `upissue` (`Unknown option: --`); `appcheck` treats it per its spec.
+- **`addicn` is a variant of this class**: its clusters work as above — `s` and `o`
+  take the rest of the cluster or else the next argument (`addicn -fsDM.XML ICN…` ≡
+  `addicn -f -s DM.XML ICN…`), and `h`/`?` print help at once — but an unknown letter
+  reports the **whole argument**, not the letter: `s1kd-addicn: ERROR: Unknown option:
+  -fZ`, exit 2. A value letter with nothing after it and no next argument reports
+  `s1kd-addicn: ERROR: -s requires an argument.` (`addicn -Fs`), exit 2. See
+  `tools/addicn.md` §2.
 
-**Flag-cluster parsers** — `ref`, `neutralize`, `addicn`:
+**Flag-cluster parsers** — `ref`, `neutralize`:
 
 - An argument that is not one of the tool's spellings, starts with `-` and is longer
   than two characters is accepted as a cluster **only if every letter in it is a flag

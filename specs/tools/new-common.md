@@ -162,6 +162,24 @@ object; see `newdml.md`).
 
 ---
 
+#### Explicitly empty option values
+
+An option given with an empty value (`-m ""`) is not uniformly "not given". Confirmed
+against the oracle field by field (Q-602):
+
+| option(s) | an empty value … | tools |
+|---|---|---|
+| `-m` remarks | is a value: `<remarks><simplePara></simplePara></remarks>` (newdml: `<simplePara />`); `.defaults` `remarks` not used | all |
+| `-z` issue type | is a value: `issueType=""`; `.defaults` not used | newdm, newpm, newcom, newdml, newsmc |
+| `-k` skill | is a value: `skillLevelCode=""` (newdm keeps `skillLevel`; newsmc no `sk01`) | newdm, newsmc |
+| `-V` info name variant | is a value: `<infoNameVariant></infoNameVariant>`; `.defaults`/`.dmtypes` not used | newdm |
+| `-a` ACT | is a value, and a bad code (newdm exit 4, newpm/newsmc exit 3, silent) | newdm, newpm, newsmc |
+| `-%` templates | is a value: `No schema <x> in template directory "".` | all |
+| `-R`/`-r` default RPC | is a value: `enterpriseCode=""`, `<enterpriseName />` in the entries that carry the default RPC (checked for ICN entries) | newdml |
+| `-#` code | means "not given" (newdm: a random code, like `-# -`; others: the missing-components error) | all |
+| `-I` date | means "not given" (today's date) | all |
+| everything else (`-b`, `-c`, `-n`, `-w`, `-L`, `-C`, `-t`, `-i`, `-r`, `-R`, `-o`, `-O`, `-s`, `-T`, `-S`, `-M`, …) | means "not given": `.defaults` and fallbacks fill it | all |
+
 ## 4. Language and country
 
 `languageIsoCode` and `countryIsoCode` come from (in order) the `-L`/`-C` options, the
@@ -386,6 +404,11 @@ When §10 runs, the result document is produced differently, which changes the b
 The `30-issue-matrix` / `60-issue-*` transcripts show every case byte for byte.
 
 ---
+
+Empty elements in re-rooted output: where the output is re-rooted (newpm and newupf
+down-issued; newdml always, because of its sort, newdml.md §4.7), an element whose only
+content was set to the empty string is written `<x />` (e.g. `<pmTitle />`, `<pmtitle />`
+at 3.0); in fresh-document output it stays `<x></x>` (Q-602).
 
 ## 10. The down-issue transformation
 

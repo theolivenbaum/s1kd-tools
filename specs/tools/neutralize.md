@@ -86,7 +86,7 @@ any existing `xlink:*`, which then win) and children are copied after.
 | `refpm` (3.0) | `actuate`, `href="URN:S1000D:PMC-"` + *PMC3*, `show="replace"`, `title=` text of `pmtitle` if present, `type` — and **nothing else: the element's own attributes and children are dropped** (§7) |
 | `graphic` | `actuate="onRequest"`, `href="URN:S1000D:"` + `@infoEntityIdent` (or `@boardno`), `title=` text of the parent `figure`'s `title` (if the parent is a `figure` with a title), `type="simple"`, `show="new"` |
 | `symbol` | `actuate="onLoad"`, `href="URN:S1000D:"` + ident, `type="simple"`, `show="embed"` |
-| `internalRef` | `type="simple"`, `href="#"` + `@internalRefId`, `title=` `@targetTitle` if present else the element's text (only if non-empty), `show="replace"` |
+| `internalRef` | `type="simple"`, `href="#"` + `@internalRefId`, `title=` `@targetTitle` if that attribute is present, else the element's text — in either case only if the chosen value is non-empty; an **empty `targetTitle` gives no `title` at all, even when the element has text** (it does not fall back to the text), `show="replace"` |
 | `catalogSeqNumberRef` | `actuate="onRequest"`, `href=` *CSNURN*, `show="replace"`, `type="simple"` |
 
 Definitions (text content means all descendant text concatenated):
@@ -94,9 +94,15 @@ Definitions (text content means all descendant text concatenated):
 - *DMURN*: `URN:S1000D:` + (`DME-` + producer + `-` + code + `-` if `dmRefIdent/identExtension`, else `DMC-`)
   + `MIC-SDC-SYS-SUBSUBSUB-ASSY-DISDISV-INFINFV-ILC` from `dmRefIdent/dmCode`
   attributes + (`-` + learnCode + learnEventCode if both exist). No issue or
-  language. A `dmRef` without ident gives `href=""`.
+  language. A `dmRef` without ident gives `href=""`; a `dmRefIdent` **without a
+  `dmCode`** gives `href="URN:S1000D:DMC-"` (prefix, nothing after it).
 - *PMURN*: `URN:S1000D:` + (`PME-` + producer `-` code `-` | `PMC-`) +
-  `MIC-ISSUER-NUMBER-VOLUME` from `pmRefIdent/pmCode`.
+  `MIC-ISSUER-NUMBER-VOLUME` from `pmRefIdent/pmCode`; a `pmRefIdent` without a
+  `pmCode` gives `href="URN:S1000D:PMC-"`.
+
+  (`<dmRef><dmRefIdent/></dmRef>`, `<pmRef><pmRefIdent/></pmRef>` and
+  `<internalRef internalRefId="x" targetTitle="">text</internalRef>` in any DM, run
+  through `s1kd-oracle neutralize`, show these three cases.)
 - *AVEE*: `modelic-sdc-chapnum-sectionsubsect-subject-discodediscodev-incodeincodev-itemloc`.
 - *PMC3*: `modelic-pmissuer-pmnumber-pmvolume` of `pmc`.
 - *DMTITLE*: techName text + (` - ` + infoName) + (`, ` + infoNameVariant).
@@ -140,7 +146,7 @@ replaced). Children of `rdf:Description` (namespace
 | date | first `issueDate`/`issdate`: `year-month-day` | same |
 | type | `text` | `text` |
 | format | `text/xml` | `text/xml` |
-| identifier | first `dmIdent`/`dmaddres`: [ext `producer-code` + `_`] + code (`MIC-SDC-…-ILC[-learn]` / AVEE) + `_` + issue `number-inwork` (inwork default `00`; nothing if no issue element) | first `pmIdent`/`pmaddres`: [ext + `_`] + `MIC-ISSUER-NUMBER-VOLUME` + `_` + issue |
+| identifier | first `dmIdent`/`dmaddres`: [ext `producer-code` + `_`] + code (`MIC-SDC-…-ILC[-learn]` / AVEE) + `_` + issue `number-inwork` (inwork default `00`). The `_` is written **even when there is no issue element** (then only the issue part is missing): a `dmIdent` with only a `dmCode` gives `P-Q-EX-00-00-00A-040A-D-H10A_` | first `pmIdent`/`pmaddres`: [ext + `_`] + `MIC-ISSUER-NUMBER-VOLUME` + `_` + issue (same trailing-`_` rule) |
 | language | first `language`: `lang-country` as written (`en-CA`) | same |
 | source | one `dc:source` per `derivativeSource` element anywhere, containing an identity **copy** of its children | same |
 | rights | value of the first `securityClassification` or `class` attribute anywhere | same |
@@ -151,16 +157,28 @@ Enterprise values: `originator`/`responsiblePartnerCompany` → the text of its
 empty and written `<dc:title />` — except `dc:rights`/`dc:Rights`, which always
 receives a (possibly empty) text node and is therefore written
 `<dc:rights></dc:rights>` when empty (`echo '<dmodule><content/></dmodule>' |
-s1kd neutralize` shows all of these). The `rdf:Description` element carries `xmlns:rdf`, `xmlns:dc` and, if
+s1kd neutralize` shows all of these). With `-n` the namespace pass copies the
+description again and the empty text node does not survive: there an empty rights
+element is written `<dc:rights />` like the others (`… | s1kd-oracle neutralize -n`). The `rdf:Description` element carries `xmlns:rdf`, `xmlns:dc` and, if
 not already in scope, `xmlns:xsi` declarations.
 
 ### 4.3 Namespace rules (`-n`)
 
 - The root `dmodule` (or `pm`) becomes `dm:dmodule` (`pm:pm`) with namespaces
-  `http://www.s1000d.org/dm` / `http://www.s1000d.org/pm`; its own attributes are
-  copied unchanged. The root then declares `xmlns:dm` (or `pm`), `xmlns:rdf`,
-  `xmlns:dc`, `xmlns:xlink`, `xmlns:xsi` (after its attributes), and descendants no
-  longer repeat them.
+  `http://www.s1000d.org/dm` / `http://www.s1000d.org/pm`. Its own attributes follow
+  the same rule as every other element's (next item): an attribute in no namespace
+  becomes `dm:<name>` (`pm:<name>`) **with an empty value** (`<dmodule id="root">` →
+  `<dm:dmodule dm:id="">`); a namespaced one (e.g. `xsi:noNamespaceSchemaLocation`) is
+  copied unchanged, in its original position among them. After its attributes the
+  root declares, in this order, `xmlns:dm` (or `xmlns:pm`), `xmlns:rdf`, `xmlns:dc`,
+  `xmlns:xlink` — and `xmlns:xsi` **only** when the root carries an `xsi:` attribute
+  that needs it (then last). Descendants no longer repeat the declarations the root
+  makes. When the root has no `xsi:` attribute, the `xmlns:xsi` declaration stays
+  where §4.2 put it, on `rdf:Description`
+  (`<dm:dmodule dm:id="" xmlns:dm=… xmlns:rdf=… xmlns:dc=… xmlns:xlink=…><rdf:Description xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">`;
+  with `xsi:noNamespaceSchemaLocation` on the source root:
+  `<dm:dmodule dm:id="" xsi:noNamespaceSchemaLocation="x.xsd" xmlns:dm=… xmlns:rdf=… xmlns:dc=… xmlns:xlink=… xmlns:xsi=…><rdf:Description>`;
+  `s1kd-oracle neutralize -n` on each).
 - Every element in no namespace below a `dmodule` (`pm`) becomes `dm:<name>`
   (`pm:<name>`); every attribute in no namespace on such elements becomes
   `dm:<name>` (`pm:<name>`) — **with an empty value in the oracle** (§7).
@@ -198,7 +216,7 @@ newline.
 
 - `-n` and `-D` turn namespaced attributes' values into empty strings (attribute
   copies are built from the attribute's children, of which there are none), so
-  `-n` destroys every attribute value below the root and `-D` cannot restore them.
+  `-n` destroys every un-namespaced attribute value, the root's included, and `-D` cannot restore them.
 - `refpm` loses its attributes and content.
 - `refdm` gets an `href` without `URN:S1000D:`, and the `dmcextension` part has no
   separator between producer and code.

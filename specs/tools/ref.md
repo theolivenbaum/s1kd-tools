@@ -139,7 +139,11 @@ comment, `DML-` → DML, `ICN-` → ICN, `CSN-` → CSN. Otherwise:
 
 1. if an `.externalpubs` is loaded and has a match (§4.4): that definition;
 2. else if there is a file and it is XML whose ident gives a code (§4.2): a
-   reference of that code's type, built from that code and the file;
+   reference of that code's type, built from that code and the file. The file is read
+   for this step **whatever options are given, including none**: `s1kd-oracle ref
+   odd-name.xml`, where `odd-name.xml` is a data module, prints a `dmRef` built from
+   its ident (the options in §4.3 then decide only whether issue, language, title …
+   are added);
 3. else an external publication reference.
 
 ### 4.2 Codes of files with non-standard names
@@ -185,13 +189,34 @@ it is treated as absent.
 
 **Common rules for issue/language without a readable file**
 
-- issue (`-i`): the suffix must start with `_` followed by a digit; then
-  `issueNumber` = up to 3 chars before the next `-`, `inWork` = the following 2
-  chars. Otherwise warning `Could not read issue info from <kind>: <code>`.
-- language (`-l`): taken from the text after the **second** `_` of the code
-  (`_<lang>-<country>`, lang 1–3 chars, country 2 chars), `languageIsoCode` is
-  **lower-cased**, country kept. If there is no second `_` (e.g. a code with a
-  language but no issue): warning `Could not read language from <kind>: <code>`.
+- issue (`-i`): the suffix (from the first `_`) must start with `_` followed by a
+  digit; otherwise warning `Could not read issue info from <kind>: <code>` and no
+  `issueInfo`. When it does, it is matched, from its start and **not anchored at the
+  end**, against: `_`, then 1–3 characters none of which is `-` (this is
+  `issueNumber`; it may contain `_`), then `-`, then exactly 2 characters neither of
+  which is `_` (this is `inWork`); anything after them is ignored. If that match
+  fails there is **no `issueInfo` and no warning**. Oracle examples (`s1kd-oracle ref
+  -i -l <code>`, code `DMC-EX-A-00-00-00-00A-040A-D` + suffix):
+
+  | suffix | issueInfo | language |
+  |---|---|---|
+  | `_001-00_EN-CA` | `001`/`00` | `en`/`CA` |
+  | `_001-00X_EN-CA` | `001`/`00` (the `X` is ignored) | `en`/`CA` |
+  | `_001-0_EN-CA` | none, no warning (`0_` is not 2 non-`_` characters) | `en`/`CA` |
+  | `_1-2` | none, no warning | none, warning (no second `_`) |
+  | `_X01-00_EN-CA` | none, **warning** (no digit after `_`) | `en`/`CA` |
+  | `_0_1-00_EN-CA` | `0_1`/`00` | `1`/`00` (the second `_` is the one inside `0_1`) |
+  | `_001-00_E-CAN` | `001`/`00` | `e`/`CA` |
+  | `_001-00_EN-C` | `001`/`00` | none, no warning |
+
+- language (`-l`): taken from the text starting at the **second** `_` of the code;
+  if there is no second `_` (e.g. a code with a language but no issue): warning
+  `Could not read language from <kind>: <code>` and no `language`. Otherwise that text
+  is matched exactly like the issue (from its start, not anchored at the end): `_`,
+  1–3 characters other than `-` (the language), `-`, exactly 2 characters other than
+  `_` (the country), rest ignored; `languageIsoCode` is the language **lower-cased**,
+  `countryIsoCode` the country as written. A failed match gives **no `language` and no
+  warning** (table above). Unlike the issue, no digit test is made.
   `<kind>` is `data module`, `publication module`, `SCORM content package`,
   `comment`, `DML`.
 
@@ -209,9 +234,16 @@ Output: `<dmRef><dmRefIdent>[<identExtension extensionProducer extensionCode/>]<
 
 - `-i` with a readable file: `issueInfo` with `issueNumber` and `inWork` from the
   file's ident (`dmAddress/dmIdent/issueInfo`, 3.0 `dmaddres/issno`); inWork
-  defaults to `00`; missing values empty.
+  defaults to `00`; missing values empty. The element is produced **even when the
+  file has no `issueInfo` at all**: `<issueInfo issueNumber="" inWork="00"/>`, no
+  warning (the code's own suffix is not consulted once a file was read).
 - `-l` with a file: `language` with `languageIsoCode`/`countryIsoCode` from the
-  file's `language` (3.0 attributes `language`/`country`) as written.
+  file's `language` (3.0 attributes `language`/`country`) as written; a file with no
+  `language` gives `<language languageIsoCode="" countryIsoCode=""/>`, no warning.
+  (The same holds for PM files. Example: remove `issueInfo` and `language` from a DM
+  named `DMC-EX-A-00-00-00-00A-041A-D.XML` and run `s1kd-oracle ref -i -l` on it.
+  Note also that the operand's base name is the code, so with no `_` in it the
+  extension stays on the last field: that run gives `itemLocationCode="D.XML"`.)
 - `-t`/`-d`: only with a readable file is `dmRefAddressItems` created (appended
   after `dmRefIdent`): `-t` adds `<dmTitle><techName>…</techName>[<infoName>…</infoName>][<infoNameVariant>…</infoNameVariant>]</dmTitle>`
   from the file's `dmAddressItems/dmTitle` (3.0 `dmaddres/dmtitle` with
@@ -309,12 +341,47 @@ element). Observable results for reference elements (see `examples/ref/11-issue-
 
 | target | effect on reference XML |
 |---|---|
-| 4.2, 4.1 | `dmTitle/infoNameVariant` merged into `infoName` as `infoName + ", " + variant`; `issueDate` removed from `pmRefAddressItems`; rest unchanged |
-| 4.0 | as 4.1, plus `catalogSeqNumberRef` becomes `<catalogSeqNumberRef catalogSeqNumberValue="…"/>` where the value is SYS+SUB+SUBSUB+ASSY+FIG+FIGV+ITEM+ITEMV (MIC/SDC/ILC dropped), e.g. `00000001A004A` |
-| 3.0, 2.3 … 2.0 | `dmRef` → `refdm` with `avee` children and `issno`/`language` (3.0 attribute names), `dmtitle`/`techname`/`infoname`; `pmRef` keeps its name but contains `pmc` and `pmRefAddressItems/pmtitle`; `commentCode` → `ccode` with `ctype type`; `dmlCode` → `dmlc` with `dmltype type`; `catalogSeqNumberRef` → `<csnref refcsn="…"/>`; `sourceDmIdent` → `srcdmaddres` (3.0) or `sourceDmIdent` with `avee` (2.x); **in the oracle all code values become empty elements/attributes** (`<modelic />`, `issno=""`) — see §8; 2.0 drops `language` from `refdm` |
+| 4.2, 4.1 | `dmTitle/infoNameVariant` merged into `infoName` as `infoName + ", " + variant`; an `infoNameVariant` with **no** `infoName` is dropped (the `dmTitle` keeps only `techName`); `issueDate` in `dmRefAddressItems` **and** in `pmRefAddressItems` is **kept** (`s1kd-oracle ref -$ 4.1 -t -d PMC-….XML` gives `<pmRefAddressItems><pmTitle>…</pmTitle><issueDate …/></pmRefAddressItems>`); rest unchanged |
+| 4.0 | as 4.1, plus `catalogSeqNumberRef` becomes `<catalogSeqNumberRef catalogSeqNumberValue="…"/>` where the value is SYS+SUB+SUBSUB+ASSY+FIG+FIGV+ITEM+ITEMV (MIC/SDC/ILC dropped), e.g. `00000001A004A`; a missing figure or item variant is written as **one space** (`CSN-EX-A-00-00-00-01-004-D` → `00000001 004 `, `…-01A-004-D` → `00000001A004 `); the `xlink:href` of `-u` is **lost** |
+| 3.0, 2.3 … 2.0 | `dmRef` → `refdm` with `avee` children and `issno`/`language` (3.0 attribute names), `dmtitle`/`techname`/`infoname`; `pmRef` keeps its name but contains `pmc` and `pmRefAddressItems/pmtitle`; `commentCode` → `ccode` with `ctype type`; `dmlCode` → `dmlc` with `dmltype type`; `catalogSeqNumberRef` → `<csnref refcsn="…"/>` (value and space rule as 4.0); `sourceDmIdent` → `srcdmaddres` (3.0) or `sourceDmIdent` with `avee` (2.x); **in the oracle all code values become empty elements/attributes** (`<modelic />`, `issno=""`) — see §8. Details below. |
 | ≤ 3.0 with SCORM refs | the oracle **crashes** (unhandled exception, exit 134) |
 
 `infoEntityRef` and `externalPubRef` are unchanged at every issue.
+
+Details of the ≤ 3.0 conversion (each confirmed with `s1kd-oracle ref -$ <iss> …` on
+the files of `examples/ref/11-issue-3.0`):
+
+- **`refdm` language**: kept (as an empty `<language language="" country=""/>`) only
+  at **3.0 and 2.3**; at **2.2, 2.1 and 2.0** it is dropped. The `issno` is kept at
+  every issue.
+- **`refdm` date**: `-d` has no effect on a `refdm` — the `issueDate` is dropped (no
+  `issdate`) at every issue ≤ 3.0; the `dmtitle` from `-t` is kept.
+- **`pmRef`**: `issueInfo` and `language` are dropped at every issue ≤ 3.0; the date is
+  kept as `pmRefAddressItems/issdate` (attributes `year month day` kept), after the
+  `pmtitle`.
+- **`xlink:href` (`-u`)**: kept on `refdm`, `pmRef`, `commentRef`, `dmlRef`,
+  `sourcePmIdent`, `repositorySourceDmIdent` and the 2.x `sourceDmIdent`; **lost** on
+  the 3.0 `srcdmaddres` and on a CSN reference (`catalogSeqNumberValue` form at 4.0,
+  `csnref` below).
+- **`sourceDmIdent` / `sourcePmIdent` / `repositorySourceDmIdent`** keep their order
+  language-then-issue (`<language language="" country=""/><issno issno="" inwork=""/>`)
+  at every issue, 2.x included.
+- **Attribute order of the empty `issno`/`language`**: the converted element's
+  attributes follow the order of the attributes of the element it was converted from.
+  Where the tool *builds* `issueInfo`/`language` (DM and PM references, any code
+  without a file) that order is always `issueNumber inWork` / `languageIsoCode
+  countryIsoCode`, giving `issno="" inwork=""` / `language="" country=""`. Where it
+  *copies* the file's element (DML issue from a file, comment language from a file,
+  §4.3), the file's order is kept: a DML file whose `issueInfo` is written
+  `inWork="00" issueNumber="001"` gives `<issno inwork="" issno=""/>` at 3.0 (and at
+  4.x `<issueInfo inWork="00" issueNumber="001"/>`); a comment file whose `language` is
+  written `countryIsoCode="CA" languageIsoCode="en"` gives
+  `<language country="" language=""/>` (the comment `language` is kept at every issue
+  ≤ 3.0, 2.x included).
+- **`DME-` references** do **not** crash: the `identExtension` is dropped and the rest
+  is converted as for `DMC-` (`s1kd-oracle ref -$ 3.0 -i -l DME-12345-ABC-EX-A-00-00-01-00A-040A-D_003-00_EN-CA`
+  gives a `refdm` with empty `avee`, `issno` and `language`, exit 0; likewise `PME-`).
+  Only SCORM references crash (next row of the table above).
 
 ### 4.7 Transforming textual references (`-T`)
 
@@ -355,6 +422,21 @@ continues after it: DM matches preceded by `CSN-`, CSN preceded by `DMC-`, PM
 preceded by `SMC-`, SMC preceded by `PMC-`. Text inside elements created by an
 earlier letter is not re-scanned by later letters unless the node lists include
 those elements.
+
+**Each pattern is a pass of its own**: for every pattern of a letter (and every
+letter), the text-node set is selected afresh from the document as it is after the
+previous pass. So text created by an earlier pattern *is* searched by a later one when
+the node set includes it. With `-x '//text()'` and an `.externalpubs` defining
+`ABC-12345` before `ABC`, the text `See ABC-12345` becomes an `externalPubRef` whose
+`externalPubCode` text `ABC-12345` is then matched by `ABC`, giving a nested
+`<externalPubCode><externalPubRef>…<externalPubCode>ABC</externalPubCode>…</externalPubRef>-12345</externalPubCode>`
+(`s1kd-oracle ref -T E -x '//text()' T.XML`). With the built-in lists this does not
+happen, because `externalPubCode` is in none of them.
+
+References built by `-T` are **never converted by `-$`** (the option is accepted and
+ignored in this mode: `s1kd-oracle ref -T D -$ 3.0 T.XML` still writes a 5.0
+`dmRef`). With `-u`, their `xlink:href` is the **empty string** (there is no operand
+file): `<dmRef xlink:href="" xmlns:xlink="http://www.w3.org/1999/xlink">`.
 
 Context: the document element, or with `-c` the first `content` element (if none,
 that letter does nothing). The text-node set is evaluated relative to the context.

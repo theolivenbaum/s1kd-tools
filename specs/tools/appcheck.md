@@ -115,7 +115,12 @@ Options:
 | `-# n` | `--threads` | Value consumed, ignored. |
 
 Mode: the last of `-a`, `-c`, `-t` wins; default **standalone**. Verbosity levels:
-quiet 0, normal 1 (default), verbose 2, debug 3.
+quiet 0, normal 1 (default), verbose 2, debug 3. The level is **not clamped**: each
+`-q` subtracts 1 and each `-v` adds 1 without limit, so `-q -q` gives level −1 and
+`-v -v -v` level 4. Below quiet every message of this tool is suppressed just as at
+quiet, but the flag passed to the validators changes (§4.6). A message printed "at
+verbosity ≥ X" is printed when the level is X or higher; one printed "at verbosity
+> quiet" when it is 1 or higher.
 
 ## 3. Inputs
 
@@ -159,6 +164,17 @@ For each object, in order:
 In every mode except custom, the selected extra checks run first, in this order:
 `-~`/`-s` (property definitions; ACT and CCT are looked up for this), `-D`, then
 `-n`/`-u`/`-R`. In custom mode only those run.
+
+The lookup made for `-~` is the same as for `-s`: when either is given, the ACT is
+looked up first (the `-A` file, else the object's ACT reference) and then the CCT
+(`-C`, else through the ACT), and each one found adds its `<act path="…"/>` /
+`<cct path="…"/>` to the report object, in that order. So `-~` alone still puts an
+`<act>` before the `<cct>` in the report even when `-C` names the CCT and the ACT is
+not otherwise needed (`s1kd-oracle appcheck -C <CCT> -c -~ -x DM.XML` on an object
+with an ACT reference gives `<object …><act path="/abs/…"/><cct path="<CCT>"/></object>`;
+the found ACT's path is absolute, the `-C` path as given). In mode all the `-~`/`-s`
+work is done with the tables the mode itself looked up, so each of `act`/`cct` still
+appears once (`s1kd-oracle appcheck -A <ACT> -C <CCT> -a -s -x DM.XML`).
 
 ### 4.1 Standalone (default)
 
@@ -237,12 +253,26 @@ The filtered copy is written to a temporary file named
 `s1kd-appcheck-<32 hex>.XML` in the system temp directory, then:
 
 * if no `-e` was given: the `validate` tool is run on it (in-process, with `-q` at
-  verbosity quiet/normal, `-v` at debug, nothing at verbose), then with `-b` the
-  `brexcheck` tool with `-c -l -d <dir> [-r] [-q|-v] <tmp>`;
+  verbosity exactly quiet (0) or normal (1), `-v` at exactly debug (3), and **no
+  flag at any other level** — verbose (2), but also below quiet (`-q -q`, −1) and
+  above debug (4 and up)), then with `-b` the `brexcheck` tool with
+  `-c -l -d <dir> [-r] [-q|-v] <tmp>` (same flag rule). Consequence: `-q -q` makes
+  the validators *louder* than `-q`. `s1kd appcheck -q -q -a DM.XML` on an object
+  whose filtered copies have validate errors or warnings prints `validate: …` lines
+  on stderr that `-q` alone suppresses (compare
+  `s1kd-oracle appcheck -q -A <ACT> -a <DM>` with `-q -q`; with the
+  `specs/examples/appcheck/08-strict` files the second prints a
+  `validate: WARNING: /tmp/s1kd-appcheck-….XML: schema unavailable …` line per
+  combination, the first prints nothing);
 * otherwise each `-e` command: split on white space; the first word, with an
   optional `s1kd-` prefix, must name a tool of this program (otherwise
   `s1kd-appcheck: ERROR: Custom validator '<word>' is not an available in-process tool.`
   and status 1); the remaining words plus the temp path are its arguments.
+  A command that is empty or only white space (`-e ''`, `-e '  '`) has no first word:
+  it runs nothing, prints nothing and contributes status 0 — and since any `-e`
+  replaces the defaults, `s1kd appcheck -e '' DM.XML` validates nothing at all and
+  every combination passes (`s1kd-oracle appcheck -e '' -v DM.XML` prints only the
+  `SUCCESS` line, exit 0).
 
 Validator stdout is discarded; their stderr goes to stderr (so at verbosity
 *verbose*, `validate` prints e.g.
@@ -264,8 +294,14 @@ For every `assert` in the object (document order) with ident, type and values
 * not found: `s1kd-appcheck: ERROR: <path>: <type> <ident> is not defined (line 0)`,
   report `<undefined applicPropertyIdent applicPropertyType line="0" xpath="…"/>`,
   1 error.
-* found: each value (split at `|` and `~`) must match: if the definition has
-  `valuePattern` (3.0 `pattern`), the whole value must match that regular expression;
+* found: each value (split at `|` and `~`) must match: if the definition has a
+  `valuePattern` **attribute** (3.0 `pattern` attribute), the whole value must match
+  that regular expression; a `valuePattern` *child element* is not consulted (the
+  definition then counts as having no pattern and the enumeration test below applies,
+  so with `<valuePattern>[0-9]+</valuePattern>` as a child of the `condType` and no
+  enumeration containing `20`, the value `20` is reported as "not a defined value",
+  while `valuePattern="[0-9]+"` on the `condType` accepts it — compare
+  `s1kd-oracle appcheck -A <ACT> -C <CCT> -c -s DM.XML` with each form of the CCT);
   otherwise the value must be **exactly equal** (ordinal) to some piece of some
   `enumeration/@applicPropertyValues` (`enum/@actvalues`), where the enumeration
   values are split at `|` and `~`. (Because ranges are split into their end points,

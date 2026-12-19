@@ -154,6 +154,14 @@ the shell; the oracle walks the DOM, following the same mapping.)
 
 ## 8. Known deviations / interactions
 
+**State leaks between in-process runs (oracle bug, not to be reproduced — Q-601).** When
+the oracle runs `newdm` in-process for successive DML entries, values set by one run
+(info name, schema/template choice, RPC name) carry into the next, even against options
+such as `-!`. Running each printed command separately gives the correct files. The
+intended behaviour is that every entry is created exactly as its printed command would
+create it on its own; a correct reimplementation will therefore differ from the oracle on
+DMLs where an entry relies on a value the previous entry set (e.g. the fossig DML).
+
 1. A `dmCode` with a learn code produces `-# …-D-H10A`, which the oracle's `newdm` rejects
    (`newdm.md` §4.2): such entries fail with exit 3 (`08`, `09`).
 2. An `infoEntityRef` produces a bare ident with no file extension
