@@ -108,8 +108,7 @@ public class GlueTests
         var session = EditSession.Parse("<a/>");
         Assert.Throws<EditCommandException>(() => session.SetXml("<a>"));
         Assert.Equal(0, session.UndoDepth);
-        // SetXml commits, then returns the model; projection is a later wave, so tolerate its absence here.
-        try { session.SetXml("<b/>"); } catch (NotImplementedException) { }
+        Assert.Equal("b", session.SetXml("<b/>").Root);
         Assert.Equal(1, session.UndoDepth);
         Assert.Equal("Edit source", session.UndoLabel);
         Assert.Contains("<b />", session.Xml);

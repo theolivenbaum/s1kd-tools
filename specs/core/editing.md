@@ -514,7 +514,7 @@ non-empty:
 | `externalPubRef` | `externalPubRef` | normalised string value of whichever of `externalPubRefAddressItems/externalPubTitle` and `externalPubRefIdent/externalPubCode` comes **first in document order** (normally the code) | — |
 | `internalRef` | `internalRef` | let T = elements anywhere in the document whose `@id` equals `@internalRefId`; if T has a `title` child: normalised first such title; else if the internalRef's own normalised text is non-empty: that; else `@internalRefId` | `@internalRefId` |
 | `acronym` | `acronym` | normalised `acronymTerm` | normalised `acronymDefinition` |
-| `quantity` | `quantity` | normalised first `quantityGroup/quantityValue`, then ` ` + its `@quantityUnitOfMeasure` when present (`12 mm`) | — |
+| `quantity` | `quantity` | normalised first `quantityGroup/quantityValue`, then ` ` + the first `quantityGroup/quantityValue/@quantityUnitOfMeasure` in document order, when there is one — not necessarily the first value's (`12 mm`; `0.153 dega` when only a later value has the unit; Q-200) | — |
 | `warningRef` | `warningRef` | `WARNING` | `@refId` |
 | `cautionRef` | `cautionRef` | `CAUTION` | `@refId` |
 | `footnote` | `footnote` | its normalised string value | — |
@@ -1084,8 +1084,9 @@ names exact text: a normalised document has a different revision from its source
 2. *p* = length of the common prefix; *s* = length of the common suffix, limited so
    `p + s ≤ min(len a, len b)`.
 3. Back *p* off to a line start: while `p > 0` and `a[p-1] ≠ '\n'`, decrement. Back *s*
-   off: while `s > 0` and the character of `a` just before the suffix
-   (`a[len a − s − 1]`) is not `'\n'`, decrement. (Only `'\n'` is a line terminator.)
+   off: while `s > 0`, `s < len a`, and the character of `a` just before the suffix
+   (`a[len a − s − 1]`) is not `'\n'`, decrement. When the suffix is all of `a`
+   (`s == len a`) it already starts at a line start and is kept (Q-201). (Only `'\n'` is a line terminator.)
 4. *oldMid* = `a[p, len a − s)`, *newMid* = `b[p, len b − s)`. Split each into lines
    that keep their `'\n'` (a final unterminated piece is a line; empty text → no lines).
 5. If either side has ≤ 1 line, or (lines of old × lines of new) > 4 000 000: one

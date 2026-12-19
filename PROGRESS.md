@@ -6,6 +6,7 @@ prints NU1902/NU1903 advisories for `SixLabors.ImageSharp` and
 `System.Security.Cryptography.Pkcs`, which come in transitively through FOP.Sharp).
 Test: `dotnet test S1kdTools.slnx` — 125 tests, all passing (wave-2 render branch: 193, all passing).
 Test: `dotnet test S1kdTools.slnx` — 170 tests, all passing.
+Test: `dotnet test S1kdTools.slnx` — all passing (355 on the editing branch).
 
 ## Projects
 
@@ -37,14 +38,72 @@ from `specs/s1000d/default-brex/` (byte-for-byte, not copied) as `brexcheck/<fil
 | EXSLT shim (`S1kdTools.Xslt.Exslt`) | foundation §8 | done | ExsltTests | |
 | Applicability (eval, SameAnnotation, AddCctDepends) | applicability.md | done | ApplicabilityTests | |
 | Metadata library (72 keys, get/set/create, codes, dates, ICN names, condition content) | metadata.md | done | MetadataTests | `Keys` is in the oracle's `-H` order (not the spec's table order). Spec §6 condition bug reproduced. Internal `Metadata.SetDetailed` tells "invalid value" from "cannot edit" for the CLI |
-| Glue (`S1kdToolsGlue`, provider attribute) | public-api.md §2 | done | GlueTests | Editing/BREX/Rendering members delegate to the stubs below |
+| Glue (`S1kdToolsGlue`, provider attribute) | public-api.md §2 | done | GlueTests, EditingApiTests | Editing members work (wave 2); BREX/Rendering members delegate to the stubs below |
 | BrexCheck | brexcheck.md | partial | GlueTests | `DefaultBrexDmc`, `LoadDefaultBrex`, `BrexSeverityLevels`, `BrexModule` done; every `Check` overload and so `CheckDefault` throw `NotImplementedException` |
 | FoRenderer / RenderFormat | rendering.md | done (wave 2, render) | FoRendererTests | `Render` (stream and string), all four formats, `fontDirs` (missing dirs ignored), `native`, `resources` forwarded to FOP.Sharp's `ResourceResolvers.FromDelegate` (no temp files), `MergeFo` (§3), `SerializeFo` now a plain `XmlWriter` (UTF-8, no BOM) as §4.1 says |
 | BrexCheck | brexcheck.md | done | BrexCheckTests, GlueTests | all `Check` overloads and `CheckDefault` (`BrexCheckRules.cs`): structure rules (4.x and 3.0 names, `rulesContext`), values (range/pattern/single), SNS (normal/strict/unstrict), notations, severity levels, report format. `Check(doc, brex, opts, out r)` records path `-` for both, per spec (the wave-1 stub used `BaseURI`) |
 | FoRenderer / RenderFormat | rendering.md | stub | GlueTests (enum) | `RenderFormat` values and `SerializeFo` done; `Render` (both) and `MergeFo` throw `NotImplementedException` |
 | Editing | editing.md | stub | GlueTests | done: `EditProfile`, `EditStylesheet` factories (names, argument checks; compilation throws), `EditTemplateCatalogue` shape (members throw), `EditSession` history/undo/redo/labels/`Xml`, `EditRevision.Of`, `EditInsertOptions.ParentElement/LeafElement`. Throw `NotImplementedException`: stylesheet compilation (so projection and `EditSession.Model`), `EditProjection.Parse`, `EditInsertOptions.Decorate`, `EditCommands.Apply/Resolve`, `EditPalette.*`, `EditRebase.*`, `TextMerge.*`. No `Resources/editing/*.xsl` yet |
 | Pdf (`S1kdTools.Pdf`) | pdf.md | done (wave 2, render) | PdfLibraryTests | model + `Rect`, `PdfExtractor` (PdfPig 0.1.15), `StyleAnalyser` facts, `InkRaster`, `InkDiff` (+ PNGs), `StructureDiff`, `StyleDelta`, `PdfComparer`, `MarkdownReport`, `JsonReport`, `PngWriter`; public surface as pdf.md §14. All thresholds, weights, dpi and rounding as specified; every documented quirk reproduced (see the render/PDF notes below) |
+| Editing | editing.md | **done** (wave 2) | EditingExampleTests, EditingApiTests, GlueTests | see "Editing (wave 2)" below: own `edit.xsl`/`edit-common.xsl`, projection, insert options, catalogue, palette, commands, session, revision, text merge, rebase; B1/B3/B4/B5 fixed |
+| Pdf (`S1kdTools.Pdf`) | pdf.md | not started | | |
 | Instance | instance.md | not started | | |
+
+## Editing (wave 2)
+
+Spec: `specs/core/editing.md`. Everything in `src/S1kdTools.Core/Editing/` is real now:
+
+| file | contents |
+|---|---|
+| `Resources/editing/edit.xsl` | entry point: the `/` template writes `editDocument` and its header (root, schema, objectType, code, title) and applies mode `document` to the document element, which writes the `ident` and `content` sections; per-schema structure/heading rules, parts (`itemSeqNumber`), `applic`, references, `dm-code`/`schema-name`/`object-type`/`object-code`/`object-title` |
+| `Resources/editing/edit-common.xsl` | included by `edit.xsl`: `path`/`path-attr`, `text-block`/`container-block`, `block-flags`, `attrs`, `runs` and mode `run` (text, styled, atomic chips), `atomic-run`, `element-heading`/`camel-to-words`, `step-number`, prose/table/requirement/field rules, the fall-through |
+| `EditProfile.cs` | `EditProfile`, `EditStylesheet` (lazy, thread-safe compile; import resolver: caller's resolver → file beside → base directory → embedded `editing/<leaf>`), `EditTemplateCatalogue` (options, `Create`, palette contexts, summaries) |
+| `EditProjection.cs` | `EditProjection` (Transform/Parse/Project), `EditInsertOptions` (Decorate, path helpers) |
+| `EditCommands.cs` | `setText`, `setAttr`, `insert`, `delete`, `move`, `Resolve` |
+| `EditPalette.cs` | whole catalogue, narrowed palette, `Offered` |
+| `EditSession.cs` | session (history of 100), `EditRevision` |
+| `TextMerge.cs` | `TextMerge.Diff`/`TryMerge`, `EditRebase.Apply`/`Merge` |
+
+The stylesheets were written from the spec's prose. Two contract details were found only by
+the oracle and are reproduced: the header attributes belong to the `/` template while mode
+`document` emits just the sections (a house override of mode `document` is nested inside the
+built-in `editDocument`); `step-number` is `xsl:number` over the three step names (so on a
+non-step context it numbers the nearest enclosing step, and outside any step it prints `)`).
+
+### Bug decisions (editing.md §16)
+
+| bug | decision | effect |
+|---|---|---|
+| B1 setText strips attributes | **fixed**: the target keeps its attributes, and so does a reused styled element (`emphasisType` is still set/removed by style) | `commands/08` differs from `expected.xml` in exactly those attributes (test holds the fixed text); parity is still testable through the internal `EditCommands.Apply(…, reproduceB1: true)` overload, which `EditingApiTests` and `edit-run applyb1` use |
+| B2 document title from a referenced DM | **reproduced** (parity: the projection is a stylesheet contract compared byte-for-byte; a house stylesheet can override `object-title`) | `projection/17`, `18` match |
+| B3 merge crash (our insertion at the start of their replacement) | **fixed**: at one offset insertions are placed before replacements, then theirs before ours; a cursor that would run backwards refuses the merge instead of throwing | `merge/11` → `abXZZef` (rebase: not well-formed, `EditConflictException`) |
+| B4 silent mis-merge of a deleted line against an edit to it | **fixed**: the conflict test is repeated with each pure insertion/deletion slid (without changing its effect) onto whole-line boundaries; a clash there is a conflict. The merge is still built from the hunks as diffed, so non-conflicting results equal the oracle's | `merge/18` → conflict. Random merges: 396/400 identical, 2 B3, 2 stricter (both a duplicated line next to an edit of the original — genuinely ambiguous); realistic rebase pairs from real commands: 174/174 identical |
+| B5 unwrapped exceptions | **fixed**: invalid attribute name, invalid element name and insert beside the document element throw `EditCommandException` with the same message (Editor.Server answers 400, not 500). The invalid attribute name is now detected up front (the DOM accepts it; the failure used to come later from the writer) | `commands/17`, `60`, `61`: same message, type `EditCommandException` |
+| B6 prefixed paths unusable | **reproduced** (a fix needs a namespace policy for `Resolve`; out of scope) | `commands/76` matches |
+| D1 `EditCommand.Insert` in EDITOR.md | ignored (doc only) | |
+| D2 `ChildOptions` falls back to `[Para]`, `SiblingOptions` does not | **reproduced** | palettes match |
+
+### Verification
+
+- `EditingExampleTests`: every captured case — 24 projection cases × (raw output up to
+  attribute order, decorated model JSON, normalised text, every path resolves back to itself),
+  80 command cases (label, XML or error, model-after; 4 deliberate deviations listed above),
+  catalogue + 5 palettes, house stylesheet (projection, default projection, model), revision
+  strings, session transcript, 19 merge cases (both hunk lists exact, textmerge, rebase merge;
+  2 deliberate deviations). All match.
+- `EditingApiTests`: the §15 scenarios through the public API, stylesheet sources and import
+  order, house catalogue palette card, history limit, glue editing members, and
+  `Editor.Server`'s `EditorOperations` over a copy of `samples/editor/csdb` (list, read, apply,
+  rebased apply against an old revision, undo/redo, palettes, save, revert, errors).
+- Differential against `s1kd-edit-oracle` (scripts below): raw/project/normalize/palette over
+  `samples/editor/csdb` (10 files), `samples/datasets` (398), the captured example inputs and 25
+  hand-written edge probes (35 files) — all identical (1592/1592 runs over datasets,
+  1096/1096 over the rest); the house stylesheet and a second house stylesheet calling every
+  named template and mode out of its usual context — 214/214 identical; random command
+  batches (setText with B1 reproduced) — 919/919 over csdb+probes and 1882/1882 over
+  datasets; random text merges — 993/1000 identical, 4 B3, 3 stricter (all three a pure
+  insertion/deletion landing in a line the other side edited or deleted); realistic rebase
+  pairs — 275/275 identical.
 
 ## Tools
 
@@ -85,6 +144,16 @@ with (Q-300; identical to the oracle through `compare.py --stdin a.fo`).
 - `tests/scripts/batch-compare.py DIR TOOL ARGS [;; ARGS ...]` — runs read-only commands
   over every file under DIR against the oracle and the build, reports differences.
 - `tests/scripts/metadata-compare.sh` — the metadata runs above.
+- `tests/scripts/edit-run/` — the editing library behind `s1kd-edit-oracle`'s command line
+  (not in the solution; built by the scripts below), plus `applyb1` (apply with B1 reproduced).
+- `tests/scripts/edit-compare.py [--modes …] [--house X.xsl] PATH…` — projection, model,
+  normalised text and palette against the oracle.
+- `tests/scripts/edit-commands-compare.py [--per-file N] [--seed S] PATH…` — random command
+  batches derived from each file's blocks.
+- `tests/scripts/edit-merge-compare.py [--cases N] FILE…` — random three-way text merges (diff
+  hunks must be identical; merges classified same/B3/stricter/DIFF).
+- `tests/scripts/edit-rebase-compare.py [--pairs N] PATH…` — two real single-command edits of
+  one document merged with `EditRebase.Merge`.
 
 ## Render and PDF: decisions
 
@@ -115,6 +184,10 @@ with (Q-300; identical to the oracle through `compare.py --stdin a.fo`).
   network when compiling an S1000D schema; we answer that one URL with our own small schema.
 - `specs/questions/Q-101-upissue-modify-and-quiet.md` — upissue `-m`/`-q` and validate
   read-error behaviour the spec does not state (we follow the oracle).
+- `specs/questions/Q-200-editing-quantity-unit.md` — the quantity chip's unit comes from the
+  first value that has one (oracle), not the first value's (spec). Implemented as the oracle.
+- `specs/questions/Q-201-editing-diff-whole-suffix.md` — `Diff`'s suffix back-off when the
+  suffix is all of `a` (spec reads out of range). Implemented as the oracle.
 
 ## Known gaps / notes for the next wave
 
