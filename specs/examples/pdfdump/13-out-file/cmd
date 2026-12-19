@@ -1,0 +1,1 @@
+s1kd pdfdump -o out/dump.txt baseline.pdf

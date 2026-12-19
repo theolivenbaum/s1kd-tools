@@ -1,0 +1,1 @@
+s1kd repcheck -R '*' -X mine.xsl -x obj.xml; s1kd repcheck -X mine.xsl -D | head -3

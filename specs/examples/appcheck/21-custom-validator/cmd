@@ -1,0 +1,1 @@
+s1kd appcheck -e 'notatool -x' -f DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo exit=$?; s1kd appcheck -e 's1kd-brexcheck -c' -F DMC-EX-A-00-00-00-00A-00PA-D_001-00_EN-CA.XML

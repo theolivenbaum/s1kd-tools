@@ -1,475 +1,298 @@
+// SPDX-License-Identifier: MIT
+
+using System.Text;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-syncrefs</c>: synchronize references in a data module.
-/// Copies all external references (dmRef/refdm, pmRef/reftp, externalPubRef)
-/// found within the content of a data module, dedupes and sorts them, and uses
-/// them to (re)generate the <c>&lt;refs&gt;</c> element. If a <c>&lt;refs&gt;</c>
-/// element already exists it is replaced.
-/// </summary>
-public sealed class SyncrefsTool : ITool
+/// <summary><c>s1kd-syncrefs</c>: rebuild a data module's references table from the references it uses.</summary>
+public sealed class SyncrefsTool : Tool
 {
-    public string Name => "syncrefs";
-    public string Description => "Synchronize references in a data module.";
-    public string Version => "1.9.0";
+    public override string Name => "syncrefs";
+    public override string Description => "Synchronize references in a data module.";
+    public override string VersionLine => "s1kd-syncrefs (s1kd-tools) 1.9.0";
 
-    // Order of references; used as a prefix in the sort key (matches the C defines).
-    private const string DM = "0"; // dmRef
-    private const string PM = "1"; // pmRef
-    private const string EP = "2"; // externalPubRef
+    private const int ExitInvalid = 1;
+    private const int ExitBadOption = 2;
 
-    private const int ExitInvalidDm = 1;
-    // EXIT_MAX_REFS (2) from the C source is unreachable here: the .NET list grows
-    // automatically rather than bounding references against a fixed buffer.
+    private const string Usage = """
+        Usage: s1kd-syncrefs [-dflqvh?] [-o <out>] [<dms>]
 
-    private enum Verbosity { Quiet = 0, Normal = 1, Verbose = 2 }
+        Options:
+          -d, --delete     Delete the references table.
+          -f, --overwrite  Overwrite the data modules automatically.
+          -h, -?, --help   Show help/usage message.
+          -l, --list       Treat input as list of CSDB objects.
+          -o, --out <out>  Output to <out> instead of stdout.
+          -q, --quiet      Quiet mode.
+          -v, --verbose    Verbose output.
+              --version    Show version information.
+          <dms>            Any number of data modules. Otherwise, read from stdin.
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+        """;
+
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        bool onlyDelete = false;
-        bool overwrite = false;
-        bool islist = false;
-        var verbosity = Verbosity.Normal;
-        string outPath = "-";
-        var files = new List<string>();
+        bool delete = false, overwrite = false, list = false;
+        int verbosity = 1;
+        string? output = null;
+        var operands = new List<string>();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+            switch (arg)
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
+                case "-d": case "--delete": delete = true; break;
+                case "-f": case "--overwrite": overwrite = true; break;
+                case "-l": case "--list": list = true; break;
+                case "-q": case "--quiet": verbosity--; break;
+                case "-v": case "--verbose": verbosity++; break;
+                case "-o":
+                case "--out":
+                    if (i + 1 >= args.Count)
+                    {
+                        Error(io, "-o requires an argument");
+                        return ExitBadOption;
+                    }
+                    output = args[++i];
+                    break;
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
                     return 0;
                 case "--version":
-                    stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}");
+                    io.Out.WriteLine(VersionLine);
                     return 0;
-                case "-d" or "--delete":
-                    onlyDelete = true;
-                    break;
-                case "-f" or "--overwrite":
-                    overwrite = true;
-                    break;
-                case "-l" or "--list":
-                    islist = true;
-                    break;
-                case "-o" or "--out":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -o requires an argument"); return 2; }
-                    outPath = args[i];
-                    break;
-                case "-q" or "--quiet":
-                    if (verbosity > Verbosity.Quiet) verbosity--;
-                    break;
-                case "-v" or "--verbose":
-                    if (verbosity < Verbosity.Verbose) verbosity++;
-                    break;
                 default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
+                    if (arg.Length > 1 && arg[0] == '-')
                     {
-                        stderr.WriteLine($"{Name}: ERROR: Unknown option: {a}");
-                        return 2;
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitBadOption;
                     }
-                    files.Add(a);
+                    operands.Add(arg);
                     break;
             }
         }
 
-        int status = 0;
-        if (files.Count > 0)
+        var paths = new List<string>();
+        if (list)
         {
-            foreach (string f in files)
+            foreach (var listFile in operands.Count == 0 ? ["-"] : operands)
             {
-                int r = islist
-                    ? SyncRefsList(f, outPath, overwrite, onlyDelete, verbosity, stdout, stderr)
-                    : SyncRefsFile(f, outPath, overwrite, onlyDelete, verbosity, stdout, stderr);
-                if (r != 0) status = r;
+                var listed = CliCommon.ReadListFile(listFile, io);
+                if (listed is null)
+                {
+                    if (verbosity >= 1) Error(io, $"Could not read list: {listFile}");
+                    continue;
+                }
+                paths.AddRange(listed);
             }
         }
-        else if (islist)
+        else if (operands.Count == 0)
         {
-            status = SyncRefsList(null, outPath, overwrite, onlyDelete, verbosity, stdout, stderr);
+            paths.Add("-");
         }
         else
         {
-            // Default: read single data module from stdin; never overwrite stdin.
-            status = SyncRefsFile("-", outPath, false, onlyDelete, verbosity, stdout, stderr);
+            paths.AddRange(operands);
         }
 
-        return status;
-    }
-
-    private int SyncRefsList(string? path, string outPath, bool overwrite, bool onlyDelete,
-        Verbosity verbosity, TextWriter stdout, TextWriter stderr)
-    {
-        TextReader reader;
-        if (path != null)
+        int status = 0;
+        foreach (var path in paths)
         {
+            if (verbosity >= 2)
+                Info(io, delete ? $"Deleting refs table in {path}..." : $"Synchronizing references in {path}...");
+
+            XmlDocument doc;
             try
             {
-                reader = new StreamReader(path);
+                doc = CliCommon.LoadXml(path, io);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception e) when (CliCommon.IsReadError(e))
             {
-                if (verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{Name}: ERROR: Could not read list: {path}");
-                }
-                return 0;
+                continue;
             }
-        }
-        else
-        {
-            reader = Console.In;
-        }
 
-        int status = 0;
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
+            if (!Sync(doc, delete))
             {
-                // Mirror strtok(line, "\t\r\n"): take the first token.
-                string trimmed = line.Split('\t', '\r', '\n')[0];
-                if (trimmed.Length == 0) continue;
-                int r = SyncRefsFile(trimmed, outPath, overwrite, onlyDelete, verbosity, stdout, stderr);
-                if (r != 0) status = r;
+                if (verbosity >= 1) Error(io, "Invalid data module.");
+                status = ExitInvalid;
+                continue;
             }
-        }
-        finally
-        {
-            if (path != null) reader.Dispose();
+
+            if (overwrite && path != "-") XmlUtils.SaveDoc(doc, path);
+            else if (output is not null) XmlUtils.SaveDoc(doc, output);
+            else
+            {
+                CliCommon.WriteXml(io.Out, doc);
+                io.Out.Write('\n');
+            }
         }
 
         return status;
     }
 
-    private int SyncRefsFile(string path, string outPath, bool overwrite, bool onlyDelete,
-        Verbosity verbosity, TextWriter stdout, TextWriter stderr)
+    private static XmlElement? Child(XmlNode parent, string name)
     {
-        if (verbosity >= Verbosity.Verbose)
-        {
-            stderr.WriteLine(onlyDelete
-                ? $"{Name}: INFO: Deleting refs table in {path}..."
-                : $"{Name}: INFO: Synchronizing references in {path}...");
-        }
-
-        XmlDocument doc;
-        try
-        {
-            doc = path == "-"
-                ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                : XmlUtils.ReadDoc(path);
-        }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
-        {
-            // The C tool silently returns when read_xml_doc fails.
-            return 0;
-        }
-
-        XmlElement? dmodule = doc.DocumentElement;
-        if (dmodule == null)
-        {
-            return 0;
-        }
-
-        int rc = SyncRefs(dmodule, onlyDelete, verbosity, stderr);
-        if (rc != 0)
-        {
-            return rc;
-        }
-
-        if (overwrite && path != "-")
-        {
-            XmlUtils.SaveDoc(doc, path);
-        }
-        else if (outPath != "-")
-        {
-            XmlUtils.SaveDoc(doc, outPath);
-        }
-        else
-        {
-            stdout.Write(XmlUtils.ToXmlString(doc));
-            stdout.Write('\n');
-        }
-
-        return 0;
+        for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
+            if (c is XmlElement e && e.Name == name) return e;
+        return null;
     }
 
-    /// <summary>
-    /// Replace the <c>&lt;refs&gt;</c> element of the data module with one
-    /// rebuilt from the references found in its content. Returns an exit code
-    /// (0 on success; <see cref="ExitInvalidDm"/> for an invalid module).
-    /// </summary>
-    private int SyncRefs(XmlElement dmodule, bool onlyDelete, Verbosity verbosity, TextWriter stderr)
+    /// <summary>Rebuilds (or, with <paramref name="delete"/>, removes) the references table; false for an invalid DM.</summary>
+    private static bool Sync(XmlDocument doc, bool delete)
     {
-        XmlElement? content = FindChild(dmodule, "content");
-        if (content == null)
+        var root = doc.DocumentElement;
+        var content = root is null ? null : Child(root, "content");
+        if (content is null) return delete;
+
+        bool issue30 = false;
+        if (Child(content, "refs") is { } old)
         {
-            if (!onlyDelete)
-            {
-                if (verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{Name}: ERROR: Invalid data module.");
-                }
-                return ExitInvalidDm;
-            }
-            return 0;
+            issue30 = old.ChildNodes.Cast<XmlNode>().Any(n => n is XmlElement e && e.Name is "norefs" or "refdms" or "reftp" or "rdandrt");
+            content.RemoveChild(old);
         }
 
-        XmlElement? oldRefs = FindChild(content, "refs");
-        XmlNode? refgrp = null;
+        if (delete) return true;
 
-        if (oldRefs != null)
-        {
-            refgrp = XmlUtils.XPathFirstNode(null, oldRefs, "norefs|refdms|reftp|rdandrt");
-            oldRefs.ParentNode?.RemoveChild(oldRefs);
-        }
+        XmlElement? search = null;
+        for (var c = content.LastChild; c is not null; c = c.PreviousSibling)
+            if (c is XmlElement e) { search = e; break; }
+        if (search is null) return false;
 
-        if (onlyDelete)
-        {
-            return 0;
-        }
-
-        XmlElement? searchable = LastElementChild(content);
-        if (searchable == null)
-        {
-            if (verbosity >= Verbosity.Normal)
-            {
-                stderr.WriteLine($"{Name}: ERROR: Invalid data module.");
-            }
-            return ExitInvalidDm;
-        }
-
-        var refs = new List<Ref>();
+        var refs = new List<(string Key, XmlElement Ref)>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        FindRefs(searchable, refs, seen);
+        Collect(search, refs, seen);
+        if (refs.Count == 0) return true;
 
-        if (refs.Count < 1)
+        var sorted = refs.OrderBy(r => r.Key, StringComparer.Ordinal).ToList();
+
+        var table = doc.CreateElement("refs");
+        content.PrependChild(table);
+
+        if (!issue30)
         {
-            return 0;
+            foreach (var (_, r) in sorted) table.AppendChild(Copy(doc, r));
+            return true;
         }
 
-        XmlDocument doc = dmodule.OwnerDocument;
-        XmlElement newRefs = doc.CreateElement("refs");
+        var refdms = doc.CreateElement("refdms");
+        var reftp = doc.CreateElement("reftp");
+        var rdandrt = doc.CreateElement("rdandrt");
+        table.AppendChild(refdms);
+        table.AppendChild(reftp);
+        table.AppendChild(rdandrt);
 
-        XmlNode? firstContentChild = content.FirstChild;
-        if (firstContentChild != null)
+        foreach (var (_, r) in sorted)
         {
-            content.InsertBefore(newRefs, firstContentChild);
+            if (r.Name == "refdm")
+            {
+                refdms.AppendChild(Copy(doc, r));
+                rdandrt.AppendChild(Copy(doc, r));
+            }
+            else if (r.Name == "reftp")
+            {
+                // The original copies a reftp into the grouped table twice.
+                reftp.AppendChild(Copy(doc, r));
+                reftp.AppendChild(Copy(doc, r));
+            }
+        }
+
+        if (!refdms.HasChildNodes)
+        {
+            table.RemoveChild(refdms);
+            table.RemoveChild(rdandrt);
+        }
+        else if (!reftp.HasChildNodes)
+        {
+            table.RemoveChild(reftp);
+            table.RemoveChild(rdandrt);
         }
         else
         {
-            content.AppendChild(newRefs);
+            table.RemoveChild(rdandrt);
         }
-
-        XmlElement? refdms = null, reftp = null, rdandrt = null;
-        if (refgrp != null)
-        {
-            refdms = (XmlElement)newRefs.AppendChild(doc.CreateElement("refdms"))!;
-            reftp = (XmlElement)newRefs.AppendChild(doc.CreateElement("reftp"))!;
-            rdandrt = (XmlElement)newRefs.AppendChild(doc.CreateElement("rdandrt"))!;
-        }
-
-        // Stable sort by code (matches qsort behaviour on a deduped set).
-        refs.Sort((a, b) => string.CompareOrdinal(a.Code, b.Code));
-
-        foreach (Ref r in refs)
-        {
-            if (refgrp != null)
-            {
-                if (r.Node.LocalName == "refdm")
-                {
-                    AppendCopyWithoutId(refdms!, r.Node);
-                    AppendCopyWithoutId(rdandrt!, r.Node);
-                }
-                else if (r.Node.LocalName == "reftp")
-                {
-                    AppendCopyWithoutId(reftp!, r.Node);
-                    AppendCopyWithoutId(reftp!, r.Node);
-                }
-            }
-            else
-            {
-                AppendCopyWithoutId(newRefs, r.Node);
-            }
-        }
-
-        if (refgrp != null)
-        {
-            if (!refdms!.HasChildNodes)
-            {
-                refdms.ParentNode?.RemoveChild(refdms);
-                rdandrt!.ParentNode?.RemoveChild(rdandrt);
-            }
-            else if (!reftp!.HasChildNodes)
-            {
-                reftp.ParentNode?.RemoveChild(reftp);
-                rdandrt!.ParentNode?.RemoveChild(rdandrt);
-            }
-            else
-            {
-                rdandrt!.ParentNode?.RemoveChild(rdandrt);
-            }
-        }
-
-        return 0;
+        return true;
     }
 
-    private static void AppendCopyWithoutId(XmlElement parent, XmlNode node)
+    private static XmlElement Copy(XmlDocument doc, XmlElement r)
     {
-        XmlNode copy = parent.OwnerDocument.ImportNode(node, deep: true);
-        if (copy is XmlElement el && el.HasAttribute("id"))
+        var copy = (XmlElement)r.CloneNode(true);
+        copy.RemoveAttribute("id");
+        return copy;
+    }
+
+    private static void Collect(XmlElement parent, List<(string, XmlElement)> refs, HashSet<string> seen)
+    {
+        for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
         {
-            el.RemoveAttribute("id");
-        }
-        parent.AppendChild(copy);
-    }
-
-    private sealed class Ref
-    {
-        public required string Code { get; init; }
-        public required XmlElement Node { get; init; }
-    }
-
-    private static bool IsRef(XmlNode node)
-    {
-        if (node.NodeType != XmlNodeType.Element) return false;
-        return node.LocalName is "dmRef" or "refdm" or "pmRef" or "reftp" or "externalPubRef";
-    }
-
-    private static void FindRefs(XmlNode node, List<Ref> refs, HashSet<string> seen)
-    {
-        if (IsRef(node))
-        {
-            string code = CopyCode((XmlElement)node);
-            if (seen.Add(code))
+            if (c is not XmlElement e) continue;
+            string? key = e.Name switch
             {
-                refs.Add(new Ref { Code = code, Node = (XmlElement)node });
+                "dmRef" or "refdm" => DmKey(e),
+                "pmRef" or "reftp" => PmKey(e),
+                "externalPubRef" => EprKey(e),
+                _ => null,
+            };
+            if (key is null)
+            {
+                Collect(e, refs, seen);
+                continue;
             }
-            return;
-        }
-
-        for (XmlNode? cur = node.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            FindRefs(cur, refs, seen);
+            if (seen.Add(key)) refs.Add((key, e));
         }
     }
 
-    /// <summary>
-    /// Build the sort/dedupe key for a reference. Mirrors <c>copy_code</c> in the
-    /// C source, including the type prefix and the field layout.
-    /// </summary>
-    private static string CopyCode(XmlElement reference)
+    private static string ChildText(XmlElement e, string name) => Child(e, name)?.InnerText ?? "";
+
+    private static string DmKey(XmlElement r)
     {
-        string name = reference.LocalName;
-
-        if (name is "dmRef" or "refdm")
+        var sb = new StringBuilder("0");
+        if (r.SelectSingleNode(".//dmCode") is XmlElement c)
         {
-            XmlNode? code = XmlUtils.XPathFirstNode(null, reference, ".//dmCode|.//avee");
-            string mic = Val(code, "@modelIdentCode|modelic");
-            string sdc = Val(code, "@systemDiffCode|sdc");
-            string sc = Val(code, "@systemCode|chapnum");
-            string ssc = Val(code, "@subSystemCode|section");
-            string sssc = Val(code, "@subSubSystemCode|subsect");
-            string ac = Val(code, "@assyCode|subject");
-            string dc = Val(code, "@disassyCode|discode");
-            string dcv = Val(code, "@disassyCodeVariant|discodev");
-            string ic = Val(code, "@infoCode|incode");
-            string icv = Val(code, "@infoCodeVariant|incodev");
-            string ilc = Val(code, "@itemLocationCode|itemloc");
-            string lc = Val(code, "@learnCode");
-            string lec = Val(code, "@learnEventCode");
-
-            string learn = (lc.Length > 0 && lec.Length > 0) ? $"-{lc}{lec}" : "";
-
-            return $"{DM}{mic}-{sdc}-{sc}-{ssc}{sssc}-{ac}-{dc}{dcv}-{ic}{icv}-{ilc}{learn}";
+            sb.Append(c.GetAttribute("modelIdentCode")).Append('-')
+              .Append(c.GetAttribute("systemDiffCode")).Append('-')
+              .Append(c.GetAttribute("systemCode")).Append('-')
+              .Append(c.GetAttribute("subSystemCode")).Append(c.GetAttribute("subSubSystemCode")).Append('-')
+              .Append(c.GetAttribute("assyCode")).Append('-')
+              .Append(c.GetAttribute("disassyCode")).Append(c.GetAttribute("disassyCodeVariant")).Append('-')
+              .Append(c.GetAttribute("infoCode")).Append(c.GetAttribute("infoCodeVariant")).Append('-')
+              .Append(c.GetAttribute("itemLocationCode"));
+            string learn = c.GetAttribute("learnCode"), ev = c.GetAttribute("learnEventCode");
+            if (learn.Length > 0 && ev.Length > 0) sb.Append('-').Append(learn).Append(ev);
         }
-
-        if (name is "pmRef" or "reftp")
+        else if (r.SelectSingleNode(".//avee") is XmlElement a)
         {
-            XmlNode? code = XmlUtils.XPathFirstNode(null, reference, ".//pmCode|.//pmc");
-            string mic = Attr(code, "modelIdentCode");
-            string issuer = Attr(code, "pmIssuer");
-            string number = Attr(code, "pmNumber");
-            string volume = Attr(code, "pmVolume");
-            return $"{PM}{mic}-{issuer}-{number}-{volume}";
+            sb.Append(ChildText(a, "modelic")).Append('-')
+              .Append(ChildText(a, "sdc")).Append('-')
+              .Append(ChildText(a, "chapnum")).Append('-')
+              .Append(ChildText(a, "section")).Append(ChildText(a, "subsect")).Append('-')
+              .Append(ChildText(a, "subject")).Append('-')
+              .Append(ChildText(a, "discode")).Append(ChildText(a, "discodev")).Append('-')
+              .Append(ChildText(a, "incode")).Append(ChildText(a, "incodev")).Append('-')
+              .Append(ChildText(a, "itemloc"));
         }
-
-        if (name == "externalPubRef")
+        else
         {
-            XmlNode? code = XmlUtils.XPathFirstNode(null, reference, ".//externalPubCode");
-            XmlNode? title = XmlUtils.XPathFirstNode(null, reference, ".//externalPubTitle");
-            if (code != null)
-            {
-                return $"{EP}{code.InnerText}";
-            }
-            if (title != null)
-            {
-                return $"{EP}{title.InnerText}";
-            }
-            // C leaves dst uninitialized when neither is present; we use a stable default.
-            return EP;
+            sb.Append("-------");
         }
-
-        return "";
+        return sb.ToString();
     }
 
-    private static string Val(XmlNode? context, string xpath)
+    private static string PmKey(XmlElement r)
     {
-        if (context == null) return "";
-        XmlNode? n = context.SelectSingleNode(xpath);
-        if (n == null) return "";
-        return n.NodeType == XmlNodeType.Attribute ? n.Value ?? "" : n.InnerText;
+        var c = r.SelectSingleNode(".//pmCode|.//pmc") as XmlElement;
+        return "1" + Attr(c, "modelIdentCode") + "-" + Attr(c, "pmIssuer") + "-" + Attr(c, "pmNumber") + "-" + Attr(c, "pmVolume");
     }
 
-    private static string Attr(XmlNode? node, string name)
-    {
-        if (node is XmlElement el)
-        {
-            return el.HasAttribute(name) ? el.GetAttribute(name) : "";
-        }
-        return "";
-    }
+    private static string Attr(XmlElement? e, string name) => e?.GetAttribute(name) ?? "";
 
-    private static XmlElement? FindChild(XmlNode parent, string name)
+    private static string EprKey(XmlElement r)
     {
-        for (XmlNode? cur = parent.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur.NodeType == XmlNodeType.Element && cur.LocalName == name)
-            {
-                return (XmlElement)cur;
-            }
-        }
-        return null;
-    }
-
-    private static XmlElement? LastElementChild(XmlNode parent)
-    {
-        for (XmlNode? cur = parent.LastChild; cur != null; cur = cur.PreviousSibling)
-        {
-            if (cur.NodeType == XmlNodeType.Element)
-            {
-                return (XmlElement)cur;
-            }
-        }
-        return null;
-    }
-
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: s1kd-{Name} [-dflqvh?] [-o <out>] [<dms>]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -d, --delete     Delete the references table.");
-        stdout.WriteLine("  -f, --overwrite  Overwrite the data modules automatically.");
-        stdout.WriteLine("  -h, -?, --help   Show help/usage message.");
-        stdout.WriteLine("  -l, --list       Treat input as list of CSDB objects.");
-        stdout.WriteLine("  -o, --out <out>  Output to <out> instead of stdout.");
-        stdout.WriteLine("  -q, --quiet      Quiet mode.");
-        stdout.WriteLine("  -v, --verbose    Verbose output.");
-        stdout.WriteLine("      --version    Show version information.");
-        stdout.WriteLine("  <dms>            Any number of data modules. Otherwise, read from stdin.");
+        if (r.SelectSingleNode(".//externalPubCode") is { } code) return "2" + code.InnerText;
+        if (r.SelectSingleNode(".//externalPubTitle") is { } title) return "2" + title.InnerText;
+        return "2";
     }
 }

@@ -1,0 +1,6 @@
+aspp: ERROR: Unknown option: -Q
+aspp: ERROR: -A requires an argument
+aspp: ERROR: --dump-xsl is not supported in this port.
+aspp: ERROR: Could not read list: nolist
+aspp: WARNING: Could not read referenced object: nofile.xml
+aspp: ERROR: Invalid XSLT: XSLT compile error.

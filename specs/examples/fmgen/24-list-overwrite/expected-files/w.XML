@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00A" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="02" day="03" />
+        <dmTitle>
+          <techName>FM 00A</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="changed">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applic><displayText><simplePara>All</simplePara></displayText></applic>
+      <qualityAssurance><unverified /></qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content><description><table pgwide="1"><tgroup cols="2"><colspec colname="c1" /><colspec colname="c2" /><thead><row><entry><para>ICN</para></entry><entry><para>Title</para></entry></row></thead><tbody><row><entry><para>ICN-EX-A-000000-A-12345-00001-A-001-01</para></entry><entry><para>Engine overview</para></entry></row><row><entry><para>ICN-EX-A-000000-A-12345-00002-A-001-01</para></entry><entry><para>Engine again</para></entry></row></tbody></tgroup></table></description></content>
+</dmodule>

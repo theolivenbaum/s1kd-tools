@@ -1,0 +1,1 @@
+s1kd acronyms -T at01 DM1.XML DM2.XML; echo ---; s1kd acronyms -T at0 DM1.XML DM2.XML; echo ---; s1kd acronyms -T at01at02 DM1.XML

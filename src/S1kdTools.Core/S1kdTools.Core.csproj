@@ -4,54 +4,41 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- NuGet package metadata. Produced via `dotnet pack -c Release`. -->
-  <PropertyGroup>
+    <RootNamespace>S1kdTools</RootNamespace>
+    <AssemblyName>S1kdTools.Core</AssemblyName>
+    <Version>0.1.0</Version>
     <IsPackable>true</IsPackable>
     <PackageId>S1kdTools.Core</PackageId>
-    <Version>0.1.0</Version>
-    <Authors>s1kd-tools contributors</Authors>
-    <Company>s1kd-tools contributors</Company>
-    <Description>C#/.NET reimplementation of the s1kd-tools shared library for S1000D (technical publications) CSDB objects: metadata, applicability filtering, BREX checking, WYSIWYG editing and concurrent-edit merging, XSL-FO rendering and PDF comparison. Implements S1kdTools.Interfaces; the command-line tools are in S1kdTools.Cli.</Description>
-    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/theolivenbaum/s1kd-tools</PackageProjectUrl>
-    <PackageTags>s1000d;csdb;technical-publications;xml;brex;metadata</PackageTags>
+    <Authors>S1kdTools contributors</Authors>
+    <Company>S1kdTools contributors</Company>
+    <Title>S1kdTools.Core: an S1000D CSDB library</Title>
+    <Description>An independent, MIT-licensed .NET implementation of the s1kd-tools library for S1000D technical publications: reading and writing CSDB objects, file names and codes, applicability, metadata, BREX checking, filtered instances, front matter, object creation from templates, block editing with undo and merge, XSL-FO rendering (FOP.Sharp) and PDF comparison (PdfPig). Implements S1kdTools.Interfaces.</Description>
+    <PackageTags>s1000d;csdb;technical-publications;xml;brex;xsl-fo</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <!-- The contract this library implements (S1kdTools.Glue), and which an application may reference alone. -->
   <ItemGroup>
     <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Ship the repository README at the package root. -->
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
-
-  <!-- Embed every file under Resources/ (templates, XSLT, data files) so tools
-       can load them via EmbeddedResources without per-tool csproj edits. -->
-  <ItemGroup>
-    <EmbeddedResource Include="Resources/**/*" />
-  </ItemGroup>
-
-  <!-- FOP.Sharp: the C# port of Apache FOP. Powers s1kd-render, which renders
-       XSL-FO (produced from a S1000D object via a presentation stylesheet, or
-       supplied directly) to PDF, plain text, Markdown or HTML. -->
-  <ItemGroup>
     <PackageReference Include="FOP.Sharp" Version="26.8.4329" />
+    <PackageReference Include="PdfPig" Version="0.1.15" />
   </ItemGroup>
 
-  <!-- PdfPig: a pure-managed PDF reader (Apache-2.0). Powers s1kd-pdfdiff and
-       s1kd-pdfdump, which read back a *rendered* PDF — its text runs, glyph
-       boxes, fonts, colours and vector marks — to compare one rendering against
-       another. Managed-only matters: no native rasteriser and no external
-       process, so the comparison runs anywhere the rest of the suite does. -->
+  <!-- Every file under Resources/ is embedded, addressed by its forward-slash path relative to Resources/. -->
   <ItemGroup>
-    <PackageReference Include="PdfPig" Version="0.1.15" />
+    <EmbeddedResource Include="Resources\**\*" LogicalName="S1kdTools.Resources/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <!-- The S1000D-issued default BREX data modules, embedded byte-for-byte from specs/. -->
+    <EmbeddedResource Include="..\..\specs\s1000d\default-brex\*.XML" LogicalName="S1kdTools.Resources/brexcheck/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="S1kdTools.Tests" />
+    <InternalsVisibleTo Include="s1kd" />
   </ItemGroup>
 
 </Project>

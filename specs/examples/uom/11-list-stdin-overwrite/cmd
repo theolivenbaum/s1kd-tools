@@ -1,0 +1,1 @@
+printf 'O.XML\nQ.XML\tx\n\nmissing\n' > list; s1kd uom -v -l -u in -t mm list; s1kd uom -l nolist; echo "[exit $?]"; s1kd uom -u in -t mm < O.XML; cp Q.XML Q2.XML; s1kd uom -f -u in -t mm Q2.XML

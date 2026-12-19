@@ -1,808 +1,522 @@
+// SPDX-License-Identifier: MIT
+
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-flatten</c>: flatten a publication module by resolving each
-/// referenced data module / publication module to its matching CSDB file and
-/// inlining (or rewriting) the reference into a single deliverable document.
-///
-/// <para>The port walks the PM DOM exactly like the C tool: it descends through
-/// <c>content</c> -&gt; <c>pmEntry</c> structures and, for every <c>dmRef</c> /
-/// <c>pmRef</c> (and their legacy <c>refdm</c> / <c>refpm</c> spellings), builds
-/// the canonical CSDB file name from the code, searches the configured
-/// directories for the latest matching file, and either copies the referenced
-/// root element in place of the reference, emits an XInclude element, or rewrites
-/// the reference, depending on the options.</para>
-///
-/// <para>Supported options mirror the C tool: <c>-c/--containers</c>,
-/// <c>-D/--remove</c>, <c>-d/--dir</c>, <c>-f/--overwrite</c>,
-/// <c>-I/--include</c>, <c>-i/--ignore-issue</c>, <c>-l/--list</c>,
-/// <c>-m/--modify</c>, <c>-N/--omit-issue</c>, <c>-P/--only-pm-refs</c>,
-/// <c>-p/--simple</c>, <c>-q/--quiet</c>, <c>-R/--recursively</c>,
-/// <c>-r/--recursive</c>, <c>-u/--unique</c>, <c>-v/--verbose</c>,
-/// <c>-x/--use-xinclude</c>.</para>
-///
-/// <para>The C tool's <c>-u/--unique</c> duplicate-removal is implemented with
-/// three EXSLT-using XSLT stylesheets (<c>remdups1.xsl</c>, <c>remdups2.xsl</c>,
-/// <c>remove_empty_pmentries.xsl</c>). Rather than port the EXSLT shim, this
-/// option is reproduced directly in DOM code (see <see cref="RemoveDuplicateRefs"/>):
-/// duplicate <c>dmRef</c>/<c>pmRef</c> elements (by serialized content) are
-/// removed and empty <c>pmEntry</c> elements are pruned, matching the observable
-/// behaviour of the stylesheets.</para>
-/// </summary>
-public sealed class FlattenTool : ITool
+/// <summary><c>s1kd-flatten</c>: flatten a publication module for distribution.</summary>
+public sealed class FlattenTool : Tool
 {
-    public string Name => "flatten";
-    public string Description => "Flatten a publication module for distribution.";
+    public override string Name => "flatten";
+    public override string Description => "Flatten a publication module for distribution.";
+    public override string VersionLine => "flatten (s1kd-tools) 4.0.0";
 
-    // Matches VERSION in reference/tools/s1kd-flatten/s1kd-flatten.c.
-    public string Version => "4.0.0";
+    private const int ExitBadPm = 1;
+    private const int ExitBadArg = 2;
 
-    private const int ExitSuccess = 0;
-    private const int ExitBadPm = 1;       // EXIT_BAD_PM
-    private const int ExitBadUsage = 2;
+    private const string XiNs = "http://www.w3.org/2001/XInclude";
 
-    private enum Verbosity { Quiet = 0, Normal = 1, Verbose = 2, Debug = 3 }
+    private const string Usage = """
+        Usage: s1kd-flatten [-d <dir>] [-I <path>] [-cDfilmNPpqRruvxh?] <pubmodule> [<dmodule>...]
 
-    // --- Option state (mirrors the C file-scope statics) --------------------
-    private bool _xinclude;
-    private bool _noIssue;
-    private bool _ignoreIss;
-    private bool _usePubFmt;
-    private bool _flattenRef = true;   // cleared by -m
-    private bool _flattenContainer;
-    private bool _recursive;           // -R
-    private bool _recursiveSearch;     // -r
-    private bool _removeUnresolved;    // -D
-    private bool _onlyPmRefs;          // -P
-    private Verbosity _verbosity = Verbosity.Normal;
+        Options:
+          -c, --containers      Flatten referenced container data modules.
+          -D, --remove          Remove unresolved references.
+          -d, --dir <dir>       Directory to start search in.
+          -f, --overwrite       Overwrite publication module.
+          -h, -?, --help        Show help/usage message.
+          -I, --include <path>  Search <path> for referenced objects.
+          -i, --ignore-issue    Always match the latest issue of an object found.
+          -l, --list            Treat input as a list of objects.
+          -m, --modify          Modiy references without flattening them.
+          -N, --omit-issue      Assume issue/inwork numbers are omitted.
+          -P, --only-pm-refs    Only flatten PM refs.
+          -p, --simple          Output a simple, flat XML file.
+          -q, --quiet           Quiet mode.
+          -R, --recursively     Recursively flatten referenced PMs.
+          -r, --recursive       Search directories recursively.
+          -u, --unique          Remove duplicate references.
+          -v, --verbose         Verbose output.
+          -x, --use-xinclude    Use XInclude references.
+              --version          Show version information.
 
-    private readonly List<string> _searchPaths = new();
-    private TextWriter _stderr = TextWriter.Null;
+        """;
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    private bool _containers, _remove, _overwrite, _ignoreIssue, _list, _modify, _omitIssue, _onlyPmRefs, _simple;
+    private bool _recursivePm, _recursiveSearch, _unique, _xinclude;
+    private string _dir = ".";
+    private readonly List<string> _includes = [];
+    private int _verbosity = 1;
+    private ToolIO _io = null!;
+
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        _stderr = stderr;
-
-        bool overwrite = false;
-        bool removeDups = false;
-        bool isList = false;
-        string? searchDir = ".";
-        var includePaths = new List<string>();
-        var files = new List<string>();
+        _io = io;
+        var operands = new List<string>();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+            switch (arg)
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitSuccess;
-                case "--version":
-                    stdout.WriteLine($"{Name} (s1kd-tools) {Version}");
-                    return ExitSuccess;
-                case "-c" or "--containers": _flattenContainer = true; break;
-                case "-D" or "--remove": _removeUnresolved = true; break;
-                case "-d" or "--dir":
-                    if (!TakeArg(args, ref i, out searchDir)) return ArgError(stderr, a);
-                    break;
-                case "-f" or "--overwrite": overwrite = true; break;
-                case "-x" or "--use-xinclude": _xinclude = true; break;
-                case "-m" or "--modify": _flattenRef = false; break;
-                case "-N" or "--omit-issue": _noIssue = true; break;
-                case "-P" or "--only-pm-refs": _onlyPmRefs = true; break;
-                case "-p" or "--simple": _usePubFmt = true; break;
-                case "-q" or "--quiet": _verbosity--; break;
-                case "-R" or "--recursively": _recursive = true; break;
-                case "-r" or "--recursive": _recursiveSearch = true; break;
-                case "-u" or "--unique": removeDups = true; break;
-                case "-v" or "--verbose": _verbosity++; break;
-                case "-I" or "--include":
-                    if (!TakeArg(args, ref i, out string? inc)) return ArgError(stderr, a);
-                    includePaths.Add(inc!);
-                    break;
-                case "-i" or "--ignore-issue": _ignoreIss = true; break;
-                case "-l" or "--list": isList = true; _usePubFmt = true; break;
-                default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
+                case "-h": case "-?": case "--help": io.Out.Write(Usage); return 0;
+                case "--version": io.Out.WriteLine(VersionLine); return 0;
+                case "-c": case "--containers": _containers = true; break;
+                case "-D": case "--remove": _remove = true; break;
+                case "-d": case "--dir":
+                case "-I": case "--include":
+                    if (i + 1 >= args.Count)
                     {
-                        stderr.WriteLine($"{Name}: ERROR: Unknown option: {a}");
-                        return ExitBadUsage;
+                        Error(io, $"{arg} requires an argument");
+                        return ExitBadArg;
                     }
-                    files.Add(a);
+                    if (arg is "-d" or "--dir") _dir = args[++i];
+                    else _includes.Add(args[++i]);
+                    break;
+                case "-f": case "--overwrite": _overwrite = true; break;
+                case "-i": case "--ignore-issue": _ignoreIssue = true; break;
+                case "-l": case "--list": _list = true; _simple = true; break;
+                case "-m": case "--modify": _modify = true; break;
+                case "-N": case "--omit-issue": _omitIssue = true; break;
+                case "-P": case "--only-pm-refs": _onlyPmRefs = true; break;
+                case "-p": case "--simple": _simple = true; break;
+                case "-q": case "--quiet": _verbosity--; break;
+                case "-R": case "--recursively": _recursivePm = true; break;
+                case "-r": case "--recursive": _recursiveSearch = true; break;
+                case "-u": case "--unique": _unique = true; break;
+                case "-v": case "--verbose": _verbosity++; break;
+                case "-x": case "--use-xinclude": _xinclude = true; break;
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitBadArg;
+                    }
+                    operands.Add(arg);
                     break;
             }
         }
 
-        // Build the ordered search-path list: -I paths first, then -d (default ".").
-        _searchPaths.AddRange(includePaths);
-        _searchPaths.Add(searchDir ?? ".");
+        return _simple ? RunSimple(operands) : RunPm(operands);
+    }
 
-        XmlDocument pubDoc;
+    private void Inf(string text) { if (_verbosity >= 2) Info(_io, text); }
+    private void Debug(string text) { if (_verbosity >= 3) Info(_io, text); }
 
-        if (_usePubFmt)
+    // ------------------------------------------------------------------ simple / list mode
+
+    private int RunSimple(List<string> operands)
+    {
+        var files = new List<string>();
+        if (_list)
         {
-            pubDoc = XmlUtils.NewDocument();
-            XmlElement pub = pubDoc.CreateElement("publication");
-            pubDoc.AppendChild(pub);
-
-            if (files.Count > 0)
+            foreach (var l in operands.Count == 0 ? ["-"] : operands)
             {
-                foreach (string f in files)
+                var lines = ReadList(l);
+                if (lines is null)
                 {
-                    if (isList)
-                    {
-                        FlattenList(f, pub);
-                    }
-                    else
-                    {
-                        FlattenFile(pub, f);
-                    }
+                    if (_verbosity >= 1) Error(_io, $"Could not read list: {l}");
+                    continue;
                 }
+                files.AddRange(lines);
             }
-            else if (isList)
+        }
+        else
+        {
+            files.AddRange(operands.Count == 0 ? ["-"] : operands);
+        }
+
+        var doc = XmlUtils.NewDocument();
+        var pub = doc.CreateElement("publication");
+        doc.AppendChild(pub);
+
+        foreach (var f in files)
+        {
+            if (_xinclude)
             {
-                FlattenList(null, pub);
+                pub.AppendChild(XInclude(doc, f));
             }
             else
             {
-                FlattenFile(pub, "-");
-            }
-        }
-        else
-        {
-            string pmFname = files.Count > 0 ? files[0] : "-";
-
-            try
-            {
-                pubDoc = pmFname == "-"
-                    ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                    : XmlUtils.ReadDoc(pmFname);
-            }
-            catch (Exception ex) when (ex is IOException or XmlException)
-            {
-                stderr.WriteLine($"{Name}: ERROR: Bad publication module: {pmFname}");
-                return ExitBadPm;
-            }
-
-            XmlElement? pm = pubDoc.DocumentElement;
-            XmlElement? content = pm == null ? null : FindChild(pm, "content");
-
-            if (content == null)
-            {
-                stderr.WriteLine($"{Name}: ERROR: Bad publication module: {pmFname}");
-                return ExitBadPm;
-            }
-
-            // Walk the content's pmEntry children.
-            XmlNode? cur = content.FirstChild;
-            while (cur != null)
-            {
-                XmlNode? next = cur.NextSibling;
-                if (cur is XmlElement el && (el.LocalName == "pmEntry" || el.LocalName == "pmentry"))
+                // Deliberate fix: an unreadable input crashes the oracle; here it is reported and skipped.
+                XmlDocument d;
+                try { d = CliCommon.LoadXml(f, _io); }
+                catch (Exception e) when (CliCommon.IsReadError(e))
                 {
-                    FlattenPmEntry(el);
-                }
-                cur = next;
-            }
-        }
-
-        if (removeDups)
-        {
-            if (_verbosity >= Verbosity.Verbose)
-            {
-                stderr.WriteLine($"{Name}: INFO: Removing duplicate references...");
-            }
-            RemoveDuplicateRefs(pubDoc);
-        }
-
-        // Output: overwrite the PM file only in non-pub mode with -f; else stdout.
-        if (overwrite && !_usePubFmt && files.Count > 0 && files[0] != "-")
-        {
-            try
-            {
-                XmlUtils.SaveDoc(pubDoc, files[0]);
-            }
-            catch (IOException)
-            {
-                stderr.WriteLine($"{Name}: ERROR: {files[0]} does not have write permission.");
-                return ExitBadUsage;
-            }
-        }
-        else
-        {
-            stdout.Write(XmlUtils.ToXmlString(pubDoc));
-            stdout.Write('\n');
-        }
-
-        return ExitSuccess;
-    }
-
-    // --- pmEntry traversal --------------------------------------------------
-
-    private void FlattenPmEntry(XmlElement pmEntry)
-    {
-        XmlNode? cur = pmEntry.FirstChild;
-        while (cur != null)
-        {
-            XmlNode? next = cur.NextSibling;
-
-            if (cur is XmlElement el)
-            {
-                switch (el.LocalName)
-                {
-                    case "dmRef" or "refdm":
-                        FlattenDmRef(el);
-                        break;
-                    case "pmRef" or "refpm":
-                        FlattenPmRef(el);
-                        break;
-                    case "pmEntry" or "pmentry":
-                        FlattenPmEntry(el);
-                        break;
-                }
-            }
-
-            cur = next;
-        }
-
-        // Remove the pmEntry if it has no element children left, or its only
-        // remaining (last) element child is a (pmEntry)title.
-        XmlElement? lastEl = LastElementChild(pmEntry);
-        if (lastEl == null ||
-            lastEl.LocalName == "pmEntryTitle" || lastEl.LocalName == "title")
-        {
-            pmEntry.ParentNode?.RemoveChild(pmEntry);
-        }
-    }
-
-    // --- pmRef flattening ---------------------------------------------------
-
-    private void FlattenPmRef(XmlElement pmRef)
-    {
-        if (!(_flattenRef || _removeUnresolved || _recursive))
-        {
-            return;
-        }
-
-        XmlNode? pmCode = XPath(pmRef, ".//pmCode|.//pmc");
-        XmlNode? issueInfo = _ignoreIss ? null : XPath(pmRef, ".//issueInfo|.//issno");
-        XmlNode? language = XPath(pmRef, ".//language");
-
-        string modelIdentCode = Str(pmCode, "@modelIdentCode|modelic");
-        string pmIssuer = Str(pmCode, "@pmIssuer|pmissuer");
-        string pmNumber = Str(pmCode, "@pmNumber|pmnumber");
-        string pmVolume = Str(pmCode, "@pmVolume|pmvolume");
-
-        string pmc = $"{modelIdentCode}-{pmIssuer}-{pmNumber}-{pmVolume}";
-        string pmFname = $"PMC-{pmc}";
-        pmFname = AppendIssueAndLanguage(pmFname, issueInfo, language);
-
-        bool found = TryResolve(pmFname, isPm: true, out string fsName);
-
-        if (found)
-        {
-            if (_flattenRef)
-            {
-                if (_verbosity >= Verbosity.Verbose)
-                {
-                    _stderr.WriteLine($"{Name}: INFO: Including {fsName}...");
-                }
-
-                if (_xinclude && !_recursive)
-                {
-                    XmlElement xi = CreateXInclude(pmRef.OwnerDocument, fsName);
-                    if (_usePubFmt)
-                    {
-                        pmRef.OwnerDocument.DocumentElement!.AppendChild(xi);
-                    }
-                    else
-                    {
-                        pmRef.ParentNode!.InsertBefore(xi, pmRef);
-                    }
-                }
-                else
-                {
-                    XmlDocument subpm = XmlUtils.ReadDoc(fsName);
-
-                    if (_recursive)
-                    {
-                        XmlNode? subContent = subpm.SelectSingleNode("//content");
-                        if (subContent is XmlElement contentEl)
-                        {
-                            FlattenPmEntry(contentEl);
-                        }
-                    }
-
-                    XmlNode imported = pmRef.OwnerDocument.ImportNode(subpm.DocumentElement!, true);
-                    pmRef.ParentNode!.InsertBefore(imported, pmRef);
-                }
-            }
-        }
-        else if (_removeUnresolved)
-        {
-            if (_verbosity >= Verbosity.Verbose)
-            {
-                _stderr.WriteLine($"{Name}: INFO: Removing {pmFname}...");
-            }
-        }
-        else
-        {
-            if (_verbosity >= Verbosity.Normal)
-            {
-                _stderr.WriteLine($"{Name}: WARNING: Could not read referenced object: {pmFname}");
-            }
-        }
-
-        if ((found && (_flattenRef || _recursive)) || (!found && _removeUnresolved))
-        {
-            pmRef.ParentNode?.RemoveChild(pmRef);
-        }
-    }
-
-    // --- dmRef flattening ---------------------------------------------------
-
-    private void FlattenDmRef(XmlElement dmRef)
-    {
-        if (_onlyPmRefs || !(_flattenRef || _removeUnresolved || _flattenContainer))
-        {
-            return;
-        }
-
-        XmlNode? dmCode = XPath(dmRef, ".//dmCode|.//avee");
-        XmlNode? issueInfo = _ignoreIss ? null : XPath(dmRef, ".//issueInfo|.//issno");
-        XmlNode? language = XPath(dmRef, ".//language");
-
-        string dmc = string.Concat(
-            Str(dmCode, "@modelIdentCode|modelic"), "-",
-            Str(dmCode, "@systemDiffCode|sdc"), "-",
-            Str(dmCode, "@systemCode|chapnum"), "-",
-            Str(dmCode, "@subSystemCode|section"),
-            Str(dmCode, "@subSubSystemCode|subsect"), "-",
-            Str(dmCode, "@assyCode|subject"), "-",
-            Str(dmCode, "@disassyCode|discode"),
-            Str(dmCode, "@disassyCodeVariant|discodev"), "-",
-            Str(dmCode, "@infoCode|incode"),
-            Str(dmCode, "@infoCodeVariant|incodev"), "-",
-            Str(dmCode, "@itemLocationCode|itemloc"));
-
-        string dmFname = $"DMC-{dmc}";
-        dmFname = AppendIssueAndLanguage(dmFname, issueInfo, language);
-
-        bool found = TryResolve(dmFname, isPm: false, out string fsName);
-
-        if (found)
-        {
-            // Flatten a container data module by copying the dmRefs inside the
-            // container directly into the publication module.
-            if (_flattenContainer)
-            {
-                XmlDocument doc = XmlUtils.ReadDoc(fsName);
-                XmlNode? refs = doc.SelectSingleNode("//container/refs");
-                if (refs is XmlElement refsEl)
-                {
-                    // First, flatten the dmRefs in the container itself.
-                    FlattenPmEntry(refsEl);
-
-                    // Copy each child element from the container, in reverse, as
-                    // the next sibling of the dmRef (preserving original order).
-                    for (XmlNode? c = refsEl.LastChild; c != null; c = c.PreviousSibling)
-                    {
-                        if (c.NodeType != XmlNodeType.Element)
-                        {
-                            continue;
-                        }
-                        XmlNode imported = dmRef.OwnerDocument.ImportNode(c, true);
-                        dmRef.ParentNode!.InsertAfter(imported, dmRef);
-                    }
-                }
-            }
-
-            if (_flattenRef)
-            {
-                if (_verbosity >= Verbosity.Verbose)
-                {
-                    _stderr.WriteLine($"{Name}: INFO: Including {fsName}...");
-                }
-
-                if (_xinclude)
-                {
-                    XmlElement xi = CreateXInclude(dmRef.OwnerDocument, fsName);
-                    if (_usePubFmt)
-                    {
-                        dmRef.OwnerDocument.DocumentElement!.AppendChild(xi);
-                    }
-                    else
-                    {
-                        dmRef.ParentNode!.InsertBefore(xi, dmRef);
-                    }
-                }
-                else
-                {
-                    XmlDocument doc = XmlUtils.ReadDoc(fsName);
-                    XmlElement dmodule = doc.DocumentElement!;
-
-                    string applic = dmRef.GetAttribute("applicRefId");
-                    if (!string.IsNullOrEmpty(applic))
-                    {
-                        dmodule.SetAttribute("applicRefId", applic);
-                    }
-
-                    XmlNode imported = dmRef.OwnerDocument.ImportNode(dmodule, true);
-                    dmRef.ParentNode!.InsertBefore(imported, dmRef);
-                }
-            }
-        }
-        else if (_removeUnresolved)
-        {
-            if (_verbosity >= Verbosity.Verbose)
-            {
-                _stderr.WriteLine($"{Name}: INFO: Removing {dmFname}...");
-            }
-        }
-        else
-        {
-            if (_verbosity >= Verbosity.Normal)
-            {
-                _stderr.WriteLine($"{Name}: WARNING: Could not read referenced object: {dmFname}");
-            }
-        }
-
-        if ((found && _flattenRef) || (!found && _removeUnresolved))
-        {
-            dmRef.ParentNode?.RemoveChild(dmRef);
-        }
-    }
-
-    // --- pub-format (-p / -l) helpers --------------------------------------
-
-    private void FlattenFile(XmlElement pub, string fname)
-    {
-        if (_xinclude)
-        {
-            XmlElement xi = CreateXInclude(pub.OwnerDocument, fname);
-            pub.AppendChild(xi);
-        }
-        else
-        {
-            XmlDocument doc = fname == "-"
-                ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                : XmlUtils.ReadDoc(fname);
-            XmlNode imported = pub.OwnerDocument.ImportNode(doc.DocumentElement!, true);
-            pub.AppendChild(imported);
-        }
-    }
-
-    private void FlattenList(string? path, XmlElement pub)
-    {
-        TextReader reader;
-        if (path != null)
-        {
-            try
-            {
-                reader = new StreamReader(path);
-            }
-            catch (IOException)
-            {
-                if (_verbosity >= Verbosity.Normal)
-                {
-                    _stderr.WriteLine($"{Name}: ERROR: Could not read list: {path}");
-                }
-                return;
-            }
-        }
-        else
-        {
-            reader = Console.In;
-        }
-
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                string trimmed = line.Split('\t')[0].TrimEnd('\r', '\n');
-                if (trimmed.Length == 0)
-                {
+                    if (_verbosity >= 1) Error(_io, $"Could not read {f}: {e.Message}");
                     continue;
                 }
-                FlattenFile(pub, trimmed);
+                if (d.DocumentElement is not null) pub.AppendChild(doc.ImportNode(d.DocumentElement, true));
             }
         }
-        finally
-        {
-            if (path != null)
-            {
-                reader.Dispose();
-            }
-        }
+
+        if (_unique) RemoveDuplicates(doc);
+        CliCommon.WriteXml(_io.Out, doc);
+        _io.Out.Write('\n');
+        return 0;
     }
 
-    // --- CSDB object resolution --------------------------------------------
-
-    /// <summary>
-    /// Search the configured paths (in order) for the latest file matching the
-    /// CSDB code name. Mirrors the C tool's loop over <c>search_paths</c>
-    /// combined with <c>find_csdb_object</c>. Returns the file-system path of the
-    /// first directory in which a match is found.
-    /// </summary>
-    private bool TryResolve(string code, bool isPm, out string fsName)
+    private List<string>? ReadList(string path)
     {
-        foreach (string path in _searchPaths)
-        {
-            if (_verbosity >= Verbosity.Debug)
-            {
-                _stderr.WriteLine($"{Name}: INFO: Searching for {code} in '{path}' ...");
-            }
-
-            if (FindCsdbObject(path, code, isPm, _recursiveSearch, out fsName))
-            {
-                if (_verbosity >= Verbosity.Debug)
-                {
-                    _stderr.WriteLine($"{Name}: INFO: Found {fsName}");
-                }
-                return true;
-            }
-        }
-
-        fsName = string.Empty;
-        return false;
-    }
-
-    /// <summary>
-    /// Port of <c>find_csdb_object</c>: within <paramref name="dir"/>, find the
-    /// file whose base name begins with <paramref name="code"/> (case-insensitive,
-    /// with <c>?</c> wildcards), passes the type predicate, and has the
-    /// lexicographically greatest base name (i.e. the latest issue). When
-    /// recursive, sub-directories are searched too and the overall greatest base
-    /// name wins.
-    /// </summary>
-    private static bool FindCsdbObject(string dir, string code, bool isPm, bool recursive, out string result)
-    {
-        result = string.Empty;
-
-        if (!Directory.Exists(dir))
-        {
-            return false;
-        }
-
-        bool found = false;
-        string best = string.Empty;
-        string prefix = dir == "." ? "" : dir.EndsWith('/') || dir.EndsWith(Path.DirectorySeparatorChar) ? dir : dir + "/";
-
-        IEnumerable<string> entries;
         try
         {
-            entries = Directory.EnumerateFileSystemEntries(dir);
-        }
-        catch (IOException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return false;
-        }
-
-        foreach (string entry in entries)
-        {
-            string name = Path.GetFileName(entry);
-            string cpath = prefix + name;
-
-            if (recursive && Directory.Exists(entry))
+            string text;
+            if (path == "-")
             {
-                if (FindCsdbObject(cpath, code, isPm, true, out string tmp) &&
-                    (!found || CompareBase(tmp, best) > 0))
-                {
-                    best = tmp;
-                    found = true;
-                }
+                using var r = _io.StdinText();
+                text = r.ReadToEnd();
             }
-            else if (IsType(name, isPm) && Csdb.StrMatch(code, name))
+            else
             {
-                if (!found || CompareBase(cpath, best) > 0)
-                {
-                    best = cpath;
-                    found = true;
-                }
+                text = File.ReadAllText(path);
             }
+            var result = new List<string>();
+            foreach (var raw in text.Split('\n'))
+            {
+                string line = raw;
+                int tab = line.IndexOf('\t');
+                if (tab >= 0) line = line[..tab];
+                line = line.TrimEnd('\r', '\n');
+                if (line.Length > 0) result.Add(line);
+            }
+            return result;
         }
-
-        if (found)
+        catch (Exception e) when (CliCommon.IsReadError(e))
         {
-            result = best;
+            return null;
         }
-        return found;
     }
 
-    private static bool IsType(string name, bool isPm) =>
-        isPm ? Csdb.IsPublicationModule(name) : Csdb.IsDataModule(name);
-
-    private static int CompareBase(string a, string b) =>
-        string.Compare(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase);
-
-    // --- File-name building -------------------------------------------------
-
-    /// <summary>
-    /// Append the issue/inwork and language fields to a CSDB code-name, mirroring
-    /// the C logic shared by dmRef and pmRef handling.
-    /// </summary>
-    private string AppendIssueAndLanguage(string fname, XmlNode? issueInfo, XmlNode? language)
+    private static XmlElement XInclude(XmlDocument doc, string href)
     {
-        if (!_noIssue)
-        {
-            if (issueInfo != null)
-            {
-                string issueNumber = Str(issueInfo, "@issueNumber|@issno");
-                string inWork = Str(issueInfo, "@inWork|@inwork");
-                fname = $"{fname}_{issueNumber}-{(inWork.Length > 0 ? inWork : "00")}";
-            }
-            else if (language != null)
-            {
-                fname = $"{fname}_???-??";
-            }
-        }
-
-        if (language != null)
-        {
-            string languageIsoCode = Str(language, "@languageIsoCode|@language").ToUpperInvariant();
-            string countryIsoCode = Str(language, "@countryIsoCode|@country");
-            fname = $"{fname}_{languageIsoCode}-{countryIsoCode}";
-        }
-
-        return fname;
-    }
-
-    // --- Duplicate-reference removal (replaces remdups*.xsl) ----------------
-
-    /// <summary>
-    /// Remove duplicate references (by serialized content) keeping the first
-    /// occurrence, then prune empty pmEntry elements. This reproduces the
-    /// observable effect of remdups1.xsl, remdups2.xsl and
-    /// remove_empty_pmentries.xsl without requiring the EXSLT shim.
-    /// </summary>
-    private static void RemoveDuplicateRefs(XmlDocument doc)
-    {
-        if (doc.DocumentElement == null)
-        {
-            return;
-        }
-
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var refs = doc.DocumentElement
-            .SelectNodes(".//*[local-name()='dmRef' or local-name()='pmRef' or " +
-                         "local-name()='refdm' or local-name()='refpm']")!
-            .OfType<XmlElement>()
-            .ToList();
-
-        foreach (XmlElement r in refs)
-        {
-            string key = r.LocalName + "|" + r.OuterXml;
-            if (!seen.Add(key))
-            {
-                r.ParentNode?.RemoveChild(r);
-            }
-        }
-
-        // Prune empty pmEntry elements (no element children, or only a title),
-        // repeatedly to handle nesting, mirroring remove_empty_pmentries.xsl.
-        bool removedAny;
-        do
-        {
-            removedAny = false;
-            var entries = doc.DocumentElement
-                .SelectNodes(".//*[local-name()='pmEntry' or local-name()='pmentry']")!
-                .OfType<XmlElement>()
-                .ToList();
-
-            foreach (XmlElement e in entries)
-            {
-                XmlElement? lastEl = LastElementChild(e);
-                if (lastEl == null || lastEl.LocalName == "pmEntryTitle" || lastEl.LocalName == "title")
-                {
-                    e.ParentNode?.RemoveChild(e);
-                    removedAny = true;
-                }
-            }
-        } while (removedAny);
-    }
-
-    // --- DOM helpers --------------------------------------------------------
-
-    private static XmlElement? FindChild(XmlElement parent, string localName)
-    {
-        foreach (XmlNode n in parent.ChildNodes)
-        {
-            if (n is XmlElement el && el.LocalName == localName)
-            {
-                return el;
-            }
-        }
-        return null;
-    }
-
-    private static XmlElement? LastElementChild(XmlElement parent)
-    {
-        for (XmlNode? n = parent.LastChild; n != null; n = n.PreviousSibling)
-        {
-            if (n is XmlElement el)
-            {
-                return el;
-            }
-        }
-        return null;
-    }
-
-    private static XmlNode? XPath(XmlNode context, string xpath) => context.SelectSingleNode(xpath);
-
-    /// <summary>
-    /// Evaluate an XPath relative to <paramref name="context"/> and return the
-    /// string value of the first match (attribute value or element text), or the
-    /// empty string. Mirrors <c>first_xpath_string</c>.
-    /// </summary>
-    private static string Str(XmlNode? context, string xpath)
-    {
-        if (context == null)
-        {
-            return string.Empty;
-        }
-        XmlNode? n = context.SelectSingleNode(xpath);
-        if (n == null)
-        {
-            return string.Empty;
-        }
-        return n.NodeType == XmlNodeType.Attribute ? n.Value ?? string.Empty : n.InnerText;
-    }
-
-    private static XmlElement CreateXInclude(XmlDocument doc, string href)
-    {
-        XmlElement xi = doc.CreateElement("xi", "include", "http://www.w3.org/2001/XInclude");
+        var xi = doc.CreateElement("xi", "include", XiNs);
         xi.SetAttribute("href", href);
         return xi;
     }
 
-    private static bool TakeArg(IReadOnlyList<string> args, ref int i, out string? value)
+    // ------------------------------------------------------------------ PM mode
+
+    private int RunPm(List<string> operands)
     {
-        if (i + 1 >= args.Count)
+        string path = operands.Count > 0 ? operands[0] : "-";
+        XmlDocument pm;
+        try
         {
-            value = null;
-            return false;
+            pm = CliCommon.LoadXml(path, _io);
         }
-        value = args[++i];
-        return true;
+        catch (Exception e) when (CliCommon.IsReadError(e))
+        {
+            if (_verbosity >= 1) Error(_io, $"Bad publication module: {path}");
+            return ExitBadPm;
+        }
+
+        var content = pm.DocumentElement is null ? null : Instance.FirstChild(pm.DocumentElement, "content");
+        if (content is null)
+        {
+            if (_verbosity >= 1) Error(_io, $"Bad publication module: {path}");
+            return ExitBadPm;
+        }
+
+        foreach (var entry in Instance.ChildElementsList(content))
+            if (entry.Name is "pmEntry" or "pmentry") ProcessEntry(entry);
+
+        if (_unique) RemoveDuplicates(pm);
+
+        if (_overwrite && path != "-")
+        {
+            try
+            {
+                XmlUtils.SaveDoc(pm, path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (_verbosity >= 1) Error(_io, $"{path} does not have write permission.");
+                return ExitBadArg;
+            }
+            return 0;
+        }
+
+        CliCommon.WriteXml(_io.Out, pm);
+        _io.Out.Write('\n');
+        return 0;
     }
 
-    private int ArgError(TextWriter stderr, string opt)
+    private void ProcessEntry(XmlElement entry)
     {
-        stderr.WriteLine($"{Name}: ERROR: {opt} requires an argument");
-        return ExitBadUsage;
+        XmlNode? cur = entry.FirstChild;
+        while (cur is not null)
+        {
+            var next = cur.NextSibling;
+            if (cur is XmlElement e)
+            {
+                switch (e.Name)
+                {
+                    case "dmRef": case "refdm": ProcessDmRef(e); break;
+                    case "pmRef": case "refpm": ProcessPmRef(e); break;
+                    case "pmEntry": case "pmentry": ProcessEntry(e); break;
+                }
+            }
+            cur = next;
+        }
+
+        if (IsEmptyEntry(entry)) entry.ParentNode?.RemoveChild(entry);
     }
 
-    private void ShowHelp(TextWriter stdout)
+    private static bool IsEmptyEntry(XmlElement entry)
     {
-        stdout.WriteLine($"Usage: s1kd-{Name} [-d <dir>] [-I <path>] [-cDfilmNPpqRruvxh?] <pubmodule> [<dmodule>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -c, --containers      Flatten referenced container data modules.");
-        stdout.WriteLine("  -D, --remove          Remove unresolved references.");
-        stdout.WriteLine("  -d, --dir <dir>       Directory to start search in.");
-        stdout.WriteLine("  -f, --overwrite       Overwrite publication module.");
-        stdout.WriteLine("  -h, -?, --help        Show help/usage message.");
-        stdout.WriteLine("  -I, --include <path>  Search <path> for referenced objects.");
-        stdout.WriteLine("  -i, --ignore-issue    Always match the latest issue of an object found.");
-        stdout.WriteLine("  -l, --list            Treat input as a list of objects.");
-        stdout.WriteLine("  -m, --modify          Modiy references without flattening them.");
-        stdout.WriteLine("  -N, --omit-issue      Assume issue/inwork numbers are omitted.");
-        stdout.WriteLine("  -P, --only-pm-refs    Only flatten PM refs.");
-        stdout.WriteLine("  -p, --simple          Output a simple, flat XML file.");
-        stdout.WriteLine("  -q, --quiet           Quiet mode.");
-        stdout.WriteLine("  -R, --recursively     Recursively flatten referenced PMs.");
-        stdout.WriteLine("  -r, --recursive       Search directories recursively.");
-        stdout.WriteLine("  -u, --unique          Remove duplicate references.");
-        stdout.WriteLine("  -v, --verbose         Verbose output.");
-        stdout.WriteLine("  -x, --use-xinclude    Use XInclude references.");
-        stdout.WriteLine("      --version          Show version information.");
+        var last = Instance.ChildElements(entry).LastOrDefault();
+        return last is null || last.Name is "pmEntryTitle" or "title";
+    }
+
+    private void ProcessDmRef(XmlElement dmRef)
+    {
+        if (_onlyPmRefs) return;
+        if (_modify && !_remove && !_containers) return;
+
+        string name = BuildName(dmRef, false);
+        string? file = Find(name, false);
+        var doc = dmRef.OwnerDocument;
+
+        if (file is null)
+        {
+            Unresolved(dmRef, name);
+            return;
+        }
+
+        if (_containers)
+        {
+            XmlDocument? target = null;
+            try { target = XmlUtils.ReadDoc(file); }
+            catch (Exception e) when (CliCommon.IsReadError(e)) { }
+            var refs = target is null ? null : Instance.Descendants(target)
+                .FirstOrDefault(r => r.Name == "refs" && r.ParentNode is XmlElement p && p.Name == "container");
+            if (refs is not null)
+            {
+                ProcessEntry(refs);
+                XmlNode anchor = dmRef;
+                foreach (var child in Instance.ChildElementsList(refs))
+                {
+                    var copy = doc.ImportNode(child, true);
+                    dmRef.ParentNode!.InsertAfter(copy, anchor);
+                    anchor = copy;
+                }
+            }
+        }
+
+        if (_modify) return;
+
+        Inf($"Including {file}...");
+        if (_xinclude)
+        {
+            dmRef.ParentNode!.InsertBefore(XInclude(doc, file), dmRef);
+        }
+        else
+        {
+            XmlDocument target;
+            try { target = XmlUtils.ReadDoc(file); }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                Unresolved(dmRef, name);
+                return;
+            }
+            if (target.DocumentElement is not null)
+            {
+                var root = (XmlElement)doc.ImportNode(target.DocumentElement, true);
+                string applic = dmRef.GetAttribute("applicRefId");
+                if (applic.Length > 0) root.SetAttribute("applicRefId", applic);
+                dmRef.ParentNode!.InsertBefore(root, dmRef);
+            }
+        }
+        dmRef.ParentNode!.RemoveChild(dmRef);
+    }
+
+    private void ProcessPmRef(XmlElement pmRef)
+    {
+        if (_modify && !_remove && !_recursivePm) return;
+
+        string name = BuildName(pmRef, true);
+        string? file = Find(name, true);
+        var doc = pmRef.OwnerDocument;
+
+        if (file is null)
+        {
+            Unresolved(pmRef, name);
+            return;
+        }
+
+        if (!_modify)
+        {
+            Inf($"Including {file}...");
+            if (_xinclude && !_recursivePm)
+            {
+                pmRef.ParentNode!.InsertBefore(XInclude(doc, file), pmRef);
+            }
+            else
+            {
+                XmlDocument sub;
+                try { sub = XmlUtils.ReadDoc(file); }
+                catch (Exception e) when (CliCommon.IsReadError(e))
+                {
+                    Unresolved(pmRef, name);
+                    return;
+                }
+                if (_recursivePm && Instance.FirstDescendant(sub, "content") is { } subContent) ProcessEntry(subContent);
+                if (sub.DocumentElement is not null) pmRef.ParentNode!.InsertBefore(doc.ImportNode(sub.DocumentElement, true), pmRef);
+            }
+            pmRef.ParentNode!.RemoveChild(pmRef);
+        }
+        else if (_recursivePm)
+        {
+            pmRef.ParentNode!.RemoveChild(pmRef);
+        }
+    }
+
+    private void Unresolved(XmlElement reference, string name)
+    {
+        if (_remove)
+        {
+            Inf($"Removing {name}...");
+            reference.ParentNode?.RemoveChild(reference);
+        }
+        else if (_verbosity >= 1)
+        {
+            Warning(_io, $"Could not read referenced object: {name}");
+        }
+    }
+
+    // ------------------------------------------------------------------ names and searching
+
+    private string BuildName(XmlElement reference, bool pm)
+    {
+        string name;
+        if (pm)
+        {
+            var code = Instance.FirstDescendant(reference, "pmCode", "pmc");
+            if (code is null) name = "PMC-";
+            else if (code.Name == "pmCode")
+                name = $"PMC-{code.GetAttribute("modelIdentCode")}-{code.GetAttribute("pmIssuer")}-{code.GetAttribute("pmNumber")}-{code.GetAttribute("pmVolume")}";
+            else
+            {
+                string C(string n) => Instance.FirstChild(code, n)?.InnerText ?? "";
+                name = $"PMC-{C("modelic")}-{C("pmissuer")}-{C("pmnumber")}-{C("pmvolume")}";
+            }
+        }
+        else
+        {
+            var code = Instance.FirstDescendant(reference, "dmCode", "avee");
+            if (code is null) name = "DMC-";
+            else if (code.Name == "dmCode")
+            {
+                string A(string n) => code.GetAttribute(n);
+                name = $"DMC-{A("modelIdentCode")}-{A("systemDiffCode")}-{A("systemCode")}-{A("subSystemCode")}{A("subSubSystemCode")}-{A("assyCode")}-{A("disassyCode")}{A("disassyCodeVariant")}-{A("infoCode")}{A("infoCodeVariant")}-{A("itemLocationCode")}";
+            }
+            else
+            {
+                string C(string n) => Instance.FirstChild(code, n)?.InnerText ?? "";
+                name = $"DMC-{C("modelic")}-{C("sdc")}-{C("chapnum")}-{C("section")}{C("subsect")}-{C("subject")}-{C("discode")}{C("discodev")}-{C("incode")}{C("incodev")}-{C("itemloc")}";
+            }
+        }
+
+        var issue = Instance.FirstDescendant(reference, "issueInfo", "issno");
+        var lang = Instance.FirstDescendant(reference, "language");
+        if (!_omitIssue)
+        {
+            if (issue is not null && !_ignoreIssue)
+            {
+                string n = issue.GetAttributeNode("issueNumber")?.Value ?? issue.GetAttribute("issno");
+                string w = issue.GetAttributeNode("inWork")?.Value ?? issue.GetAttribute("inwork");
+                if (w.Length == 0) w = "00";
+                name += $"_{n}-{w}";
+            }
+            else if (lang is not null)
+            {
+                name += "_???-??";
+            }
+        }
+        if (lang is not null)
+        {
+            string l = lang.GetAttributeNode("languageIsoCode")?.Value ?? lang.GetAttribute("language");
+            string c = lang.GetAttributeNode("countryIsoCode")?.Value ?? lang.GetAttribute("country");
+            name += $"_{l.ToUpperInvariant()}-{c}";
+        }
+        return name;
+    }
+
+    private string? Find(string name, bool pm)
+    {
+        foreach (var path in _includes.Append(_dir))
+        {
+            Debug($"Searching for {name} in '{path}' ...");
+            string? best = null;
+            Search(path, path == "." ? "" : path + "/", name, pm, ref best);
+            if (best is not null)
+            {
+                Debug($"Found {best}");
+                return best;
+            }
+        }
+        return null;
+    }
+
+    private void Search(string dir, string prefix, string name, bool pm, ref string? best)
+    {
+        IEnumerable<string> entries;
+        try
+        {
+            entries = Directory.EnumerateFileSystemEntries(dir).Select(e => Path.GetFileName(e)).ToList();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return;
+        }
+
+        var subdirs = new List<string>();
+        foreach (var entry in entries)
+        {
+            string full = Path.Combine(dir, entry);
+            if (Directory.Exists(full))
+            {
+                subdirs.Add(entry);
+                continue;
+            }
+            bool kind = pm ? entry.StartsWith("PMC-", StringComparison.Ordinal) : entry.StartsWith("DMC-", StringComparison.Ordinal);
+            if (!kind || !entry.EndsWith(".XML", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!Csdb.StrMatch(name, entry)) continue;
+            string candidate = prefix + entry;
+            if (best is null || Csdb.CompareBaseName(candidate, best) > 0) best = candidate;
+        }
+
+        if (!_recursiveSearch) return;
+        foreach (var sub in subdirs) Search(Path.Combine(dir, sub), prefix + sub + "/", name, pm, ref best);
+    }
+
+    // ------------------------------------------------------------------ -u
+
+    private void RemoveDuplicates(XmlDocument doc)
+    {
+        Inf("Removing duplicate references...");
+        if (doc.DocumentElement is null) return;
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var e in Instance.Descendants(doc.DocumentElement).ToList())
+        {
+            if (e.Name is not ("dmRef" or "pmRef" or "refdm" or "refpm")) continue;
+            if (e.ParentNode is null) continue;
+            if (!seen.Add(e.Name + "\u0000" + e.OuterXml)) e.ParentNode.RemoveChild(e);
+        }
+
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+            foreach (var e in Instance.Descendants(doc.DocumentElement).Where(x => x.Name is "pmEntry" or "pmentry").ToList())
+            {
+                if (e.ParentNode is not null && IsEmptyEntry(e))
+                {
+                    e.ParentNode.RemoveChild(e);
+                    changed = true;
+                }
+            }
+        }
     }
 }

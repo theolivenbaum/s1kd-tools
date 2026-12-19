@@ -1,0 +1,76 @@
+[
+  {
+    "element": "para",
+    "label": "Paragraph",
+    "kind": "para",
+    "summary": "A paragraph of prose.",
+    "previewedIn": "proceduralStep",
+    "preview": {
+      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/para[2]",
+      "element": "para",
+      "kind": "para",
+      "label": "",
+      "heading": "",
+      "level": 3,
+      "editable": "text",
+      "placeholder": "Paragraph text",
+      "attrName": "",
+      "value": "",
+      "options": [],
+      "canDelete": true,
+      "canMove": true,
+      "runs": [],
+      "attributes": [],
+      "blocks": [],
+      "insertSiblings": [
+        {
+          "element": "para",
+          "label": "Paragraph",
+          "kind": "para"
+        },
+        {
+          "element": "proceduralStep",
+          "label": "Step",
+          "kind": "step"
+        },
+        {
+          "element": "warning",
+          "label": "Warning",
+          "kind": "warning"
+        },
+        {
+          "element": "caution",
+          "label": "Caution",
+          "kind": "caution"
+        },
+        {
+          "element": "note",
+          "label": "Note",
+          "kind": "note"
+        },
+        {
+          "element": "figure",
+          "label": "Figure",
+          "kind": "figure"
+        },
+        {
+          "element": "table",
+          "label": "Table",
+          "kind": "table"
+        },
+        {
+          "element": "randomList",
+          "label": "Bulleted list",
+          "kind": "list"
+        },
+        {
+          "element": "sequentialList",
+          "label": "Numbered list",
+          "kind": "list"
+        }
+      ],
+      "insertChildren": [],
+      "text": ""
+    }
+  }
+]

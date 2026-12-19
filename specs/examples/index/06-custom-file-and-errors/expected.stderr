@@ -1,0 +1,4 @@
+s1kd-index: ERROR: Could not read index flags from .indexflags
+s1kd-index: ERROR: Could not read index flags from nofile
+s1kd-index: ERROR: Could not read index flags from nofile
+s1kd-index: ERROR: -I requires an argument

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dirty-room tool: exposes the original editing library as a black box, so the
+       clean room can compare its editing behaviour the way it compares the CLI
+       tools against s1kd-oracle. Published compiled-only next to the oracle. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>s1kd-edit-original</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\S1kdTools.Core.Original\S1kdTools.Core.Original.csproj" />
+  </ItemGroup>
+</Project>

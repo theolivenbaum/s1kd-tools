@@ -1,0 +1,27 @@
+Usage: s1kd-newimf [options] <icns>...
+
+Options:
+  -@, --out <path>            Output to specified file or directory.
+  -%, --templates <dir>       Use template in specified directory.
+  -~, --dump-templates <dir>  Dump built-in template to directory.
+  -d, --defaults <file>       Specify .defaults file path.
+  -f, --overwrite             Overwrite existing file.
+  -N, --omit-issue            Omit issue/inwork numbers from filename.
+  -p, --prompt                Show prompts.
+  -q, --quiet                 Don't report an error if file exists.
+  -v, --verbose               Print file name of IMF.
+  --version                   Show version information.
+  <icns>                      1 or more ICNs to generate a metadata file for.
+
+In addition, the following metadata can be set:
+  -b, --brex <BREX>           BREX data module code
+  -c, --security <sec>        Security classification
+  -I, --date <date>           Issue date
+  -m, --remarks <remarks>     Remarks
+  -n, --issno <iss>           Issue number
+  -O, --origcode <CAGE>       Originator CAGE code
+  -o, --origname <orig>       Originator
+  -R, --rpccode <CAGE>        Responsible partner company CAGE code
+  -r, --rpcname <RPC>         Responsible partner company
+  -t, --title <title>         ICN title
+  -w, --inwork <inwork>       Inwork issue

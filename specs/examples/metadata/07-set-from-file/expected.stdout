@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="004" inWork="02" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="06" day="25" />
+        <dmTitle><techName>New title here</techName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content><description><para>Hi</para></description></content>
+</dmodule>
+
+exit=0
+1
+s1kd-metadata: ERROR: Could not read nodefs: Could not find file '<cwd>/nodefs'.
+exit=7

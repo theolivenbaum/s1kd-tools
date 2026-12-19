@@ -1,717 +1,465 @@
+// SPDX-License-Identifier: MIT
+
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-metadata</c>: view and edit S1000D metadata on CSDB objects.
-/// Mirrors the C tool's full option set (-0, -c, -d, -E, -e, -F, -f, -H, -l, -m,
-/// -n, -q, -T, -t, -v, -w, -W), exit codes and output formatting.
-/// </summary>
-public sealed class MetadataTool : ITool
+/// <summary><c>s1kd-metadata</c>: view and edit S1000D metadata on CSDB objects.</summary>
+public sealed class MetadataTool : Tool
 {
-    public string Name => "metadata";
-    public string Description => "View and edit S1000D metadata on CSDB objects.";
-    public string Version => "4.8.0";
+    public override string Name => "metadata";
+    public override string Description => "View and edit S1000D metadata on CSDB objects.";
+    public override string VersionLine => "s1kd-metadata (s1kd-tools) 4.8.0";
 
-    private const string ErrPrefix = "s1kd-metadata: ERROR: ";
-
-    private const int KeyColumnWidth = 31;
-
-    // EXIT_* codes from the C tool.
-    private const int ExitSuccess = 0;
-    private const int ExitInvalidMetadata = 1;
+    private const int ExitInvalidName = 1;
     private const int ExitInvalidValue = 2;
-    private const int ExitNoWrite = 3;
-    private const int ExitMissingMetadata = 4;
-    private const int ExitNoEdit = 5;
-    private const int ExitInvalidCreate = 6;
-    private const int ExitNoFile = 7;
+    private const int ExitMissingArgument = 2;
+    private const int ExitNoData = 4;
+    private const int ExitCannotEdit = 5;
+    private const int ExitCannotRead = 7;
     private const int ExitConditionUnmet = 8;
 
-    // endl sentinel: the C uses int with -1 meaning "no delimiter" (-F mode).
-    private const int NoEndl = -1;
+    private const int NameWidth = 31;
 
-    private sealed class KeyReq
+    private const string Usage = """
+        Usage: s1kd-metadata [options] [<object>...]
+
+        Options:
+          -0, --null               Use null-delimited fields.
+          -c, --set <file>         Set metadata using definitions in <file> (- for stdin).
+          -d, --date-format <fmt>  Format to use for printing dates.
+          -E, --editable           Include only editable metadata when showing all.
+          -e, --exec <cmd>         Execute <cmd> for each CSDB object.
+          -F, --format <fmt>       Print a formatted line for each CSDB object.
+          -f, --overwrite          Overwrite modules when editing metadata.
+          -H, --info               List information on available metadata.
+          -l, --list               Input is a list of filenames.
+          -m, --matches <regex>    Use a pattern instead of a literal value (-v) with -w/-W.
+          -n, --name <name>        Specific metadata name to view/edit.
+          -q, --quiet              Quiet mode, do not show non-fatal errors.
+          -T, --raw                Do not format columns in output.
+          -t, --tab                Use tab-delimited fields.
+          -v, --value <value>      The value to set or match.
+          -W, --where-not <name>   Only list/edit objects where metadata <name> does not equal a value.
+          -w, --where <name>       Only list/edit objects where metadata <name> equals a value.
+              --version            Show version information.
+          <object>                 CSDB object(s) to view/edit metadata on.
+
+        """;
+
+    private static readonly string[] FileKeys = ["path", "format", "modified"];
+
+    private sealed class KeyArg(string name)
     {
-        public string Name = "";
-        public string? Value;
+        public string Name { get; } = name;
+        public string? Value { get; set; }
     }
 
-    private sealed class Cond
+    private sealed class Condition(string name, bool negate)
     {
-        public string Key = "";
-        public string Op = "=";
-        public string? Val;
-        public bool Regex;
+        public string Name { get; } = name;
+        public bool Negate { get; } = negate;
+        public string? Value { get; set; }
+        public string? Regex { get; set; }
     }
 
-    private sealed class Opts
+    private sealed class Options
     {
-        public List<KeyReq> Keys = new();
-        public List<Cond> Conds = new();
-        public int Endl = '\n';
-        public string? ExecStr;
-        public string? FmtStr;
-        public bool FormatAll = true;
-        public string? MetadataFname; // -c
-        public bool OnlyEditable;
+        public readonly List<KeyArg> Keys = [];
+        public readonly List<Condition> Conditions = [];
+        public readonly List<string> Operands = [];
+        public string Separator = "\n";
+        public bool Raw;
+        public bool EditableOnly;
         public bool Overwrite;
-        public string TimeFmt = Metadata.DefaultDateFormat;
+        public bool Info;
+        public bool List;
         public bool Quiet;
+        public string? DateFormat;
+        public string? SetFile;
+        public string? Exec;
+        public string? Format;
     }
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        var opts = new Opts();
-        var files = new List<string>();
-        bool listKeys = false;
-        bool isList = false;
-
-        // Tracks whether the most recent -n / -w / -W set the keys or conds list,
-        // so that -v / -m attach to the correct one (mirrors the C `last`).
-        int last = 0; // 0 = none, 1 = keys, 2 = conds
+        var o = new Options();
+        object? lastTarget = null;
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
+            string arg = args[i];
 
-            string? Arg()
+            string? Next()
             {
-                if (++i >= args.Count)
-                {
-                    return null;
-                }
-                return args[i];
+                if (i + 1 >= args.Count) return null;
+                return args[++i];
             }
 
-            switch (a)
+            switch (arg)
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitSuccess;
+                case "-0":
+                case "--null":
+                    o.Separator = "\0";
+                    break;
+                case "-t":
+                case "--tab":
+                    o.Separator = "\t";
+                    break;
+                case "-T":
+                case "--raw":
+                    o.Raw = true;
+                    break;
+                case "-E":
+                case "--editable":
+                    o.EditableOnly = true;
+                    break;
+                case "-f":
+                case "--overwrite":
+                    o.Overwrite = true;
+                    break;
+                case "-H":
+                case "--info":
+                    o.Info = true;
+                    break;
+                case "-l":
+                case "--list":
+                    o.List = true;
+                    break;
+                case "-q":
+                case "--quiet":
+                    o.Quiet = true;
+                    break;
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
+                    return 0;
                 case "--version":
-                    stdout.WriteLine($"s1kd-metadata (s1kd-tools) {Version}");
-                    return ExitSuccess;
-                case "-0" or "--null":
-                    opts.Endl = '\0';
-                    break;
-                case "-c" or "--set":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                case "-c":
+                case "--set":
+                case "-d":
+                case "--date-format":
+                case "-e":
+                case "--exec":
+                case "-F":
+                case "--format":
+                case "-m":
+                case "--matches":
+                case "-n":
+                case "--name":
+                case "-v":
+                case "--value":
+                case "-W":
+                case "--where-not":
+                case "-w":
+                case "--where":
                 {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.MetadataFname = v;
-                    break;
-                }
-                case "-d" or "--date-format":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.TimeFmt = v;
-                    break;
-                }
-                case "-E" or "--editable":
-                    opts.OnlyEditable = true;
-                    break;
-                case "-e" or "--exec":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.ExecStr = v;
-                    break;
-                }
-                case "-F" or "--format":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.FmtStr = v;
-                    opts.Endl = NoEndl;
-                    break;
-                }
-                case "-f" or "--overwrite":
-                    opts.Overwrite = true;
-                    break;
-                case "-H" or "--info":
-                    listKeys = true;
-                    break;
-                case "-l" or "--list":
-                    isList = true;
-                    break;
-                case "-m" or "--matches":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    if (last == 2 && opts.Conds.Count > 0)
+                    string? value = Next();
+                    if (value is null)
                     {
-                        Cond c = opts.Conds[^1];
-                        c.Regex = true;
-                        c.Val = v;
+                        Error(io, $"{arg} requires an argument");
+                        return ExitMissingArgument;
                     }
-                    break;
-                }
-                case "-n" or "--name":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.Keys.Add(new KeyReq { Name = v });
-                    last = 1;
-                    break;
-                }
-                case "-T" or "--raw":
-                    opts.FormatAll = false;
-                    break;
-                case "-t" or "--tab":
-                    opts.Endl = '\t';
-                    break;
-                case "-v" or "--value":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    if (last == 1 && opts.Keys.Count > 0)
+
+                    switch (arg)
                     {
-                        opts.Keys[^1].Value = v;
+                        case "-c" or "--set": o.SetFile = value; break;
+                        case "-d" or "--date-format": o.DateFormat = value; break;
+                        case "-e" or "--exec": o.Exec = value; break;
+                        case "-F" or "--format": o.Format = value; break;
+                        case "-m" or "--matches":
+                            if (lastTarget is Condition mc) mc.Regex = value;
+                            break;
+                        case "-n" or "--name":
+                        {
+                            var key = new KeyArg(value);
+                            o.Keys.Add(key);
+                            lastTarget = key;
+                            break;
+                        }
+                        case "-v" or "--value":
+                            if (lastTarget is KeyArg k) k.Value = value;
+                            else if (lastTarget is Condition c) c.Value = value;
+                            break;
+                        case "-W" or "--where-not":
+                        case "-w" or "--where":
+                        {
+                            var cond = new Condition(value, arg is "-W" or "--where-not");
+                            o.Conditions.Add(cond);
+                            lastTarget = cond;
+                            break;
+                        }
                     }
-                    else if (last == 2 && opts.Conds.Count > 0)
-                    {
-                        Cond c = opts.Conds[^1];
-                        c.Regex = false;
-                        c.Val = v;
-                    }
-                    break;
-                }
-                case "-q" or "--quiet":
-                    opts.Quiet = true;
-                    break;
-                case "-w" or "--where":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.Conds.Add(new Cond { Key = v, Op = "=" });
-                    last = 2;
-                    break;
-                }
-                case "-W" or "--where-not":
-                {
-                    string? v = Arg();
-                    if (v == null) { return ArgError(stderr, a); }
-                    opts.Conds.Add(new Cond { Key = v, Op = "~" });
-                    last = 2;
                     break;
                 }
                 default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
+                    if (arg.Length > 1 && arg[0] == '-')
                     {
-                        ShowHelp(stdout);
-                        return ExitSuccess;
+                        io.Out.Write(Usage);
+                        return 0;
                     }
-                    files.Add(a);
+                    o.Operands.Add(arg);
                     break;
             }
         }
 
-        if (listKeys)
+        if (o.Info)
         {
-            ListMetadataKeys(opts, stdout);
-            return ExitSuccess;
+            ShowInfo(o, io);
+            return 0;
         }
 
-        int err = 0;
-        if (files.Count > 0)
+        var files = new List<string>();
+        if (o.List)
         {
-            foreach (string f in files)
+            var lists = o.Operands.Count == 0 ? ["-"] : o.Operands;
+            foreach (var list in lists)
             {
-                err += isList
-                    ? ShowOrEditMetadataList(f, opts, stdout, stderr)
-                    : ShowOrEditMetadata(f, opts, stdout, stderr);
+                var paths = CliCommon.ReadListFile(list, io);
+                if (paths is null)
+                {
+                    Error(io, $"Could not read list file '{list}'.");
+                    return ExitCannotRead;
+                }
+                files.AddRange(paths);
             }
-        }
-        else if (isList)
-        {
-            err = ShowOrEditMetadataList(null, opts, stdout, stderr);
         }
         else
         {
-            err = ShowOrEditMetadata("-", opts, stdout, stderr);
+            files.AddRange(o.Operands.Count == 0 ? ["-"] : o.Operands);
         }
 
-        return err;
+        int total = 0;
+        foreach (var file in files) total += ProcessObject(file, o, io);
+        return total;
     }
 
-    private int ArgError(TextWriter stderr, string opt)
-    {
-        stderr.WriteLine($"{ErrPrefix}{opt} requires an argument");
-        return ExitInvalidValue;
-    }
+    // ----- -H -----
 
-    private int ShowOrEditMetadataList(string? fname, Opts opts, TextWriter stdout, TextWriter stderr)
+    private void ShowInfo(Options o, ToolIO io)
     {
-        TextReader reader;
-        if (fname != null)
+        var names = o.Keys.Select(k => k.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var key in Metadata.Keys)
         {
+            if (names.Count > 0 && !names.Contains(key.Name)) continue;
+            if (o.EditableOnly && !key.Editable) continue;
+            io.Out.Write(o.Raw ? key.Name + "\t" : key.Name.PadRight(NameWidth));
+            io.Out.Write(key.Description);
+            io.Out.Write('\n');
+        }
+    }
+
+    // ----- one object -----
+
+    private sealed class Subject
+    {
+        public required string Path { get; init; }
+        public XmlDocument? Doc { get; init; }
+        public bool IsIcn => Doc is null;
+    }
+
+    private int ProcessObject(string path, Options o, ToolIO io)
+    {
+        Subject subject;
+        string baseName = System.IO.Path.GetFileName(path);
+
+        if (path != "-" && Csdb.IsIcn(baseName))
+        {
+            subject = new Subject { Path = path };
+        }
+        else
+        {
+            XmlDocument doc;
             try
             {
-                reader = new StreamReader(File.OpenRead(fname));
+                doc = CliCommon.LoadXml(path, io);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception e) when (CliCommon.IsReadError(e))
             {
-                stderr.WriteLine($"{ErrPrefix}Could not read list file '{fname}'.");
-                return ExitNoFile;
+                Error(io, $"Could not read {path}: {e.Message}");
+                return ExitCannotRead;
             }
+            subject = new Subject { Path = path, Doc = doc };
+        }
+
+        foreach (var condition in o.Conditions)
+            if (!Holds(subject, condition, o)) return ExitConditionUnmet;
+
+        if (o.Exec is not null)
+        {
+            int status = CliCommon.Shell(o.Exec.Replace("{}", path), io) == 0 ? 0 : 1;
+            // With -F as well, the oracle ends the object's (empty) formatted line after the command's output.
+            if (o.Format is not null) io.Out.Write('\n');
+            return status;
+        }
+
+        if (o.Format is not null)
+        {
+            PrintFormat(subject, o, io);
+            return 0;
+        }
+
+        bool edit = o.Keys.Any(k => k.Value is not null) || (o.SetFile is not null && o.Keys.Count == 0);
+
+        if (edit) return Edit(subject, o, io);
+
+        if (o.Keys.Count == 0)
+        {
+            ShowAll(subject, o, io);
+            return 0;
+        }
+
+        int code = 0;
+        foreach (var key in o.Keys)
+        {
+            code = ShowKey(subject, key.Name, o, io);
+            io.Out.Write(o.Separator);
+        }
+        if (o.Separator != "\n") io.Out.Write('\n');
+        return code;
+    }
+
+    private void NonFatal(ToolIO io, Options o, string text)
+    {
+        if (!o.Quiet) Error(io, text);
+    }
+
+    /// <summary>The value of a key on a subject; null with an exit code when there is none.</summary>
+    private string? ValueOf(Subject s, string name, Options o, out int code)
+    {
+        code = 0;
+
+        if (s.IsIcn)
+        {
+            if (name is "path" or "format" or "modified") return FileValue(s, name, o);
+            if (!Metadata.IcnKeys.Contains(name))
+            {
+                code = ExitInvalidName;
+                return null;
+            }
+            string? v = Metadata.GetIcn(s.Path, name);
+            if (v is null) code = ExitNoData;
+            return v;
+        }
+
+        if (FileKeys.Contains(name)) return FileValue(s, name, o);
+
+        if (!Metadata.IsKnown(name))
+        {
+            code = ExitInvalidName;
+            return null;
+        }
+
+        if (!Metadata.HasNode(s.Doc!, name))
+        {
+            code = ExitNoData;
+            return null;
+        }
+
+        return Metadata.Get(s.Doc!, name, o.DateFormat) ?? "";
+    }
+
+    private static string FileValue(Subject s, string name, Options o) => name switch
+    {
+        "path" => s.Path,
+        "format" => s.Path == "-" ? "" : System.IO.Path.GetExtension(s.Path).TrimStart('.'),
+        _ => Metadata.Strftime(o.DateFormat ?? Metadata.DefaultDateFormat, File.GetLastWriteTime(s.Path)),
+    };
+
+    /// <summary>Prints a key's value (no separator); on error prints the message and one separator.</summary>
+    private int ShowKey(Subject s, string name, Options o, ToolIO io)
+    {
+        string? value = ValueOf(s, name, o, out int code);
+        if (value is not null)
+        {
+            io.Out.Write(value);
+            return 0;
+        }
+
+        ReportShowError(name, code, o, io);
+        io.Out.Write(o.Separator);
+        return code;
+    }
+
+    private void ReportShowError(string name, int code, Options o, ToolIO io)
+    {
+        if (code == ExitInvalidName) NonFatal(io, o, $"Invalid metadata name: {name}");
+        else NonFatal(io, o, $"Data has no metadata: {name}");
+    }
+
+    private void ShowAll(Subject s, Options o, ToolIO io)
+    {
+        var rows = new List<(string Name, string Value)>();
+
+        if (s.IsIcn)
+        {
+            foreach (var key in Metadata.IcnKeys)
+                if (Metadata.GetIcn(s.Path, key) is { } v) rows.Add((key, v));
         }
         else
         {
-            reader = new StreamReader(Console.OpenStandardInput());
-        }
-
-        int err = 0;
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
+            foreach (var key in Metadata.Keys)
             {
-                // strtok(path, "\t\r\n"): take the first field up to a tab/CR/LF.
-                int cut = line.IndexOfAny(new[] { '\t', '\r' });
-                string path = cut >= 0 ? line[..cut] : line;
-                if (path.Length == 0)
-                {
-                    continue;
-                }
-                err += ShowOrEditMetadata(path, opts, stdout, stderr);
-            }
-        }
-        finally
-        {
-            if (fname != null)
-            {
-                reader.Dispose();
+                if (o.EditableOnly && !key.Editable) continue;
+                if (!Metadata.HasNode(s.Doc!, key.Name)) continue;
+                rows.Add((key.Name, Metadata.Get(s.Doc!, key.Name, o.DateFormat) ?? ""));
             }
         }
 
-        return err;
-    }
-
-    private int ShowOrEditMetadata(string fname, Opts opts, TextWriter stdout, TextWriter stderr)
-    {
-        string bname = Path.GetFileName(fname);
-        bool isIcn = bname.StartsWith("ICN-", StringComparison.Ordinal);
-
-        XmlDocument doc;
-        try
+        if (o.Separator != "\n")
         {
-            doc = fname == "-"
-                ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                : XmlUtils.ReadDoc(fname);
-        }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
-        {
-            // ICN metadata is derived from the file name; the C read_xml_doc may
-            // return NULL for a non-XML ICN file without failing. Mirror that by
-            // continuing with an empty document.
-            if (isIcn)
-            {
-                doc = XmlUtils.NewDocument();
-            }
-            else
-            {
-                stderr.WriteLine($"{ErrPrefix}Could not read {fname}: {ex.Message}");
-                return ExitNoFile;
-            }
+            foreach (var (_, value) in rows) io.Out.Write(value + o.Separator);
+            io.Out.Write('\n');
+            return;
         }
 
-        int err = 0;
-        bool edit = false;
-
-        // Evaluate -w / -W conditions.
-        foreach (Cond cond in opts.Conds)
+        foreach (var (name, value) in rows)
         {
-            if (!ConditionMet(doc, cond, fname, bname, isIcn, opts))
-            {
-                err = ExitConditionUnmet;
-            }
-        }
-
-        if (err == 0)
-        {
-            if (opts.ExecStr != null)
-            {
-                err = ExecFile(opts.ExecStr, fname, stderr);
-            }
-            else if (opts.FmtStr != null)
-            {
-                err = ShowMetadataFmtStr(opts.FmtStr, fname, bname, isIcn, doc, opts, stdout, stderr);
-            }
-            else if (opts.Keys.Count > 0)
-            {
-                foreach (KeyReq kr in opts.Keys)
-                {
-                    string key = kr.Name;
-                    string? val = kr.Value;
-
-                    if (val != null)
-                    {
-                        edit = true;
-                        err = EditMetadata(doc, key, val);
-                    }
-                    else if (key == "path")
-                    {
-                        stdout.Write(fname);
-                        err = 0;
-                    }
-                    else if (key == "format")
-                    {
-                        stdout.Write(GetFormat(bname));
-                        err = 0;
-                    }
-                    else if (key == "modified")
-                    {
-                        stdout.Write(GetModTime(fname, opts.TimeFmt));
-                        err = 0;
-                    }
-                    else if (isIcn)
-                    {
-                        err = ShowIcnMetadata(bname, key, opts, stdout);
-                    }
-                    else
-                    {
-                        err = ShowMetadata(doc, key, opts, stdout);
-                    }
-
-                    if (!edit)
-                    {
-                        WriteEndl(stdout, opts.Endl);
-                    }
-
-                    ShowErr(err, key, val, fname, opts, stderr);
-                }
-            }
-            else if (opts.MetadataFname != null)
-            {
-                edit = true;
-                err = EditAllMetadata(opts.MetadataFname, doc, stderr);
-            }
-            else if (isIcn)
-            {
-                err = ShowAllIcnMetadata(bname, opts, stdout);
-            }
-            else
-            {
-                err = ShowAllMetadata(doc, opts, stdout);
-            }
-        }
-
-        if (edit && err == 0)
-        {
-            if (opts.Overwrite && fname != "-")
-            {
-                if (!File.Exists(fname) || HasWriteAccess(fname))
-                {
-                    XmlUtils.SaveDoc(doc, fname);
-                }
-                else
-                {
-                    stderr.WriteLine($"{ErrPrefix}{fname} does not have write permission.");
-                    return ExitNoWrite;
-                }
-            }
-            else
-            {
-                stdout.Write(XmlUtils.ToXmlString(doc));
-                stdout.Write('\n');
-            }
-        }
-        else if (opts.Endl != '\n' && err != ExitConditionUnmet)
-        {
-            stdout.Write('\n');
-        }
-
-        return err;
-    }
-
-    private static bool HasWriteAccess(string fname)
-    {
-        try
-        {
-            using var fs = new FileStream(fname, FileMode.Open, FileAccess.ReadWrite);
-            return true;
-        }
-        catch
-        {
-            return false;
+            io.Out.Write(o.Raw ? name + "\t" : name.PadRight(NameWidth));
+            io.Out.Write(value);
+            io.Out.Write('\n');
         }
     }
 
-    private static void WriteEndl(TextWriter stdout, int endl)
-    {
-        if (endl > NoEndl)
-        {
-            stdout.Write((char)endl);
-        }
-    }
+    // ----- conditions -----
 
-    // ----- show / edit dispatch -----
-
-    private int ShowMetadata(XmlDocument doc, string key, Opts opts, TextWriter stdout)
-    {
-        if (!Metadata.IsKnown(key))
-        {
-            WriteEndl(stdout, opts.Endl);
-            return ExitInvalidMetadata;
-        }
-        if (!Metadata.HasNode(doc, key))
-        {
-            WriteEndl(stdout, opts.Endl);
-            return ExitMissingMetadata;
-        }
-        string? v = Metadata.Get(doc, key, opts.TimeFmt);
-        if (v != null)
-        {
-            stdout.Write(v);
-        }
-        return ExitSuccess;
-    }
-
-    private static int EditMetadata(XmlDocument doc, string key, string val)
-    {
-        if (!Metadata.IsKnown(key))
-        {
-            return ExitInvalidMetadata;
-        }
-        // Distinguish missing-node-no-create (NO_EDIT) from invalid value, to
-        // mirror the C edit_metadata / edit_* return codes. The library Set
-        // returns a bool, so we re-derive the precise code here.
-        bool present = Metadata.HasNode(doc, key);
-        bool ok = Metadata.Set(doc, key, val);
-        if (ok)
-        {
-            return ExitSuccess;
-        }
-        if (!present)
-        {
-            return ExitNoEdit; // no node and no create handler (or create failed)
-        }
-        // Node present but edit failed: INVALID_VALUE for validated code/date
-        // keys, otherwise NO_EDIT (no edit handler).
-        return IsValueValidatedKey(key) ? ExitInvalidValue : ExitNoEdit;
-    }
-
-    private static bool IsValueValidatedKey(string key) => key is
-        "act" or "brex" or "code" or "dmCode" or "pmCode" or "issueDate" or
-        "issue" or "sourceDmCode" or "sourcePmCode";
-
-    private int ShowIcnMetadata(string bname, string key, Opts opts, TextWriter stdout)
-    {
-        string? v = Metadata.GetIcn(bname, key);
-        if (v != null)
-        {
-            stdout.Write(v);
-            return ExitSuccess;
-        }
-        WriteEndl(stdout, opts.Endl);
-        return ExitInvalidMetadata;
-    }
-
-    private int ShowAllMetadata(XmlDocument doc, Opts opts, TextWriter stdout)
-    {
-        foreach (MetadataKey key in Metadata.Keys)
-        {
-            if (opts.OnlyEditable && !key.Editable)
-            {
-                continue;
-            }
-            if (!Metadata.HasNode(doc, key.Name))
-            {
-                continue;
-            }
-
-            if (opts.Endl == '\n')
-            {
-                stdout.Write(key.Name);
-                if (opts.FormatAll)
-                {
-                    int n = KeyColumnWidth - key.Name.Length;
-                    for (int j = 0; j < n; j++)
-                    {
-                        stdout.Write(' ');
-                    }
-                }
-                else
-                {
-                    stdout.Write('\t');
-                }
-            }
-
-            string? v = Metadata.Get(doc, key.Name, opts.TimeFmt);
-            if (v != null)
-            {
-                stdout.Write(v);
-            }
-            WriteEndl(stdout, opts.Endl);
-        }
-        return ExitSuccess;
-    }
-
-    private int ShowAllIcnMetadata(string bname, Opts opts, TextWriter stdout)
-    {
-        foreach (string key in Metadata.IcnKeys)
-        {
-            if (opts.Endl == '\n')
-            {
-                stdout.Write(key);
-                if (opts.FormatAll)
-                {
-                    int n = KeyColumnWidth - key.Length;
-                    for (int j = 0; j < n; j++)
-                    {
-                        stdout.Write(' ');
-                    }
-                }
-                else
-                {
-                    stdout.Write('\t');
-                }
-            }
-            string? v = Metadata.GetIcn(bname, key);
-            if (v != null)
-            {
-                stdout.Write(v);
-            }
-            WriteEndl(stdout, opts.Endl);
-        }
-        return ExitSuccess;
-    }
-
-    private int EditAllMetadata(string metadataFname, XmlDocument doc, TextWriter stderr)
-    {
-        TextReader reader;
-        if (metadataFname == "-")
-        {
-            reader = new StreamReader(Console.OpenStandardInput());
-        }
-        else
-        {
-            try
-            {
-                reader = new StreamReader(File.OpenRead(metadataFname));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                stderr.WriteLine($"{ErrPrefix}Could not read {metadataFname}: {ex.Message}");
-                return ExitNoFile;
-            }
-        }
-
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                // fscanf("%255s %255[^\n]", key, val): first whitespace-delimited
-                // token is the key, the rest of the line is the value. Lines
-                // without a value are ignored (scanf returns < 2).
-                line = line.TrimStart();
-                int sp = IndexOfWhitespace(line);
-                if (sp < 0)
-                {
-                    continue;
-                }
-                string key = line[..sp];
-                string rest = line[(sp + 1)..].TrimStart();
-                if (rest.Length == 0)
-                {
-                    continue;
-                }
-                EditMetadata(doc, key, rest);
-            }
-        }
-        finally
-        {
-            if (metadataFname != "-")
-            {
-                reader.Dispose();
-            }
-        }
-
-        return ExitSuccess;
-    }
-
-    private static int IndexOfWhitespace(string s)
-    {
-        for (int i = 0; i < s.Length; i++)
-        {
-            if (char.IsWhiteSpace(s[i]))
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    // ----- conditions (-w / -W / -v / -m) -----
-
-    private bool ConditionMet(XmlDocument doc, Cond cond, string fname, string bname, bool isIcn, Opts opts)
+    private bool Holds(Subject s, Condition c, Options o)
     {
         string? content;
-        if (isIcn)
+
+        if (s.IsIcn)
         {
-            if (!Metadata.IcnKeys.Contains(cond.Key))
-            {
-                return false;
-            }
-            content = Metadata.GetIcn(bname, cond.Key);
+            content = Metadata.GetIcn(s.Path, c.Name);
+        }
+        else if (FileKeys.Contains(c.Name))
+        {
+            content = FileValue(s, c.Name, o);
         }
         else
         {
-            if (cond.Key == "path")
-            {
-                content = fname;
-            }
-            else if (cond.Key == "format")
-            {
-                content = GetFormat(bname);
-            }
-            else if (cond.Key == "modified")
-            {
-                content = GetModTime(fname, opts.TimeFmt);
-            }
-            else if (!Metadata.IsKnown(cond.Key))
-            {
-                return false;
-            }
-            else
-            {
-                content = Metadata.GetConditionContent(doc, cond.Key, opts.TimeFmt);
-            }
+            if (!Metadata.IsKnown(c.Name)) return false;
+            content = Metadata.GetConditionContent(s.Doc!, c.Name, o.DateFormat);
         }
 
-        return ConditionCmp(cond.Op, content, cond.Val, cond.Regex);
+        bool matched;
+        if (content is null) matched = false;
+        else if (c.Regex is not null) matched = FullMatch(c.Regex, content);
+        else if (c.Value is not null) matched = content == c.Value;
+        else matched = true;
+
+        return c.Negate ? !matched : matched;
     }
 
-    private static bool ConditionCmp(string op, string? content, string? val, bool regex)
-    {
-        if (regex)
-        {
-            return op[0] switch
-            {
-                '=' => val == null ? content != null : content != null && MatchPattern(content, val),
-                '~' => val == null ? content == null : !(content != null && MatchPattern(content, val)),
-                _ => false,
-            };
-        }
-        return op[0] switch
-        {
-            '=' => val == null ? content != null : string.Equals(content, val, StringComparison.Ordinal),
-            '~' => val == null ? content == null : !string.Equals(content, val, StringComparison.Ordinal),
-            _ => false,
-        };
-    }
-
-    // Mirrors common/match_pattern: libxml2 xmlRegexp anchors the whole string.
-    private static bool MatchPattern(string value, string pattern)
+    private static bool FullMatch(string pattern, string content)
     {
         try
         {
-            var re = new Regex("^(?:" + pattern + ")$");
-            return re.IsMatch(value);
+            return Regex.IsMatch(content, "^(?:" + pattern + ")$");
         }
         catch (ArgumentException)
         {
@@ -719,255 +467,173 @@ public sealed class MetadataTool : ITool
         }
     }
 
-    // ----- format string (-F) -----
+    // ----- -F -----
 
-    private int ShowMetadataFmtStr(string fmt, string fname, string bname, bool isIcn,
-        XmlDocument doc, Opts opts, TextWriter stdout, TextWriter stderr)
+    private void PrintFormat(Subject s, Options o, ToolIO io)
     {
+        string fmt = o.Format!;
+        var sb = new StringBuilder();
+
         for (int i = 0; i < fmt.Length; i++)
         {
-            char ch = fmt[i];
-            if (ch == '%')
+            char c = fmt[i];
+
+            if (c == '%')
             {
                 if (i + 1 < fmt.Length && fmt[i + 1] == '%')
                 {
-                    stdout.Write('%');
+                    sb.Append('%');
                     i++;
+                    continue;
+                }
+
+                int end = fmt.IndexOf('%', i + 1);
+                if (end < 0) break;
+
+                string name = fmt[(i + 1)..end];
+                string? value = ValueOf(s, name, o, out int code);
+                if (value is not null) sb.Append(value);
+                else
+                {
+                    io.Out.Write(sb.ToString());
+                    sb.Clear();
+                    ReportShowError(name, code, o, io);
+                }
+                i = end;
+                continue;
+            }
+
+            if (c == '\\' && i + 1 < fmt.Length && (fmt[i + 1] == 'n' || fmt[i + 1] == 't'))
+            {
+                sb.Append(fmt[i + 1] == 'n' ? '\n' : '\t');
+                i++;
+                continue;
+            }
+
+            sb.Append(c);
+        }
+
+        sb.Append('\n');
+        io.Out.Write(sb.ToString());
+    }
+
+    // ----- editing -----
+
+    private int Edit(Subject s, Options o, ToolIO io)
+    {
+        if (s.IsIcn)
+        {
+            int icnCode = 0;
+            for (int i = 0; i < o.Keys.Count; i++)
+            {
+                var key = o.Keys[i];
+                if (key.Value is not null)
+                {
+                    NonFatal(io, o, $"Cannot edit metadata: {key.Name}");
+                    icnCode = ExitCannotEdit;
                 }
                 else
                 {
-                    int e = fmt.IndexOf('%', i + 1);
-                    if (e < 0)
-                    {
-                        break;
-                    }
-                    string key = fmt[(i + 1)..e];
-
-                    if (key == "path")
-                    {
-                        stdout.Write(fname);
-                    }
-                    else if (key == "format")
-                    {
-                        stdout.Write(GetFormat(bname));
-                    }
-                    else if (key == "modified")
-                    {
-                        stdout.Write(GetModTime(fname, opts.TimeFmt));
-                    }
-                    else if (isIcn)
-                    {
-                        ShowIcnFmtKey(bname, key, opts, stdout, stderr);
-                    }
-                    else
-                    {
-                        ShowFmtKey(doc, key, opts, stdout, stderr);
-                    }
-
-                    i = e;
+                    icnCode = ShowKey(s, key.Name, o, io);
+                    if (i < o.Keys.Count - 1) io.Out.Write(o.Separator);
                 }
             }
-            else if (ch == '\\')
+            return icnCode;
+        }
+
+        var doc = s.Doc!;
+
+        if (o.SetFile is not null)
+        {
+            List<(string Name, string Value)> defs;
+            try
             {
-                if (i + 1 < fmt.Length)
-                {
-                    switch (fmt[i + 1])
-                    {
-                        case 'n': stdout.Write('\n'); i++; break;
-                        case 't': stdout.Write('\t'); i++; break;
-                        case '0': stdout.Write('\0'); i++; break;
-                        default: stdout.Write(ch); break;
-                    }
-                }
-                else
-                {
-                    stdout.Write(ch);
-                }
+                defs = ReadDefinitions(o.SetFile, io);
             }
-            else
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
-                stdout.Write(ch);
+                Error(io, $"Could not read {o.SetFile}: {e.Message}");
+                return ExitCannotRead;
+            }
+
+            foreach (var (name, value) in defs)
+                if (Metadata.IsKnown(name)) Metadata.Set(doc, name, value);
+        }
+
+        int code = 0;
+        for (int i = 0; i < o.Keys.Count; i++)
+        {
+            var key = o.Keys[i];
+
+            if (key.Value is null)
+            {
+                code = ShowKey(s, key.Name, o, io);
+                if (i < o.Keys.Count - 1) io.Out.Write(o.Separator);
+                continue;
+            }
+
+            if (!Metadata.IsKnown(key.Name))
+            {
+                NonFatal(io, o, $"Cannot edit metadata: {key.Name}");
+                code = ExitInvalidName;
+                continue;
+            }
+
+            switch (Metadata.SetDetailed(doc, key.Name, key.Value))
+            {
+                case Metadata.SetResult.Applied:
+                    code = 0;
+                    break;
+                case Metadata.SetResult.InvalidValue:
+                    NonFatal(io, o, $"Invalid value for {key.Name}: {key.Value}");
+                    code = ExitInvalidValue;
+                    break;
+                default:
+                    NonFatal(io, o, $"Cannot edit metadata: {key.Name}");
+                    code = ExitCannotEdit;
+                    break;
             }
         }
-        return ExitSuccess;
-    }
 
-    private void ShowFmtKey(XmlDocument doc, string key, Opts opts, TextWriter stdout, TextWriter stderr)
-    {
-        if (!Metadata.IsKnown(key))
-        {
-            ShowErr(ExitInvalidMetadata, key, null, null, opts, stderr);
-            return;
-        }
-        if (!Metadata.HasNode(doc, key))
-        {
-            ShowErr(ExitMissingMetadata, key, null, null, opts, stderr);
-            return;
-        }
-        string? v = Metadata.Get(doc, key, opts.TimeFmt);
-        if (v != null)
-        {
-            stdout.Write(v);
-        }
-    }
+        if (code != 0) return code;
 
-    private void ShowIcnFmtKey(string bname, string key, Opts opts, TextWriter stdout, TextWriter stderr)
-    {
-        string? v = Metadata.GetIcn(bname, key);
-        if (v != null)
+        if (o.Overwrite && s.Path != "-")
         {
-            stdout.Write(v);
+            XmlUtils.SaveDoc(doc, s.Path);
         }
         else
         {
-            ShowErr(ExitInvalidMetadata, key, null, null, opts, stderr);
+            CliCommon.WriteXml(io.Out, doc);
+            io.Out.Write('\n');
         }
+
+        return 0;
     }
 
-    // ----- file-derived metadata -----
-
-    private static string GetFormat(string bname)
+    private static List<(string, string)> ReadDefinitions(string file, ToolIO io)
     {
-        int dot = bname.IndexOf('.');
-        return dot >= 0 ? bname[(dot + 1)..] : string.Empty;
-    }
-
-    private static string GetModTime(string fname, string timeFmt)
-    {
-        try
+        string text;
+        if (file == "-")
         {
-            DateTime t = File.GetLastWriteTime(fname);
-            return Metadata.Strftime(timeFmt, t);
-        }
-        catch
-        {
-            return string.Empty;
-        }
-    }
-
-    // ----- exec (-e) -----
-
-    private int ExecFile(string execStr, string fname, TextWriter stderr)
-    {
-        // execfile interpolates {} with the file name, then runs the command via
-        // the shell. Replace the {} placeholder before invoking.
-        string cmd = execStr.Replace("{}", fname);
-        try
-        {
-            var psi = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh",
-                UseShellExecute = false,
-            };
-            psi.ArgumentList.Add(OperatingSystem.IsWindows() ? "/c" : "-c");
-            psi.ArgumentList.Add(cmd);
-
-            using var proc = System.Diagnostics.Process.Start(psi);
-            if (proc == null)
-            {
-                return 1;
-            }
-            proc.WaitForExit();
-            return proc.ExitCode != 0 ? 1 : 0;
-        }
-        catch (Exception ex)
-        {
-            stderr.WriteLine($"{ErrPrefix}Could not execute command: {ex.Message}");
-            return 1;
-        }
-    }
-
-    // ----- error reporting -----
-
-    private void ShowErr(int err, string key, string? val, string? fname, Opts opts, TextWriter stderr)
-    {
-        if (opts.Quiet)
-        {
-            return;
-        }
-        switch (err)
-        {
-            case ExitInvalidMetadata:
-                stderr.WriteLine(val != null
-                    ? $"{ErrPrefix}Cannot edit metadata: {key}"
-                    : $"{ErrPrefix}Invalid metadata name: {key}");
-                break;
-            case ExitInvalidValue:
-                stderr.WriteLine($"{ErrPrefix}Invalid value for {key}: {val}");
-                break;
-            case ExitMissingMetadata:
-                stderr.WriteLine($"{ErrPrefix}Data has no metadata: {key}");
-                break;
-            case ExitNoEdit:
-                stderr.WriteLine($"{ErrPrefix}Cannot edit metadata: {key}");
-                break;
-            case ExitInvalidCreate:
-                stderr.WriteLine($"{ErrPrefix}{key} is not valid metadata for {fname}");
-                break;
-        }
-    }
-
-    // ----- key listing (-H) -----
-
-    private void ListMetadataKeys(Opts opts, TextWriter stdout)
-    {
-        foreach (MetadataKey key in Metadata.Keys)
-        {
-            // has_key: when -n keys are given, restrict to those.
-            if (opts.Keys.Count > 0 && !opts.Keys.Any(k => k.Name == key.Name))
-            {
-                continue;
-            }
-            if (opts.OnlyEditable && !key.Editable)
-            {
-                continue;
-            }
-            ListMetadataKey(key.Name, key.Description, opts, stdout);
-        }
-    }
-
-    private void ListMetadataKey(string key, string descr, Opts opts, TextWriter stdout)
-    {
-        int n = KeyColumnWidth - key.Length;
-        stdout.Write(key);
-        if (opts.FormatAll)
-        {
-            for (int j = 0; j < n; j++)
-            {
-                stdout.Write(' ');
-            }
+            using var stdin = io.StdinText();
+            text = stdin.ReadToEnd();
         }
         else
         {
-            stdout.Write('\t');
+            text = File.ReadAllText(file);
         }
-        stdout.Write(descr);
-        stdout.Write('\n');
-    }
 
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine("Usage: s1kd-metadata [options] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -0, --null               Use null-delimited fields.");
-        stdout.WriteLine("  -c, --set <file>         Set metadata using definitions in <file> (- for stdin).");
-        stdout.WriteLine("  -d, --date-format <fmt>  Format to use for printing dates.");
-        stdout.WriteLine("  -E, --editable           Include only editable metadata when showing all.");
-        stdout.WriteLine("  -e, --exec <cmd>         Execute <cmd> for each CSDB object.");
-        stdout.WriteLine("  -F, --format <fmt>       Print a formatted line for each CSDB object.");
-        stdout.WriteLine("  -f, --overwrite          Overwrite modules when editing metadata.");
-        stdout.WriteLine("  -H, --info               List information on available metadata.");
-        stdout.WriteLine("  -l, --list               Input is a list of filenames.");
-        stdout.WriteLine("  -m, --matches <regex>    Use a pattern instead of a literal value (-v) with -w/-W.");
-        stdout.WriteLine("  -n, --name <name>        Specific metadata name to view/edit.");
-        stdout.WriteLine("  -q, --quiet              Quiet mode, do not show non-fatal errors.");
-        stdout.WriteLine("  -T, --raw                Do not format columns in output.");
-        stdout.WriteLine("  -t, --tab                Use tab-delimited fields.");
-        stdout.WriteLine("  -v, --value <value>      The value to set or match.");
-        stdout.WriteLine("  -W, --where-not <name>   Only list/edit objects where metadata <name> does not equal a value.");
-        stdout.WriteLine("  -w, --where <name>       Only list/edit objects where metadata <name> equals a value.");
-        stdout.WriteLine("      --version            Show version information.");
-        stdout.WriteLine("  <object>                 CSDB object(s) to view/edit metadata on.");
+        var defs = new List<(string, string)>();
+        foreach (var raw in text.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            int ws = line.IndexOfAny([' ', '\t']);
+            if (ws < 0) continue;
+            string name = line[..ws];
+            int start = ws;
+            while (start < line.Length && (line[start] == ' ' || line[start] == '\t')) start++;
+            defs.Add((name, line[start..]));
+        }
+        return defs;
     }
 }

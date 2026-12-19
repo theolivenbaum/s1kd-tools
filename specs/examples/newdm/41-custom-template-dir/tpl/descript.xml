@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/descript.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode/>
+        <language/>
+        <issueInfo/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate/>
+        <dmTitle>
+          <techName/>
+          <infoName/>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus>
+      <security/>
+      <responsiblePartnerCompany><enterpriseName>Template RPC</enterpriseName></responsiblePartnerCompany>
+      <originator/>
+      <applic><displayText><simplePara>Custom template</simplePara></displayText></applic>
+      <brexDmRef><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef></brexDmRef>
+      <qualityAssurance><unverified/></qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description><levelledPara><title>Custom</title><para>From the custom template.</para></levelledPara></description>
+  </content>
+</dmodule>

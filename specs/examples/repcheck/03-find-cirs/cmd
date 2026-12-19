@@ -1,0 +1,1 @@
+s1kd repcheck -R '*' -v obj.xml; s1kd repcheck -R '*' -T -q obj.xml; s1kd repcheck -R '*' -t warn -v obj.xml

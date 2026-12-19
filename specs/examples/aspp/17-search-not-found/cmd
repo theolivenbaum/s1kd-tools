@@ -1,0 +1,1 @@
+mkdir -p sub && cp DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML sub/ && cd sub && s1kd aspp -g -c DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML > /dev/null

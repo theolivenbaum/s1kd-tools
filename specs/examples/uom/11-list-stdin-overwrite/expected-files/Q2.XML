@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="mm">304.8</quantityValue><quantityTolerance quantityUnitOfMeasure="mm" quantityToleranceType="plusminus">12.7</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="mm">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>

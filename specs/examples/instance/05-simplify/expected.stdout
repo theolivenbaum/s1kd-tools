@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Example</techName>
+          <infoName>Description</infoName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+      </responsiblePartnerCompany>
+      <originator enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+      </originator>
+      <applic>
+        <displayText>
+          <simplePara>Versions A and B</simplePara>
+        </displayText>
+        <evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+        </evaluate>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      
+      
+      
+      <applic id="app-A-hot">
+        <displayText>
+          <simplePara>Version A in hot climates</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="hot" />
+      </applic>
+      <applic id="app-B-or-hot">
+        <displayText>
+          <simplePara>Version B, or hot climates</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="hot" />
+      </applic>
+      
+      
+    </referencedApplicGroup>
+    <description>
+      <para>Always present.</para>
+      <para>Only for version A.</para>
+      
+      <para>For version A or B.</para>
+      <para applicRefId="app-A-hot">For version A in hot climates.</para>
+      <para applicRefId="app-B-or-hot">For version B, or in hot climates.</para>
+      <para>Also only for version A.</para>
+      <para securityClassification="02">Classified 02.</para>
+      <para skillLevelCode="sk03">Skill sk03.</para>
+    </description>
+  </content>
+</dmodule>
+

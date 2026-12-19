@@ -1,0 +1,1 @@
+s1kd newpm -# EX-12345-00001-00 -I 2024-01-02 -L EN -C us -t "Title" -s "Short" -n 002 -w 03 -c 02 -r "RPC Name" -R 12345 -m "A remark" -z changed -a EX-A-00-00-00-00A-00WA-D -b EX-A-00-00-00-00A-022A-D -v

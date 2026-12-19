@@ -1,0 +1,1 @@
+s1kd instance -c EX-A-00-00-00-00B-040A-D -e 12345-MK1 -t 'New tech' -i 'New info' -V Var -l fr-fr -n 002-03 -I 2027-02-03 -z changed -u 02 -m 'Some remarks' -g -k sk02 DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

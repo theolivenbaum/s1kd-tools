@@ -1,0 +1,1 @@
+for f in s00.xml s001.xml s42bad.xml s420.xml s99.xml; do for m in "" -t -u; do echo "## $f $m"; s1kd brexcheck -b sbrex.xml -S $m -x $f; echo "exit=$?"; done; done

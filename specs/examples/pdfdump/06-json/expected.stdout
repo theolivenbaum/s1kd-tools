@@ -1,0 +1,1735 @@
+{
+  "schema": "s1kd-pdfdump/1",
+  "path": "reference.pdf",
+  "pages": 3,
+  "words": 644,
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "marginsPt": {
+    "left": 70.87,
+    "right": 51.02,
+    "top": 36.19,
+    "bottom": 54.3
+  },
+  "bodyStyle": "Liberation Serif 10.0pt",
+  "leadingPt": 12.5,
+  "lineHeightRatio": 1.25,
+  "fonts": [
+    {
+      "font": "Liberation Serif",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 2421,
+      "lines": 32,
+      "sample": "The hydraulic power system supplies pressurized fluid to th\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 576,
+      "lines": 21,
+      "sample": "Running the pump dry for more than fifteen seconds will dam\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 8,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 243,
+      "lines": 12,
+      "sample": "DMC-S1KDPDF-A-00-00-00-00A-040AD"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 71,
+      "lines": 7,
+      "sample": "Table 1 System leading particulars"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 51,
+      "lines": 3,
+      "sample": "2. Component description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 11.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 49,
+      "lines": 3,
+      "sample": "2.2. Engine-driven pump"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 20,
+      "lines": 1,
+      "sample": "Hydraulic power system"
+    },
+    {
+      "font": "Liberation Serif,Italic",
+      "sizePt": 12,
+      "bold": false,
+      "italic": true,
+      "color": "#000000",
+      "glyphs": 18,
+      "lines": 1,
+      "sample": "General description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 10,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 11,
+      "lines": 1,
+      "sample": "REFILL , FULL"
+    }
+  ],
+  "indentStopsPt": [
+    {
+      "x": 71,
+      "lines": 43
+    },
+    {
+      "x": 88,
+      "lines": 4
+    },
+    {
+      "x": 91,
+      "lines": 6
+    },
+    {
+      "x": 94,
+      "lines": 6
+    },
+    {
+      "x": 111,
+      "lines": 3
+    },
+    {
+      "x": 247,
+      "lines": 6
+    },
+    {
+      "x": 346,
+      "lines": 6
+    },
+    {
+      "x": 396,
+      "lines": 3
+    }
+  ],
+  "runningHeader": [
+    "AIRCRAFT MAINTENANCE MANUAL",
+    "DMC-S#KDPDF-A-#-#-#-#A-#AD"
+  ],
+  "runningFooter": [
+    "Issue # \u2014 #-#-#",
+    "Page #"
+  ],
+  "rules": 61,
+  "fills": 5,
+  "images": 0,
+  "outlines": [
+    {
+      "widthPt": 595.28,
+      "heightPt": 841.89,
+      "lines": [
+        {
+          "text": "AIRCRAFT MAINTENANCE MANUAL",
+          "xPt": 70.9,
+          "baselinePt": 41.5,
+          "widthPt": 143.9,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "DMC-S1KDPDF-A-00-00-00-00A-040AD",
+          "xPt": 396.3,
+          "baselinePt": 41.5,
+          "widthPt": 148,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Hydraulic power system",
+          "xPt": 70.9,
+          "baselinePt": 90.6,
+          "widthPt": 186.8,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 18,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "General description",
+          "xPt": 70.9,
+          "baselinePt": 115.7,
+          "widthPt": 96.2,
+          "font": "Liberation Serif,Italic",
+          "sizePt": 12,
+          "bold": false,
+          "italic": true,
+          "color": "#000000"
+        },
+        {
+          "text": "1. General",
+          "xPt": 70.9,
+          "baselinePt": 146,
+          "widthPt": 62.1,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 14,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "The hydraulic power system supplies pressurized fluid to the flight control actuators, the landing gear retraction jacks,",
+          "xPt": 70.9,
+          "baselinePt": 165.3,
+          "widthPt": 472.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "the wheel brakes and the nose wheel steering unit. The system is arranged as two independent circuits, referred to",
+          "xPt": 70.9,
+          "baselinePt": 177.8,
+          "widthPt": 453.9,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "throughout this publication as the green circuit and the yellow circuit, so that the loss of one circuit does not remove",
+          "xPt": 70.9,
+          "baselinePt": 190.3,
+          "widthPt": 464.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "hydraulic power from any flight-critical function.",
+          "xPt": 70.9,
+          "baselinePt": 202.8,
+          "widthPt": 197.5,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Each circuit has its own reservoir, engine-driven pump, filter assembly and accumulator. The circuits share no fluid",
+          "xPt": 70.9,
+          "baselinePt": 221.3,
+          "widthPt": 461.9,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "path in normal operation. A power transfer unit couples the two circuits mechanically, without transferring fluid, so",
+          "xPt": 70.9,
+          "baselinePt": 233.8,
+          "widthPt": 462,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "that a circuit whose pump has failed can still be pressurized from the opposite side.",
+          "xPt": 70.9,
+          "baselinePt": 246.3,
+          "widthPt": 332.1,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "WARNING",
+          "xPt": 93.7,
+          "baselinePt": 277.4,
+          "widthPt": 49.1,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Do not disconnect any hydraulic line before the circuit has been depressurized and the accumulator has been discharged.",
+          "xPt": 93.7,
+          "baselinePt": 291.3,
+          "widthPt": 433.5,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Residual pressure in an accumulator can be sufficient to cause injury.",
+          "xPt": 93.7,
+          "baselinePt": 302.3,
+          "widthPt": 249.4,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Nominal system pressure is 3000 psi. The relief valve in each circuit opens at 3500 psi and reseats at 3200 psi.",
+          "xPt": 70.9,
+          "baselinePt": 328.2,
+          "widthPt": 441.7,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Reservoir pressurization is taken from engine bleed air through a dedicated regulator; on the ground, with the engines",
+          "xPt": 70.9,
+          "baselinePt": 340.7,
+          "widthPt": 470,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "shut down, the reservoirs are pressurized by the hand pump on the ground service panel.",
+          "xPt": 70.9,
+          "baselinePt": 353.2,
+          "widthPt": 353,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "NOTE",
+          "xPt": 110.9,
+          "baselinePt": 376.5,
+          "widthPt": 25.5,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "All pressures quoted in this data module are gauge pressures measured at the system pressure transducer unless another",
+          "xPt": 110.9,
+          "baselinePt": 387.4,
+          "widthPt": 429.3,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "location is stated.",
+          "xPt": 110.9,
+          "baselinePt": 398.4,
+          "widthPt": 62.7,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Issue 001 \u2014 2026-03-17",
+          "xPt": 70.9,
+          "baselinePt": 787.6,
+          "widthPt": 79.8,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Page 1",
+          "xPt": 522.7,
+          "baselinePt": 787.6,
+          "widthPt": 21.5,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        }
+      ],
+      "graphics": [
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            99.3,
+            473.4,
+            1.2
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "fill",
+          "boundsPt": [
+            70.9,
+            263.2,
+            473.4,
+            47.4
+          ],
+          "color": "#e8e8e8"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            263.2,
+            473.4,
+            0.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            309.8,
+            473.4,
+            0.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            263.2,
+            0.8,
+            47.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            543.5,
+            263.2,
+            0.8,
+            47.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            368.1,
+            2,
+            32.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            46.6,
+            473.4,
+            0.7
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            776.7,
+            473.4,
+            0.4
+          ],
+          "color": "#000000"
+        }
+      ],
+      "page": 1
+    },
+    {
+      "widthPt": 595.28,
+      "heightPt": 841.89,
+      "lines": [
+        {
+          "text": "AIRCRAFT MAINTENANCE MANUAL",
+          "xPt": 70.9,
+          "baselinePt": 41.5,
+          "widthPt": 143.9,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "DMC-S1KDPDF-A-00-00-00-00A-040AD",
+          "xPt": 396.3,
+          "baselinePt": 41.5,
+          "widthPt": 148,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "2. Component description",
+          "xPt": 70.9,
+          "baselinePt": 86.8,
+          "widthPt": 154.3,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 14,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "The main components of each circuit are listed below. Part numbers are given in the illustrated parts data module for",
+          "xPt": 70.9,
+          "baselinePt": 106.1,
+          "widthPt": 466.6,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "the system.",
+          "xPt": 70.9,
+          "baselinePt": 118.6,
+          "widthPt": 44.9,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "2.1. Reservoir",
+          "xPt": 70.9,
+          "baselinePt": 148.3,
+          "widthPt": 68,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 11.5,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "The reservoir is a welded aluminium cylinder of 12 litre usable capacity with a bootstrap piston. The piston is driven",
+          "xPt": 70.9,
+          "baselinePt": 166.9,
+          "widthPt": 466.1,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "by system pressure so that the return side of the circuit is held above the cavitation threshold of the engine-driven",
+          "xPt": 70.9,
+          "baselinePt": 179.4,
+          "widthPt": 453.1,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "pump at all attitudes and at all altitudes within the flight envelope.",
+          "xPt": 70.9,
+          "baselinePt": 191.9,
+          "widthPt": 264.6,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "A sight glass on the forward face of the reservoir shows the fluid level against three marks:",
+          "xPt": 70.9,
+          "baselinePt": 210.4,
+          "widthPt": 364,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "REFILL , FULL",
+          "xPt": 469.2,
+          "baselinePt": 210.4,
+          "widthPt": 75.1,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 10,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "and MAX . The level must be read with the aircraft on the ground, the circuit depressurized and the landing gear",
+          "xPt": 70.9,
+          "baselinePt": 222.9,
+          "widthPt": 452.3,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "extended.",
+          "xPt": 70.9,
+          "baselinePt": 235.4,
+          "widthPt": 38.6,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "2.2. Engine-driven pump",
+          "xPt": 70.9,
+          "baselinePt": 265.1,
+          "widthPt": 122,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 11.5,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "The engine-driven pump is a variable displacement axial piston unit mounted on the accessory gearbox. Displacement",
+          "xPt": 70.9,
+          "baselinePt": 283.7,
+          "widthPt": 472.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "is controlled by a compensator that maintains delivery pressure at the nominal value across the whole flow range. At",
+          "xPt": 70.9,
+          "baselinePt": 296.2,
+          "widthPt": 465.8,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "zero demand the pump destrokes and the delivery flow falls to the case drain flow only.",
+          "xPt": 70.9,
+          "baselinePt": 308.7,
+          "widthPt": 350.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "CAUTION",
+          "xPt": 93.7,
+          "baselinePt": 339.8,
+          "widthPt": 46.1,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Running the pump dry for more than fifteen seconds will damage the piston shoes. Prime the circuit before the first engine",
+          "xPt": 93.7,
+          "baselinePt": 353.7,
+          "widthPt": 440.8,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "start after any component change.",
+          "xPt": 93.7,
+          "baselinePt": 364.7,
+          "widthPt": 121.6,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "2.3. Accumulator",
+          "xPt": 70.9,
+          "baselinePt": 401.8,
+          "widthPt": 84.6,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 11.5,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Each circuit has a piston accumulator precharged with dry nitrogen. The accumulator damps pressure transients",
+          "xPt": 70.9,
+          "baselinePt": 420.4,
+          "widthPt": 445.8,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "caused by rapid actuator movement and provides a reserve of stored energy for brake application after the loss of both",
+          "xPt": 70.9,
+          "baselinePt": 432.9,
+          "widthPt": 472,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "pumps.",
+          "xPt": 70.9,
+          "baselinePt": 445.4,
+          "widthPt": 29.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "(a) Green circuit accumulator, 1.5 litre, precharged to 1800 psi.",
+          "xPt": 87.9,
+          "baselinePt": 467.9,
+          "widthPt": 264.7,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "(b) Yellow circuit accumulator, 1.0 litre, precharged to 1800 psi.",
+          "xPt": 87.9,
+          "baselinePt": 483.4,
+          "widthPt": 269.7,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "(c) Brake accumulator, 0.5 litre, precharged to 1200 psi.",
+          "xPt": 87.9,
+          "baselinePt": 498.9,
+          "widthPt": 236.1,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Issue 001 \u2014 2026-03-17",
+          "xPt": 70.9,
+          "baselinePt": 787.6,
+          "widthPt": 79.8,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Page 2",
+          "xPt": 522.7,
+          "baselinePt": 787.6,
+          "widthPt": 21.5,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        }
+      ],
+      "graphics": [
+        {
+          "kind": "fill",
+          "boundsPt": [
+            70.9,
+            325.6,
+            473.4,
+            47.4
+          ],
+          "color": "#e8e8e8"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            325.6,
+            473.4,
+            0.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            372.2,
+            473.4,
+            0.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            325.6,
+            0.8,
+            47.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            543.5,
+            325.6,
+            0.8,
+            47.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            46.6,
+            473.4,
+            0.7
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            776.7,
+            473.4,
+            0.4
+          ],
+          "color": "#000000"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "widthPt": 595.28,
+      "heightPt": 841.89,
+      "lines": [
+        {
+          "text": "AIRCRAFT MAINTENANCE MANUAL",
+          "xPt": 70.9,
+          "baselinePt": 41.5,
+          "widthPt": 143.9,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "DMC-S1KDPDF-A-00-00-00-00A-040AD",
+          "xPt": 396.3,
+          "baselinePt": 41.5,
+          "widthPt": 148,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "3. Leading particulars",
+          "xPt": 70.9,
+          "baselinePt": 86.8,
+          "widthPt": 132.5,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 14,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "The table that follows gives the values used when the system is set up after installation. Values marked with an",
+          "xPt": 70.9,
+          "baselinePt": 106.1,
+          "widthPt": 443.9,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "asterisk are checked at every scheduled inspection.",
+          "xPt": 70.9,
+          "baselinePt": 118.6,
+          "widthPt": 203.3,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Table 1 System leading particulars",
+          "xPt": 87.9,
+          "baselinePt": 143.9,
+          "widthPt": 133.4,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Parameter",
+          "xPt": 91.4,
+          "baselinePt": 162.2,
+          "widthPt": 40.9,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Value",
+          "xPt": 247.3,
+          "baselinePt": 162.2,
+          "widthPt": 22.5,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Tolerance",
+          "xPt": 346.5,
+          "baselinePt": 162.2,
+          "widthPt": 38.4,
+          "font": "Liberation Serif,Bold",
+          "sizePt": 9,
+          "bold": true,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "System pressure *",
+          "xPt": 91.3,
+          "baselinePt": 179.9,
+          "widthPt": 65.4,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "3000 psi",
+          "xPt": 247.2,
+          "baselinePt": 179.9,
+          "widthPt": 30.7,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "\u002B/- 50 psi",
+          "xPt": 346.4,
+          "baselinePt": 179.9,
+          "widthPt": 34.6,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Relief valve cracking pressure",
+          "xPt": 91.3,
+          "baselinePt": 197.5,
+          "widthPt": 109.1,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "3500 psi",
+          "xPt": 247.2,
+          "baselinePt": 197.5,
+          "widthPt": 30.7,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "\u002B/- 75 psi",
+          "xPt": 346.4,
+          "baselinePt": 197.5,
+          "widthPt": 34.6,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Reservoir capacity",
+          "xPt": 91.3,
+          "baselinePt": 215.1,
+          "widthPt": 67.1,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "12 L",
+          "xPt": 247.2,
+          "baselinePt": 215.1,
+          "widthPt": 16.7,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "\u002B/- 0.2 L",
+          "xPt": 346.4,
+          "baselinePt": 215.1,
+          "widthPt": 31.8,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Accumulator precharge *",
+          "xPt": 91.3,
+          "baselinePt": 232.7,
+          "widthPt": 91.4,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "1800 psi",
+          "xPt": 247.2,
+          "baselinePt": 232.7,
+          "widthPt": 30.7,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "\u002B/- 25 psi",
+          "xPt": 346.4,
+          "baselinePt": 232.7,
+          "widthPt": 34.6,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Case drain flow at idle",
+          "xPt": 91.3,
+          "baselinePt": 250.3,
+          "widthPt": 81.4,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "1.2 L/min",
+          "xPt": 247.2,
+          "baselinePt": 250.3,
+          "widthPt": 35.5,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "max",
+          "xPt": 346.4,
+          "baselinePt": 250.3,
+          "widthPt": 15.5,
+          "font": "Liberation Serif",
+          "sizePt": 9,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Fluid conforming to the specification quoted in the consumables data module must be used throughout. Fluids of",
+          "xPt": 70.9,
+          "baselinePt": 275.7,
+          "widthPt": 451,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "different specifications must not be mixed, and a circuit that has been contaminated must be drained, flushed and",
+          "xPt": 70.9,
+          "baselinePt": 288.2,
+          "widthPt": 451.4,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "refilled before it is returned to service.",
+          "xPt": 70.9,
+          "baselinePt": 300.7,
+          "widthPt": 153.4,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Issue 001 \u2014 2026-03-17",
+          "xPt": 70.9,
+          "baselinePt": 787.6,
+          "widthPt": 79.8,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Page 3",
+          "xPt": 522.7,
+          "baselinePt": 787.6,
+          "widthPt": 21.5,
+          "font": "Liberation Serif",
+          "sizePt": 8,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        }
+      ],
+      "graphics": [
+        {
+          "kind": "fill",
+          "boundsPt": [
+            87.9,
+            150.3,
+            155.9,
+            17.8
+          ],
+          "color": "#d9d9d9"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            150.3,
+            155.9,
+            0.5
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            150.3,
+            0.5,
+            17.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "fill",
+          "boundsPt": [
+            243.8,
+            150.3,
+            99.2,
+            17.8
+          ],
+          "color": "#d9d9d9"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            150.3,
+            99.2,
+            0.5
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            150.3,
+            0.5,
+            17.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "fill",
+          "boundsPt": [
+            343,
+            150.3,
+            85,
+            17.8
+          ],
+          "color": "#d9d9d9"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            150.3,
+            85,
+            0.5
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            150.3,
+            0.5,
+            17.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.5,
+            150.3,
+            0.5,
+            17.8
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            168.1,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            168.1,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            168.1,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            168.1,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            168.1,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            168.1,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.6,
+            168.1,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            185.7,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            185.7,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            185.7,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            185.7,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            185.7,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            185.7,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.6,
+            185.7,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            203.3,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            203.3,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            203.3,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            203.3,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            203.3,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            203.3,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.6,
+            203.3,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            220.9,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            220.9,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            220.9,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            220.9,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            220.9,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            220.9,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.6,
+            220.9,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            238.5,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            238.5,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            87.9,
+            255.7,
+            155.9,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            238.5,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            238.5,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            243.8,
+            255.7,
+            99.2,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            238.5,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            238.5,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            427.6,
+            238.5,
+            0.4,
+            17.6
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            343,
+            255.7,
+            85,
+            0.4
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            46.6,
+            473.4,
+            0.7
+          ],
+          "color": "#000000"
+        },
+        {
+          "kind": "rule",
+          "boundsPt": [
+            70.9,
+            776.7,
+            473.4,
+            0.4
+          ],
+          "color": "#000000"
+        }
+      ],
+      "page": 3
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+s1kd render -F -o merged.txt a.fo nofile.fo

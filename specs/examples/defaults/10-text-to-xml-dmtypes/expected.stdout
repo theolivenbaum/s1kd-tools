@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="040" schema="descript" infoName="Description" />
+  <type infoCode="520A-" schema="A" infoName="proced" />
+  <type infoCode="0A1" schema="sb" infoName="Service bulletin, extra words" />
+</dmtypes>

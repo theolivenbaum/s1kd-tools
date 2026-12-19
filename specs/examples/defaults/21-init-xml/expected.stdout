@@ -1,0 +1,18 @@
+== .defaults
+<?xml version="1.0"?>
+<defaults>
+  <default ident="countryIsoCode" value="ZZ" />
+  <default ident="inWork" value="01" />
+  <default ident="issue" value="7" />
+== .dmtypes
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="000" schema="descript" infoName="Function, data for plans and description"/>
+  <type infoCode="001" schema="descript" infoName="Title page"/>
+  <type infoCode="002" schema="descript" infoName="List of pages or data modules"/>
+== .fmtypes
+<?xml version="1.0" encoding="utf-8"?>
+<fmtypes>
+  <fm infoCode="001" type="TITLE" />
+  <fm infoCode="005" type="LOA" />
+  <fm infoCode="006" type="LOT" />

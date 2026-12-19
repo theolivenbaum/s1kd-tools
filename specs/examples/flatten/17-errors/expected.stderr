@@ -1,0 +1,6 @@
+flatten: ERROR: Bad publication module: nofile.xml
+flatten: ERROR: Bad publication module: -
+flatten: ERROR: Unknown option: -Z
+flatten: ERROR: -d requires an argument
+flatten: ERROR: Could not read list: nolist.txt
+flatten: ERROR: Unknown option: -vvv

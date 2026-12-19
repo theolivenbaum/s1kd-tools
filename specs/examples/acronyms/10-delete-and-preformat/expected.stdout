@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule xsi:noNamespaceSchemaLocation="x.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<content><description>
+<para>A DM is stored in the CSDB. Each DM, (DM) "DM" DMs xDM DM/PM.</para>
+<para>An S1000D DM here. CSDB again.</para>
+<title>DM title</title>
+<para><emphasis>DM</emphasis> and XX and XX</para>
+<note><notePara>PM</notePara></note>
+<para>Sentence ending DM</para>
+</description></content></dmodule>
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule xsi:noNamespaceSchemaLocation="x.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<content><description>
+<para>A Data Module (DM) is stored in the Common Source Database (CSDB). Each DM, (DM) "DM" DMs xDM DM/Publication Module (PM).</para>
+<para>An An S1000D data module (S1000D DM) here. CSDB again.</para>
+<title>DM title</title>
+<para><emphasis>DM</emphasis> and Pre existing (XX) and XX</para>
+<note><notePara>PM</notePara></note>
+<para>Sentence ending DM</para>
+</description></content></dmodule>
+
+
+<?xml version="1.0" encoding="utf-8"?><dmodule><idstatus /><content><descript><para0><para>Old style (OLD) Zed (ZZZ)</para></para0></descript></content></dmodule>
+

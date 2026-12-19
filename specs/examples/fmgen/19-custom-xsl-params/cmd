@@ -1,0 +1,1 @@
+s1kd fmgen -P FLAT.XML -t LOA -x cust.xsl -p who=me -p who=you -p type=X; s1kd fmgen -P FLAT.XML -t HIGH -x cust.xsl

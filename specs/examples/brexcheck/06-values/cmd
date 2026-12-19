@@ -1,0 +1,1 @@
+s1kd brexcheck -b vbrex.xml -x v.xml; s1kd brexcheck -b vbrex.xml -x -c v.xml

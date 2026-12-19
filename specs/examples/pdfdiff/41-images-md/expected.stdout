@@ -1,0 +1,150 @@
+# PDF comparison report
+
+- **this rendering** — `rendered.pdf` — 1 page(s), 47 words
+- **reference** — `reference.pdf` — 1 page(s), 47 words
+
+## Parity score — 70.1 / 100
+
+| component | weight | agreement | points |
+|---|---:|---:|---:|
+| page count | 20 | 100.0 % | 20.0 |
+| text (document-wide, pagination-blind) | 30 | 100.0 % | 30.0 |
+| text (per page) | 10 | 100.0 % | 10.0 |
+| ink quantity | 10 | 51.1 % | 5.1 |
+| ink placement (IoU) | 30 | 16.6 % | 5.0 |
+
+```
+parity=70.1 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=0.511 place=0.166 firstdiff=1
+```
+
+Track the components, not just the total. They fail in a fixed order: text agreement has to reach 1.0 before page count can, and page count before ink placement means anything — a page compared against the wrong page scores nonsense.
+
+## Document metrics
+
+| metric | this rendering | reference | delta |
+|---|---:|---:|---:|
+| pages | 1 | 1 | — |
+| words | 47 | 47 | — |
+| words per page (mean) | 47.0 | 47.0 | — |
+| text lines | 4 | 4 | — |
+| ink coverage per page (mean %) | 2.12 | 1.42 | +0.70 |
+| differing pixels per page (mean %) | 2.60 | — | — |
+| ink placement IoU (mean) | 0.166 | 1.000 | -0.834 |
+| clustered difference regions | 3 | 0 | — |
+| paper | A4 | A4 | — |
+| body style | Liberation Serif 12.0pt | Liberation Serif 10.0pt | differs |
+| margins L/R/T/B (pt) | 56.7/60.1/59.6/730.7 | 56.7/63.9/59.1/739.8 | differs |
+| leading (pt) | 14.4 | 12.0 | differs |
+
+First page that differs: **1**.
+
+## Per-page metrics
+
+`ink%` is the share of the page carrying ink; `IoU` is how much of the combined ink lands in the same place on both sides; `diff%` is the share of pixels that differ; `shift` is the best-fit vertical displacement of the whole page.
+
+| page | words | ref words | text | ink% | ref ink% | ink ratio | IoU | diff% | shift | regions | verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 47 | 47 | 100 % | 2.12 | 1.42 | 1.489 | 0.166 | 2.60 | +4.3pt | 3 | EXTRA CONTENT |
+
+## Style differences
+
+Measured off the ink of both documents, stated as the property a stylesheet sets. These are document-wide, so one fix here usually removes many page findings.
+
+| | property | this rendering | reference | delta | set in |
+|---|---|---|---|---|---|
+| ‼ | `body.font-size` | 12.0pt | 10.0pt | +2.0pt | fo:block/@font-size |
+| ‼ | `page.margin-bottom` | 730.7pt (257.8mm) | 739.8pt (261.0mm) | -9.1pt (-3.2mm) | fo:simple-page-master/@margin-bottom (or region-after/@extent) |
+| ‼ | `page.margin-right` | 60.1pt (21.2mm) | 63.9pt (22.5mm) | -3.7pt (-1.3mm) | fo:simple-page-master/@margin-right |
+| ‼ | `page.running-header` | (none) | Heading (page #) | — | fo:static-content flow-name="xsl-region-before" |
+| • | `body.line-height` | 14.4pt | 12.0pt | +2.4pt | fo:block/@line-height |
+| • | `text.largest` | Liberation Serif 12.0pt — e.g. "Alpha bravo charlie delta echo foxtrot golf hotel india jul…" | Liberation Serif 10.0pt — e.g. "tango uniform victor whiskey x-ray yankee zulu, and again a…" | +2.0pt | fo:block/@font-size, @font-weight, @color for this role |
+
+‼ structural · • significant · · minor
+
+## Page 1 — first divergence, in detail
+
+**EXTRA CONTENT — 49% more ink than the reference. Something is visible that should not be.**
+
+- page box — this rendering 595.3x841.9pt, reference 595.3x841.9pt
+- whole-page vertical shift — +4.3pt (horizontal 0.0pt)
+- lines — 0 unchanged, 0 moved, 1 restyled, 2 retexted, 1 missing, 1 extra
+- images — `out/img/page-001-diff.png` (reference faded, differing regions boxed in red), plus `-actual.png` and `-reference.png`
+
+### Where the ink differs
+
+Differing pixels, dilated and grouped into connected regions. Regions where one side has ink the other does not come first, then the largest. Boxes are in points from the top-left of the **reference** page.
+
+*The whole page is displaced by +5.5pt, and that displacement was compensated for before clustering — otherwise every line on the page would contribute a sliver region saying the same thing. What follows is what differs **beyond** the shift. The metrics above are measured unaligned, so the shift itself still counts against them.*
+
+| # | where | box (x, y, w×h pt) | % page | ink here (ours → ref) | reading |
+|---:|---|---|---:|---|---|
+| 1 | top-centre | 55.0, 93.5, 372.5×14.0 | 0.86 | 0.228 → 0.073 | ink we draw that the reference does not |
+| 2 | top-centre | 55.0, 52.5, 474.0×27.0 | 1.30 | 0.142 → 0.116 | the same ink, displaced or reshaped |
+| 3 | top-centre | 55.0, 81.0, 482.0×12.0 | 0.92 | 0.267 → 0.226 | the same ink, displaced or reshaped |
+
+Region 1 (top-centre) contains:
+
+- reference: `kilo lima mike november oscar papa.`
+- ours: `delta echo foxtrot golf hotel india juliet kilo lima mike november os…`
+
+Region 2 (top-centre) contains:
+
+- reference: `Heading (page 1)` / `Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…`
+- ours: `Heading (page 1)` / `Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…`
+
+Region 3 (top-centre) contains:
+
+- reference: `tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…`
+- ours: `quebec romeo sierra tango uniform victor whiskey x-ray yankee zulu, a…`
+
+### What changed, line by line
+
+`Δx`/`Δy` are ours minus the reference, in points. `resid` is `Δy` with the whole-page shift removed — the line where `resid` first jumps is where the cascade started, and everything below it is a consequence.
+
+| change | ref y | ref x | Δx | Δy | resid | style change | text |
+|---|---:|---:|---:|---:|---:|---|---|
+| restyled | 66.1 | 56.7 | 0.0 | +1.9 | -2.4 | font-size 10.0pt → 12.0pt | `Heading (page 1)` |
+| retexted | 78.1 | 56.7 | 0.0 | +4.3 | 0.0 | font-size 10.0pt → 12.0pt | `Alpha bravo charlie delta echo foxtrot golf …` → `Alpha bravo charlie delta echo foxtrot golf …` |
+| retexted | 90.1 | 56.7 | 0.0 | +6.7 | +2.4 | font-size 10.0pt → 12.0pt | `tango uniform victor whiskey x-ray yankee zu…` → `quebec romeo sierra tango uniform victor whi…` |
+| **missing** | 102.1 | 56.7 | — | — | — | — | `kilo lima mike november oscar papa.` |
+| **extra** | 111.1 | 56.7 | — | — | — | — | `delta echo foxtrot golf hotel india juliet kilo lima mike n…` |
+
+Lines the reference draws and this rendering never emits, with the style they are set in:
+
+- `kilo lima mike november oscar papa.` — Liberation Serif 10.0pt #000000, at x=56.7 y=102.1
+
+### Structure of the reference
+
+595.3×841.9pt, 4 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+y=   78.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=   90.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…"
+y=  102.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+```
+
+### Structure of this rendering
+
+595.3×841.9pt, 4 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   67.9 x=  56.7 w=  83.2   12.0pt Liberation Serif  "Heading (page 1)"
+y=   82.3 x=  56.7 w= 464.4   12.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=   96.7 x=  56.7 w= 478.4   12.0pt Liberation Serif  "quebec romeo sierra tango uniform victor whiskey x-ray yankee zulu, a…"
+y=  111.1 x=  56.7 w= 369.2   12.0pt Liberation Serif  "delta echo foxtrot golf hotel india juliet kilo lima mike november os…"
+```
+
+## What to change next
+
+In the order they should be tackled — each one can change everything below it, so re-run the comparison after every change rather than batching them.
+
+1. Set `body.font-size` to match the reference (10.0pt, currently 12.0pt) — fo:block/@font-size.
+2. Set `page.margin-bottom` to match the reference (739.8pt (261.0mm), currently 730.7pt (257.8mm)) — fo:simple-page-master/@margin-bottom (or region-after/@extent).
+3. Set `page.margin-right` to match the reference (63.9pt (22.5mm), currently 60.1pt (21.2mm)) — fo:simple-page-master/@margin-right.
+4. Set `page.running-header` to match the reference (Heading (page #), currently (none)) — fo:static-content flow-name="xsl-region-before".
+5. Emit the 1 missing line(s) on page 1, starting with "kilo lima mike november oscar papa." (Liberation Serif 10.0pt #000000).
+6. The whole page sits +4.3pt from where the reference puts it. Find the first line whose `resid` is non-zero — that is where the displacement is introduced.
+7. The reference has a running header this rendering has no equivalent of: "Heading (page #)". That needs an `fo:static-content` for `xsl-region-before` and an `@extent` on the region.
+
+

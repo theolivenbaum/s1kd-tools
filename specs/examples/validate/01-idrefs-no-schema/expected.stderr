@@ -1,0 +1,9 @@
+validate: ERROR: dm.xml (6): No matching ID for 'p2'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu1'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu2'.
+validate: WARNING: dm.xml: schema unavailable (http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd): schema is not locally resolvable
+validate: ERROR: dm.xml (6): No matching ID for 'p2'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu1'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu2'.
+validate: WARNING: dm.xml: schema unavailable (http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd): schema is not locally resolvable
+validate: FAILED: dm.xml fails to validate against schema http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd

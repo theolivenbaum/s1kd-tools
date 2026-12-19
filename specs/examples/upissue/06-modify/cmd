@@ -1,0 +1,1 @@
+s1kd upissue -m -c Mod -z changed DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; s1kd upissue -m -s -I 2024-05-06 -r DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; s1kd upissue -m -f -0 DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; cat DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML

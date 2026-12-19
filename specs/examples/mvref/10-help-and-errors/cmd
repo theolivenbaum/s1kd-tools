@@ -1,0 +1,1 @@
+s1kd mvref -h; s1kd mvref --version; s1kd mvref -cf; echo "[exit $?]"; s1kd mvref -s; echo "[exit $?]"; s1kd mvref; echo "[exit $?]"

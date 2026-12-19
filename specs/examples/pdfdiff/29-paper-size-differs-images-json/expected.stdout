@@ -1,0 +1,452 @@
+{
+  "schema": "s1kd-pdfdiff/1",
+  "actual": {
+    "path": "rendered.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "US Letter",
+    "pageWidthPt": 612,
+    "pageHeightPt": 792,
+    "marginsPt": {
+      "left": 56.69,
+      "right": 60.11,
+      "top": 59.13,
+      "bottom": 689.93
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "uniform victor whiskey x-ray yankee zulu, and again alpha b\u2026"
+      }
+    ],
+    "runningHeader": [],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "reference": {
+    "path": "reference.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 56.69,
+      "right": 63.87,
+      "top": 59.13,
+      "bottom": 739.82
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "tango uniform victor whiskey x-ray yankee zulu, and again a\u2026"
+      }
+    ],
+    "runningHeader": [
+      "Heading (page #)"
+    ],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "score": {
+    "parity": 95.4,
+    "pageCountAgreement": 1,
+    "textAgreement": 1,
+    "pageTextAgreement": 1,
+    "inkAmountAgreement": 0.9994,
+    "inkPlacementAgreement": 0.8467
+  },
+  "firstDivergentPage": 1,
+  "identical": false,
+  "progressLine": "parity=95.4 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=0.999 place=0.847 firstdiff=1",
+  "styleFindings": [
+    {
+      "property": "page.margin-bottom",
+      "actual": "689.9pt (243.4mm)",
+      "reference": "739.8pt (261.0mm)",
+      "delta": "-49.9pt (-17.6mm)",
+      "foHint": "fo:simple-page-master/@margin-bottom (or region-after/@extent)",
+      "severity": "structural"
+    },
+    {
+      "property": "page.margin-right",
+      "actual": "60.1pt (21.2mm)",
+      "reference": "63.9pt (22.5mm)",
+      "delta": "-3.8pt (-1.3mm)",
+      "foHint": "fo:simple-page-master/@margin-right",
+      "severity": "structural"
+    },
+    {
+      "property": "page.running-header",
+      "actual": "(none)",
+      "reference": "Heading (page #)",
+      "delta": "",
+      "foHint": "fo:static-content flow-name=\u0022xsl-region-before\u0022",
+      "severity": "structural"
+    },
+    {
+      "property": "page.size",
+      "actual": "US Letter (612.0x792.0pt)",
+      "reference": "A4 (595.3x841.9pt)",
+      "delta": "",
+      "foHint": "fo:simple-page-master/@page-width, @page-height",
+      "severity": "structural"
+    }
+  ],
+  "pages": [
+    {
+      "number": 1,
+      "inActual": true,
+      "inReference": true,
+      "actualWords": 47,
+      "referenceWords": 47,
+      "score": 0.9232,
+      "hasDifference": true,
+      "detailed": true,
+      "verdict": "PAGE GEOMETRY DIFFERS \u2014 612x792pt against 595x842pt. Fix the page master first; every other measurement on this page is downstream of it.",
+      "ink": {
+        "geometryMatches": false,
+        "actualCoverage": 0.01387,
+        "referenceCoverage": 0.01386,
+        "ratio": 1.0006,
+        "iou": 0.8467,
+        "differingFraction": 0.00272,
+        "meanAbsError": 0.00108,
+        "verticalShiftPt": -0,
+        "totalRegions": 8,
+        "regions": [
+          {
+            "kind": "MissingInk",
+            "where": "top-left",
+            "boundsPt": [
+              165,
+              95.5,
+              41.5,
+              8
+            ],
+            "pageFraction": 0.00064,
+            "actualInk": 0.01,
+            "referenceInk": 0.2389,
+            "summary": "ink missing from ours \u2014 glyphs, a graphic or a fill",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "ExtraInk",
+            "where": "top-right",
+            "boundsPt": [
+              528,
+              71,
+              25.5,
+              8.5
+            ],
+            "pageFraction": 0.00042,
+            "actualInk": 0.2598,
+            "referenceInk": 0,
+            "summary": "ink we draw that the reference does not",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-left",
+            "boundsPt": [
+              149,
+              81.5,
+              60,
+              10
+            ],
+            "pageFraction": 0.00085,
+            "actualInk": 0.2383,
+            "referenceInk": 0.2514,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-left",
+            "boundsPt": [
+              87,
+              81.5,
+              56.5,
+              10
+            ],
+            "pageFraction": 0.00062,
+            "actualInk": 0.2793,
+            "referenceInk": 0.2814,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-centre",
+            "boundsPt": [
+              242.5,
+              81.5,
+              54.5,
+              10
+            ],
+            "pageFraction": 0.00068,
+            "actualInk": 0.264,
+            "referenceInk": 0.264,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-left",
+            "boundsPt": [
+              113.5,
+              93.5,
+              48,
+              10
+            ],
+            "pageFraction": 0.00069,
+            "actualInk": 0.202,
+            "referenceInk": 0.2768,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": [
+              "mike november oscar papa."
+            ]
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-centre",
+            "boundsPt": [
+              389,
+              81.5,
+              35.5,
+              10
+            ],
+            "pageFraction": 0.00049,
+            "actualInk": 0.2725,
+            "referenceInk": 0.2696,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-right",
+            "boundsPt": [
+              437,
+              81.5,
+              30.5,
+              10
+            ],
+            "pageFraction": 0.00046,
+            "actualInk": 0.2618,
+            "referenceInk": 0.2652,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          }
+        ]
+      },
+      "structure": {
+        "pageShiftPt": -0,
+        "pageShiftXPt": 0,
+        "textSimilarity": 1,
+        "rewrapped": false,
+        "counts": {
+          "same": 1,
+          "moved": 0,
+          "restyled": 0,
+          "retexted": 3,
+          "missing": 0,
+          "extra": 0
+        },
+        "changes": [
+          {
+            "change": "retexted",
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "actualText": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango",
+            "referenceText": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "deltaXPt": 0,
+            "deltaYPt": -0,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              78.1
+            ],
+            "actualAt": [
+              56.7,
+              78.1
+            ]
+          },
+          {
+            "change": "retexted",
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "actualText": "uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima",
+            "referenceText": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "deltaXPt": 0,
+            "deltaYPt": -0,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              90.1
+            ],
+            "actualAt": [
+              56.7,
+              90.1
+            ]
+          },
+          {
+            "change": "retexted",
+            "text": "kilo lima mike november oscar papa.",
+            "actualText": "mike november oscar papa.",
+            "referenceText": "kilo lima mike november oscar papa.",
+            "deltaXPt": 0,
+            "deltaYPt": -0,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              102.1
+            ],
+            "actualAt": [
+              56.7,
+              102.1
+            ]
+          }
+        ]
+      },
+      "referenceOutline": {
+        "widthPt": 595.28,
+        "heightPt": 841.89,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 56.7,
+            "baselinePt": 66.1,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "xPt": 56.7,
+            "baselinePt": 78.1,
+            "widthPt": 470.5,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "xPt": 56.7,
+            "baselinePt": 90.1,
+            "widthPt": 474.7,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "kilo lima mike november oscar papa.",
+            "xPt": 56.7,
+            "baselinePt": 102.1,
+            "widthPt": 148.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": []
+      },
+      "actualOutline": {
+        "widthPt": 612,
+        "heightPt": 792,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 56.7,
+            "baselinePt": 66.1,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango",
+            "xPt": 56.7,
+            "baselinePt": 78.1,
+            "widthPt": 495.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima",
+            "xPt": 56.7,
+            "baselinePt": 90.1,
+            "widthPt": 488.3,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "mike november oscar papa.",
+            "xPt": 56.7,
+            "baselinePt": 102.1,
+            "widthPt": 109.9,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": []
+      }
+    }
+  ]
+}

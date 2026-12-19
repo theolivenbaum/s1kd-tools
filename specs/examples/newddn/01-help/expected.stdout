@@ -1,0 +1,26 @@
+Usage: s1kd-newddn [options] [<files>...]
+
+Options:
+  -$, --issue <issue>               Specify which S1000D issue to use.
+  -@, --out <path>                  Output to specified file or directory.
+  -%, --templates <dir>             Use templates in specified directory.
+  -~, --dump-templates <dir>        Dump built-in XML template to directory.
+  -d, --defaults <file>             Specify the .defaults file name.
+  -f, --overwrite                   Overwrite existing file.
+  -p, --prompt                      Prompt user for values.
+  -q, --quiet                       Don't report an error if file exists.
+  -v, --verbose                     Print file name of DDN.
+  --version                         Show version information.
+
+In addition, the following metadata can be set:
+  -#, --code <code>                 The DDN code (MIC-SENDER-RECEIVER-YEAR-SEQ)
+  -a, --authorization <auth>        Authorization
+  -b, --brex <BREX>                 BREX data module code
+  -I, --date <date>                 Issue date
+  -m, --remarks <remarks>           Remarks
+  -N, --receiver-country <country>  Receiver country
+  -n, --sender-country <country>    Sender country
+  -o, --sender <sender>             Sender enterprise name
+  -r, --receiver <receiver>         Receiver enterprise name
+  -T, --receiver-city <city>        Receiver city
+  -t, --sender-city <city>          Sender city

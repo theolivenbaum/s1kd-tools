@@ -1,0 +1,1 @@
+s1kd ref -i -l odd-name.xml; s1kd ref -i -t pmfile.xml; echo "[exit $?]"

@@ -1,0 +1,1 @@
+s1kd newddn -# EX-12345-54321-2024-00001 -I 2024-01-02 -o Sender -r Receiver -t SCity -n SCountry -T RCity -N RCountry -a "Auth X" -b EX-A-00-00-00-00A-022A-D -m Remark -v F1.XML

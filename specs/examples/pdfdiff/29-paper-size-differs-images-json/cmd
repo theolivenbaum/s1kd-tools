@@ -1,0 +1,1 @@
+s1kd pdfdiff -f json -I img rendered.pdf reference.pdf

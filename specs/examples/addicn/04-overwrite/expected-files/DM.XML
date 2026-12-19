@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- c -->
+<!DOCTYPE dmodule [
+<!NOTATION PNG SYSTEM "PNG">
+<!ENTITY ICN-B SYSTEM "ICN-B.PNG" NDATA PNG>
+]><dmodule>
+  <content />
+</dmodule>

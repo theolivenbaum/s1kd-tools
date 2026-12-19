@@ -1,443 +1,127 @@
+// SPDX-License-Identifier: MIT
+
 using S1kdTools.Tools;
 
 namespace S1kdTools.Tests;
 
+/// <summary>The metadata tool, in-process, against behaviour observed from the oracle (specs/examples/metadata).</summary>
 public class MetadataToolTests
 {
-    private static (int code, string outText, string errText) Run(string fixturePath, params string[] args)
-    {
-        var tool = new MetadataTool();
-        var stdout = new StringWriter();
-        var stderr = new StringWriter();
-        var all = new List<string>(args) { fixturePath };
-        int code = tool.Run(all, stdout, stderr);
-        return (code, stdout.ToString(), stderr.ToString());
-    }
+    private static readonly MetadataTool Tool = new();
 
-    private static string WriteFixture()
+    private static string Small => File.ReadAllText(TestUtil.Sample("specs", "examples", "metadata", "02-show-keys", "small.XML"));
+
+    private static (string Dir, string File) Workspace()
     {
-        string path = Path.Combine(Path.GetTempPath(), $"s1kd-md-{Guid.NewGuid():N}.XML");
-        File.WriteAllText(path, Fixtures.DataModule);
-        return path;
+        string dir = TestUtil.TempDir();
+        string file = Path.Combine(dir, "small.XML");
+        File.WriteAllText(file, Small);
+        return (dir, file);
     }
 
     [Fact]
-    public void GetByName_PrintsValue()
+    public void ShowKeys()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-n", "techName");
-            Assert.Equal(0, code);
-            Assert.Equal("Example\n", outText);
-        }
-        finally { File.Delete(path); }
+        var (_, f) = Workspace();
+        Assert.Equal("001\nExample\n", TestUtil.RunTool(Tool, null, "-n", "issueNumber", "-n", "techName", f).Out);
+        Assert.Equal("001\tExample\t\n", TestUtil.RunTool(Tool, null, "-t", "-n", "issueNumber", "-n", "techName", f).Out);
+        Assert.Equal("25/06/2026\n", TestUtil.RunTool(Tool, null, "-n", "issueDate", "-d", "%d/%m/%Y", f).Out);
     }
 
     [Fact]
-    public void GetMissing_ReturnsExitCode4()
+    public void ReadsStdinWithoutOperands()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, _) = Run(path, "-n", "pmTitle");
-            Assert.Equal(4, code);
-        }
-        finally { File.Delete(path); }
+        var r = TestUtil.RunTool(Tool, Small, "-n", "code");
+        Assert.Equal("EX-A-00-00-00-00A-040A-D\n", r.Out);
+        Assert.Equal("-\n\n", TestUtil.RunTool(Tool, Small, "-n", "path", "-n", "format", "-").Out);
     }
 
     [Fact]
-    public void SetWithOverwrite_PersistsChange()
+    public void ShowAllFormats()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, _) = Run(path, "-n", "techName", "-v", "Renamed", "-f");
-            Assert.Equal(0, code);
-
-            var (_, outText, _) = Run(path, "-n", "techName");
-            Assert.Equal("Renamed\n", outText);
-        }
-        finally { File.Delete(path); }
+        var (_, f) = Workspace();
+        var r = TestUtil.RunTool(Tool, null, f);
+        Assert.StartsWith("assyCode                       00\ncode                           EX-A-00-00-00-00A-040A-D\n", r.Out);
+        Assert.StartsWith("assyCode\t00\n", TestUtil.RunTool(Tool, null, "-T", f).Out);
+        Assert.EndsWith("\tExample\tExample\tdmodule\t\n", TestUtil.RunTool(Tool, null, "-t", f).Out);
     }
 
     [Fact]
-    public void ShowAll_IncludesKnownKeys()
+    public void Errors()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path);
-            Assert.Equal(0, code);
-            Assert.Contains("techName", outText);
-            Assert.Contains("issueInfo", outText);
-            Assert.Contains("Example", outText);
-        }
-        finally { File.Delete(path); }
+        var (_, f) = Workspace();
+        var bogus = TestUtil.RunTool(Tool, null, "-n", "bogus", f);
+        Assert.Equal((1, "\n\n", "s1kd-metadata: ERROR: Invalid metadata name: bogus\n"), (bogus.Exit, bogus.Out, bogus.Err));
+        Assert.Equal(4, TestUtil.RunTool(Tool, null, "-n", "skillLevelCode", f).Exit);
+        Assert.Equal(2, TestUtil.RunTool(Tool, null, "-n", "issueDate", "-v", "bad", f).Exit);
+        var quiet = TestUtil.RunTool(Tool, null, "-q", "-n", "issueDate", "-v", "bad", f);
+        Assert.Equal((2, ""), (quiet.Exit, quiet.Err));
+        Assert.Equal(5, TestUtil.RunTool(Tool, null, "-n", "type", "-v", "x", f).Exit);
+        Assert.Equal(1, TestUtil.RunTool(Tool, null, "-n", "bogus", "-v", "x", f).Exit);
+        var missingArg = TestUtil.RunTool(Tool, null, "-n");
+        Assert.Equal((2, "s1kd-metadata: ERROR: -n requires an argument\n"), (missingArg.Exit, missingArg.Err));
+        Assert.Equal(0, TestUtil.RunTool(Tool, null, "--name=issueNumber", f).Exit);
+        Assert.StartsWith("Usage: s1kd-metadata", TestUtil.RunTool(Tool, null, "-nissueNumber", f).Out);
+        Assert.Equal(14, TestUtil.RunTool(Tool, null, f + ".missing", f + ".missing").Exit);
     }
 
     [Fact]
-    public void Info_ListsKeys()
+    public void Conditions()
     {
-        var tool = new MetadataTool();
-        var stdout = new StringWriter();
-        var stderr = new StringWriter();
-        int code = tool.Run(new[] { "-H" }, stdout, stderr);
-        Assert.Equal(0, code);
-        Assert.Contains("securityClassification", stdout.ToString());
-    }
-
-    // ---------------------------------------------------------------------
-    // -H filtering by -n and -E
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Info_WithName_ListsOnlyThatKey()
-    {
-        var tool = new MetadataTool();
-        var stdout = new StringWriter();
-        int code = tool.Run(new[] { "-H", "-n", "techName" }, stdout, new StringWriter());
-        Assert.Equal(0, code);
-        string text = stdout.ToString();
-        Assert.Single(text.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-        Assert.StartsWith("techName", text);
+        var (_, f) = Workspace();
+        Assert.Equal(8, TestUtil.RunTool(Tool, null, "-w", "issueType", "-v", "new", "-n", "code", f).Exit);
+        Assert.Equal(0, TestUtil.RunTool(Tool, null, "-w", "issueType", "-n", "code", f).Exit);
+        Assert.Equal(0, TestUtil.RunTool(Tool, null, "-w", "techName", "-m", "Ex.*", "-n", "code", f).Exit);
+        Assert.Equal(8, TestUtil.RunTool(Tool, null, "-w", "techName", "-m", "xam", "-n", "code", f).Exit);
+        Assert.Equal(16, TestUtil.RunTool(Tool, null, "-w", "issueType", "-v", "changed", f, f).Exit);
     }
 
     [Fact]
-    public void Info_Editable_ExcludesReadOnlyKeys()
+    public void EditToStdoutAndOverwrite()
     {
-        var tool = new MetadataTool();
-        var stdout = new StringWriter();
-        tool.Run(new[] { "-H", "-E" }, stdout, new StringWriter());
-        string text = stdout.ToString();
-        Assert.Contains("techName", text);     // editable
-        Assert.DoesNotContain("\ntype", text); // read-only ("type" key)
-    }
+        var (_, f) = Workspace();
+        var r = TestUtil.RunTool(Tool, null, "-n", "issueNumber", "-v", "002", "-n", "techName", f);
+        Assert.StartsWith("Example<?xml version=\"1.0\" encoding=\"utf-8\"?>\n", r.Out);
+        Assert.Contains("issueNumber=\"002\"", r.Out);
+        Assert.EndsWith("</dmodule>\n\n", r.Out); // the source's own newline, then the one stdout adds
 
-    // ---------------------------------------------------------------------
-    // Delimiters: -t (tab), -0 (null), -T (raw)
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Tab_DelimitsFieldsWithTab()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-t", "-n", "techName", "-n", "issueType");
-            Assert.Equal(0, code);
-            // Per-key tab delimiters plus the trailing '\n' the C adds when endl != '\n'.
-            Assert.Equal("Example\tchanged\t\n", outText);
-        }
-        finally { File.Delete(path); }
+        Assert.Equal(0, TestUtil.RunTool(Tool, null, "-f", "-n", "issueNumber", "-v", "003", f).Exit);
+        string written = File.ReadAllText(f);
+        Assert.Contains("issueNumber=\"003\"", written);
+        // The file keeps the source's trailing newline and gains none (unlike stdout).
+        Assert.EndsWith("</dmodule>" + (Small.EndsWith('\n') ? "\n" : ""), written);
     }
 
     [Fact]
-    public void Null_DelimitsFieldsWithNul()
+    public void FormatAndSetFile()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-0", "-n", "techName");
-            Assert.Equal(0, code);
-            // Null delimiter after the value plus the trailing '\n' (endl != '\n').
-            Assert.Equal("Example\0\n", outText);
-        }
-        finally { File.Delete(path); }
+        var (dir, f) = Workspace();
+        var r = TestUtil.RunTool(Tool, null, "-F", "%code%_%issueNumber%-%inWork% 100%% \\t|\\x|%bogus%", f);
+        Assert.Equal("EX-A-00-00-00-00A-040A-D_001-01 100% \t|\\x|\n", r.Out);
+        Assert.Equal(0, r.Exit);
+
+        string defs = Path.Combine(dir, "defs.txt");
+        File.WriteAllText(defs, "issueNumber 004\ninWork  02\nbogus x\nnovalue\n");
+        var set = TestUtil.RunTool(Tool, null, "-c", defs, f);
+        Assert.Equal(0, set.Exit);
+        Assert.Contains("issueNumber=\"004\" inWork=\"02\"", set.Out);
     }
 
     [Fact]
-    public void ShowAll_Raw_UsesTabSeparator()
+    public void Info()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-T");
-            Assert.Equal(0, code);
-            Assert.Contains("techName\tExample\n", outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    // ---------------------------------------------------------------------
-    // -d custom date format
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void DateFormat_AppliesToIssueDate()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-n", "issueDate", "-d", "%Y/%m/%d");
-            Assert.Equal(0, code);
-            Assert.Equal("2026/06/25\n", outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    // ---------------------------------------------------------------------
-    // -F format string
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Format_InterpolatesKeysAndEscapes()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-F", "%techName% - %issueType%\\n");
-            Assert.Equal(0, code);
-            // The \n in the format plus the trailing '\n' the C adds (endl == -1).
-            Assert.Equal("Example - changed\n\n", outText);
-        }
-        finally { File.Delete(path); }
+        var r = TestUtil.RunTool(Tool, null, "-H", "-T", "-n", "issueNumber", "-n", "code");
+        Assert.Equal("code\tCSDB object code\nissueNumber\tIssue number (NNN)\n", r.Out);
+        Assert.Equal(61, TestUtil.RunTool(Tool, null, "-H", "-E").Out.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
     }
 
     [Fact]
-    public void Format_LiteralPercent()
+    public void Icn()
     {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-F", "100%%");
-            Assert.Equal(0, code);
-            Assert.Equal("100%\n", outText); // trailing '\n' added (endl == -1)
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void Format_FormatToken()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-F", "%format%");
-            Assert.Equal(0, code);
-            Assert.Equal("XML\n", outText); // fixture path ends .XML; trailing '\n' added
-        }
-        finally { File.Delete(path); }
-    }
-
-    // ---------------------------------------------------------------------
-    // -w / -W / -v / -m conditions and EXIT_CONDITION_UNMET (8)
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Where_Met_ProcessesObject()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-w", "techName", "-v", "Example", "-n", "issueType");
-            Assert.Equal(0, code);
-            Assert.Equal("changed\n", outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void Where_Unmet_ReturnsExit8AndNoOutput()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-w", "techName", "-v", "Nope", "-n", "issueType");
-            Assert.Equal(8, code);
-            Assert.Equal(string.Empty, outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void WhereNot_Met_WhenValueDiffers()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-W", "techName", "-v", "Other", "-n", "issueType");
-            Assert.Equal(0, code);
-            Assert.Equal("changed\n", outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void WhereNot_Unmet_WhenValueEqual()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, _) = Run(path, "-W", "techName", "-v", "Example", "-n", "issueType");
-            Assert.Equal(8, code);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void Where_RegexMatch_WithM()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, outText, _) = Run(path, "-w", "techName", "-m", "Ex.*", "-n", "issueType");
-            Assert.Equal(0, code);
-            Assert.Equal("changed\n", outText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void Where_RegexNoMatch_WithM_ReturnsExit8()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, _) = Run(path, "-w", "techName", "-m", "Zz.*", "-n", "issueType");
-            Assert.Equal(8, code);
-        }
-        finally { File.Delete(path); }
-    }
-
-    // ---------------------------------------------------------------------
-    // -c set metadata from a file
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void SetFromFile_AppliesAllAndOverwrites()
-    {
-        string path = WriteFixture();
-        string edits = Path.Combine(Path.GetTempPath(), $"s1kd-edits-{Guid.NewGuid():N}.txt");
-        File.WriteAllText(edits, "techName Renamed\nissueType new\n");
-        try
-        {
-            var (code, _, _) = Run(path, "-c", edits, "-f");
-            Assert.Equal(0, code);
-
-            var (_, t1, _) = Run(path, "-n", "techName");
-            var (_, t2, _) = Run(path, "-n", "issueType");
-            Assert.Equal("Renamed\n", t1);
-            Assert.Equal("new\n", t2);
-        }
-        finally { File.Delete(path); File.Delete(edits); }
-    }
-
-    // ---------------------------------------------------------------------
-    // -q quiet suppresses non-fatal error messages
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Quiet_SuppressesMissingMetadataError()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, errText) = Run(path, "-q", "-n", "pmTitle");
-            Assert.Equal(4, code);
-            Assert.Equal(string.Empty, errText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void NonQuiet_ReportsMissingMetadataError()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, errText) = Run(path, "-n", "pmTitle");
-            Assert.Equal(4, code);
-            Assert.Contains("Data has no metadata: pmTitle", errText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void InvalidMetadataName_ReportsError()
-    {
-        string path = WriteFixture();
-        try
-        {
-            var (code, _, errText) = Run(path, "-n", "notARealKey");
-            Assert.Equal(1, code);
-            Assert.Contains("Invalid metadata name: notARealKey", errText);
-        }
-        finally { File.Delete(path); }
-    }
-
-    // ---------------------------------------------------------------------
-    // ICN file metadata (derived from the file name)
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Icn_ShowAll_DerivesFromFileName()
-    {
-        string dir = Path.Combine(Path.GetTempPath(), $"s1kd-icn-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(dir);
-        string path = Path.Combine(dir, "ICN-S1000DBIKE-AAA-D000000-0-U8025-00555-A-001-01.PNG");
-        File.WriteAllText(path, "not really an image");
-        try
-        {
-            var (code, outText, _) = Run(path);
-            Assert.Equal(0, code);
-            Assert.Contains("type", outText);
-            Assert.Contains("icn", outText);
-            Assert.Contains("001", outText); // issue number
-        }
-        finally { Directory.Delete(dir, true); }
-    }
-
-    [Fact]
-    public void Icn_GetByName_ReturnsField()
-    {
-        string dir = Path.Combine(Path.GetTempPath(), $"s1kd-icn-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(dir);
-        string path = Path.Combine(dir, "ICN-EX-00001-001-01.PNG");
-        File.WriteAllText(path, "x");
-        try
-        {
-            var (code, outText, _) = Run(path, "-n", "issueNumber");
-            Assert.Equal(0, code);
-            Assert.Equal("001\n", outText);
-        }
-        finally { Directory.Delete(dir, true); }
-    }
-
-    // ---------------------------------------------------------------------
-    // version
-    // ---------------------------------------------------------------------
-
-    [Fact]
-    public void Version_PrintsToolAndVersion()
-    {
-        var tool = new MetadataTool();
-        var stdout = new StringWriter();
-        int code = tool.Run(new[] { "--version" }, stdout, new StringWriter());
-        Assert.Equal(0, code);
-        Assert.Contains("s1kd-metadata", stdout.ToString());
-        Assert.Contains("4.8.0", stdout.ToString());
-    }
-
-    [Theory]
-    [InlineData("7", "http://www.s1000d.org/S1000D_7/xml_schema_flat/descript.xsd")]
-    [InlineData("6", "http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd")]
-    [InlineData("5.0", "http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd")]
-    public void EditIssue_RewritesSchemaUrl(string issue, string expected)
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"s1kd-md-{Guid.NewGuid():N}.XML");
-        File.WriteAllText(path, Fixtures.DataModule.Replace("<dmodule",
-            "<dmodule xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " +
-            "xsi:noNamespaceSchemaLocation=\"http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd\""));
-        try
-        {
-            var (code, _, err) = Run(path, "-n", "issue", "-v", issue, "-f");
-            Assert.True(code == 0, err);
-            var doc = new System.Xml.XmlDocument();
-            doc.Load(path);
-            Assert.Equal(expected, doc.DocumentElement!.GetAttribute("noNamespaceSchemaLocation",
-                "http://www.w3.org/2001/XMLSchema-instance"));
-        }
-        finally { File.Delete(path); }
+        string dir = TestUtil.TempDir();
+        string icn = Path.Combine(dir, "ICN-EX-A-000000-A-12345-00001-A-001-01.PNG");
+        File.WriteAllText(icn, "");
+        Assert.Equal("001\n\n\nPNG\n", TestUtil.RunTool(Tool, null, "-n", "issueNumber", "-n", "bogus", "-n", "format", icn).Out);
+        Assert.Equal(5, TestUtil.RunTool(Tool, null, "-n", "techName", "-v", "x", icn).Exit);
     }
 }

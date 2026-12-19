@@ -1,0 +1,1 @@
+s1kd acronyms -m -! I.XML > deferred.xml; cat deferred.xml; s1kd acronyms -D deferred.xml; s1kd acronyms -P deferred.xml

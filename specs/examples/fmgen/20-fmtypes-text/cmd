@@ -1,0 +1,1 @@
+s1kd fmgen -P FLAT.XML -F my.fmtypes DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML; s1kd fmgen -P FLAT.XML -F my.fmtypes -v DMC-EX-A-00-00-00-00A-009A-D_002-00_EN-CA.XML > /dev/null

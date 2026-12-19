@@ -1,0 +1,8 @@
+s1kd-repcheck: ERROR: ok.xml (1): Warning W1 not found.
+s1kd-repcheck: FAILED: Could not resolve some CIR references in ok.xml.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in ok.xml.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in sub/DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in ok.xml.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in sub/DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in ok.xml.
+s1kd-repcheck: SUCCESS: All CIR references were resolved in ok.xml.

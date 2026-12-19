@@ -1,0 +1,1 @@
+s1kd validate dm.xml; echo "exit=$?"; s1kd validate -v dm.xml; echo "exit=$?"; s1kd validate -q dm.xml

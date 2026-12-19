@@ -1,11 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Remove neutral metadata (-D): RDF descriptions, XLink attributes, dm/pm namespaces (neutralize.md 4.4). -->
+<xsl:stylesheet version="1.0"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:dm="http://www.s1000d.org/dm"
   xmlns:pm="http://www.s1000d.org/pm"
-  version="1.0">
+  exclude-result-prefixes="rdf xlink dm pm">
 
   <xsl:template match="@*|node()">
     <xsl:copy>
@@ -23,6 +25,7 @@
     </xsl:element>
   </xsl:template>
 
+  <!-- As in the original, the value is lost (neutralize.md 7). -->
   <xsl:template match="@dm:*|@pm:*">
     <xsl:attribute name="{local-name()}">
       <xsl:apply-templates/>

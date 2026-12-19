@@ -1,0 +1,1 @@
+[{"op":"setText","path":"/dmodule[1]/content[1]/description[1]/para[1]","runs":[{"text":"Hi "},{"text":"there","style":"italic","src":1},{"text":" x"},{"text":"2","style":"subscript","src":2}]}]

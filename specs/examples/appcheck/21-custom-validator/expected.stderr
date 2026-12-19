@@ -1,0 +1,7 @@
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML is invalid when:
+s1kd-appcheck: ERROR:   prodattr version = A
+s1kd-appcheck: ERROR:   condition climate = cold
+s1kd-appcheck: ERROR: Custom validator 'notatool' is not an available in-process tool.
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML is invalid when:
+s1kd-appcheck: ERROR:   prodattr version = B
+s1kd-appcheck: ERROR:   condition climate = cold

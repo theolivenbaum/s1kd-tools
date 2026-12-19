@@ -1,0 +1,4 @@
+brexcheck: FAILED: bad.xml failed to validate against BREX brex.xml.
+brexcheck: SUCCESS: good.xml validated successfully against BREX brex.xml.
+brexcheck: FAILED: - failed to validate against BREX brex.xml.
+s1kd-brexcheck: ERROR: Could not read list: nolist.txt

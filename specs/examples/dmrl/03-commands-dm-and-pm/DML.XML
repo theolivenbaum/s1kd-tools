@@ -1,0 +1,37 @@
+<dml>
+  <dmlContent>
+    <dmlEntry>
+      <dmRef>
+        <dmRefIdent>
+          <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00"
+                  subSystemCode="0" subSubSystemCode="0" assyCode="00"
+                  disassyCode="00" disassyCodeVariant="A" infoCode="040"
+                  infoCodeVariant="A" itemLocationCode="D"/>
+          <issueInfo issueNumber="001" inWork="00"/>
+          <language languageIsoCode="en" countryIsoCode="CA"/>
+        </dmRefIdent>
+        <dmRefAddressItems>
+          <dmTitle>
+            <techName>Example</techName>
+            <infoName>Description</infoName>
+          </dmTitle>
+          <issueDate year="2026" month="06" day="25"/>
+        </dmRefAddressItems>
+      </dmRef>
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="ABCDE">
+        <enterpriseName>Example Company</enterpriseName>
+      </responsiblePartnerCompany>
+    </dmlEntry>
+    <dmlEntry>
+      <pmRef>
+        <pmRefIdent>
+          <pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/>
+        </pmRefIdent>
+        <pmRefAddressItems>
+          <pmTitle>Example Publication</pmTitle>
+        </pmRefAddressItems>
+      </pmRef>
+    </dmlEntry>
+  </dmlContent>
+</dml>

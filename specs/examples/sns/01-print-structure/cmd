@@ -1,0 +1,1 @@
+s1kd sns -p BREX.XML; echo "[exit $?]"; s1kd sns -p < BREX.XML | head -1

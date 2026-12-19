@@ -1,0 +1,1 @@
+s1kd validate -F ok.xml noschema.xml; s1kd validate -f -q ok.xml noschema.xml; s1kd validate -o ok.xml; echo; s1kd validate -o -x -q ok.xml

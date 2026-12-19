@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<acronyms>
+  <acronym acronymType="at01"><acronymTerm>DM</acronymTerm><acronymDefinition>Data Module</acronymDefinition></acronym>
+  <acronym acronymType="at01"><acronymTerm>CSDB</acronymTerm><acronymDefinition id="acr-csdb">Common Source Database</acronymDefinition></acronym>
+  <acronym><acronymTerm>PM</acronymTerm><acronymDefinition>Publication Module</acronymDefinition></acronym>
+  <acronym><acronymTerm>PM</acronymTerm><acronymDefinition>Post Meridiem</acronymDefinition></acronym>
+  <acronym><acronymTerm>S1000D DM</acronymTerm><acronymDefinition>An S1000D data module</acronymDefinition></acronym>
+</acronyms>

@@ -1,63 +1,17 @@
-using System.Text.RegularExpressions;
+// SPDX-License-Identifier: MIT
+
 using System.Xml;
+using System.Xml.Xsl;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-instance</c>: produce filtered instances of S1000D CSDB
-/// objects via applicability filtering and (partially) CIR resolution.
-///
-/// The applicability-filtering core is ported faithfully from
-/// <c>reference/tools/s1kd-instance/s1kd-instance.c</c> (see
-/// <see cref="S1kdTools.Instance"/> for the library API): removing
-/// non-applicable content, reducing/simplifying/pruning annotations, removing
-/// duplicate/unused annotations, and overwriting/whole-object metadata.
-///
-/// Implemented options (short + long):
-///   -s/--assign, -a/--reduce, -A/--simplify, -9/--prune, -T/--tag,
-///   -J/--clean-display-text, -6/--clean-annotations,
-///   -#/--remove-duplicate-annotations, -^/--remove-deleted,
-///   -U/--security-classes, -K/--skill-levels,
-///   -c/--code, -e/--extension, -E/--no-extension, -t/--techname,
-///   -i/--infoname, -V/--infoname-variant, -!/--no-infoname,
-///   -l/--language, -n/--issue, -I/--date, -z/--issue-type, -u/--security,
-///   -m/--remarks, -o/--out, -f/--overwrite, -q/--quiet, -v/--verbose,
-///   -h/--help, --version.
-///
-/// CIR resolution: -R/--cir (explicit file or * to auto-find), -x/--xsl (custom
-///   stylesheet), -D/--dump (dump built-in XSLT), -d/--dir, -r/--recursive.
-///   All 17 built-in CIR types are resolved via the ported repository
-///   stylesheets (see <see cref="S1kdTools.Instance.ResolveCir"/>).
-/// Product filtering: -P/--pct + -p/--product assign a product's applicability
-///   from a PCT, with -1/--act resolving the PCT per data module when no -P is
-///   given. ACT/CCT primary-key resolution mirrors the C tool.
-///
-/// Depth features: container resolution (-Q), alts flattening (-F/-4),
-/// automatic naming/output-dir (-O/-5/-N), update-instances (-@) with reapply
-/// (-8) and dry-run (-7).
-///
-/// Source/repository ident control: -S/--no-source-ident and
-///   -3/--no-repository-ident (matching the C flag mapping). A source ident is
-///   added by default only when the extension, code, issue info or language is
-///   changed.
-/// Whole-object applicability overwrite/merge: -W/--set-applic, -y/--update-applic,
-///   -Y/--applic. Whole-object checks: -w/--whole-objects, -0/--print-non-applic.
-/// Originator: -g/--set-orig, -G/--custom-orig. Skill metadata: -k/--skill.
-/// Comments: -C/--comment, -X/--comment-xpath. Acronym fixing: -M/--fix-acronyms.
-/// Entity cleanup: -j/--clean-ents. Add-required: -Z/--add-required.
-/// Read-only output: -%/--read-only. List input: -L/--list.
-/// List properties report: -H/--list-properties (standalone/applic/all).
-///
-/// Partial / not ported (clearly noted): CCT dependency-test injection (-2/-~).
-/// </summary>
-public sealed class InstanceTool : ITool
+/// <summary><c>s1kd-instance</c>: produce filtered instances of S1000D CSDB objects.</summary>
+public sealed class InstanceTool : Tool
 {
-    public string Name => "instance";
-    public string Description => "Produce filtered instances of S1000D CSDB objects.";
-    public string Version => "14.0.0";
+    public override string Name => "instance";
+    public override string Description => "Produce filtered instances of S1000D CSDB objects.";
+    public override string VersionLine => "s1kd-instance (s1kd-tools) 14.0.0";
 
-    // Exit codes (mirror the C #defines).
-    private const int ExitSuccess = 0;
     private const int ExitMissingArgs = 1;
     private const int ExitMissingFile = 2;
     private const int ExitMissingSource = 3;
@@ -66,1692 +20,951 @@ public sealed class InstanceTool : ITool
     private const int ExitBadArg = 7;
     private const int ExitBadDate = 8;
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    private const string Usage = """
+        Usage: s1kd-instance [options] [<object>...]
+
+        Options:
+          -s, --assign <ident>:<type>=<value>   Applicability definition.
+          -a, --reduce                          Remove unambiguous annotations.
+          -A, --simplify                        Simplify and reduce annotations.
+          -9, --prune                           Simplify by removing only false assertions.
+          -T, --tag                             Tag non-applicable elements instead of removing.
+          -J, --clean-display-text              Remove display text from simplified annotations.
+          -6, --clean-annotations               Remove unused applicability annotations.
+          -#, --remove-duplicate-annotations    Remove duplicate annotations.
+          -^, --remove-deleted                  Remove deleted elements.
+          -U, --security-classes <classes>      Filter on security classes.
+          -K, --skill-levels <levels>           Filter on skill levels.
+          -c, --code <code>                     New code of the instance.
+          -e, --extension <ext>                 Extension on the instance code.
+          -E, --no-extension                    Remove extension from instance.
+          -t, --techname <name>                 New techName/pmTitle.
+          -i, --infoname <name>                 New infoName.
+          -V, --infoname-variant <variant>      New info name variant.
+          -!, --no-infoname                     Remove infoName.
+          -l, --language <lang>                 Language of the instance.
+          -n, --issue <iss>                     Issue and inwork numbers.
+          -I, --date <date>                     Issue date (- for today).
+          -z, --issue-type <type>               Issue type.
+          -u, --security <sec>                  Security classification.
+          -m, --remarks <remarks>               Remarks for the instance.
+          -R, --cir <CIR>                       Resolve externalized items using the given CIR (* to auto-find).
+          -x, --xsl <XSL>                       Custom XSLT to resolve the preceding CIR's references.
+          -D, --dump <CIR type>                 Dump the built-in XSLT for a CIR type and exit.
+          -d, --dir <dir>                       Directory to search for CIRs/ACTs/PCTs.
+          -r, --recursive                       Search for CIRs recursively.
+          -S, --no-source-ident                 Do not add a sourceDmIdent/sourcePmIdent.
+          -3, --no-repository-ident             Do not add a repositorySourceDmIdent.
+          -W, --set-applic                      Overwrite whole-object applicability.
+          -y, --update-applic                   Set whole-object applicability from the defs.
+          -Y, --applic <text>                   Set whole-object applic with display text.
+          -g, --set-orig                        Set originator to identify this tool.
+          -G, --custom-orig <NCAGE/name>        Set a custom NCAGE/name originator.
+          -k, --skill <level>                   Set the skill level of the instance.
+          -C, --comment <comment>               Add an XML comment to the instance.
+          -X, --comment-xpath <xpath>           XPath where the -C comment is inserted.
+          -M, --fix-acronyms                    Keep acronyms valid after filtering.
+          -j, --clean-ents                      Remove unused external entities.
+          -Z, --add-required                    Fix certain elements after filtering.
+          -w, --whole-objects                   Check the status of the whole object.
+          -0, --print-non-applic                Print names of non-applicable objects.
+          -H, --list-properties <method>        List applicability properties used.
+          -L, --list                            Treat input as a list of objects.
+          -%, --read-only                       Make output instances read-only.
+          -P, --pct <PCT>                       PCT file to read products from.
+          -p, --product <product>               ID/primary key of a product in the PCT to filter on.
+          -1, --act <ACT>                       Use the given ACT data module.
+          -2, --cct <CCT>                       Use the given CCT data module.
+          -o, --out <file>                      Output to file instead of stdout.
+          -O, --outdir <dir>                    Output to dir with an automatically generated filename.
+          -5, --print                           Print the names of the output files.
+          -N, --omit-issue                      Omit issue/inwork from automatic filenames.
+          -F, --flatten-alts                    Flatten alts elements with a single child.
+          -4, --flatten-alts-refs               Flatten alts and fix internalRefTargetType.
+          -Q, --resolve-containers              Resolve references to container data modules.
+          -@, --update-instances                Update existing instances from their source.
+          -8, --reapply                         Reapply the source object's applicability.
+          -7, --dry-run                         Do not actually create or update any instances.
+          -f, --overwrite                       Overwrite output files.
+          -q, --quiet                           Quiet mode.
+          -v, --verbose                         Verbose output.
+          -h, -?, --help                        Show help.
+              --version                         Show version.
+          <object>...                           Source CSDB object(s).
+
+        """;
+
+    private sealed class CirSpec(string file)
     {
-        var assigns = new List<string>();
-        var files = new List<string>();
+        public string File { get; } = file;
+        public string? Xsl { get; set; }
+    }
 
-        bool reduce = false;       // -a
-        bool simplify = false;     // -A
-        bool prune = false;        // -9
-        bool tagNonApplic = false; // -T
-        bool cleanDispText = false; // -J
-        bool remUnused = false;    // -6
-        bool remDupl = false;      // -#
-        bool delete = false;       // -^
-        bool noExtension = false;  // -E
-        bool noInfoName = false;   // -!
-        bool overwrite = false;    // -f
-        bool quiet = false;        // -q
-        bool verbose = false;      // -v
+    private sealed class Options
+    {
+        public readonly List<string> Assigns = [];
+        public bool Reduce, Simplify, Prune, Tag, CleanDispText, CleanAnnotations, RemoveDuplicates, RemoveDeleted;
+        public string? Securities, Skills;
+        public string? Code, Extension, TechName, InfoName, InfoNameVariant, Language, Issue, Date, IssueType, Security, Remarks;
+        public bool NoExtension, NoInfoName;
+        public readonly List<CirSpec> Cirs = [];
+        public bool FindAllCirs;
+        public string? DefaultXsl;
+        public string Dir = ".";
+        public bool Recursive, NoSourceIdent, NoRepositoryIdent;
+        public bool SetApplic, UpdateApplic;
+        public string? ApplicText;
+        public bool SetOrig;
+        public string? CustomOrig;
+        public string? Skill;
+        public string? Comment;
+        public string CommentXPath = "/";
+        public bool FixAcronyms, CleanEnts, AddRequired, WholeObjects, PrintNonApplic;
+        public string? ListProps;
+        public bool List, ReadOnly;
+        public string? Pct, Product, Act, Cct;
+        public string? Out, OutDir;
+        public bool Print, OmitIssue, FlattenAlts, FlattenAltsRefs, ResolveContainers, UpdateInstances, Reapply, DryRun, Overwrite;
+        public bool Quiet;
+        public int Verbosity;
+        public readonly List<string> Operands = [];
+    }
 
-        bool flatAlts = false;     // -F / -4
-        bool fixAltsRefs = false;  // -4
-        bool resolveContainers = false; // -Q
-        string? outDir = null;     // -O (automatic naming)
-        bool printFnames = false;  // -5
-        bool omitIssue = false;    // -N
-        bool updateInst = false;   // -@
-        bool reApplic = false;     // -8
-        bool dryRun = false;       // -7
+    private Options _o = new();
+    private ToolIO _io = null!;
+    private int _status;
 
-        // New options.
-        bool newApplic = false;       // -W/-Y/-y (overwrite/merge whole-object applic)
-        bool combineApplic = true;    // false when -W (overwrite instead of combine)
-        string newDisplayText = "";   // -Y
-        string commentText = "";      // -C
-        string commentPath = "/";     // -X
-        bool fixAcronyms = false;     // -M
-        bool cleanEnts = false;       // -j
-        bool autocomp = false;        // -Z (add-required)
-        bool lockFiles = false;       // -% (read-only)
-        bool dmList = false;          // -L (list input)
-        bool setOrig = false;         // -g/-G
-        string? origSpec = null;      // -G
-        string? skill = null;         // -k (set skill level)
-        bool wholeDm = false;         // -w/-0
-        bool printNonApplic = false;  // -0
-        bool addSourceIdent = true;   // disabled via -S
-        ListPropsRequest? listProps = null; // -H
+    private void Err(string text) { if (!_o.Quiet) Error(_io, text); }
+    private void Warn(string text) { if (!_o.Quiet) Warning(_io, text); }
+    private void Inf(string text) { if (!_o.Quiet && _o.Verbosity > 0) Info(_io, text); }
+    private void LongErr(string text) { if (!_o.Quiet) _io.Err.WriteLine("s1kd-instance: ERROR: " + text); }
+    private void LongWarn(string text) { if (!_o.Quiet) _io.Err.WriteLine("s1kd-instance: WARNING: " + text); }
 
-        string? secClasses = null; // -U
-        string? skillCodes = null; // -K
-        string? code = null;       // -c
-        string? extension = null;  // -e
-        string? tech = null;       // -t
-        string? info = null;       // -i
-        string? infoNameVariant = null; // -V
-        string? language = null;   // -l
-        string? issinfo = null;    // -n
-        string? issdate = null;    // -I
-        string? isstype = null;    // -z
-        string? security = null;   // -u
-        string? remarks = null;    // -m
-        string? outFile = null;    // -o
-
-        // CIR resolution + product filtering.
-        var cirs = new List<CirSpec>();    // -R (explicit files)
-        bool findCir = false;              // -R *
-        string searchDir = ".";            // -d
-        bool recursive = false;            // -r
-        string? defCirXslFile = null;      // -x (when no preceding -R)
-        bool addRepIdent = true;           // disabled via -S
-        string? userPct = null;            // -P / --pct
-        string? product = null;            // -p / --product
-        string? userAct = null;            // -1 / --act
-        string? userCct = null;            // -2 / --cct
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    {
+        _o = new Options();
+        _io = io;
+        _status = 0;
+        var o = _o;
+        CirSpec? lastExplicit = null;
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
+            string arg = args[i];
+            string? value = null;
 
-            string? RequireArg(string opt)
+            bool Need()
             {
-                if (++i >= args.Count)
+                if (i + 1 >= args.Count)
                 {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: {opt} requires an argument");
-                    return null;
+                    Err($"{arg} requires an argument");
+                    return false;
                 }
-                return args[i];
-            }
-
-            switch (a)
-            {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitSuccess;
-                case "--version":
-                    stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}");
-                    return ExitSuccess;
-
-                case "-a" or "--reduce": reduce = true; break;
-                case "-A" or "--simplify": simplify = true; break;
-                case "-9" or "--prune": prune = true; break;
-                case "-T" or "--tag": tagNonApplic = true; break;
-                case "-J" or "--clean-display-text": cleanDispText = true; break;
-                case "-6" or "--clean-annotations": remUnused = true; break;
-                case "-#" or "--remove-duplicate-annotations": remDupl = true; break;
-                case "-^" or "--remove-deleted": delete = true; break;
-                case "-E" or "--no-extension": noExtension = true; break;
-                case "-!" or "--no-infoname": noInfoName = true; break;
-                case "-f" or "--overwrite": overwrite = true; break;
-                case "-q" or "--quiet": quiet = true; break;
-                case "-v" or "--verbose": verbose = true; break;
-
-                case "-F" or "--flatten-alts": flatAlts = true; break;
-                case "-4" or "--flatten-alts-refs": flatAlts = true; fixAltsRefs = true; break;
-                case "-Q" or "--resolve-containers": resolveContainers = true; break;
-                case "-N" or "--omit-issue": omitIssue = true; break;
-                case "-5" or "--print": printFnames = true; break;
-                case "-@" or "--update-instances": updateInst = true; break;
-                case "-8" or "--reapply": reApplic = true; break;
-                case "-7" or "--dry-run": dryRun = true; break;
-                case "-O" or "--outdir":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; outDir = v; break; }
-
-                // Whole-object applicability (-W overwrite, -y merge, -Y merge + display text).
-                case "-W" or "--set-applic": newApplic = true; combineApplic = false; break;
-                case "-y" or "--update-applic": newApplic = true; break;
-                case "-Y" or "--applic":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; newApplic = true; newDisplayText = v; break; }
-
-                // Comments (-C text, -X xpath).
-                case "-C" or "--comment":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; commentText = v; break; }
-                case "-X" or "--comment-xpath":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; commentPath = v; break; }
-
-                case "-M" or "--fix-acronyms": fixAcronyms = true; break;
-                case "-j" or "--clean-ents": cleanEnts = true; break;
-                case "-Z" or "--add-required": autocomp = true; break;
-                case "-%" or "--read-only": lockFiles = true; break;
-                case "-L" or "--list": dmList = true; break;
-                case "-w" or "--whole-objects": wholeDm = true; break;
-                case "-0" or "--print-non-applic": printNonApplic = true; wholeDm = true; break;
-
-                case "-g" or "--set-orig": setOrig = true; break;
-                case "-G" or "--custom-orig":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; setOrig = true; origSpec = v; break; }
-
-                case "-k" or "--skill":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; skill = v; break; }
-
-                case "-H" or "--list-properties":
-                {
-                    string? v = RequireArg(a); if (v == null) return ExitMissingArgs;
-                    listProps ??= new ListPropsRequest(v switch
-                    {
-                        "all" => Instance.ListPropsMethod.All,
-                        "applic" => Instance.ListPropsMethod.Applic,
-                        _ => Instance.ListPropsMethod.Standalone,
-                    });
-                    break;
-                }
-
-                case "-s" or "--assign":
-                {
-                    string? v = RequireArg(a); if (v == null) return ExitMissingArgs;
-                    assigns.Add(v); break;
-                }
-                case "-U" or "--security-classes":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; secClasses = v; break; }
-                case "-K" or "--skill-levels":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; skillCodes = v; break; }
-                case "-c" or "--code":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; code = v; break; }
-                case "-e" or "--extension":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; extension = v; break; }
-                case "-t" or "--techname":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; tech = v; break; }
-                case "-i" or "--infoname":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; info = v; break; }
-                case "-V" or "--infoname-variant":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; infoNameVariant = v; break; }
-                case "-l" or "--language":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; language = v; break; }
-                case "-n" or "--issue":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; issinfo = v; break; }
-                case "-I" or "--date":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; issdate = v; break; }
-                case "-z" or "--issue-type":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; isstype = v; break; }
-                case "-u" or "--security":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; security = v; break; }
-                case "-m" or "--remarks":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; remarks = v; break; }
-                case "-o" or "--out":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; outFile = v; break; }
-
-                case "-R" or "--cir":
-                {
-                    string? v = RequireArg(a); if (v == null) return ExitMissingArgs;
-                    if (v == "*") { findCir = true; }
-                    else { cirs.Add(new CirSpec(v)); }
-                    break;
-                }
-                case "-x" or "--xsl":
-                {
-                    string? v = RequireArg(a); if (v == null) return ExitMissingArgs;
-                    // Attach to the most recent -R, or set the default CIR XSLT.
-                    if (cirs.Count > 0) { cirs[^1].XslFile = v; }
-                    else { defCirXslFile ??= v; }
-                    break;
-                }
-                case "-D" or "--dump":
-                {
-                    string? v = RequireArg(a); if (v == null) return ExitMissingArgs;
-                    string? xsl = Instance.DumpCirXsl(v);
-                    if (xsl == null)
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: WARNING: No built-in XSLT for CIR type: {v}");
-                        return ExitBadArg;
-                    }
-                    stdout.Write(xsl);
-                    if (!xsl.EndsWith('\n')) stdout.Write('\n');
-                    return ExitSuccess;
-                }
-                case "-d" or "--dir":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; searchDir = v; break; }
-                case "-r" or "--recursive":
-                    recursive = true; break;
-                // Mirrors the C flag mapping: -S = --no-source-ident, -3 = --no-repository-ident.
-                case "-S" or "--no-source-ident":
-                    addSourceIdent = false; break;
-                case "-3" or "--no-repository-ident":
-                    addRepIdent = false; break;
-
-                case "-P" or "--pct":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; userPct = v; break; }
-                case "-p" or "--product":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; product = v; break; }
-                case "-1" or "--act":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; userAct = v; break; }
-                case "-2" or "--cct":
-                { string? v = RequireArg(a); if (v == null) return ExitMissingArgs; userCct = v; break; }
-
-                default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: ERROR: Unknown or unsupported option: {a}");
-                        return ExitBadArg;
-                    }
-                    files.Add(a);
-                    break;
-            }
-        }
-
-        // Build the user-defined applicability definitions (mirrors read_applic
-        // + define_applic). napplics counts user definitions.
-        var (defs, napplics) = BuildDefs(assigns, quiet, stderr, out int errCode);
-        if (defs == null)
-        {
-            return errCode;
-        }
-
-        // -H: build and print a properties report, then exit (mirrors the C
-        // props_report path of main, which runs before the filtering loop).
-        if (listProps != null)
-        {
-            return RunListProperties(listProps.Method, files, dmList, userAct, userCct, userPct,
-                searchDir, recursive, verbose, quiet, stdout, stderr);
-        }
-
-        // Except in update mode (-@, not supported here), only add a source ident
-        // by default when the extension, code, issue info or language is changed.
-        if (string.IsNullOrEmpty(extension) && string.IsNullOrEmpty(code) &&
-            string.IsNullOrEmpty(issinfo) && string.IsNullOrEmpty(language))
-        {
-            addSourceIdent = false;
-        }
-
-        // Read a user-supplied PCT (-P) once; it applies to all data modules.
-        XmlDocument? userPctDoc = null;
-        if (userPct != null)
-        {
-            try
-            {
-                userPctDoc = XmlUtils.ReadDoc(userPct);
-            }
-            catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException)
-            {
-                if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read PCT {userPct}");
-                return ExitMissingFile;
-            }
-        }
-
-        // A custom default CIR stylesheet supplied via -x with no preceding -R.
-        string? defCirXslText = null;
-        if (defCirXslFile != null)
-        {
-            try
-            {
-                defCirXslText = File.ReadAllText(defCirXslFile);
-            }
-            catch (IOException)
-            {
-                if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read XSLT {defCirXslFile}");
-                return ExitMissingFile;
-            }
-        }
-
-        // Resolve -R * by searching for CIR data modules under the search dir.
-        if (findCir)
-        {
-            foreach (string cirFile in FindCirs(searchDir, recursive))
-            {
-                cirs.Add(new CirSpec(cirFile));
-            }
-        }
-
-        // Apply a user PCT + product up front (these definitions are global).
-        bool loadPctPerDm = false;
-        if (!string.IsNullOrEmpty(product))
-        {
-            if (userPctDoc != null)
-            {
-                int n = Instance.LoadApplicFromPct(defs, userPctDoc, product, perDm: false);
-                if (n == 0 && !quiet)
-                {
-                    stderr.WriteLine($"{Name}: WARNING: No product matching '{product}' in PCT '{userPct}'.");
-                }
-            }
-            else
-            {
-                // The PCT must be located per data module via its ACT.
-                loadPctPerDm = true;
-            }
-        }
-
-        // CCT dependency-test injection (-2/-~ in the filtering loop) is not
-        // ported yet; -2 is still used by -H list-properties above.
-        _ = userCct;
-
-        FilterMode mode = prune ? FilterMode.Prune
-            : simplify ? FilterMode.Simplify
-            : reduce ? FilterMode.Reduce
-            : FilterMode.Default;
-
-        if (files.Count == 0)
-        {
-            files.Add("-");
-        }
-
-        // -L: the named files are lists of object paths (one per line); read
-        // stdin when no list file is given. Mirrors the dmlist handling in main.
-        if (dmList)
-        {
-            var expanded = new List<string>();
-            foreach (string listFile in files)
-            {
-                IEnumerable<string> lines;
-                if (listFile == "-")
-                {
-                    lines = ReadLines(new StreamReader(Console.OpenStandardInput()));
-                }
-                else if (File.Exists(listFile))
-                {
-                    lines = File.ReadAllLines(listFile);
-                }
-                else
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read list file: {listFile}");
-                    return ExitMissingFile;
-                }
-                foreach (string line in lines)
-                {
-                    string p = line.Trim();
-                    if (p.Length > 0)
-                    {
-                        expanded.Add(p);
-                    }
-                }
-            }
-            files = expanded;
-        }
-
-        // Date validation/normalisation for -I.
-        string? issYear = null, issMonth = null, issDay = null;
-        if (issdate != null)
-        {
-            if (issdate == "-")
-            {
-                var now = DateTime.Now;
-                issYear = now.Year.ToString("D4");
-                issMonth = now.Month.ToString("D2");
-                issDay = now.Day.ToString("D2");
-            }
-            else
-            {
-                var m = Regex.Match(issdate, @"^(\d{4})-(\d{2})-(\d{2})$");
-                if (!m.Success)
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Bad issue date: {issdate}");
-                    return ExitBadDate;
-                }
-                issYear = m.Groups[1].Value;
-                issMonth = m.Groups[2].Value;
-                issDay = m.Groups[3].Value;
-            }
-        }
-
-        int status = ExitSuccess;
-        foreach (string file in files)
-        {
-            // When updating an instance (-@), the named file is the instance;
-            // resolve its source master object, which is what we filter. The
-            // instance's applicability/skill/security/CIRs are loaded into the
-            // active definitions so the source is re-derived identically.
-            string src = file;
-            string? instSrc = null;
-            string? perFileSkill = skillCodes;
-            string? perFileSec = secClasses;
-            var perFileCirs = new List<CirSpec>(cirs);
-
-            if (updateInst)
-            {
-                if (file != "-" && !File.Exists(file))
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read source object: {file}");
-                    return ExitMissingFile;
-                }
-
-                XmlDocument inst;
-                try
-                {
-                    inst = file == "-"
-                        ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                        : XmlUtils.ReadDoc(file);
-                }
-                catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException)
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: {file} does not contain valid XML.");
-                    status = ExitBadXml;
-                    continue;
-                }
-
-                string? sourceFile = FindSourceFile(inst, searchDir, recursive);
-                if (sourceFile == null)
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not find source object for instance {file}");
-                    status = ExitMissingSource;
-                    continue;
-                }
-
-                instSrc = file;
-                src = sourceFile;
-                if (verbose) stderr.WriteLine($"{Name}: INFO: Updating instance {file} from source {src}...");
-
-                Instance.LoadApplicFromInst(defs, inst);
-                perFileSkill = Instance.LoadSkillFromInst(inst) ?? perFileSkill;
-                perFileSec = Instance.LoadSecFromInst(inst) ?? perFileSec;
-                foreach (XmlNode repIdent in Instance.TakeCirsFromInst(inst))
-                {
-                    // repositorySourceDmIdent carries dmCode directly (copied from
-                    // the CIR's dmIdent).
-                    string? cirFile = FindRefDmFile(repIdent, searchDir, recursive);
-                    if (cirFile != null)
-                    {
-                        perFileCirs.Add(new CirSpec(cirFile));
-                    }
-                }
-            }
-
-            XmlDocument doc;
-            try
-            {
-                doc = src == "-"
-                    ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                    : XmlUtils.ReadDoc(src);
-            }
-            catch (FileNotFoundException)
-            {
-                if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read source object: {src}");
-                status = ExitMissingFile;
-                continue;
-            }
-            catch (Exception ex) when (ex is IOException or XmlException)
-            {
-                if (!quiet) stderr.WriteLine($"{Name}: ERROR: {src} does not contain valid XML.");
-                status = ExitBadXml;
-                continue;
-            }
-
-            // Reapply the source object's own applicability (-8).
-            if (reApplic)
-            {
-                Instance.LoadApplicFromInst(defs, doc);
-            }
-
-            // Load the product applicability per data module (when no -P given):
-            // locate the PCT through the ACT this DM references.
-            bool perDmLoaded = false;
-            if (loadPctPerDm)
-            {
-                perDmLoaded = LoadPctPerDm(doc, defs, product!, userAct, searchDir, recursive, quiet, stderr);
-            }
-
-            // -w/-0: only create the instance if the whole object is applicable
-            // (and matches skill/security/issue-type filters).
-            if (wholeDm && !Instance.CreateInstance(doc, defs, skillCodes, secClasses, delete))
-            {
-                if (printNonApplic)
-                {
-                    stdout.WriteLine(file);
-                }
-                if (verbose)
-                {
-                    stderr.WriteLine($"{Name}: INFO: Ignoring non-applicable object: {file}");
-                }
-                if (perDmLoaded)
-                {
-                    Instance.ClearPerDmApplic(defs);
-                }
-                continue;
-            }
-
-            // Copy acronym definitions to acronyms prior to filtering (-M).
-            if (fixAcronyms)
-            {
-                Instance.FixAcronymsPre(doc);
-            }
-
-            // Add a sourceDmIdent/sourcePmIdent linking to the source object.
-            if (addSourceIdent)
-            {
-                Instance.AddSource(doc);
-            }
-
-            // Resolve CIR references before applicability filtering, mirroring
-            // the order in the C main loop.
-            if (perFileCirs.Count > 0)
-            {
-                bool isPm = doc.DocumentElement?.LocalName == "pm";
-                foreach (CirSpec cir in perFileCirs)
-                {
-                    if (!File.Exists(cir.File))
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: WARNING: Could not find CIR {cir.File}.");
-                        continue;
-                    }
-
-                    XmlDocument cirDoc;
-                    try
-                    {
-                        cirDoc = XmlUtils.ReadDoc(cir.File);
-                    }
-                    catch (Exception ex) when (ex is IOException or XmlException)
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: ERROR: {cir.File} is not a valid CIR data module.");
-                        status = ExitBadXml;
-                        continue;
-                    }
-
-                    string? customXsl = defCirXslText;
-                    if (cir.XslFile != null)
-                    {
-                        try { customXsl = File.ReadAllText(cir.XslFile); }
-                        catch (IOException)
-                        {
-                            if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read XSLT {cir.XslFile}");
-                            status = ExitMissingFile;
-                            continue;
-                        }
-                    }
-
-                    // PMs never get a repository source ident.
-                    bool addSrc = addRepIdent && !isPm;
-                    Instance.ResolveCir(doc, defs, cirDoc, addSrc, customXsl);
-                }
-            }
-
-            ApplyFilter(doc, defs, napplics, mode, reduce || simplify, prune, simplify,
-                tagNonApplic, cleanDispText, remDupl, remUnused, delete, perFileSec, perFileSkill);
-
-            // Metadata setters (order mirrors the C tool).
-            if (!string.IsNullOrEmpty(extension)) SetExtension(doc, extension);
-            if (noExtension) StripExtension(doc);
-            if (!string.IsNullOrEmpty(code)) SetCode(doc, code, quiet, stderr);
-            SetTitle(doc, tech, info, infoNameVariant, noInfoName);
-            if (!string.IsNullOrEmpty(language)) SetLang(doc, language);
-
-            // -W/-y/-Y: overwrite/merge the whole-object applicability.
-            if (newApplic && napplics > 0)
-            {
-                // Simplify the whole-object applic before merging, to remove
-                // duplicate information. Not needed when overwriting.
-                if (combineApplic)
-                {
-                    Instance.SimplWholeApplic(defs, doc, !prune);
-                }
-                Instance.SetApplic(doc, defs, napplics, newDisplayText, combineApplic);
-            }
-
-            if (!string.IsNullOrEmpty(issinfo))
-            {
-                if (!SetIssue(doc, issinfo, quiet, stderr)) { status = ExitMissingArgs; }
-            }
-            if (issYear != null) SetIssueDate(doc, issYear, issMonth!, issDay!);
-            if (!string.IsNullOrEmpty(isstype)) SetIssueType(doc, isstype);
-            if (!string.IsNullOrEmpty(security)) SetSecurity(doc, security);
-            if (setOrig) Instance.SetOrig(doc, origSpec);
-            if (!string.IsNullOrEmpty(skill)) Instance.SetSkill(doc, skill);
-            if (remarks != null) SetRemarks(doc, remarks);
-
-            // -C: insert an XML comment at -X path (default the root).
-            if (commentText.Length > 0)
-            {
-                Instance.InsertComment(doc, commentText, commentPath);
-            }
-
-            // Remove empty PM entries left after filtering a PM.
-            if (doc.DocumentElement?.LocalName == "pm")
-            {
-                Instance.RemoveEmptyPmEntries(doc);
-            }
-
-            // -j: remove unused external entities (e.g. ICNs).
-            if (cleanEnts)
-            {
-                Instance.CleanEntities(doc);
-            }
-
-            // -Z: fix certain elements automatically after filtering.
-            if (autocomp)
-            {
-                Instance.Autocomplete(doc);
-            }
-
-            // -M: reference repeated acronyms after the first.
-            if (fixAcronyms)
-            {
-                Instance.FixAcronymsPost(doc);
-            }
-
-            // Flatten alts elements (-F / -4), after metadata.
-            if (flatAlts)
-            {
-                Instance.FlattenAlts(doc, fixAltsRefs);
-            }
-
-            // Resolve references to container data modules (-Q).
-            if (resolveContainers)
-            {
-                Instance.ResolveContainers(doc, defs,
-                    refIdent =>
-                    {
-                        string? path = FindRefDmFile(refIdent, searchDir, recursive);
-                        if (path == null)
-                        {
-                            return null;
-                        }
-                        try { return (XmlUtils.ReadDoc(path), path); }
-                        catch (Exception ex) when (ex is IOException or XmlException) { return null; }
-                    },
-                    path =>
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: WARNING: Could not resolve container {path}");
-                    });
-            }
-
-            // The ACT/PCT may differ for the next object, so per-DM assigns (and
-            // those loaded from an instance) must be cleared. Defs set with -s
-            // carry over. Mirrors the C "load_applic_per_dm || re_applic" check.
-            if (perDmLoaded || reApplic || updateInst)
-            {
-                Instance.ClearPerDmApplic(defs);
-            }
-
-            // When updating an instance, reset the source name to the instance so
-            // overwrite (-f) targets the instance file.
-            if (updateInst && instSrc != null)
-            {
-                src = instSrc;
-            }
-
-            // Determine the output target. With -O the file is named automatically
-            // in the output directory; otherwise it goes to -o, the source (-f) or
-            // stdout.
-            string target;
-            if (outDir != null)
-            {
-                if (!Directory.Exists(outDir))
-                {
-                    try { Directory.CreateDirectory(outDir); }
-                    catch (IOException)
-                    {
-                        if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not create directory {outDir}");
-                        return ExitBadArg;
-                    }
-                }
-
-                string? name = Instance.AutoName(src, doc, outDir, omitIssue);
-                if (name == null)
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Cannot automatically name unsupported object types.");
-                    return ExitBadXml;
-                }
-                target = name;
-            }
-            else if (outFile != null)
-            {
-                target = outFile;
-            }
-            else if (overwrite && src != "-")
-            {
-                target = src;
-            }
-            else
-            {
-                target = "-";
-            }
-
-            if (target == "-")
-            {
-                if (!dryRun)
-                {
-                    stdout.Write(XmlUtils.ToXmlString(doc));
-                    stdout.Write('\n');
-                }
-            }
-            else
-            {
-                // An existing output file is only overwritten when -f is given
-                // (mirrors the C "!use_stdout && access(out)==0 && !force_overwrite"
-                // check, which applies to both -o and -O).
-                bool exists = File.Exists(target);
-                if (exists && !overwrite)
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: WARNING: {target} already exists. Use -f to overwrite.");
-                }
-                else
-                {
-                    if (!dryRun)
-                    {
-                        try
-                        {
-                            XmlUtils.SaveDoc(doc, target);
-                            // -%: make the written instance read-only.
-                            if (lockFiles)
-                            {
-                                try { File.SetAttributes(target, File.GetAttributes(target) | FileAttributes.ReadOnly); }
-                                catch (IOException) { /* best-effort, mirrors mkreadonly */ }
-                            }
-                        }
-                        catch (IOException)
-                        {
-                            if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not write {target}");
-                            status = ExitMissingFile;
-                        }
-                    }
-                    if (printFnames)
-                    {
-                        stdout.WriteLine(target);
-                    }
-                }
-            }
-        }
-
-        return status;
-    }
-
-    /// <summary>
-    /// Run the applicability filter in-place over <paramref name="doc"/>, mirroring
-    /// the order of operations in the C <c>main</c> loop. <paramref name="defs"/> is
-    /// the user definitions element.
-    /// </summary>
-    private static void ApplyFilter(XmlDocument doc, XmlElement defs, int napplics, FilterMode mode,
-        bool cleanOrSimpl, bool prune, bool simpl, bool tagNonApplic, bool cleanDispText,
-        bool remDupl, bool remUnused, bool delete, string? secClasses, string? skillCodes)
-    {
-        XmlElement? root = doc.DocumentElement;
-        if (root == null)
-        {
-            return;
-        }
-
-        XmlNode? rag = doc.SelectSingleNode("//referencedApplicGroup|//inlineapplics");
-
-        bool hasDefs = HasElementChild(defs);
-
-        if (rag != null)
-        {
-            if (hasDefs)
-            {
-                Instance.StripApplic(defs, rag, root, tagNonApplic);
-
-                if (cleanOrSimpl)
-                {
-                    // remtrue is true unless prune (-9).
-                    bool remtrue = !prune;
-                    Instance.CleanApplicStmts(defs, rag, remtrue);
-
-                    if (!HasElementChild(rag))
-                    {
-                        rag.ParentNode?.RemoveChild(rag);
-                        rag = null;
-                    }
-
-                    // Called unconditionally (matches C: clean_applic runs even
-                    // when the group was just removed, to drop dangling
-                    // applicRefId references).
-                    Instance.CleanApplic(rag, root);
-
-                    if ((simpl || prune) && rag != null)
-                    {
-                        rag = Instance.SimplApplicClean(defs, rag, remtrue, cleanDispText);
-                    }
-
-                    if (remtrue && rag != null)
-                    {
-                        rag = Instance.RemSupersets(defs, rag, root, !simpl);
-                    }
-                }
-            }
-
-            if (remDupl && rag != null)
-            {
-                rag = Instance.RemDuplAnnotations(doc, rag);
-            }
-
-            if (remUnused && rag != null)
-            {
-                rag = Instance.RemUnusedAnnotations(doc, rag);
-            }
-        }
-
-        if (secClasses != null)
-        {
-            FilterElementsByAtt(doc, "securityClassification", secClasses);
-        }
-        if (skillCodes != null)
-        {
-            FilterElementsByAtt(doc, "skillLevelCode", skillCodes);
-        }
-        if (delete)
-        {
-            XmlUtils.RemoveDeleteElements(doc);
-        }
-
-        _ = napplics;
-        _ = mode;
-    }
-
-    /// <summary>
-    /// Build the user definitions element from <c>-s ident:type=value</c> args.
-    /// Mirrors <c>read_applic</c> + <c>define_applic</c> (with multi-value merge).
-    /// </summary>
-    private static (XmlElement? defs, int napplics) BuildDefs(
-        List<string> assigns, bool quiet, TextWriter stderr, out int errCode)
-    {
-        errCode = ExitSuccess;
-        var owner = XmlUtils.NewDocument();
-        var defs = owner.CreateElement("applic");
-        owner.AppendChild(defs);
-        int napplics = 0;
-
-        var pattern = new Regex(@"^[^:]+:(prodattr|condition)=[^|~]+");
-
-        foreach (string s in assigns)
-        {
-            if (!pattern.IsMatch(s))
-            {
-                if (!quiet)
-                {
-                    stderr.WriteLine(
-                        $"s1kd-instance: ERROR: Malformed applicability definition: \"{s}\". " +
-                        "Definitions must be in the form of \"<ident>:<type>=<value>\".");
-                }
-                errCode = ExitBadApplic;
-                return (null, 0);
-            }
-
-            // strtok(":"), strtok("="), strtok("") — ident, type, value.
-            int colon = s.IndexOf(':');
-            int eq = s.IndexOf('=', colon + 1);
-            string ident = s[..colon];
-            string type = s[(colon + 1)..eq];
-            string value = s[(eq + 1)..];
-
-            DefineApplic(defs, ref napplics, ident, type, value);
-        }
-
-        return (defs, napplics);
-    }
-
-    /// <summary>Define a value for a product attribute or condition. Mirrors <c>define_applic</c> (user-defined path).</summary>
-    private static void DefineApplic(XmlElement defs, ref int napplics, string ident, string type, string value)
-    {
-        XmlElement? assert = null;
-        for (XmlNode? cur = defs.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur is XmlElement el &&
-                el.GetAttribute("applicPropertyIdent") == ident &&
-                el.GetAttribute("applicPropertyType") == type)
-            {
-                assert = el;
-            }
-        }
-
-        if (assert == null)
-        {
-            assert = defs.OwnerDocument!.CreateElement("assert");
-            assert.SetAttribute("applicPropertyIdent", ident);
-            assert.SetAttribute("applicPropertyType", type);
-            assert.SetAttribute("applicPropertyValues", value);
-            assert.SetAttribute("userDefined", "true");
-            defs.AppendChild(assert);
-            napplics++;
-            return;
-        }
-
-        // Existing definition: merge values (user-defined may modify).
-        if (assert.HasAttribute("applicPropertyValues"))
-        {
-            string first = assert.GetAttribute("applicPropertyValues");
-            if (first != value)
-            {
-                AddValueChild(assert, first);
-                AddValueChild(assert, value);
-                assert.RemoveAttribute("applicPropertyValues");
-            }
-        }
-        else
-        {
-            bool dup = false;
-            for (XmlNode? cur = assert.FirstChild; cur != null && !dup; cur = cur.NextSibling)
-            {
-                if (cur.InnerText == value)
-                {
-                    dup = true;
-                }
-            }
-            if (!dup)
-            {
-                AddValueChild(assert, value);
-            }
-        }
-    }
-
-    private static void AddValueChild(XmlElement assert, string value)
-    {
-        var v = assert.OwnerDocument!.CreateElement("value");
-        v.InnerText = value;
-        assert.AppendChild(v);
-    }
-
-    private static bool HasElementChild(XmlNode node)
-    {
-        for (XmlNode? cur = node.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur.NodeType == XmlNodeType.Element)
-            {
+                value = args[++i];
                 return true;
             }
-        }
-        return false;
-    }
 
-    // ---- element filtering by attribute (mirrors filter_elements_by_att) ----
-    private static void FilterElementsByAtt(XmlDocument doc, string att, string codes)
-    {
-        var toRemove = new List<XmlNode>();
-        foreach (XmlNode n in doc.SelectNodes($"//content//*[@{att}]")!)
-        {
-            string val = ((XmlElement)n).GetAttribute(att);
-            // C uses strstr(codes, val): substring containment.
-            if (!codes.Contains(val))
+            switch (arg)
             {
-                toRemove.Add(n);
-            }
-        }
-        foreach (XmlNode n in toRemove)
-        {
-            n.ParentNode?.RemoveChild(n);
-        }
-    }
-
-    // ---- metadata setters (subset, ported from s1kd-instance.c) ----
-
-    private static void SetLang(XmlDocument doc, string lang)
-    {
-        XmlNode? language = doc.SelectSingleNode(
-            "//dmIdent/language|//dmaddres/language|//pmIdent/language|//pmaddres/language|" +
-            "//commentIdent/language|//cstatus/language|//updateIdent/language");
-        if (language is not XmlElement el || el.ParentNode == null)
-        {
-            return;
-        }
-        string parent = el.ParentNode.LocalName;
-        bool iss30 = parent is "dmaddres" or "pmaddres";
-        if (parent is not ("dmIdent" or "pmIdent" or "dmaddres" or "pmaddres"))
-        {
-            return;
-        }
-
-        int dash = lang.IndexOf('-');
-        string langCode = dash >= 0 ? lang[..dash] : lang;
-        string countryCode = dash >= 0 ? lang[(dash + 1)..] : string.Empty;
-
-        el.SetAttribute(iss30 ? "language" : "languageIsoCode", langCode.ToLowerInvariant());
-        el.SetAttribute(iss30 ? "country" : "countryIsoCode", countryCode.ToUpperInvariant());
-    }
-
-    private static void SetIssueType(XmlDocument doc, string type)
-    {
-        XmlNode? status = doc.SelectSingleNode(
-            "//dmStatus|//pmStatus|//commentStatus|//dmlStatus|//scormContentPackageStatus|//issno");
-        if (status is not XmlElement el)
-        {
-            return;
-        }
-        el.SetAttribute(el.LocalName == "issno" ? "type" : "issueType", type);
-    }
-
-    private static bool SetIssue(XmlDocument doc, string issinfo, bool quiet, TextWriter stderr)
-    {
-        XmlNode? issueInfo = doc.SelectSingleNode(
-            "//dmIdent/issueInfo|//dmaddres/issno|//pmIdent/issueInfo|//pmaddres/issno|" +
-            "//dmlIdent/issueInfo|//dml/issno|//imfIdent/issueInfo|//updateIdent/issueInfo");
-        if (issueInfo is not XmlElement el)
-        {
-            return true;
-        }
-
-        var m = Regex.Match(issinfo, @"^(\d{1,3})-(\d{1,2})$");
-        if (!m.Success)
-        {
-            if (!quiet) stderr.WriteLine("s1kd-instance: ERROR: Invalid format for issue/in-work number.");
-            return false;
-        }
-        string issue = m.Groups[1].Value;
-        string inwork = m.Groups[2].Value;
-
-        if (el.LocalName == "issueInfo")
-        {
-            el.SetAttribute("issueNumber", issue);
-            el.SetAttribute("inWork", inwork);
-        }
-        else
-        {
-            el.SetAttribute("issno", issue);
-            el.SetAttribute("inwork", inwork);
-        }
-        return true;
-    }
-
-    private static void SetIssueDate(XmlDocument doc, string year, string month, string day)
-    {
-        XmlNode? issueDate = doc.SelectSingleNode("//issueDate|//issdate");
-        if (issueDate is not XmlElement el)
-        {
-            return;
-        }
-        el.SetAttribute("year", year);
-        el.SetAttribute("month", month);
-        el.SetAttribute("day", day);
-    }
-
-    private static void SetSecurity(XmlDocument doc, string sec)
-    {
-        XmlNode? security = doc.SelectSingleNode("//security");
-        if (security is not XmlElement el || el.ParentNode == null)
-        {
-            return;
-        }
-        bool iss4x = el.ParentNode.LocalName is "dmStatus" or "pmStatus";
-        el.SetAttribute(iss4x ? "securityClassification" : "class", sec);
-    }
-
-    private static void SetRemarks(XmlDocument doc, string s)
-    {
-        XmlNode? status = doc.SelectSingleNode(
-            "//dmStatus|//pmStatus|//commentStatus|//dmlStatus|//status|//pmstatus|//cstatus");
-        if (status is not XmlElement st)
-        {
-            return;
-        }
-
-        bool iss30 = st.LocalName is "status" or "pmstatus" or "cstatus";
-
-        XmlNode? existing = st.SelectSingleNode("remarks");
-        existing?.ParentNode?.RemoveChild(existing);
-
-        if (s.Length == 0)
-        {
-            return;
-        }
-
-        var remarks = doc.CreateElement("remarks");
-        var para = doc.CreateElement(iss30 ? "p" : "simplePara");
-        para.InnerText = s;
-        remarks.AppendChild(para);
-        st.AppendChild(remarks);
-    }
-
-    private static void SetExtension(XmlDocument doc, string extension)
-    {
-        XmlNode? identExtension = doc.SelectSingleNode(
-            "//dmIdent/identExtension|//pmIdent/identExtension|//dmaddres/dmcextension");
-        XmlNode? code = doc.SelectSingleNode("//dmIdent/dmCode|//pmIdent/pmCode|//dmaddres/dmc");
-        if (code is not XmlElement codeEl || codeEl.ParentNode == null)
-        {
-            return;
-        }
-        bool iss30 = codeEl.LocalName == "dmc";
-
-        string[] parts = extension.Split('-');
-        string producer = parts.Length > 0 ? parts[0] : string.Empty;
-        string extCode = parts.Length > 1 ? parts[1] : string.Empty;
-
-        if (identExtension is not XmlElement extEl)
-        {
-            extEl = doc.CreateElement(iss30 ? "dmcextension" : "identExtension");
-            codeEl.ParentNode.InsertBefore(extEl, codeEl);
-        }
-
-        if (iss30)
-        {
-            var p = doc.CreateElement("dmeproducer"); p.InnerText = producer; extEl.AppendChild(p);
-            var c = doc.CreateElement("dmecode"); c.InnerText = extCode; extEl.AppendChild(c);
-        }
-        else
-        {
-            extEl.SetAttribute("extensionProducer", producer);
-            extEl.SetAttribute("extensionCode", extCode);
-        }
-    }
-
-    private static void StripExtension(XmlDocument doc)
-    {
-        XmlNode? ext = doc.SelectSingleNode(
-            "//dmIdent/identExtension|//pmIdent/identExtension|//dmaddres/dmcextension");
-        ext?.ParentNode?.RemoveChild(ext);
-    }
-
-    private static void SetCode(XmlDocument doc, string newCode, bool quiet, TextWriter stderr)
-    {
-        XmlNode? code = doc.SelectSingleNode(
-            "//dmIdent/dmCode|//pmIdent/pmCode|//commentIdent/commentCode|//dmlIdent/dmlCode|" +
-            "//dmaddres/dmc/avee|//pmaddres/pmc|//cstatus/ccode|//dml/dmlc");
-        if (code is not XmlElement el)
-        {
-            return;
-        }
-
-        if (el.LocalName is "dmCode")
-        {
-            SetDmCode(el, newCode, quiet, stderr);
-        }
-        else if (el.LocalName is "pmCode")
-        {
-            SetPmCode(el, newCode, quiet, stderr);
-        }
-        // Issue 3.0 and comment/DML codes: not ported (note).
-    }
-
-    private static void SetDmCode(XmlElement code, string s, bool quiet, TextWriter stderr)
-    {
-        // modelIdentCode-systemDiffCode-systemCode-subSystemCode subSubSystemCode-
-        // assyCode-disassyCode disassyCodeVariant-infoCode infoCodeVariant-itemLocationCode
-        // [-learnCode-learnEventCode]
-        var m = Regex.Match(s,
-            @"^([^-]{1,14})-([^-]{1,4})-([^-]{1,3})-(.)(.)-([^-]{1,4})-(..)([^-]{1,3})-(...)(.)-(.)(?:-(...)(.))?$");
-        if (!m.Success)
-        {
-            if (!quiet) stderr.WriteLine($"s1kd-instance: ERROR: Bad data module code: {s}.");
-            return;
-        }
-        code.SetAttribute("modelIdentCode", m.Groups[1].Value);
-        code.SetAttribute("systemDiffCode", m.Groups[2].Value);
-        code.SetAttribute("systemCode", m.Groups[3].Value);
-        code.SetAttribute("subSystemCode", m.Groups[4].Value);
-        code.SetAttribute("subSubSystemCode", m.Groups[5].Value);
-        code.SetAttribute("assyCode", m.Groups[6].Value);
-        code.SetAttribute("disassyCode", m.Groups[7].Value);
-        code.SetAttribute("disassyCodeVariant", m.Groups[8].Value);
-        code.SetAttribute("infoCode", m.Groups[9].Value);
-        code.SetAttribute("infoCodeVariant", m.Groups[10].Value);
-        code.SetAttribute("itemLocationCode", m.Groups[11].Value);
-        if (m.Groups[12].Success)
-        {
-            code.SetAttribute("learnCode", m.Groups[12].Value);
-            code.SetAttribute("learnEventCode", m.Groups[13].Value);
-        }
-    }
-
-    private static void SetPmCode(XmlElement code, string s, bool quiet, TextWriter stderr)
-    {
-        var m = Regex.Match(s, @"^([^-]{1,14})-([^-]{1,5})-([^-]{1,5})-(..)$");
-        if (!m.Success)
-        {
-            if (!quiet) stderr.WriteLine($"s1kd-instance: ERROR: Bad publication module code: {s}.");
-            return;
-        }
-        code.SetAttribute("modelIdentCode", m.Groups[1].Value);
-        code.SetAttribute("pmIssuer", m.Groups[2].Value);
-        code.SetAttribute("pmNumber", m.Groups[3].Value);
-        code.SetAttribute("pmVolume", m.Groups[4].Value);
-    }
-
-    private static void SetTitle(XmlDocument doc, string? tech, string? info, string? infoNameVariant, bool noInfoName)
-    {
-        XmlNode? dmTitle = doc.SelectSingleNode("//dmAddressItems/dmTitle|//dmaddres/dmtitle");
-        XmlNode? techName = doc.SelectSingleNode(
-            "//dmAddressItems/dmTitle/techName|//pmAddressItems/pmTitle|//commentAddressItems/commentTitle|" +
-            "//dmaddres/dmtitle/techname|//pmaddres/pmtitle|//cstatus/ctitle");
-        if (techName is not XmlElement techEl)
-        {
-            return;
-        }
-        bool iss30 = techEl.LocalName is not ("techName" or "pmTitle" or "commentTitle");
-
-        XmlNode? infoName = doc.SelectSingleNode("//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
-        XmlNode? infoNameVariantNode = doc.SelectSingleNode("//dmAddressItems/dmTitle/infoNameVariant");
-
-        if (tech != null)
-        {
-            techEl.InnerText = tech;
-        }
-
-        if (info != null)
-        {
-            if (infoName == null && dmTitle != null)
-            {
-                infoName = doc.CreateElement(iss30 ? "infoname" : "infoName");
-                dmTitle.AppendChild(infoName);
-            }
-            if (infoName != null)
-            {
-                infoName.InnerText = info;
-            }
-        }
-        else if (noInfoName && infoName != null)
-        {
-            infoName.ParentNode?.RemoveChild(infoName);
-        }
-
-        if (infoNameVariant != null && dmTitle != null)
-        {
-            if (infoNameVariantNode != null)
-            {
-                infoNameVariantNode.InnerText = infoNameVariant;
-            }
-            else
-            {
-                var v = doc.CreateElement("infoNameVariant");
-                v.InnerText = infoNameVariant;
-                dmTitle.AppendChild(v);
-            }
-        }
-        else if (noInfoName && infoNameVariantNode != null)
-        {
-            infoNameVariantNode.ParentNode?.RemoveChild(infoNameVariantNode);
-        }
-    }
-
-    // ---- list-properties (-H) ----
-
-    /// <summary>A pending <c>-H</c> request: the property listing method.</summary>
-    private sealed class ListPropsRequest
-    {
-        public ListPropsRequest(Instance.ListPropsMethod method) => Method = method;
-        public Instance.ListPropsMethod Method { get; }
-    }
-
-    /// <summary>
-    /// Build and print a properties report for the named objects (or lists, with
-    /// <paramref name="dmList"/>). Mirrors the <c>props_report</c> branch of the C
-    /// <c>main</c> function.
-    /// </summary>
-    private int RunListProperties(Instance.ListPropsMethod method, List<string> files, bool dmList,
-        string? userAct, string? userCct, string? userPct, string searchDir, bool recursive,
-        bool verbose, bool quiet, TextWriter stdout, TextWriter stderr)
-    {
-        _ = verbose;
-
-        // Resolve the list of object paths.
-        var paths = new List<string>();
-        IEnumerable<string> inputs = files.Count == 0 ? new[] { "-" } : files;
-        foreach (string f in inputs)
-        {
-            if (dmList)
-            {
-                IEnumerable<string> lines;
-                if (f == "-")
+                case "-h": case "-?": case "--help":
+                    io.Out.Write(Usage);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                case "-s": case "--assign": if (!Need()) return ExitMissingArgs; o.Assigns.Add(value!); break;
+                case "-a": case "--reduce": o.Reduce = true; break;
+                case "-A": case "--simplify": o.Simplify = true; break;
+                case "-9": case "--prune": o.Prune = true; break;
+                case "-T": case "--tag": o.Tag = true; break;
+                case "-J": case "--clean-display-text": o.CleanDispText = true; break;
+                case "-6": case "--clean-annotations": o.CleanAnnotations = true; break;
+                case "-#": case "--remove-duplicate-annotations": o.RemoveDuplicates = true; break;
+                case "-^": case "--remove-deleted": o.RemoveDeleted = true; break;
+                case "-U": case "--security-classes": if (!Need()) return ExitMissingArgs; o.Securities = value; break;
+                case "-K": case "--skill-levels": if (!Need()) return ExitMissingArgs; o.Skills = value; break;
+                case "-c": case "--code": if (!Need()) return ExitMissingArgs; o.Code = value; break;
+                case "-e": case "--extension": if (!Need()) return ExitMissingArgs; o.Extension = value; break;
+                case "-E": case "--no-extension": o.NoExtension = true; break;
+                case "-t": case "--techname": if (!Need()) return ExitMissingArgs; o.TechName = value; break;
+                case "-i": case "--infoname": if (!Need()) return ExitMissingArgs; o.InfoName = value; break;
+                case "-V": case "--infoname-variant": if (!Need()) return ExitMissingArgs; o.InfoNameVariant = value; break;
+                case "-!": case "--no-infoname": o.NoInfoName = true; break;
+                case "-l": case "--language": if (!Need()) return ExitMissingArgs; o.Language = value; break;
+                case "-n": case "--issue": if (!Need()) return ExitMissingArgs; o.Issue = value; break;
+                case "-I": case "--date": if (!Need()) return ExitMissingArgs; o.Date = value; break;
+                case "-z": case "--issue-type": if (!Need()) return ExitMissingArgs; o.IssueType = value; break;
+                case "-u": case "--security": if (!Need()) return ExitMissingArgs; o.Security = value; break;
+                case "-m": case "--remarks": if (!Need()) return ExitMissingArgs; o.Remarks = value; break;
+                case "-R": case "--cir":
+                    if (!Need()) return ExitMissingArgs;
+                    if (value == "*") o.FindAllCirs = true;
+                    else { lastExplicit = new CirSpec(value!); o.Cirs.Add(lastExplicit); }
+                    break;
+                case "-x": case "--xsl":
+                    if (!Need()) return ExitMissingArgs;
+                    if (lastExplicit is not null) lastExplicit.Xsl = value;
+                    else o.DefaultXsl ??= value;
+                    break;
+                case "-D": case "--dump":
                 {
-                    lines = ReadLines(new StreamReader(Console.OpenStandardInput()));
-                }
-                else if (File.Exists(f))
-                {
-                    lines = File.ReadAllLines(f);
-                }
-                else
-                {
-                    if (!quiet) stderr.WriteLine($"{Name}: ERROR: Could not read list file: {f}");
-                    continue;
-                }
-                foreach (string line in lines)
-                {
-                    string p = line.Trim();
-                    if (p.Length > 0)
+                    if (!Need()) return ExitMissingArgs;
+                    var text = Instance.DumpCirXsl(value!);
+                    if (text is null)
                     {
-                        paths.Add(p);
+                        Warn($"No built-in XSLT for CIR type: {value}");
+                        return ExitBadArg;
                     }
+                    io.Out.Write(text);
+                    return 0;
                 }
+                case "-d": case "--dir": if (!Need()) return ExitMissingArgs; o.Dir = value!; break;
+                case "-r": case "--recursive": o.Recursive = true; break;
+                case "-S": case "--no-source-ident": o.NoSourceIdent = true; break;
+                case "-3": case "--no-repository-ident": o.NoRepositoryIdent = true; break;
+                case "-W": case "--set-applic": o.SetApplic = true; break;
+                case "-y": case "--update-applic": o.UpdateApplic = true; break;
+                case "-Y": case "--applic": if (!Need()) return ExitMissingArgs; o.UpdateApplic = true; o.ApplicText = value; break;
+                case "-g": case "--set-orig": o.SetOrig = true; break;
+                case "-G": case "--custom-orig": if (!Need()) return ExitMissingArgs; o.CustomOrig = value; break;
+                case "-k": case "--skill": if (!Need()) return ExitMissingArgs; o.Skill = value; break;
+                case "-C": case "--comment": if (!Need()) return ExitMissingArgs; o.Comment = value; break;
+                case "-X": case "--comment-xpath": if (!Need()) return ExitMissingArgs; o.CommentXPath = value!; break;
+                case "-M": case "--fix-acronyms": o.FixAcronyms = true; break;
+                case "-j": case "--clean-ents": o.CleanEnts = true; break;
+                case "-Z": case "--add-required": o.AddRequired = true; break;
+                case "-w": case "--whole-objects": o.WholeObjects = true; break;
+                case "-0": case "--print-non-applic": o.PrintNonApplic = true; o.WholeObjects = true; break;
+                case "-H": case "--list-properties": if (!Need()) return ExitMissingArgs; o.ListProps ??= value; break;
+                case "-L": case "--list": o.List = true; break;
+                case "-%": case "--read-only": o.ReadOnly = true; break;
+                case "-P": case "--pct": if (!Need()) return ExitMissingArgs; o.Pct = value; break;
+                case "-p": case "--product": if (!Need()) return ExitMissingArgs; o.Product = value; break;
+                case "-1": case "--act": if (!Need()) return ExitMissingArgs; o.Act = value; break;
+                case "-2": case "--cct": if (!Need()) return ExitMissingArgs; o.Cct = value; break;
+                case "-o": case "--out": if (!Need()) return ExitMissingArgs; o.Out = value; break;
+                case "-O": case "--outdir": if (!Need()) return ExitMissingArgs; o.OutDir = value; break;
+                case "-5": case "--print": o.Print = true; break;
+                case "-N": case "--omit-issue": o.OmitIssue = true; break;
+                case "-F": case "--flatten-alts": o.FlattenAlts = true; break;
+                case "-4": case "--flatten-alts-refs": o.FlattenAlts = true; o.FlattenAltsRefs = true; break;
+                case "-Q": case "--resolve-containers": o.ResolveContainers = true; break;
+                case "-@": case "--update-instances": o.UpdateInstances = true; break;
+                case "-8": case "--reapply": o.Reapply = true; break;
+                case "-7": case "--dry-run": o.DryRun = true; break;
+                case "-f": case "--overwrite": o.Overwrite = true; break;
+                case "-q": case "--quiet": o.Quiet = true; break;
+                case "-v": case "--verbose": o.Verbosity++; break;
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Err($"Unknown or unsupported option: {arg}");
+                        return ExitBadArg;
+                    }
+                    o.Operands.Add(arg);
+                    break;
+            }
+        }
+
+        return Process();
+    }
+
+    // ------------------------------------------------------------------ the run
+
+    private XmlDocument _defsDoc = null!;
+    private XmlElement _defs = null!;
+    private int _napplics;
+    private XslCompiledTransform? _defaultXsl;
+
+    private int Process()
+    {
+        var o = _o;
+        _defsDoc = XmlUtils.NewDocument();
+        _defs = _defsDoc.CreateElement("applic");
+        _defsDoc.AppendChild(_defs);
+
+        var seen = new HashSet<(string, string)>();
+        foreach (var a in o.Assigns)
+        {
+            var d = Instance.ParseDefinition(a);
+            if (d is null)
+            {
+                LongErr($"Malformed applicability definition: \"{a}\". Definitions must be in the form of \"<ident>:<type>=<value>\".");
+                return ExitBadApplic;
+            }
+            Instance.DefineApplicValue(_defs, d.Value.Ident, d.Value.Type, d.Value.Value, false, true);
+            seen.Add((d.Value.Ident, d.Value.Type));
+        }
+        _napplics = seen.Count;
+
+        if (o.ListProps is not null) return ListProperties();
+
+        if (o.Pct is not null && !string.IsNullOrEmpty(o.Product))
+        {
+            XmlDocument pct;
+            try { pct = XmlUtils.ReadDoc(o.Pct); }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                Err($"Could not read PCT {o.Pct}");
+                return ExitMissingFile;
+            }
+            if (Instance.LoadApplicFromPct(_defs, pct, o.Product!, false) == 0)
+                Warn($"No product matching '{o.Product}' in PCT '{o.Pct}'.");
+        }
+        else if (o.Pct is not null)
+        {
+            try { XmlUtils.ReadDoc(o.Pct); }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                Err($"Could not read PCT {o.Pct}");
+                return ExitMissingFile;
+            }
+        }
+
+        if (o.DefaultXsl is not null)
+        {
+            _defaultXsl = LoadXsl(o.DefaultXsl);
+            if (_defaultXsl is null)
+            {
+                Err($"Could not read XSLT {o.DefaultXsl}");
+                return ExitMissingFile;
+            }
+        }
+
+        var inputs = new List<string>();
+        if (o.List)
+        {
+            var lists = o.Operands.Count == 0 ? ["-"] : o.Operands;
+            foreach (var l in lists)
+            {
+                var paths = ReadList(l);
+                if (paths is null)
+                {
+                    Err($"Could not read list file: {l}");
+                    return ExitMissingFile;
+                }
+                inputs.AddRange(paths);
+            }
+        }
+        else
+        {
+            inputs.AddRange(o.Operands.Count == 0 ? ["-"] : o.Operands);
+        }
+
+        if (o.Date is not null && !Instance.IsValidIssueDate(o.Date))
+        {
+            Err($"Bad issue date: {o.Date}");
+            return ExitBadDate;
+        }
+
+        // Deliberate fix: a malformed -X expression crashes the oracle (unhandled XPathException, abort);
+        // here it is rejected before any object is processed.
+        if (o.Comment is not null)
+        {
+            bool ok;
+            try { ok = System.Xml.XPath.XPathExpression.Compile(o.CommentXPath).ReturnType == System.Xml.XPath.XPathResultType.NodeSet; }
+            catch (System.Xml.XPath.XPathException) { ok = false; }
+            if (!ok)
+            {
+                Err($"Invalid XPath expression: {o.CommentXPath}");
+                return ExitBadArg;
+            }
+        }
+
+        foreach (var input in inputs)
+        {
+            int r = ProcessInput(input);
+            if (r < 0) return -r;
+        }
+
+        return _status;
+    }
+
+    private List<string>? ReadList(string path)
+    {
+        try
+        {
+            string text;
+            if (path == "-")
+            {
+                using var r = _io.StdinText();
+                text = r.ReadToEnd();
             }
             else
             {
-                paths.Add(f);
+                text = File.ReadAllText(path);
             }
-        }
-
-        XmlDocument? ReadObject(string path)
-        {
-            try
+            var list = new List<string>();
+            foreach (var line in text.Split('\n'))
             {
-                return path == "-" ? XmlUtils.ReadStream(Console.OpenStandardInput()) : XmlUtils.ReadDoc(path);
+                string t = line.Trim();
+                if (t.Length > 0) list.Add(t);
             }
-            catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException)
-            {
-                return null;
-            }
+            return list;
         }
-
-        // ACT/CCT/PCT resolution for non-standalone modes.
-        XmlDocument? FindActDoc(XmlDocument doc)
-        {
-            if (userAct != null)
-            {
-                try { return XmlUtils.ReadDoc(userAct); }
-                catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException) { return null; }
-            }
-            string? file = FindRefDmFile(
-                doc.SelectSingleNode("//applicCrossRefTableRef/dmRef/dmRefIdent|//actref/refdm"),
-                searchDir, recursive);
-            return ReadRefDoc(file);
-        }
-
-        XmlDocument? FindCctDoc(XmlDocument act)
-        {
-            if (userCct != null)
-            {
-                try { return XmlUtils.ReadDoc(userCct); }
-                catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException) { return null; }
-            }
-            string? file = FindRefDmFile(
-                act.SelectSingleNode("//condCrossRefTableRef/dmRef/dmRefIdent|//cctref/refdm"),
-                searchDir, recursive);
-            return ReadRefDoc(file);
-        }
-
-        XmlDocument? FindPctDoc(XmlDocument act)
-        {
-            if (userPct != null)
-            {
-                try { return XmlUtils.ReadDoc(userPct); }
-                catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException) { return null; }
-            }
-            string? file = FindRefDmFile(
-                act.SelectSingleNode("//productCrossRefTableRef/dmRef/dmRefIdent|//pctref/refdm"),
-                searchDir, recursive);
-            return ReadRefDoc(file);
-        }
-
-        XmlDocument report = Instance.BuildPropertiesReport(paths, method, ReadObject,
-            FindActDoc, FindCctDoc, FindPctDoc);
-
-        stdout.Write(XmlUtils.ToXmlString(report));
-        stdout.Write('\n');
-        return ExitSuccess;
-    }
-
-    private static XmlDocument? ReadRefDoc(string? file)
-    {
-        if (file == null)
+        catch (Exception e) when (CliCommon.IsReadError(e))
         {
             return null;
         }
-        try { return XmlUtils.ReadDoc(file); }
-        catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException) { return null; }
     }
 
-    private static IEnumerable<string> ReadLines(TextReader reader)
+    private static XslCompiledTransform? LoadXsl(string path)
     {
-        string? line;
-        while ((line = reader.ReadLine()) != null)
-        {
-            yield return line;
-        }
-    }
-
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: s1kd-{Name} [options] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -s, --assign <ident>:<type>=<value>   Applicability definition.");
-        stdout.WriteLine("  -a, --reduce                          Remove unambiguous annotations.");
-        stdout.WriteLine("  -A, --simplify                        Simplify and reduce annotations.");
-        stdout.WriteLine("  -9, --prune                           Simplify by removing only false assertions.");
-        stdout.WriteLine("  -T, --tag                             Tag non-applicable elements instead of removing.");
-        stdout.WriteLine("  -J, --clean-display-text              Remove display text from simplified annotations.");
-        stdout.WriteLine("  -6, --clean-annotations               Remove unused applicability annotations.");
-        stdout.WriteLine("  -#, --remove-duplicate-annotations    Remove duplicate annotations.");
-        stdout.WriteLine("  -^, --remove-deleted                  Remove deleted elements.");
-        stdout.WriteLine("  -U, --security-classes <classes>      Filter on security classes.");
-        stdout.WriteLine("  -K, --skill-levels <levels>           Filter on skill levels.");
-        stdout.WriteLine("  -c, --code <code>                     New code of the instance.");
-        stdout.WriteLine("  -e, --extension <ext>                 Extension on the instance code.");
-        stdout.WriteLine("  -E, --no-extension                    Remove extension from instance.");
-        stdout.WriteLine("  -t, --techname <name>                 New techName/pmTitle.");
-        stdout.WriteLine("  -i, --infoname <name>                 New infoName.");
-        stdout.WriteLine("  -V, --infoname-variant <variant>      New info name variant.");
-        stdout.WriteLine("  -!, --no-infoname                     Remove infoName.");
-        stdout.WriteLine("  -l, --language <lang>                 Language of the instance.");
-        stdout.WriteLine("  -n, --issue <iss>                     Issue and inwork numbers.");
-        stdout.WriteLine("  -I, --date <date>                     Issue date (- for today).");
-        stdout.WriteLine("  -z, --issue-type <type>               Issue type.");
-        stdout.WriteLine("  -u, --security <sec>                  Security classification.");
-        stdout.WriteLine("  -m, --remarks <remarks>               Remarks for the instance.");
-        stdout.WriteLine("  -R, --cir <CIR>                       Resolve externalized items using the given CIR (* to auto-find).");
-        stdout.WriteLine("  -x, --xsl <XSL>                       Custom XSLT to resolve the preceding CIR's references.");
-        stdout.WriteLine("  -D, --dump <CIR type>                 Dump the built-in XSLT for a CIR type and exit.");
-        stdout.WriteLine("  -d, --dir <dir>                       Directory to search for CIRs/ACTs/PCTs.");
-        stdout.WriteLine("  -r, --recursive                       Search for CIRs recursively.");
-        stdout.WriteLine("  -S, --no-source-ident                 Do not add a sourceDmIdent/sourcePmIdent.");
-        stdout.WriteLine("  -3, --no-repository-ident             Do not add a repositorySourceDmIdent.");
-        stdout.WriteLine("  -W, --set-applic                      Overwrite whole-object applicability.");
-        stdout.WriteLine("  -y, --update-applic                   Set whole-object applicability from the defs.");
-        stdout.WriteLine("  -Y, --applic <text>                   Set whole-object applic with display text.");
-        stdout.WriteLine("  -g, --set-orig                        Set originator to identify this tool.");
-        stdout.WriteLine("  -G, --custom-orig <NCAGE/name>        Set a custom NCAGE/name originator.");
-        stdout.WriteLine("  -k, --skill <level>                   Set the skill level of the instance.");
-        stdout.WriteLine("  -C, --comment <comment>               Add an XML comment to the instance.");
-        stdout.WriteLine("  -X, --comment-xpath <xpath>           XPath where the -C comment is inserted.");
-        stdout.WriteLine("  -M, --fix-acronyms                    Keep acronyms valid after filtering.");
-        stdout.WriteLine("  -j, --clean-ents                      Remove unused external entities.");
-        stdout.WriteLine("  -Z, --add-required                    Fix certain elements after filtering.");
-        stdout.WriteLine("  -w, --whole-objects                   Check the status of the whole object.");
-        stdout.WriteLine("  -0, --print-non-applic                Print names of non-applicable objects.");
-        stdout.WriteLine("  -H, --list-properties <method>        List applicability properties used.");
-        stdout.WriteLine("  -L, --list                            Treat input as a list of objects.");
-        stdout.WriteLine("  -%, --read-only                       Make output instances read-only.");
-        stdout.WriteLine("  -P, --pct <PCT>                       PCT file to read products from.");
-        stdout.WriteLine("  -p, --product <product>               ID/primary key of a product in the PCT to filter on.");
-        stdout.WriteLine("  -1, --act <ACT>                       Use the given ACT data module.");
-        stdout.WriteLine("  -2, --cct <CCT>                       Use the given CCT data module.");
-        stdout.WriteLine("  -o, --out <file>                      Output to file instead of stdout.");
-        stdout.WriteLine("  -O, --outdir <dir>                    Output to dir with an automatically generated filename.");
-        stdout.WriteLine("  -5, --print                           Print the names of the output files.");
-        stdout.WriteLine("  -N, --omit-issue                      Omit issue/inwork from automatic filenames.");
-        stdout.WriteLine("  -F, --flatten-alts                    Flatten alts elements with a single child.");
-        stdout.WriteLine("  -4, --flatten-alts-refs               Flatten alts and fix internalRefTargetType.");
-        stdout.WriteLine("  -Q, --resolve-containers              Resolve references to container data modules.");
-        stdout.WriteLine("  -@, --update-instances                Update existing instances from their source.");
-        stdout.WriteLine("  -8, --reapply                         Reapply the source object's applicability.");
-        stdout.WriteLine("  -7, --dry-run                         Do not actually create or update any instances.");
-        stdout.WriteLine("  -f, --overwrite                       Overwrite output files.");
-        stdout.WriteLine("  -q, --quiet                           Quiet mode.");
-        stdout.WriteLine("  -v, --verbose                         Verbose output.");
-        stdout.WriteLine("  -h, -?, --help                        Show help.");
-        stdout.WriteLine("      --version                         Show version.");
-        stdout.WriteLine("  <object>...                           Source CSDB object(s).");
-    }
-
-    // ---- CIR / PCT support helpers ----
-
-    /// <summary>A CIR reference (from -R) and an optional custom resolution XSLT (-x).</summary>
-    private sealed class CirSpec
-    {
-        public CirSpec(string file) => File = file;
-        public string File { get; }
-        public string? XslFile { get; set; }
-    }
-
-    /// <summary>
-    /// Find CIR data modules under <paramref name="searchDir"/> (mirrors
-    /// <c>find_cirs</c> + <c>auto_add_cirs</c>), keeping only the latest issue of
-    /// each. Files are matched by the <c>DMC-</c> prefix and verified to contain a
-    /// repository.
-    /// </summary>
-    private static List<string> FindCirs(string searchDir, bool recursive)
-    {
-        var found = new List<string>();
-        if (!Directory.Exists(searchDir))
-        {
-            return found;
-        }
-
-        var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-        IEnumerable<string> candidates;
         try
         {
-            candidates = Directory.EnumerateFiles(searchDir, "*", option);
+            var doc = XmlUtils.ReadDoc(path);
+            var xsl = new XslCompiledTransform();
+            xsl.Load(doc, XsltSettings.TrustedXslt, new XmlUrlResolver());
+            return xsl;
         }
-        catch (IOException)
+        catch (Exception e) when (CliCommon.IsReadError(e) || e is XsltException)
         {
-            return found;
+            return null;
         }
+    }
 
-        foreach (string path in candidates)
+    private XmlDocument? TryRead(string path)
+    {
+        try { return CliCommon.LoadXml(path, _io); }
+        catch (Exception e) when (CliCommon.IsReadError(e)) { return null; }
+    }
+
+    private bool IsMissing(string path) => path != "-" && !File.Exists(path);
+
+    /// <summary>Processes one input; a negative value stops the run with that (negated) exit code.</summary>
+    private int ProcessInput(string input)
+    {
+        var o = _o;
+        string src = input;
+        string outputName = input;
+        string? skills = o.Skills, securities = o.Securities;
+        var extraCirs = new List<string>();
+
+        if (o.UpdateInstances)
         {
-            string name = Path.GetFileName(path);
-            if (Csdb.IsDataModule(name) && Instance.IsCir(path))
+            if (IsMissing(input))
             {
-                found.Add(path);
+                Err($"Could not read source object: {input}");
+                return -ExitMissingFile;
             }
+            var inst = TryRead(input);
+            if (inst is null)
+            {
+                Err($"{input} does not contain valid XML.");
+                _status = ExitBadXml;
+                return 0;
+            }
+            var sourceIdent = Instance.FindSourceIdent(inst);
+            string? source = sourceIdent is null ? null : FindByIdent(sourceIdent, sourceIdent.Name == "sourcePmIdent");
+            if (source is null)
+            {
+                Err($"Could not find source object for instance {input}");
+                _status = ExitMissingSource;
+                return 0;
+            }
+            Inf($"Updating instance {input} from source {source}...");
+
+            Instance.LoadApplicFromInst(_defs, inst);
+            securities = Instance.LoadSecFromInst(inst) ?? securities;
+            skills = Instance.LoadSkillFromInst(inst) ?? skills;
+            foreach (var rsi in inst.GetElementsByTagName("repositorySourceDmIdent").Cast<XmlNode>().ToList())
+            {
+                var cir = FindByIdent(rsi, false);
+                if (cir is not null) extraCirs.Add(cir);
+            }
+            src = source;
         }
 
-        // Use only the latest issue of each CIR.
-        return Csdb.ExtractLatestObjects(found);
+        try
+        {
+            return ProcessObject(src, outputName, securities, skills, extraCirs);
+        }
+        finally
+        {
+            Instance.ClearPerDmApplic(_defs);
+        }
+    }
+
+    private int ProcessObject(string src, string outputName, string? securities, string? skills, List<string> extraCirs)
+    {
+        var o = _o;
+
+        if (IsMissing(src))
+        {
+            Err($"Could not read source object: {src}");
+            _status = ExitMissingFile;
+            return 0;
+        }
+        var doc = TryRead(src);
+        if (doc is null || doc.DocumentElement is null)
+        {
+            Err($"{src} does not contain valid XML.");
+            _status = ExitBadXml;
+            return 0;
+        }
+
+        if (o.Reapply) Instance.LoadApplicFromInst(_defs, doc);
+
+        if (!string.IsNullOrEmpty(o.Product) && o.Pct is null) LoadProductPerObject(doc);
+
+        ApplyDataTypes(doc);
+
+        if (o.WholeObjects && !Instance.CreateInstance(doc, _defs, o.Skills, o.Securities, o.RemoveDeleted))
+        {
+            if (o.PrintNonApplic) _io.Out.WriteLine(outputName);
+            Inf($"Ignoring non-applicable object: {outputName}");
+            return 0;
+        }
+
+        if (o.FixAcronyms) Instance.FixAcronymsPre(doc);
+
+        if (!o.NoSourceIdent && (!string.IsNullOrEmpty(o.Extension) || !string.IsNullOrEmpty(o.Code)
+                || !string.IsNullOrEmpty(o.Issue) || !string.IsNullOrEmpty(o.Language)))
+            Instance.AddSource(doc);
+
+        ResolveCirs(doc, extraCirs);
+
+        FilterApplicability(doc);
+
+        if (securities is not null) RemoveUnder(doc, "securityClassification", securities);
+        if (skills is not null) RemoveUnder(doc, "skillLevelCode", skills);
+        if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
+
+        SetMetadata(doc);
+
+        if (o.Comment is not null) InsertComment(doc, o.Comment, o.CommentXPath);
+
+        if (doc.DocumentElement?.Name == "pm") Instance.RemoveEmptyPmEntries(doc);
+        if (o.CleanEnts) Instance.CleanEntities(doc);
+        if (o.AddRequired) Instance.Autocomplete(doc);
+        if (o.FixAcronyms) Instance.FixAcronymsPost(doc);
+        if (o.FlattenAlts) Instance.FlattenAlts(doc, o.FlattenAltsRefs);
+        if (o.ResolveContainers)
+            Instance.ResolveContainers(doc, _defs, ResolveRef, path => Warn($"Could not resolve container {path}"));
+
+        return Output(doc, src, outputName);
+    }
+
+    // ------------------------------------------------------------------ steps
+
+    private readonly Dictionary<string, XmlDocument?> _tables = new(StringComparer.Ordinal);
+
+    private XmlDocument? ReadTable(string path)
+    {
+        if (!_tables.TryGetValue(path, out var doc)) _tables[path] = doc = TryRead(path);
+        return doc;
     }
 
     /// <summary>
-    /// Locate this data module's PCT (via its ACT) and assign the product's
-    /// applicability into <paramref name="defs"/> on a per-DM basis. The ACT is
-    /// taken from <paramref name="userAct"/> if supplied, otherwise resolved from
-    /// the DM's applicCrossRefTableRef. Returns true if any per-DM definitions
-    /// were added.
+    /// Records the declared data types of the defined properties, from the object's ACT (-1, else
+    /// the referenced one) and CCT (-2, else the one the ACT references), so that integer and real
+    /// values are compared as numbers (S1000D Chap 7.8 §2.2.1.2; the reference program compares
+    /// text only).
     /// </summary>
-    private static bool LoadPctPerDm(XmlDocument doc, XmlElement defs, string product,
-        string? userAct, string searchDir, bool recursive, bool quiet, TextWriter stderr)
+    private void ApplyDataTypes(XmlDocument doc)
+    {
+        if (!Instance.HasElementChild(_defs)) return;
+        XmlDocument? act = null, cct = null;
+        if (_o.Act is not null) act = ReadTable(_o.Act);
+        else if (RefIdent(doc, "applicCrossRefTableRef", "actref") is { } r && FindByIdent(r, false) is { } p) act = ReadTable(p);
+        if (_o.Cct is not null) cct = ReadTable(_o.Cct);
+        else if (act is not null && RefIdent(act, "condCrossRefTableRef", "cctref") is { } r2 && FindByIdent(r2, false) is { } p2) cct = ReadTable(p2);
+        Applicability.ApplyDataTypes(_defs, act, cct);
+    }
+
+    private void LoadProductPerObject(XmlDocument doc)
     {
         XmlDocument? act = null;
-        if (userAct != null)
+        if (_o.Act is not null)
         {
-            try { act = XmlUtils.ReadDoc(userAct); }
-            catch (Exception ex) when (ex is IOException or XmlException or FileNotFoundException) { act = null; }
+            act = TryRead(_o.Act);
         }
         else
         {
-            string? actFile = FindRefDmFile(
-                doc.SelectSingleNode("//applicCrossRefTableRef/dmRef/dmRefIdent|//actref/refdm"),
-                searchDir, recursive);
-            if (actFile != null)
+            var r = RefIdent(doc, "applicCrossRefTableRef", "actref");
+            if (r is not null && FindByIdent(r, false) is { } actPath) act = TryRead(actPath);
+        }
+        if (act is null) return;
+
+        var pr = RefIdent(act, "productCrossRefTableRef", "pctref");
+        if (pr is null) return;
+        var pctPath = FindByIdent(pr, false);
+        if (pctPath is null) return;
+        var pct = TryRead(pctPath);
+        if (pct is null) return;
+
+        if (Instance.LoadApplicFromPct(_defs, pct, _o.Product!, true) == 0)
+            LongWarn($"No product matching '{_o.Product}' in PCT '{pctPath}'.");
+    }
+
+    /// <summary>The <c>dmRefIdent</c> (3.0: <c>refdm</c>) inside the first <paramref name="refName"/>.</summary>
+    private static XmlElement? RefIdent(XmlDocument doc, string refName, string legacyName)
+    {
+        foreach (XmlElement e in doc.GetElementsByTagName("*"))
+        {
+            if (e.Name == refName)
             {
-                try { act = XmlUtils.ReadDoc(actFile); }
-                catch (Exception ex) when (ex is IOException or XmlException) { act = null; }
+                var dmRef = Instance.FirstDescendant(e, "dmRef");
+                var ident = dmRef is null ? null : Instance.FirstDescendant(dmRef, "dmRefIdent");
+                if (ident is not null) return ident;
+            }
+            else if (e.Name == legacyName)
+            {
+                var refdm = Instance.FirstDescendant(e, "refdm");
+                if (refdm is not null) return refdm;
             }
         }
-
-        if (act == null)
-        {
-            return false;
-        }
-
-        string? pctFile = FindRefDmFile(
-            act.SelectSingleNode("//productCrossRefTableRef/dmRef/dmRefIdent|//pctref/refdm"),
-            searchDir, recursive);
-        if (pctFile == null)
-        {
-            return false;
-        }
-
-        XmlDocument pct;
-        try { pct = XmlUtils.ReadDoc(pctFile); }
-        catch (Exception ex) when (ex is IOException or XmlException) { return false; }
-
-        int n = Instance.LoadApplicFromPct(defs, pct, product, perDm: true);
-        if (n == 0 && !quiet)
-        {
-            stderr.WriteLine($"s1kd-instance: WARNING: No product matching '{product}' in PCT '{pctFile}'.");
-        }
-        return n > 0;
-    }
-
-    /// <summary>
-    /// Build the CSDB filename code from a dmRefIdent and locate the matching data
-    /// module under the search directory. A focused port of
-    /// <c>find_dmod_fname</c> + <c>find_csdb_object</c> for ACT/PCT resolution.
-    /// </summary>
-    private static string? FindRefDmFile(XmlNode? dmRefIdent, string searchDir, bool recursive)
-    {
-        if (dmRefIdent == null)
-        {
-            return null;
-        }
-        XmlNode? dmCode = dmRefIdent.SelectSingleNode("dmCode|avee");
-        if (dmCode is not XmlElement c)
-        {
-            return null;
-        }
-
-        string V(string attr) => c.GetAttribute(attr);
-        string code =
-            $"DMC-{V("modelIdentCode")}-{V("systemDiffCode")}-{V("systemCode")}-" +
-            $"{V("subSystemCode")}{V("subSubSystemCode")}-{V("assyCode")}-" +
-            $"{V("disassyCode")}{V("disassyCodeVariant")}-" +
-            $"{V("infoCode")}{V("infoCodeVariant")}-{V("itemLocationCode")}";
-
-        if (!Directory.Exists(searchDir))
-        {
-            return null;
-        }
-
-        var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-        IEnumerable<string> candidates;
-        try
-        {
-            candidates = Directory.EnumerateFiles(searchDir, code + "*", option);
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-
-        // Prefer the latest matching issue.
-        var matches = candidates.Where(p => Csdb.IsDataModule(Path.GetFileName(p))).ToList();
-        if (matches.Count == 0)
-        {
-            return null;
-        }
-        return Csdb.ExtractLatestObjects(matches).FirstOrDefault() ?? matches[0];
-    }
-
-    /// <summary>
-    /// Locate the master object file an instance was derived from, via its
-    /// <c>sourceDmIdent</c> / <c>sourcePmIdent</c> / <c>srcdmaddres</c>. A focused
-    /// port of <c>find_source</c> (the node lookup is in
-    /// <see cref="Instance.FindSourceIdent"/>; the file search is here).
-    /// </summary>
-    private static string? FindSourceFile(XmlDocument inst, string searchDir, bool recursive)
-    {
-        XmlNode? sdi = Instance.FindSourceIdent(inst);
-        if (sdi == null)
-        {
-            return null;
-        }
-
-        if (sdi.LocalName is "sourceDmIdent" or "srcdmaddres")
-        {
-            return FindRefDmFile(sdi, searchDir, recursive);
-        }
-
-        if (sdi.LocalName == "sourcePmIdent")
-        {
-            return FindRefPmFile(sdi, searchDir, recursive);
-        }
-
         return null;
     }
 
-    /// <summary>
-    /// Build the CSDB filename code from a pmCode-bearing ident and locate the
-    /// matching publication module. Companion to <see cref="FindRefDmFile"/> for
-    /// PM source idents.
-    /// </summary>
-    private static string? FindRefPmFile(XmlNode pmRefIdent, string searchDir, bool recursive)
+    private void FilterApplicability(XmlDocument doc)
     {
-        XmlNode? pmCode = pmRefIdent.SelectSingleNode("pmCode|pmc");
-        if (pmCode is not XmlElement c)
+        var o = _o;
+        XmlNode? group = Instance.FirstDescendant(doc, "referencedApplicGroup", "inlineapplics");
+        if (group is null) return;
+        var root = doc.DocumentElement!;
+
+        if (Instance.HasElementChild(_defs))
         {
-            return null;
+            Instance.StripApplic(_defs, group, doc, o.Tag);
+
+            if (o.Reduce || o.Simplify)
+            {
+                bool remTrue = !o.Prune;
+                Instance.CleanApplicStmts(_defs, group, remTrue);
+                if (!Instance.HasElementChild(group))
+                {
+                    Instance.Remove(group);
+                    group = null;
+                }
+                Instance.CleanApplic(group, root);
+                if ((o.Simplify || o.Prune) && group is not null)
+                    group = Instance.SimplApplicClean(_defs, group, remTrue, o.CleanDispText);
+                if (remTrue && group is not null)
+                    group = Instance.RemSupersets(_defs, group, root, !o.Simplify);
+            }
         }
 
-        string V(string attr) => c.GetAttribute(attr);
-        string code = $"PMC-{V("modelIdentCode")}-{V("pmIssuer")}-{V("pmNumber")}-{V("pmVolume")}";
+        if (o.RemoveDuplicates && group is not null) group = Instance.RemDuplAnnotations(doc, group);
+        if (o.CleanAnnotations && group is not null) Instance.RemUnusedAnnotations(doc, group);
+    }
 
-        if (!Directory.Exists(searchDir))
+    private static void RemoveUnder(XmlDocument doc, string attr, string allowed)
+    {
+        foreach (var content in Instance.Descendants(doc).Where(e => e.Name == "content").ToList())
         {
-            return null;
+            foreach (var e in Instance.Descendants(content).ToList())
+            {
+                var a = e.GetAttributeNode(attr);
+                if (a is not null && !allowed.Contains(a.Value, StringComparison.Ordinal)) Instance.Remove(e);
+            }
+        }
+    }
+
+    private void SetMetadata(XmlDocument doc)
+    {
+        var o = _o;
+        if (o.Extension is not null) Instance.SetExtension(doc, o.Extension);
+        if (o.NoExtension) Instance.RemoveExtension(doc);
+        if (o.Code is not null)
+        {
+            if (Instance.SetCode(doc, o.Code, out bool isPm) == false)
+                LongErr(isPm ? $"Bad publication module code: {o.Code}." : $"Bad data module code: {o.Code}.");
+        }
+        if (o.TechName is not null || o.InfoName is not null || o.InfoNameVariant is not null || o.NoInfoName)
+            Instance.SetTitles(doc, o.TechName, o.InfoName, o.InfoNameVariant, o.NoInfoName);
+        if (o.Language is not null) Instance.SetLanguage(doc, o.Language);
+
+        if ((o.SetApplic || o.UpdateApplic) && _napplics > 0)
+        {
+            bool combine = o.UpdateApplic && !o.SetApplic;
+            if (combine) Instance.SimplWholeApplic(_defs, doc, !o.Prune);
+            Instance.SetApplic(doc, _defs, _napplics, o.ApplicText ?? "", combine);
         }
 
-        var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-        IEnumerable<string> candidates;
-        try
+        if (o.Issue is not null && Instance.SetIssue(doc, o.Issue) == false)
         {
-            candidates = Directory.EnumerateFiles(searchDir, code + "*", option);
+            LongErr("Invalid format for issue/in-work number.");
+            _status = ExitMissingArgs;
         }
-        catch (IOException)
+        if (o.Date is not null) Instance.SetIssueDate(doc, o.Date);
+        if (o.IssueType is not null) Instance.SetIssueType(doc, o.IssueType);
+        if (o.Security is not null) Instance.SetSecurity(doc, o.Security);
+        if (o.CustomOrig is not null) Instance.SetOrig(doc, o.CustomOrig);
+        else if (o.SetOrig) Instance.SetOrig(doc, null);
+        if (o.Skill is not null) Instance.SetSkill(doc, o.Skill);
+        if (o.Remarks is not null) Instance.SetRemarks(doc, o.Remarks);
+    }
+
+    /// <summary>
+    /// <c>-C</c>. Deliberate fix: inserting before the XML declaration crashes the oracle (tool spec §8.5);
+    /// here the comment goes right after the declaration instead.
+    /// </summary>
+    private static void InsertComment(XmlDocument doc, string text, string xpath)
+    {
+        if (xpath == "/" && doc.FirstChild is XmlDeclaration decl)
         {
-            return null;
+            doc.InsertAfter(doc.CreateComment(text), decl);
+            return;
+        }
+        Instance.InsertComment(doc, text, xpath);
+    }
+
+    // ------------------------------------------------------------------ CIRs
+
+    private void ResolveCirs(XmlDocument doc, List<string> extraCirs)
+    {
+        var o = _o;
+        var list = new List<(string File, string? Xsl)>();
+        foreach (var c in o.Cirs) list.Add((c.File, c.Xsl));
+        if (o.FindAllCirs) foreach (var c in FindAllCirs()) list.Add((c, null));
+        foreach (var c in extraCirs) list.Add((c, null));
+
+        bool addSource = !o.NoRepositoryIdent && doc.DocumentElement?.Name != "pm";
+
+        foreach (var (file, xslPath) in list)
+        {
+            if (!File.Exists(file))
+            {
+                Warn($"Could not find CIR {file}.");
+                continue;
+            }
+            XmlDocument cir;
+            try { cir = XmlUtils.ReadDoc(file); }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                Err($"{file} is not a valid CIR data module.");
+                _status = ExitBadXml;
+                continue;
+            }
+
+            XslCompiledTransform? xsl = _defaultXsl;
+            if (xslPath is not null)
+            {
+                xsl = LoadXsl(xslPath);
+                if (xsl is null)
+                {
+                    Err($"Could not read XSLT {xslPath}");
+                    _status = ExitMissingFile;
+                    continue;
+                }
+            }
+
+            if (!Instance.ResolveCir(doc, _defs, cir, addSource, xsl) && xsl is null
+                && _unsupportedCirs.Add(file))
+            {
+                // The reference program silently does nothing (REVIEW-rules F16).
+                string? type = Instance.CirTypeOf(cir);
+                Warn(type is null || type == cir.DocumentElement?.Name
+                    ? $"{file} has no common information repository: nothing resolved."
+                    : $"No built-in XSLT for CIR type {type}: references to {file} are not resolved.");
+            }
+        }
+    }
+
+    private readonly HashSet<string> _unsupportedCirs = new(StringComparer.Ordinal);
+
+    private IEnumerable<string> FindAllCirs()
+    {
+        var files = ListFiles(_o.Dir).Where(f => Csdb.IsDataModule(Path.GetFileName(f))).ToList();
+        var cirs = files.Where(Instance.IsCir).ToList();
+        return Csdb.ExtractLatestObjects(cirs);
+    }
+
+    // ------------------------------------------------------------------ searching the CSDB
+
+    /// <summary>Every file in <paramref name="dir"/> (recursively with -r), in name order, as dir/name.</summary>
+    private List<string> ListFiles(string dir)
+    {
+        var result = new List<string>();
+        void Walk(string d)
+        {
+            IEnumerable<string> entries;
+            try { entries = Directory.EnumerateFileSystemEntries(d).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal)!; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return; }
+            foreach (var name in entries)
+            {
+                string path = d + "/" + name;
+                if (File.Exists(path)) result.Add(path);
+                else if (_o.Recursive && Directory.Exists(path)) Walk(path);
+            }
+        }
+        Walk(dir);
+        return result;
+    }
+
+    /// <summary>The file name prefix for a data/publication module reference (§3.1).</summary>
+    private static string? CodePrefix(XmlNode ident, bool pm)
+    {
+        if (pm)
+        {
+            var pc = Instance.FirstDescendant(ident, "pmCode");
+            if (pc is not null)
+                return "PMC-" + pc.GetAttribute("modelIdentCode") + "-" + pc.GetAttribute("pmIssuer") + "-"
+                    + pc.GetAttribute("pmNumber") + "-" + pc.GetAttribute("pmVolume");
+            var pmc = Instance.FirstDescendant(ident, "pmc");
+            if (pmc is null) return null;
+            string P(string n) => Instance.FirstChild(pmc, n)?.InnerText ?? "";
+            return "PMC-" + P("modelic") + "-" + P("pmissuer") + "-" + P("pmnumber") + "-" + P("pmvolume");
         }
 
-        var matches = candidates.Where(p => Csdb.IsPublicationModule(Path.GetFileName(p))).ToList();
-        if (matches.Count == 0)
+        var dc = Instance.FirstDescendant(ident, "dmCode");
+        if (dc is not null)
         {
-            return null;
+            string A(string n) => dc.GetAttribute(n);
+            return "DMC-" + A("modelIdentCode") + "-" + A("systemDiffCode") + "-" + A("systemCode") + "-"
+                + A("subSystemCode") + A("subSubSystemCode") + "-" + A("assyCode") + "-" + A("disassyCode")
+                + A("disassyCodeVariant") + "-" + A("infoCode") + A("infoCodeVariant") + "-" + A("itemLocationCode");
         }
-        return Csdb.ExtractLatestObjects(matches).FirstOrDefault() ?? matches[0];
+        var avee = Instance.FirstDescendant(ident, "avee");
+        if (avee is null) return null;
+        string C(string n) => Instance.FirstChild(avee, n)?.InnerText ?? "";
+        return "DMC-" + C("modelic") + "-" + C("sdc") + "-" + C("chapnum") + "-" + C("section") + C("subsect") + "-"
+            + C("subject") + "-" + C("discode") + C("discodev") + "-" + C("incode") + C("incodev") + "-" + C("itemloc");
+    }
+
+    /// <summary>Locates the object an ident refers to in the search directory; null when none.</summary>
+    private string? FindByIdent(XmlNode ident, bool pm)
+    {
+        var prefix = CodePrefix(ident, pm);
+        if (prefix is null) return null;
+        string? best = null;
+        foreach (var f in ListFiles(_o.Dir))
+        {
+            string name = Path.GetFileName(f);
+            if (!name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            if (pm ? !Csdb.IsPublicationModule(name) : !Csdb.IsDataModule(name)) continue;
+            if (best is null || string.CompareOrdinal(name, Path.GetFileName(best)) >= 0) best = f;
+        }
+        return best;
+    }
+
+    private (XmlDocument doc, string path)? ResolveRef(XmlNode dmRefIdent)
+    {
+        var path = FindByIdent(dmRefIdent, false);
+        if (path is null) return null;
+        var doc = TryRead(path);
+        return doc is null ? null : (doc, path);
+    }
+
+    // ------------------------------------------------------------------ output
+
+    private int Output(XmlDocument doc, string src, string outputName)
+    {
+        var o = _o;
+        string? target = null;
+
+        if (o.OutDir is not null)
+        {
+            if (!Directory.Exists(o.OutDir))
+            {
+                try { Directory.CreateDirectory(o.OutDir); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    Err($"Could not create directory {o.OutDir}");
+                    return -ExitBadArg;
+                }
+            }
+            target = Instance.AutoName(outputName, doc, o.OutDir, o.OmitIssue);
+            if (target is null)
+            {
+                Err("Cannot automatically name unsupported object types.");
+                return -ExitBadXml;
+            }
+        }
+        else if (o.Out is not null)
+        {
+            target = o.Out;
+        }
+        else if (o.Overwrite && outputName != "-")
+        {
+            target = outputName;
+        }
+
+        if (target is null)
+        {
+            if (!o.DryRun)
+            {
+                CliCommon.WriteXml(_io.Out, doc);
+                _io.Out.Write('\n');
+            }
+            return 0;
+        }
+
+        if (File.Exists(target) && !o.Overwrite)
+        {
+            Warn($"{target} already exists. Use -f to overwrite.");
+            return 0;
+        }
+
+        if (!o.DryRun)
+        {
+            try
+            {
+                XmlUtils.SaveDoc(doc, target);
+                if (o.ReadOnly && !OperatingSystem.IsWindows())
+                {
+                    var mode = File.GetUnixFileMode(target);
+                    File.SetUnixFileMode(target, mode & ~(UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite));
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                Err($"Could not write {target}");
+                _status = ExitMissingFile;
+                return 0;
+            }
+        }
+
+        if (o.Print) _io.Out.WriteLine(target);
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ -H
+
+    private int ListProperties()
+    {
+        var o = _o;
+        var method = o.ListProps switch
+        {
+            "applic" => Instance.ListPropsMethod.Applic,
+            "all" => Instance.ListPropsMethod.All,
+            _ => Instance.ListPropsMethod.Standalone,
+        };
+
+        var paths = new List<string>();
+        var operands = o.Operands.Count == 0 ? ["-"] : o.Operands;
+        if (o.List)
+        {
+            foreach (var l in operands) if (ReadList(l) is { } p) paths.AddRange(p);
+        }
+        else
+        {
+            paths.AddRange(operands);
+        }
+
+        XmlDocument? FindAct(XmlDocument doc)
+        {
+            if (o.Act is not null) return TryRead(o.Act);
+            var r = RefIdent(doc, "applicCrossRefTableRef", "actref");
+            return r is not null && FindByIdent(r, false) is { } p ? TryRead(p) : null;
+        }
+        XmlDocument? FindCct(XmlDocument act)
+        {
+            if (o.Cct is not null) return TryRead(o.Cct);
+            var r = RefIdent(act, "condCrossRefTableRef", "cctref");
+            return r is not null && FindByIdent(r, false) is { } p ? TryRead(p) : null;
+        }
+        XmlDocument? FindPct(XmlDocument act)
+        {
+            if (o.Pct is not null) return TryRead(o.Pct);
+            var r = RefIdent(act, "productCrossRefTableRef", "pctref");
+            return r is not null && FindByIdent(r, false) is { } p ? TryRead(p) : null;
+        }
+
+        var report = Instance.BuildPropertiesReport(paths, method, TryRead, FindAct, FindCct, FindPct);
+        CliCommon.WriteXml(_io.Out, report);
+        _io.Out.Write('\n');
+        return 0;
     }
 }

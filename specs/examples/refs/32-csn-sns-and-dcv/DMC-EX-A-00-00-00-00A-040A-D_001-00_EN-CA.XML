@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "png">
+<!ENTITY ICN-EX-00001-001-01 SYSTEM "ICN-EX-00001-001-01.PNG" NDATA png>
+]>
+<dmodule>
+<idstatus><dmaddres><dmc><avee><modelic>EX</modelic><sdc>A</sdc><chapnum>00</chapnum><section>0</section><subsect>0</subsect><subject>00</subject><discode>00</discode><discodev>A</discodev><incode>040</incode><incodev>A</incodev><itemloc>D</itemloc></avee></dmc></dmaddres></idstatus>
+<content><descript>
+<para0><para><refdm><avee><modelic>EX</modelic><sdc>A</sdc><chapnum>00</chapnum><section>0</section><subsect>0</subsect><subject>01</subject><discode>00</discode><discodev>A</discodev><incode>040</incode><incodev>A</incodev><itemloc>D</itemloc></avee><issno issno="002" inwork="01"/><language language="sx" country="US"/></refdm></para>
+<para><refdm target="par-01"><avee><modelic>EX</modelic><sdc>A</sdc><chapnum>00</chapnum><section>0</section><subsect>0</subsect><subject>02</subject><discode>00</discode><discodev>A</discodev><incode>040</incode><incodev>A</incodev><itemloc>D</itemloc></avee></refdm></para>
+<para><refpm><pmc><modelic>EX</modelic><pmissuer>12345</pmissuer><pmnumber>00001</pmnumber><pmvolume>00</pmvolume></pmc><issno issno="001"/></refpm></para>
+<para><reftp><pubcode>XYZ-1</pubcode><pubtitle>X</pubtitle></reftp> <reftp>Plain</reftp></para>
+<para><csnref refcsn="0000000101A0010" refisn="00"/><csnref refcsn="00000001010010"/></para>
+<para><catalogSeqNumberRef catalogSeqNumberValue="ZD00350101A004A" itemSeqNumberValue="001"/></para>
+<figure><title>T</title><graphic boardno="ICN-EX-00001-001-01"/></figure>
+<para><ddnfilen>FILE.ZIP</ddnfilen><dispatchFileName>OTHER.ZIP</dispatchFileName></para>
+</para0>
+</descript></content></dmodule>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><comment xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_4-0/xml_schema_flat/comment.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <commentAddress>
+      <commentIdent>
+        <commentCode modelIdentCode="EX" senderIdent="12345" yearOfDataIssue="2024" seqNumber="00001" commentType="q" />
+        <language languageIsoCode="en" countryIsoCode="US" />
+      </commentIdent>
+      <commentAddressItems>
+        <commentTitle>Title</commentTitle><issueDate year="2024" month="01" day="02" />
+        <commentOriginator>
+          <dispatchAddress>
+            <enterprise>
+              <enterpriseName>Orig</enterpriseName>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispatchAddress>
+        </commentOriginator>
+      </commentAddressItems>
+    </commentAddress>
+    <commentStatus><security securityClassification="01" /><commentPriority commentPriorityCode="cp01" /><commentResponse responseType="rt02" /><commentRefs>
+        <noReferences />
+      </commentRefs></commentStatus>
+  </identAndStatusSection>
+  <commentContent>
+    <simplePara />
+  </commentContent>
+</comment>

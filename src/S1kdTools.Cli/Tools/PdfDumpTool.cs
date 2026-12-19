@@ -1,243 +1,222 @@
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using S1kdTools.Pdf;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// <c>s1kd-pdfdump</c>: describe what is on the pages of a PDF — every text line with its
-/// position, font, size, weight and colour, every rule, fill and image, and the layout
-/// measurements a stylesheet would have had to set to produce them.
-///
-/// <para>
-/// The companion to <c>s1kd-pdfdiff</c>, and the first thing to reach for when reverse
-/// engineering a stylesheet: before there is anything to compare, you need to know what
-/// the target actually looks like. <c>--style</c> answers that in one screen — paper,
-/// margins, body font, leading, indent stops, running heads.
-/// </para>
-/// </summary>
-public sealed class PdfDumpTool : ITool
+/// <summary><c>s1kd-pdfdump</c>: describe a PDF's pages and the layout facts behind them.</summary>
+public sealed class PdfDumpTool : Tool
 {
-    public string Name => "pdfdump";
+    public override string Name => "pdfdump";
+    public override string Description => "Dump a PDF's page structure and layout measurements.";
+    public override string VersionLine => "s1kd-pdfdump (s1kd-tools) 1.0.0";
 
-    public string Description => "Dump a PDF's page structure and layout measurements.";
-
-    // No upstream C tool to track; versioned independently within the suite.
-    public string Version => "1.0.0";
-
-    private const int ExitSuccess = 0;
     private const int ExitError = 2;
 
-    private const string ToolPrefix = "s1kd-pdfdump";
-    private const string ErrPrefix = ToolPrefix + ": ERROR: ";
+    public const string HelpText =
+        "Usage: s1kd-pdfdump [options] <file.pdf>\n" +
+        "\n" +
+        "Describe what is on a PDF's pages: every text line with its position, font,\n" +
+        "size, weight and colour, every rule, fill and image, and the layout the\n" +
+        "stylesheet behind it must have set \u2014 paper, margins, body font, leading,\n" +
+        "indent stops and running heads.\n" +
+        "\n" +
+        "Positions are in points from the top-left of the page; for text lines, `y`\n" +
+        "is the baseline.\n" +
+        "\n" +
+        "Options:\n" +
+        "  -s, --style             Layout measurements only; no per-page marks.\n" +
+        "  -x, --text              Plain text of each page and nothing else.\n" +
+        "  -p, --pages <spec>      Pages to dump: \"3\", \"2-5\", \"1,4-6\".\n" +
+        "  -J, --json              Emit JSON instead of the readable dump.\n" +
+        "  -o, --out <file>        Write here instead of to stdout.\n" +
+        "  -h, -?, --help          Show usage message.\n" +
+        "      --version           Show version information.\n";
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        string? outFile = null;
-        string? pageSpec = null;
-        bool json = false;
-        bool styleOnly = false;
-        bool textOnly = false;
+        bool styleOnly = false, textOnly = false, json = false;
+        string? pageSpec = null, output = null;
         var files = new List<string>();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+            switch (arg)
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitSuccess;
-                case "--version":
-                    stdout.WriteLine($"{ToolPrefix} (s1kd-tools) {Version}");
-                    return ExitSuccess;
-                case "-J" or "--json":
-                    json = true;
-                    break;
-                case "-s" or "--style":
-                    styleOnly = true;
-                    break;
-                case "-x" or "--text":
-                    textOnly = true;
-                    break;
-                case "-o" or "--out":
-                    if (i + 1 >= args.Count) { return MissingArg(a, stderr); }
-                    outFile = args[++i];
-                    break;
-                case "-p" or "--pages":
-                    if (i + 1 >= args.Count) { return MissingArg(a, stderr); }
-                    pageSpec = args[++i];
-                    break;
-                default:
-                    if (a.Length > 1 && a[0] == '-' && a != "-")
+                case "-s" or "--style": styleOnly = true; break;
+                case "-x" or "--text": textOnly = true; break;
+                case "-J" or "--json": json = true; break;
+                case "-p" or "--pages" or "-o" or "--out":
+                    if (i + 1 >= args.Count)
                     {
-                        stderr.WriteLine($"{ErrPrefix}Unknown option: {a}");
+                        Error(io, $"{arg} requires an argument.");
                         return ExitError;
                     }
-                    files.Add(a);
+                    if (arg is "-p" or "--pages") pageSpec = args[++i];
+                    else output = args[++i];
+                    break;
+                case "-h" or "-?" or "--help":
+                    io.Out.Write(HelpText);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitError;
+                    }
+                    files.Add(arg);
                     break;
             }
         }
 
         if (files.Count != 1)
         {
-            stderr.WriteLine($"{ErrPrefix}Expected exactly one PDF.");
-            stderr.WriteLine($"Run '{ToolPrefix} --help' for usage.");
+            Error(io, "Expected exactly one PDF.");
+            io.Err.WriteLine("Run 's1kd-pdfdump --help' for usage.");
             return ExitError;
         }
-        if (!File.Exists(files[0]))
+        string path = files[0];
+        if (!File.Exists(path))
         {
-            stderr.WriteLine($"{ErrPrefix}No such file: {files[0]}");
+            Error(io, $"No such file: {path}");
             return ExitError;
         }
 
         PdfDocumentModel document;
         try
         {
-            document = PdfExtractor.Load(files[0]);
+            document = PdfExtractor.Load(path);
         }
-        catch (Exception e) when (e is IOException or InvalidOperationException or NotSupportedException)
+        catch (Exception e) when (PdfToolSupport.IsLoadError(e))
         {
-            stderr.WriteLine($"{ErrPrefix}{e.Message}");
+            Error(io, e.Message);
             return ExitError;
         }
 
-        HashSet<int>? wanted = ParsePages(pageSpec, stderr);
-        if (pageSpec is not null && wanted is null)
+        HashSet<int>? wanted = null;
+        if (pageSpec is not null)
         {
-            return ExitError;
-        }
-
-        DocumentStyleFacts style = StyleAnalyser.Analyse(document);
-        var pages = document.Pages.Where(p => wanted is null || wanted.Contains(p.Number)).ToArray();
-
-        string output = json
-            ? Json(document, style, pages, styleOnly, textOnly)
-            : Text(document, style, pages, styleOnly, textOnly);
-
-        if (outFile is not null)
-        {
-            string? dir = Path.GetDirectoryName(outFile);
-            if (!string.IsNullOrEmpty(dir))
+            wanted = ParsePageSpec(pageSpec, out string? bad);
+            if (wanted is null)
             {
-                Directory.CreateDirectory(dir);
+                Error(io, $"Bad page spec: {bad}");
+                return ExitError;
             }
-            File.WriteAllText(outFile, output);
         }
-        else
+
+        var facts = StyleAnalyser.Analyse(document);
+        var pages = document.Pages.Where(p => wanted is null || wanted.Contains(p.Number)).ToList();
+        string text = json ? Json(document, facts, pages, styleOnly, textOnly) : Readable(document, facts, pages, styleOnly, textOnly);
+
+        try
         {
-            stdout.WriteLine(output);
+            PdfToolSupport.Emit(text, output, io);
         }
-        return ExitSuccess;
+        catch (Exception e) when (PdfToolSupport.IsLoadError(e))
+        {
+            Error(io, e.Message);
+            return ExitError;
+        }
+        return 0;
     }
 
-    // ------------------------------------------------------------------------------ output
+    /// <summary>The pages a spec selects; null (with the failing part) when a part is malformed.</summary>
+    public static HashSet<int>? ParsePageSpec(string spec, out string? bad)
+    {
+        bad = null;
+        var pages = new HashSet<int>();
+        foreach (var part in spec.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pieces = part.Split('-', 2);
+            if (!int.TryParse(pieces[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int a))
+            {
+                bad = part;
+                return null;
+            }
+            int b = a;
+            if (pieces.Length == 2 && !int.TryParse(pieces[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out b))
+            {
+                bad = part;
+                return null;
+            }
+            for (int n = Math.Min(a, b); n <= Math.Max(a, b); n++)
+            {
+                pages.Add(n);
+                if (n == int.MaxValue) break;
+            }
+        }
+        return pages;
+    }
 
-    private static string Text(
-        PdfDocumentModel document, DocumentStyleFacts style,
-        IReadOnlyList<PdfPageModel> pages, bool styleOnly, bool textOnly)
+    private static string Inv(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
+
+    private static string Length(double pt) => Inv($"{pt,6:F1}pt ({StyleAnalyser.ToMillimetres(pt):F1}mm)");
+
+    private static string Margins(double l, double r, double t, double b) =>
+        $"left {Length(l)}  right {Length(r)}  top {Length(t)}  bottom {Length(b)}";
+
+    private static string Readable(PdfDocumentModel document, DocumentStyleFacts facts, List<PdfPageModel> pages, bool styleOnly, bool textOnly)
     {
         var sb = new StringBuilder();
-
         if (textOnly)
         {
-            foreach (PdfPageModel page in pages)
-            {
-                sb.AppendLine($"=== page {page.Number} ===");
-                sb.AppendLine(page.Text);
-            }
+            foreach (var p in pages)
+                sb.Append("=== page ").Append(p.Number.ToString(CultureInfo.InvariantCulture)).Append(" ===\n").Append(p.Text).Append('\n');
             return sb.ToString();
         }
 
-        sb.AppendLine($"# {document.Path}");
-        sb.AppendLine();
-        sb.AppendLine($"pages          {document.PageCount}");
-        sb.AppendLine($"words          {document.WordCount}");
-        sb.AppendLine($"paper          {style.PaperName} ({style.Width:F1}x{style.Height:F1}pt)");
-        sb.AppendLine($"margins        left {Length(style.MarginLeft)}  right {Length(style.MarginRight)}  "
-                      + $"top {Length(style.MarginTop)}  bottom {Length(style.MarginBottom)}");
-        sb.AppendLine($"body style     {style.Body?.Key ?? "(no text)"}");
-        sb.AppendLine($"leading        {style.Leading:F1}pt"
-                      + (style.LineHeightRatio > 0 ? $"  ({style.LineHeightRatio:F2}x the body size)" : ""));
-        sb.AppendLine($"graphics       {style.RuleCount} rule(s), {style.FillCount} fill(s), {style.ImageCount} image(s)");
-        if (style.RunningHeader.Count > 0)
-        {
-            sb.AppendLine($"running head   {string.Join(" | ", style.RunningHeader)}");
-        }
-        if (style.RunningFooter.Count > 0)
-        {
-            sb.AppendLine($"running foot   {string.Join(" | ", style.RunningFooter)}");
-        }
-        sb.AppendLine();
+        sb.Append("# ").Append(document.Path).Append("\n\n");
+        sb.Append(Inv($"pages          {document.PageCount}\n"));
+        sb.Append(Inv($"words          {document.WordCount}\n"));
+        sb.Append(Inv($"paper          {facts.PaperName} ({facts.Width:F1}x{facts.Height:F1}pt)\n"));
+        sb.Append("margins        ").Append(Margins(facts.MarginLeft, facts.MarginRight, facts.MarginTop, facts.MarginBottom)).Append('\n');
+        sb.Append("body style     ").Append(facts.Body?.Key ?? "(no text)").Append('\n');
+        sb.Append(Inv($"leading        {facts.Leading:F1}pt"));
+        if (facts.LineHeightRatio > 0) sb.Append(Inv($"  ({facts.LineHeightRatio:F2}x the body size)"));
+        sb.Append('\n');
+        sb.Append(Inv($"graphics       {facts.RuleCount} rule(s), {facts.FillCount} fill(s), {facts.ImageCount} image(s)\n"));
+        if (facts.RunningHeader.Count > 0) sb.Append("running head   ").Append(string.Join(" | ", facts.RunningHeader)).Append('\n');
+        if (facts.RunningFooter.Count > 0) sb.Append("running foot   ").Append(string.Join(" | ", facts.RunningFooter)).Append('\n');
+        sb.Append('\n');
 
-        sb.AppendLine("## Text styles (most glyphs first)");
-        sb.AppendLine();
-        foreach (FontUsage f in style.Fonts.Take(15))
+        sb.Append("## Text styles (most glyphs first)\n\n");
+        foreach (var f in facts.Fonts.Take(15))
         {
-            sb.AppendLine($"  {f.Glyphs,7} glyphs  {f.Lines,4} lines  {f.Key}");
-            sb.AppendLine($"                             e.g. \"{f.Sample}\"");
+            sb.Append(Inv($"  {f.Glyphs,7} glyphs  {f.Lines,4} lines  {f.Key}\n"));
+            sb.Append(new string(' ', 29)).Append("e.g. \"").Append(f.Sample).Append("\"\n");
         }
-        sb.AppendLine();
+        sb.Append('\n');
 
-        if (style.IndentStops.Count > 0)
+        if (facts.IndentStops.Count > 0)
         {
-            sb.AppendLine("## Indent stops (line-start x, and how many lines use it)");
-            sb.AppendLine();
-            foreach (IndentStop stop in style.IndentStops)
-            {
-                sb.AppendLine($"  x={stop.X,7:F1}pt ({StyleAnalyser.ToMillimetres(stop.X),6:F1}mm)  {stop.Lines} line(s)");
-            }
-            sb.AppendLine();
+            sb.Append("## Indent stops (line-start x, and how many lines use it)\n\n");
+            foreach (var s in facts.IndentStops)
+                sb.Append(Inv($"  x={s.X,7:F1}pt ({StyleAnalyser.ToMillimetres(s.X),6:F1}mm)  {s.Lines} line(s)\n"));
+            sb.Append('\n');
         }
 
-        if (styleOnly)
+        if (styleOnly) return sb.ToString();
+
+        foreach (var p in pages)
         {
-            return sb.ToString();
+            var pf = facts.Pages[document.Pages.ToList().IndexOf(p)];
+            sb.Append(Inv($"## Page {p.Number} \u2014 {p.Width:F1}x{p.Height:F1}pt, {p.Lines.Count} line(s), {p.Graphics.Count} graphic mark(s), {p.WordCount} words\n\n"));
+            sb.Append("   content box  ").Append(p.ContentBounds is { } c ? c.ToString() : "(blank page)").Append('\n');
+            sb.Append("   margins      ").Append(Margins(pf.MarginLeft, pf.MarginRight, pf.MarginTop, pf.MarginBottom)).Append("\n\n");
+            foreach (var m in MarkdownReport.Marks(p))
+                sb.Append("   ").Append(m is TextLine l ? MarkdownReport.MarkLine(l, l.Text) : MarkdownReport.MarkLine((GraphicMark)m)).Append('\n');
+            sb.Append('\n');
         }
-
-        foreach (PdfPageModel page in pages)
-        {
-            PageStyleFacts facts = StyleAnalyser.Analyse(page);
-            sb.AppendLine($"## Page {page.Number} — {page.Width:F1}x{page.Height:F1}pt, "
-                          + $"{page.Lines.Count} line(s), {page.Graphics.Count} graphic mark(s), {page.WordCount} words");
-            sb.AppendLine();
-            sb.AppendLine($"   content box  {facts.ContentBounds?.ToString() ?? "(blank page)"}");
-            sb.AppendLine($"   margins      left {Length(facts.MarginLeft)}  right {Length(facts.MarginRight)}  "
-                          + $"top {Length(facts.MarginTop)}  bottom {Length(facts.MarginBottom)}");
-            sb.AppendLine();
-
-            // Text and graphics interleaved in page order: a rule belongs next to the
-            // heading it underlines, not in a separate list at the end.
-            var marks = page.Lines
-                .Select(l => (Y: l.Baseline, X: l.Bounds.Left, Text: FormatLine(l)))
-                .Concat(page.Graphics.Select(g => (Y: g.Bounds.Top, X: g.Bounds.Left, Text: FormatGraphic(g))))
-                .OrderBy(m => m.Y)
-                .ThenBy(m => m.X);
-            foreach (var m in marks)
-            {
-                sb.AppendLine(m.Text);
-            }
-            sb.AppendLine();
-        }
-
         return sb.ToString();
-
-        static string Length(double pt) => $"{pt,6:F1}pt ({StyleAnalyser.ToMillimetres(pt):F1}mm)";
-
-        static string FormatLine(TextLine l) =>
-            $"   y={l.Baseline,7:F1} x={l.Bounds.Left,6:F1} w={l.Bounds.Width,6:F1}  "
-            + $"{l.FontSize,5:F1}pt {l.FontName}{(l.Bold ? " bold" : "")}{(l.Italic ? " italic" : "")}"
-            + $"{(l.Color == "#000000" ? "" : " " + l.Color)}  \"{l.Text}\"";
-
-        static string FormatGraphic(GraphicMark g) =>
-            $"   y={g.Bounds.Top,7:F1} x={g.Bounds.Left,6:F1} w={g.Bounds.Width,6:F1}  "
-            + $"{g.Kind.ToString().ToLowerInvariant()} h={g.Bounds.Height:F1}pt {g.Color}";
     }
 
-    private static string Json(
-        PdfDocumentModel document, DocumentStyleFacts style,
-        IReadOnlyList<PdfPageModel> pages, bool styleOnly, bool textOnly)
+    private static string Json(PdfDocumentModel document, DocumentStyleFacts facts, List<PdfPageModel> pages, bool styleOnly, bool textOnly)
     {
         var root = new Dictionary<string, object?>
         {
@@ -245,119 +224,36 @@ public sealed class PdfDumpTool : ITool
             ["path"] = document.Path,
             ["pages"] = document.PageCount,
             ["words"] = document.WordCount,
-            ["paper"] = style.PaperName,
-            ["pageWidthPt"] = Math.Round(style.Width, 2),
-            ["pageHeightPt"] = Math.Round(style.Height, 2),
+            ["paper"] = facts.PaperName,
+            ["pageWidthPt"] = Math.Round(facts.Width, 2),
+            ["pageHeightPt"] = Math.Round(facts.Height, 2),
             ["marginsPt"] = new Dictionary<string, object?>
             {
-                ["left"] = Math.Round(style.MarginLeft, 2),
-                ["right"] = Math.Round(style.MarginRight, 2),
-                ["top"] = Math.Round(style.MarginTop, 2),
-                ["bottom"] = Math.Round(style.MarginBottom, 2),
+                ["left"] = Math.Round(facts.MarginLeft, 2),
+                ["right"] = Math.Round(facts.MarginRight, 2),
+                ["top"] = Math.Round(facts.MarginTop, 2),
+                ["bottom"] = Math.Round(facts.MarginBottom, 2),
             },
-            ["bodyStyle"] = style.Body?.Key,
-            ["leadingPt"] = Math.Round(style.Leading, 2),
-            ["lineHeightRatio"] = Math.Round(style.LineHeightRatio, 3),
-            ["fonts"] = style.Fonts.Take(20).Select(f => new Dictionary<string, object?>
-            {
-                ["font"] = f.Font,
-                ["sizePt"] = f.Size,
-                ["bold"] = f.Bold,
-                ["italic"] = f.Italic,
-                ["color"] = f.Color,
-                ["glyphs"] = f.Glyphs,
-                ["lines"] = f.Lines,
-                ["sample"] = f.Sample,
-            }).ToArray(),
-            ["indentStopsPt"] = style.IndentStops.Select(s => new Dictionary<string, object?>
-            {
-                ["x"] = s.X,
-                ["lines"] = s.Lines,
-            }).ToArray(),
-            ["runningHeader"] = style.RunningHeader,
-            ["runningFooter"] = style.RunningFooter,
-            ["rules"] = style.RuleCount,
-            ["fills"] = style.FillCount,
-            ["images"] = style.ImageCount,
+            ["bodyStyle"] = facts.Body?.Key,
+            ["leadingPt"] = Math.Round(facts.Leading, 2),
+            ["lineHeightRatio"] = Math.Round(facts.LineHeightRatio, 3),
+            ["fonts"] = JsonReport.FontList(facts.Fonts, 20),
+            ["indentStopsPt"] = facts.IndentStops.Select(s => (object?)new Dictionary<string, object?> { ["x"] = s.X, ["lines"] = s.Lines }).ToList(),
+            ["runningHeader"] = facts.RunningHeader.ToList(),
+            ["runningFooter"] = facts.RunningFooter.ToList(),
+            ["rules"] = facts.RuleCount,
+            ["fills"] = facts.FillCount,
+            ["images"] = facts.ImageCount,
         };
-
         if (textOnly)
-        {
-            root["text"] = pages.Select(p => new Dictionary<string, object?>
-            {
-                ["page"] = p.Number,
-                ["text"] = p.Text,
-            }).ToArray();
-        }
+            root["text"] = pages.Select(p => (object?)new Dictionary<string, object?> { ["page"] = p.Number, ["text"] = p.Text }).ToList();
         else if (!styleOnly)
-        {
             root["outlines"] = pages.Select(p =>
             {
-                var outline = JsonReport.Outline(p);
-                outline["page"] = p.Number;
-                return outline;
-            }).ToArray();
-        }
-
-        return JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
-    }
-
-    /// <summary>Parses "3", "2-5", "1,4-6". Returns null when the spec is malformed.</summary>
-    private static HashSet<int>? ParsePages(string? spec, TextWriter stderr)
-    {
-        if (spec is null)
-        {
-            return null;
-        }
-        var pages = new HashSet<int>();
-        foreach (string part in spec.Split(',', StringSplitOptions.RemoveEmptyEntries))
-        {
-            string[] range = part.Split('-', 2);
-            if (!int.TryParse(range[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int from))
-            {
-                stderr.WriteLine($"{ErrPrefix}Bad page spec: {part}");
-                return null;
-            }
-            int to = from;
-            if (range.Length == 2
-                && !int.TryParse(range[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out to))
-            {
-                stderr.WriteLine($"{ErrPrefix}Bad page spec: {part}");
-                return null;
-            }
-            for (int p = Math.Min(from, to); p <= Math.Max(from, to); p++)
-            {
-                pages.Add(p);
-            }
-        }
-        return pages;
-    }
-
-    private static int MissingArg(string option, TextWriter stderr)
-    {
-        stderr.WriteLine($"{ErrPrefix}{option} requires an argument.");
-        return ExitError;
-    }
-
-    private static void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: {ToolPrefix} [options] <file.pdf>");
-        stdout.WriteLine();
-        stdout.WriteLine("Describe what is on a PDF's pages: every text line with its position, font,");
-        stdout.WriteLine("size, weight and colour, every rule, fill and image, and the layout the");
-        stdout.WriteLine("stylesheet behind it must have set — paper, margins, body font, leading,");
-        stdout.WriteLine("indent stops and running heads.");
-        stdout.WriteLine();
-        stdout.WriteLine("Positions are in points from the top-left of the page; for text lines, `y`");
-        stdout.WriteLine("is the baseline.");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -s, --style             Layout measurements only; no per-page marks.");
-        stdout.WriteLine("  -x, --text              Plain text of each page and nothing else.");
-        stdout.WriteLine("  -p, --pages <spec>      Pages to dump: \"3\", \"2-5\", \"1,4-6\".");
-        stdout.WriteLine("  -J, --json              Emit JSON instead of the readable dump.");
-        stdout.WriteLine("  -o, --out <file>        Write here instead of to stdout.");
-        stdout.WriteLine("  -h, -?, --help          Show usage message.");
-        stdout.WriteLine("      --version           Show version information.");
+                var o = JsonReport.Outline(p);
+                o["page"] = p.Number;
+                return (object?)o;
+            }).ToList();
+        return JsonReport.Serialize(root);
     }
 }

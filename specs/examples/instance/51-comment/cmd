@@ -1,0 +1,1 @@
+s1kd instance -C 'a comment' nodecl.xml; s1kd instance -C c -X //x dt.xml; s1kd instance -C c -X //nomatch dt.xml

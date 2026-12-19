@@ -1,0 +1,1 @@
+s1kd repcheck exp.xml; echo "exit=$?"; s1kd repcheck -v -v exp.xml

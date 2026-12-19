@@ -1,0 +1,15 @@
+<dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+<dmRef><dmRefIdent><identExtension extensionProducer="12345" extensionCode="XYZ" /><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" learnCode="H10" learnEventCode="A" /></dmRefIdent></dmRef>
+<dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="00" assyCode="00" disassyCode="00" disassyCodeVariant="AB" infoCode="040" infoCodeVariant="AB" itemLocationCode="D" /></dmRefIdent></dmRef>
+<dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+<pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef>
+<pmRef><pmRefIdent><identExtension extensionProducer="12345" extensionCode="ABC" /><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef>
+<scormContentPackageRef><scormContentPackageRefIdent><scormContentPackageCode modelIdentCode="EX" scormContentPackageIssuer="12345" scormContentPackageNumber="00001" scormContentPackageVolume="00" /></scormContentPackageRefIdent></scormContentPackageRef>
+<commentRef><commentRefIdent><commentCode modelIdentCode="EX" senderIdent="12345" yearOfDataIssue="2026" seqNumber="00001" commentType="q" /></commentRefIdent></commentRef>
+<dmlRef><dmlRefIdent><dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="c" yearOfDataIssue="2026" seqNumber="00001" /></dmlRefIdent></dmlRef>
+<infoEntityRef infoEntityRefIdent="ICN-EX-A-000000-A-00001-A-001-01" />
+<catalogSeqNumberRef modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" figureNumber="01" figureNumberVariant="A" item="004" itemVariant="A" itemLocationCode="D" />
+<catalogSeqNumberRef modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" figureNumber="01" item="004" itemLocationCode="D" />
+<externalPubRef><externalPubRefIdent><externalPubCode>SOMEPUB</externalPubCode></externalPubRefIdent></externalPubRef>
+<externalPubRef><externalPubRefIdent><externalPubCode>Some Pub</externalPubCode></externalPubRefIdent></externalPubRef>
+<externalPubRef><externalPubRefIdent><externalPubCode>EX-A-00-00-00-00A-040A-D</externalPubCode></externalPubRefIdent></externalPubRef>

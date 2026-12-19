@@ -1,0 +1,21 @@
+apply:edit1.json: undo=1/Edit text redo=0/null rev=460ec9f8d63e4438
+apply:edit2.json: undo=2/2 edits redo=0/null rev=295c3aed62d190d0
+apply:bad.json !! EditCommandException: Nothing is at '/dmodule[1]/nonsense[1]'. The document has changed since it was projected.
+apply:bad.json: undo=2/2 edits redo=0/null rev=295c3aed62d190d0
+apply:empty.json: undo=2/2 edits redo=0/null rev=295c3aed62d190d0
+undo -> True
+undo: undo=1/Edit text redo=1/2 edits rev=460ec9f8d63e4438
+undo -> True
+undo: undo=0/null redo=2/Edit text rev=80b2a26b69f1cbac
+undo -> False
+undo: undo=0/null redo=2/Edit text rev=80b2a26b69f1cbac
+redo -> True
+redo: undo=1/Edit text redo=1/2 edits rev=460ec9f8d63e4438
+apply:edit1.json: undo=2/Edit text redo=0/null rev=460ec9f8d63e4438
+redo -> False
+redo: undo=2/Edit text redo=0/null rev=460ec9f8d63e4438
+setxml:malformed.xml !! EditCommandException: The 'content' start tag on line 1 position 11 does not match the end tag of 'dmodule'. Line 1, position 21.
+setxml:malformed.xml: undo=2/Edit text redo=0/null rev=460ec9f8d63e4438
+setxml:source-edit.xml: undo=3/Edit source redo=0/null rev=b062a6bc9a370398
+undo -> True
+undo: undo=2/Edit text redo=1/Edit source rev=460ec9f8d63e4438

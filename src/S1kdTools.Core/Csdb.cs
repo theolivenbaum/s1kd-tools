@@ -1,14 +1,12 @@
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 
 namespace S1kdTools;
 
-/// <summary>
-/// Helpers for working with CSDB (Common Source Database) objects and the
-/// S1000D file-naming conventions. Ported from <c>tools/common/s1kd_tools.c</c>.
-/// </summary>
+/// <summary>CSDB naming conventions and S1000D value helpers.</summary>
 public static class Csdb
 {
-    /// <summary>Default configuration file names (mirrors the DEFAULT_*_FNAME defines).</summary>
     public const string DefaultsFileName = ".defaults";
     public const string DmTypesFileName = ".dmtypes";
     public const string FmTypesFileName = ".fmtypes";
@@ -22,222 +20,195 @@ public static class Csdb
     public const string ExternalPubsFileName = ".externalpubs";
     public const string DispTextFileName = ".disptext";
 
-    private static bool IsXml(string name) =>
-        name.Length >= 4 && name.AsSpan(name.Length - 4).Equals(".XML", StringComparison.OrdinalIgnoreCase);
+    private static bool IsXmlObject(string name, string prefix) =>
+        name.StartsWith(prefix, StringComparison.Ordinal) && name.EndsWith(".XML", StringComparison.OrdinalIgnoreCase);
 
-    private static bool Prefixed(string name, string prefix) =>
-        name.StartsWith(prefix, StringComparison.Ordinal);
+    public static bool IsDataModule(string name) => IsXmlObject(name, "DMC-");
+    public static bool IsPublicationModule(string name) => IsXmlObject(name, "PMC-");
+    public static bool IsComment(string name) => IsXmlObject(name, "COM-");
+    public static bool IsIcnMetadataFile(string name) => IsXmlObject(name, "IMF-");
+    public static bool IsDataDispatchNote(string name) => IsXmlObject(name, "DDN-");
+    public static bool IsDataManagementList(string name) => IsXmlObject(name, "DML-");
+    public static bool IsIcn(string name) => name.StartsWith("ICN-", StringComparison.Ordinal);
+    public static bool IsScormContentPackage(string name) => IsXmlObject(name, "SMC-") || IsXmlObject(name, "SME-");
+    public static bool IsDataUpdateFile(string name) => IsXmlObject(name, "UPF-") || IsXmlObject(name, "UPE-");
 
-    /// <summary>Determine if the file is a data module (DMC-…).</summary>
-    public static bool IsDataModule(string name) => Prefixed(name, "DMC-") && IsXml(name);
-
-    /// <summary>Determine if the file is a publication module (PMC-…).</summary>
-    public static bool IsPublicationModule(string name) => Prefixed(name, "PMC-") && IsXml(name);
-
-    /// <summary>Determine if the file is a comment (COM-…).</summary>
-    public static bool IsComment(string name) => Prefixed(name, "COM-") && IsXml(name);
-
-    /// <summary>Determine if the file is an ICN metadata file (IMF-…).</summary>
-    public static bool IsIcnMetadataFile(string name) => Prefixed(name, "IMF-") && IsXml(name);
-
-    /// <summary>Determine if the file is a data dispatch note (DDN-…).</summary>
-    public static bool IsDataDispatchNote(string name) => Prefixed(name, "DDN-") && IsXml(name);
-
-    /// <summary>Determine if the file is a data management list (DML-…).</summary>
-    public static bool IsDataManagementList(string name) => Prefixed(name, "DML-") && IsXml(name);
-
-    /// <summary>Determine if the file is an ICN (ICN-…).</summary>
-    public static bool IsIcn(string name) => Prefixed(name, "ICN-");
-
-    /// <summary>Determine if the file is a SCORM content package (SMC-/SME-…).</summary>
-    public static bool IsScormContentPackage(string name) =>
-        (Prefixed(name, "SMC-") || Prefixed(name, "SME-")) && IsXml(name);
-
-    /// <summary>Determine if the file is a data update file (UPF-/UPE-…).</summary>
-    public static bool IsDataUpdateFile(string name) =>
-        (Prefixed(name, "UPF-") || Prefixed(name, "UPE-")) && IsXml(name);
-
-    /// <summary>
-    /// Case-insensitive match of <paramref name="value"/> against a pattern
-    /// using <c>?</c> as a single-character wildcard. The pattern need only be a
-    /// prefix of the value (mirrors <c>strmatch</c>).
-    /// </summary>
+    /// <summary>Prefix wildcard match: <c>?</c> matches any character, the rest case-insensitively.</summary>
     public static bool StrMatch(string pattern, string value)
     {
         for (int i = 0; i < pattern.Length; i++)
         {
-            if (pattern[i] == '?')
-            {
-                continue;
-            }
-            if (i >= value.Length ||
-                char.ToLowerInvariant(pattern[i]) != char.ToLowerInvariant(value[i]))
-            {
-                return false;
-            }
+            if (pattern[i] == '?') continue;
+            if (i >= value.Length) return false;
+            if (char.ToLowerInvariant(pattern[i]) != char.ToLowerInvariant(value[i])) return false;
         }
         return true;
     }
 
-    private static bool TryParseDouble(string s, out double d) =>
+    private static bool TryNumber(string s, out double d) =>
         double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
 
-    /// <summary>
-    /// Test whether a value falls within an S1000D range (<c>a~c</c> is
-    /// equivalent to <c>a|b|c</c>). Numeric comparison is used when all parts
-    /// parse as numbers, otherwise lexicographic. Mirrors <c>is_in_range</c>.
-    /// </summary>
+    /// <summary>Whether <paramref name="value"/> lies in <paramref name="range"/> (<c>a~b</c>, inclusive, or one value).</summary>
     public static bool IsInRange(string value, string range)
     {
         int tilde = range.IndexOf('~');
-        if (tilde < 0)
-        {
-            return string.Equals(value, range, StringComparison.Ordinal);
-        }
+        if (tilde < 0) return string.Equals(value, range, StringComparison.Ordinal);
 
         string first = range[..tilde];
         string last = range[(tilde + 1)..];
 
-        if (TryParseDouble(first, out double f) &&
-            TryParseDouble(last, out double l) &&
-            TryParseDouble(value, out double v))
-        {
-            return v - f >= 0 && v - l <= 0;
-        }
+        if (TryNumber(first, out var f) && TryNumber(last, out var l) && TryNumber(value, out var v))
+            return f <= v && v <= l;
 
-        return string.CompareOrdinal(value, first) >= 0 &&
-               string.CompareOrdinal(value, last) <= 0;
+        return string.CompareOrdinal(first, value) <= 0 && string.CompareOrdinal(value, last) <= 0;
     }
 
-    /// <summary>
-    /// Test whether a value is in an S1000D set (<c>a|b|c</c>, where each member
-    /// may itself be a range). Mirrors <c>is_in_set</c>.
-    /// </summary>
+    /// <summary>Whether <paramref name="value"/> is in any member of the <c>|</c>-separated <paramref name="set"/>.</summary>
     public static bool IsInSet(string value, string set)
     {
-        if (set.IndexOf('|') < 0)
-        {
-            return IsInRange(value, set);
-        }
-
-        foreach (string part in set.Split('|'))
-        {
-            if (IsInRange(value, part))
-            {
-                return true;
-            }
-        }
+        if (!set.Contains('|')) return IsInRange(value, set);
+        foreach (var member in set.Split('|'))
+            if (IsInRange(value, member)) return true;
         return false;
     }
 
     /// <summary>
-    /// Search up the directory tree from <paramref name="startDir"/> for a
-    /// configuration file, returning its full path if found. Mirrors
-    /// <c>find_config</c>.
+    /// <see cref="IsInSet(string, string)"/> for a property of the declared S1000D <c>valueDataType</c>
+    /// (<c>integer</c>, <c>real</c>, <c>boolean</c>, <c>string</c>; null = undeclared). Integer and real
+    /// values are compared as numbers, so <c>007</c> equals <c>7</c> and <c>1.0</c> equals <c>1</c>
+    /// (S1000D Chap 7.8 §2.2.1.2: values are tested according to the declared data type).
     /// </summary>
+    public static bool IsInSet(string value, string set, string? dataType)
+    {
+        if (!IsNumericType(dataType)) return IsInSet(value, set);
+        foreach (var member in set.Split('|'))
+            if (IsInRange(value, member, dataType)) return true;
+        return false;
+    }
+
+    /// <summary><see cref="IsInRange(string, string)"/> for a property of the declared <c>valueDataType</c>.</summary>
+    public static bool IsInRange(string value, string range, string? dataType)
+    {
+        if (!IsNumericType(dataType) || range.Contains('~')) return IsInRange(value, range);
+        if (TryDecimal(value, out var v) && TryDecimal(range, out var r)) return v == r;
+        if (TryNumber(value, out var dv) && TryNumber(range, out var dr)) return dv == dr;
+        return string.Equals(value, range, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Whether two values/ranges/sets are written the same for the declared <c>valueDataType</c>:
+    /// piece by piece, numbers compared as numbers for integer and real.
+    /// </summary>
+    public static bool ValuesEqual(string a, string b, string? dataType)
+    {
+        if (string.Equals(a, b, StringComparison.Ordinal)) return true;
+        if (!IsNumericType(dataType)) return false;
+        var pa = a.Split('|', '~');
+        var pb = b.Split('|', '~');
+        if (pa.Length != pb.Length) return false;
+        for (int i = 0; i < pa.Length; i++)
+        {
+            if (!IsInRange(pa[i], pb[i], dataType)) return false;
+        }
+        // The separators must be in the same places.
+        return a.Where(c => c is '|' or '~').SequenceEqual(b.Where(c => c is '|' or '~'));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="value"/> is lexically a value of the S1000D data type (Chap 3.9.5.3.1:
+    /// boolean "true"/"false"; integer numeric without a decimal point; real numeric). A string or an
+    /// undeclared type accepts anything.
+    /// </summary>
+    public static bool IsValidOfType(string value, string? dataType) => dataType switch
+    {
+        "boolean" => value is "true" or "false",
+        "integer" => value.Length > 0 && value.All(c => char.IsAsciiDigit(c) || c is '+' or '-')
+                     && TryDecimal(value, out _),
+        "real" => TryDecimal(value, out _) || TryNumber(value, out _),
+        _ => true,
+    };
+
+    private static bool IsNumericType(string? dataType) => dataType is "integer" or "real";
+
+    private static bool TryDecimal(string s, out decimal d) =>
+        decimal.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+
+    /// <summary>Compares the base names of two paths, ordinal ignore-case.</summary>
+    public static int CompareBaseName(string a, string b) =>
+        string.Compare(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase);
+
+    private static string CodeOf(string path)
+    {
+        string name = Path.GetFileName(path);
+        int u = name.IndexOf('_');
+        return u < 0 ? name : name[..u];
+    }
+
+    /// <summary>One path per object code: the last (latest) of each run of issues.</summary>
+    public static List<string> ExtractLatestObjects(IReadOnlyList<string> files)
+    {
+        var result = new List<string>();
+        string? previous = null;
+
+        foreach (var file in files)
+        {
+            string code = CodeOf(file);
+            if (previous is not null && result.Count > 0 && SameCode(previous, code))
+                result[^1] = file;
+            else
+                result.Add(file);
+            previous = code;
+        }
+
+        return result;
+    }
+
+    private static bool SameCode(string a, string b) =>
+        a.Length == b.Length && string.Equals(a, b, StringComparison.Ordinal);
+
+    /// <summary>The files that are not the latest issue of their code.</summary>
+    public static List<string> RemoveLatestObjects(IReadOnlyList<string> files)
+    {
+        var result = new List<string>();
+
+        for (int i = 0; i + 1 < files.Count; i++)
+        {
+            string name = Path.GetFileName(files[i]);
+            if (name.Count(c => c == '_') < 2) continue;
+            string code = CodeOf(files[i]);
+            string next = Path.GetFileName(files[i + 1]);
+            if (next.StartsWith(code, StringComparison.Ordinal)) result.Add(files[i]);
+        }
+
+        return result;
+    }
+
+    /// <summary>Whether a file name's in-work number is <c>00</c> (true when it cannot tell).</summary>
+    public static bool IsOfficialIssue(string fileName)
+    {
+        string name = Path.GetFileName(fileName);
+        int u = name.IndexOf('_');
+        if (u < 0 || name.Length < u + 7 || name[u + 4] != '-') return true;
+        return name[u + 5] == '0' && name[u + 6] == '0';
+    }
+
+    /// <summary>Finds <paramref name="name"/> in the start directory or any ancestor.</summary>
     public static bool FindConfig(string name, out string path, string? startDir = null)
     {
-        string dir = Path.GetFullPath(startDir ?? Directory.GetCurrentDirectory());
-        while (true)
+        var dir = new DirectoryInfo(Path.GetFullPath(startDir ?? Directory.GetCurrentDirectory()));
+
+        while (dir is not null)
         {
-            string candidate = Path.Combine(dir, name);
+            string candidate = Path.Combine(dir.FullName, name);
             if (File.Exists(candidate))
             {
                 path = candidate;
                 return true;
             }
-
-            string? parent = Path.GetDirectoryName(dir);
-            if (parent == null || parent == dir)
-            {
-                path = name;
-                return false;
-            }
-            dir = parent;
+            dir = dir.Parent;
         }
-    }
 
-    /// <summary>
-    /// Given a list of CSDB object file paths sorted by base name, return only
-    /// the latest issue of each (the C tool relies on the input being sorted so
-    /// that later issues of the same code follow earlier ones). Mirrors
-    /// <c>extract_latest_csdb_objects</c>.
-    /// </summary>
-    public static List<string> ExtractLatestObjects(IReadOnlyList<string> files)
-    {
-        var latest = new List<string>();
-        for (int i = 0; i < files.Count; i++)
-        {
-            string base1 = Path.GetFileName(files[i]);
-            if (i == 0)
-            {
-                latest.Add(files[i]);
-                continue;
-            }
-
-            string base2 = Path.GetFileName(files[i - 1]);
-            int us = base1.IndexOf('_');
-            string code1 = us < 0 ? base1 : base1[..us];
-            string code2 = us < 0 || code1.Length > base2.Length ? base2 : base2[..us];
-
-            if (!string.Equals(code1, code2, StringComparison.Ordinal))
-            {
-                latest.Add(files[i]);
-            }
-            else
-            {
-                latest[^1] = files[i];
-            }
-        }
-        return latest;
-    }
-
-    /// <summary>Compare two paths by their base names, case-insensitively.</summary>
-    public static int CompareBaseName(string a, string b) =>
-        string.Compare(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Inverse of <see cref="ExtractLatestObjects"/>: keep only the older issues
-    /// of each code (everything except the latest). Mirrors s1kd-ls's
-    /// <c>remove_latest</c>; entries without two <c>_</c> separators are skipped.
-    /// </summary>
-    public static List<string> RemoveLatestObjects(IReadOnlyList<string> files)
-    {
-        var old = new List<string>();
-        for (int i = 0; i < files.Count; i++)
-        {
-            string base1 = Path.GetFileName(files[i]);
-            int us = base1.IndexOf('_');
-            if (us < 0 || base1.IndexOf('_', us + 1) < 0)
-            {
-                continue;
-            }
-            if (i < files.Count - 1)
-            {
-                string base3 = Path.GetFileName(files[i + 1]);
-                if (base3.Length >= us && string.Equals(base1[..us], base3[..Math.Min(us, base3.Length)], StringComparison.Ordinal))
-                {
-                    old.Add(files[i]);
-                }
-            }
-        }
-        return old;
-    }
-
-    /// <summary>
-    /// Determine whether a CSDB object file name represents an official issue
-    /// (inwork == 00). Mirrors s1kd-ls's <c>is_official_issue</c> for the
-    /// file-name form (<c>code_NNN-NN_...</c>).
-    /// </summary>
-    public static bool IsOfficialIssue(string fileName)
-    {
-        string name = Path.GetFileName(fileName);
-        int us = name.IndexOf('_');
-        if (us < 0 || us + 7 > name.Length || name[us + 4] != '-')
-        {
-            return true; // could not parse an inwork number
-        }
-        string inwork = name.Substring(us + 5, 2);
-        return inwork == "00";
+        path = name;
+        return false;
     }
 }

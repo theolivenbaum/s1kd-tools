@@ -1,0 +1,1 @@
+s1kd metadata -H; s1kd metadata -H -T -n code -n issueNumber; s1kd metadata -H -E -n code -n type -n issueNumber; s1kd metadata -h; s1kd metadata --version

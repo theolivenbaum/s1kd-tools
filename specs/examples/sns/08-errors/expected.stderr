@@ -1,0 +1,3 @@
+s1kd-sns: ERROR: Could not read BREX data module: nobrex.xml
+s1kd-sns: ERROR: Unknown option: -cn
+s1kd-sns: ERROR: -d requires an argument

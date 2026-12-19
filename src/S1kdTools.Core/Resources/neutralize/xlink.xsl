@@ -1,37 +1,79 @@
-<?xml version="1.0"?>
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.0">
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Neutral metadata, step 1: XLink attributes on linking elements (neutralize.md 4.1). -->
+<xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  exclude-result-prefixes="xlink">
 
-  <!-- Add xlink attributes to linking elements. -->
-  
   <xsl:template match="@*|node()">
     <xsl:copy>
       <xsl:apply-templates select="@*|node()"/>
     </xsl:copy>
   </xsl:template>
 
+  <!-- behavior/@linkShow as an xlink:show value; no behavior: replace. -->
+  <xsl:template name="show">
+    <xsl:choose>
+      <xsl:when test="behavior">
+        <xsl:variable name="s" select="behavior/@linkShow"/>
+        <xsl:choose>
+          <xsl:when test="$s = 'newPane'">new</xsl:when>
+          <xsl:when test="$s = 'embedInContext'">embed</xsl:when>
+          <xsl:when test="$s = 'replaceAndReturnToSource' or $s = 'replaceAndNoReturn'">replace</xsl:when>
+          <xsl:otherwise>none</xsl:otherwise>
+        </xsl:choose>
+      </xsl:when>
+      <xsl:otherwise>replace</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="dm-code">
+    <xsl:param name="c"/>
+    <xsl:value-of select="concat($c/@modelIdentCode, '-', $c/@systemDiffCode, '-', $c/@systemCode, '-',
+      $c/@subSystemCode, $c/@subSubSystemCode, '-', $c/@assyCode, '-', $c/@disassyCode, $c/@disassyCodeVariant, '-',
+      $c/@infoCode, $c/@infoCodeVariant, '-', $c/@itemLocationCode)"/>
+    <xsl:if test="$c/@learnCode and $c/@learnEventCode">
+      <xsl:value-of select="concat('-', $c/@learnCode, $c/@learnEventCode)"/>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="dmRef">
     <xsl:copy>
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
-        <xsl:apply-templates select="dmRefIdent" mode="xlink"/>
-        <xsl:if test="@referredFragment">
-          <xsl:text>#</xsl:text>
-          <xsl:value-of select="@referredFragment"/>
-        </xsl:if>
+        <xsl:for-each select="dmRefIdent">
+          <xsl:text>URN:S1000D:</xsl:text>
+          <xsl:choose>
+            <xsl:when test="identExtension">
+              <xsl:value-of select="concat('DME-', identExtension/@extensionProducer, '-', identExtension/@extensionCode, '-')"/>
+            </xsl:when>
+            <xsl:otherwise>DMC-</xsl:otherwise>
+          </xsl:choose>
+          <xsl:for-each select="dmCode">
+            <xsl:call-template name="dm-code">
+              <xsl:with-param name="c" select="."/>
+            </xsl:call-template>
+          </xsl:for-each>
+          <xsl:if test="../@referredFragment">
+            <xsl:value-of select="concat('#', ../@referredFragment)"/>
+          </xsl:if>
+        </xsl:for-each>
       </xsl:attribute>
       <xsl:attribute name="xlink:show">
-        <xsl:choose>
-          <xsl:when test="behavior">
-            <xsl:apply-templates select="behavior" mode="xlink"/>
-          </xsl:when>
-          <xsl:otherwise>replace</xsl:otherwise>
-        </xsl:choose>
+        <xsl:call-template name="show"/>
       </xsl:attribute>
-      <xsl:if test="dmRefAddressItems/dmTitle">
+      <xsl:for-each select="dmRefAddressItems/dmTitle">
         <xsl:attribute name="xlink:title">
-          <xsl:apply-templates select="dmRefAddressItems/dmTitle" mode="xlink"/>
+          <xsl:value-of select="techName"/>
+          <xsl:if test="infoName">
+            <xsl:value-of select="concat(' - ', infoName)"/>
+          </xsl:if>
+          <xsl:if test="infoNameVariant">
+            <xsl:value-of select="concat(', ', infoNameVariant)"/>
+          </xsl:if>
         </xsl:attribute>
-      </xsl:if>
+      </xsl:for-each>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:apply-templates select="@*|node()"/>
     </xsl:copy>
@@ -42,21 +84,25 @@
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
         <xsl:choose>
-          <xsl:when test="dmcextension">DME-</xsl:when>
+          <xsl:when test="dmcextension">
+            <xsl:value-of select="concat('DME-', dmcextension, '-')"/>
+          </xsl:when>
           <xsl:otherwise>DMC-</xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="dmcextension">
-          <xsl:apply-templates select="dmcextension" mode="xlink"/>
-          <xsl:text>-</xsl:text>
-        </xsl:if>
-        <xsl:apply-templates select="avee" mode="xlink"/>
+        <xsl:for-each select="avee">
+          <xsl:value-of select="concat(modelic, '-', sdc, '-', chapnum, '-', section, subsect, '-', subject, '-',
+            discode, discodev, '-', incode, incodev, '-', itemloc)"/>
+        </xsl:for-each>
       </xsl:attribute>
       <xsl:attribute name="xlink:show">replace</xsl:attribute>
-      <xsl:if test="dmtitle">
+      <xsl:for-each select="dmtitle">
         <xsl:attribute name="xlink:title">
-          <xsl:apply-templates select="dmtitle" mode="xlink"/>
+          <xsl:value-of select="techname"/>
+          <xsl:if test="infoname">
+            <xsl:value-of select="concat(' - ', infoname)"/>
+          </xsl:if>
         </xsl:attribute>
-      </xsl:if>
+      </xsl:for-each>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:apply-templates select="@*|node()"/>
     </xsl:copy>
@@ -66,39 +112,48 @@
     <xsl:copy>
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
-        <xsl:apply-templates select="pmRefIdent" mode="xlink"/>
+        <xsl:for-each select="pmRefIdent">
+          <xsl:text>URN:S1000D:</xsl:text>
+          <xsl:choose>
+            <xsl:when test="identExtension">
+              <xsl:value-of select="concat('PME-', identExtension/@extensionProducer, '-', identExtension/@extensionCode, '-')"/>
+            </xsl:when>
+            <xsl:otherwise>PMC-</xsl:otherwise>
+          </xsl:choose>
+          <xsl:for-each select="pmCode">
+            <xsl:value-of select="concat(@modelIdentCode, '-', @pmIssuer, '-', @pmNumber, '-', @pmVolume)"/>
+          </xsl:for-each>
+        </xsl:for-each>
       </xsl:attribute>
       <xsl:attribute name="xlink:show">
-        <xsl:choose>
-          <xsl:when test="behavior">
-            <xsl:apply-templates select="behavior" mode="xlink"/>
-          </xsl:when>
-          <xsl:otherwise>replace</xsl:otherwise>
-        </xsl:choose>
+        <xsl:call-template name="show"/>
       </xsl:attribute>
-      <xsl:if test="pmRefAddressItems/pmTitle">
+      <xsl:for-each select="pmRefAddressItems/pmTitle">
         <xsl:attribute name="xlink:title">
-          <xsl:apply-templates select="pmRefAddressItems/pmTitle" mode="xlink"/>
+          <xsl:value-of select="."/>
         </xsl:attribute>
-      </xsl:if>
+      </xsl:for-each>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:apply-templates select="@*|node()"/>
     </xsl:copy>
   </xsl:template>
 
+  <!-- 3.0 refpm: only the XLink attributes survive (neutralize.md 7). -->
   <xsl:template match="refpm">
     <xsl:copy>
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
         <xsl:text>URN:S1000D:PMC-</xsl:text>
-        <xsl:apply-templates select="pmc" mode="xlink"/>
+        <xsl:for-each select="pmc">
+          <xsl:value-of select="concat(modelic, '-', pmissuer, '-', pmnumber, '-', pmvolume)"/>
+        </xsl:for-each>
       </xsl:attribute>
       <xsl:attribute name="xlink:show">replace</xsl:attribute>
-      <xsl:if test="pmtitle">
+      <xsl:for-each select="pmtitle">
         <xsl:attribute name="xlink:title">
-          <xsl:apply-templates select="pmtitle" mode="xlink"/>
+          <xsl:value-of select="."/>
         </xsl:attribute>
-      </xsl:if>
+      </xsl:for-each>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
     </xsl:copy>
   </xsl:template>
@@ -108,13 +163,20 @@
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
         <xsl:text>URN:S1000D:</xsl:text>
-        <xsl:value-of select="@infoEntityIdent|@boardno"/>
+        <xsl:choose>
+          <xsl:when test="@infoEntityIdent">
+            <xsl:value-of select="@infoEntityIdent"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="@boardno"/>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:attribute>
-      <xsl:if test="parent::figure/title">
+      <xsl:for-each select="parent::figure/title">
         <xsl:attribute name="xlink:title">
-          <xsl:apply-templates select="parent::figure/title" mode="xlink"/>
+          <xsl:value-of select="."/>
         </xsl:attribute>
-      </xsl:if>
+      </xsl:for-each>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:attribute name="xlink:show">new</xsl:attribute>
       <xsl:apply-templates select="@*|node()"/>
@@ -126,7 +188,14 @@
       <xsl:attribute name="xlink:actuate">onLoad</xsl:attribute>
       <xsl:attribute name="xlink:href">
         <xsl:text>URN:S1000D:</xsl:text>
-        <xsl:value-of select="@infoEntityIdent|@boardno"/>
+        <xsl:choose>
+          <xsl:when test="@infoEntityIdent">
+            <xsl:value-of select="@infoEntityIdent"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="@boardno"/>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:attribute>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:attribute name="xlink:show">embed</xsl:attribute>
@@ -135,23 +204,23 @@
   </xsl:template>
 
   <xsl:template match="internalRef">
-    <xsl:variable name="title">
-      <xsl:choose>
-        <xsl:when test="@targetTitle">
-          <xsl:value-of select="@targetTitle"/>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:value-of select="."/>
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:variable>
     <xsl:copy>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
       <xsl:attribute name="xlink:href">
-        <xsl:text>#</xsl:text>
-        <xsl:value-of select="@internalRefId"/>
+        <xsl:value-of select="concat('#', @internalRefId)"/>
       </xsl:attribute>
-      <xsl:if test="$title != ''">
+      <!-- targetTitle if there is one (even empty), else the text; no title when that is empty. -->
+      <xsl:variable name="title">
+        <xsl:choose>
+          <xsl:when test="@targetTitle">
+            <xsl:value-of select="@targetTitle"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="."/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:if test="string($title) != ''">
         <xsl:attribute name="xlink:title">
           <xsl:value-of select="$title"/>
         </xsl:attribute>
@@ -162,111 +231,66 @@
   </xsl:template>
 
   <xsl:template match="catalogSeqNumberRef">
+    <xsl:variable name="d" select="ancestor::dmodule[1]/identAndStatusSection/dmAddress/dmIdent/dmCode"/>
+    <xsl:variable name="csn">
+      <xsl:choose>
+        <xsl:when test="@responsiblePartnerCompanyCode">
+          <xsl:variable name="p" select="string(@initialProvisioningProjectNumber)"/>
+          <xsl:variable name="n" select="string-length($p)"/>
+          <xsl:value-of select="concat('Z', @responsiblePartnerCompanyCode, '-', substring($p, $n - 3, 2), '-', substring($p, $n - 1, 2))"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:call-template name="or">
+            <xsl:with-param name="a" select="@systemCode"/>
+            <xsl:with-param name="b" select="$d/@systemCode"/>
+          </xsl:call-template>
+          <xsl:text>-</xsl:text>
+          <xsl:call-template name="or">
+            <xsl:with-param name="a" select="@subSystemCode"/>
+            <xsl:with-param name="b" select="$d/@subSystemCode"/>
+          </xsl:call-template>
+          <!-- A missing subSubSystemCode falls back to the module's subSystemCode (kept as observed). -->
+          <xsl:call-template name="or">
+            <xsl:with-param name="a" select="@subSubSystemCode"/>
+            <xsl:with-param name="b" select="$d/@subSystemCode"/>
+          </xsl:call-template>
+          <xsl:text>-</xsl:text>
+          <xsl:call-template name="or">
+            <xsl:with-param name="a" select="@assyCode"/>
+            <xsl:with-param name="b" select="$d/@assyCode"/>
+          </xsl:call-template>
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>-</xsl:text>
+      <xsl:value-of select="@figureNumber"/>
+      <xsl:call-template name="or">
+        <xsl:with-param name="a" select="@figureNumberVariant"/>
+        <xsl:with-param name="b" select="'0'"/>
+      </xsl:call-template>
+    </xsl:variable>
     <xsl:copy>
       <xsl:attribute name="xlink:actuate">onRequest</xsl:attribute>
       <xsl:attribute name="xlink:href">
-        <xsl:variable name="dmc" select="ancestor::dmodule//dmIdent/dmCode"/>
-        <xsl:variable name="csn">
-          <xsl:choose>
-            <xsl:when test="@responsiblePartnerCompanyCode">
-              <xsl:variable name="ipp" select="@initialProvisioningProjectNumber"/>
-              <xsl:variable name="len" select="string-length($ipp)"/>
-              <xsl:text>Z</xsl:text>
-              <xsl:value-of select="@responsiblePartnerCompanyCode"/>
-              <xsl:text>-</xsl:text>
-              <xsl:value-of select="substring($ipp, $len - 3, 2)"/>
-              <xsl:text>-</xsl:text>
-              <xsl:value-of select="substring($ipp, $len - 1, 2)"/>
-            </xsl:when>
-            <xsl:otherwise>
-              <xsl:choose>
-                <xsl:when test="@systemCode">
-                  <xsl:value-of select="@systemCode"/>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:value-of select="$dmc/@systemCode"/>
-                </xsl:otherwise>
-              </xsl:choose>
-              <xsl:text>-</xsl:text>
-              <xsl:choose>
-                <xsl:when test="@subSystemCode">
-                  <xsl:value-of select="@subSystemCode"/>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:value-of select="$dmc/@subSystemCode"/>
-                </xsl:otherwise>
-              </xsl:choose>
-              <xsl:choose>
-                <xsl:when test="@subSubSystemCode">
-                  <xsl:value-of select="@subSubSystemCode"/>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:value-of select="$dmc/@subSystemCode"/>
-                </xsl:otherwise>
-              </xsl:choose>
-              <xsl:text>-</xsl:text>
-              <xsl:choose>
-                <xsl:when test="@assyCode">
-                  <xsl:value-of select="@assyCode"/>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:value-of select="$dmc/@assyCode"/>
-                </xsl:otherwise>
-              </xsl:choose>
-            </xsl:otherwise>
-          </xsl:choose>
-          <xsl:text>-</xsl:text>
-          <xsl:value-of select="@figureNumber"/>
-          <xsl:choose>
-            <xsl:when test="@figureNumberVariant">
-              <xsl:value-of select="@figureNumberVariant"/>
-            </xsl:when>
-            <xsl:otherwise>
-              <xsl:text>0</xsl:text>
-            </xsl:otherwise>
-          </xsl:choose>
-        </xsl:variable>
         <xsl:text>URN:S1000D:DMC-</xsl:text>
-        <xsl:choose>
-          <xsl:when test="@modelIdentCode">
-            <xsl:value-of select="@modelIdentCode"/>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:value-of select="$dmc/@modelIdentCode"/>
-          </xsl:otherwise>
-        </xsl:choose>
+        <xsl:call-template name="or">
+          <xsl:with-param name="a" select="@modelIdentCode"/>
+          <xsl:with-param name="b" select="$d/@modelIdentCode"/>
+        </xsl:call-template>
         <xsl:text>-</xsl:text>
-        <xsl:choose>
-          <xsl:when test="@systemDiffCode">
-            <xsl:value-of select="@systemDiffCode"/>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:value-of select="$dmc/@systemDiffCode"/>
-          </xsl:otherwise>
-        </xsl:choose>
-        <xsl:text>-</xsl:text>
-        <xsl:value-of select="$csn"/>
-        <xsl:text>-941A-</xsl:text>
-        <xsl:choose>
-          <xsl:when test="@itemLocationCode">
-            <xsl:value-of select="@itemLocationCode"/>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:text>D</xsl:text>
-          </xsl:otherwise>
-        </xsl:choose>
-        <xsl:text>#csn-</xsl:text>
-        <xsl:value-of select="$csn"/>
-        <xsl:text>-</xsl:text>
-        <xsl:value-of select="@item"/>
-        <xsl:choose>
-          <xsl:when test="@itemVariant">
-            <xsl:value-of select="@itemVariant"/>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:text>A</xsl:text>
-          </xsl:otherwise>
-        </xsl:choose>
+        <xsl:call-template name="or">
+          <xsl:with-param name="a" select="@systemDiffCode"/>
+          <xsl:with-param name="b" select="$d/@systemDiffCode"/>
+        </xsl:call-template>
+        <xsl:value-of select="concat('-', $csn, '-941A-')"/>
+        <xsl:call-template name="or">
+          <xsl:with-param name="a" select="@itemLocationCode"/>
+          <xsl:with-param name="b" select="'D'"/>
+        </xsl:call-template>
+        <xsl:value-of select="concat('#csn-', $csn, '-', @item)"/>
+        <xsl:call-template name="or">
+          <xsl:with-param name="a" select="@itemVariant"/>
+          <xsl:with-param name="b" select="'A'"/>
+        </xsl:call-template>
       </xsl:attribute>
       <xsl:attribute name="xlink:show">replace</xsl:attribute>
       <xsl:attribute name="xlink:type">simple</xsl:attribute>
@@ -274,145 +298,18 @@
     </xsl:copy>
   </xsl:template>
 
-  <xsl:template match="*" mode="xlink">
-    <xsl:apply-templates mode="xlink"/>
-  </xsl:template>
-
-  <xsl:template match="dmRefIdent" mode="xlink">
-    <xsl:text>URN:S1000D:</xsl:text>
+  <!-- $a if that attribute exists, else $b. -->
+  <xsl:template name="or">
+    <xsl:param name="a"/>
+    <xsl:param name="b"/>
     <xsl:choose>
-      <xsl:when test="identExtension">
-        <xsl:text>DME-</xsl:text>
+      <xsl:when test="$a">
+        <xsl:value-of select="$a"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:text>DMC-</xsl:text>
+        <xsl:value-of select="$b"/>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:if test="identExtension">
-      <xsl:apply-templates select="identExtension" mode="xlink"/>
-      <xsl:text>-</xsl:text>
-    </xsl:if>
-    <xsl:apply-templates select="dmCode" mode="xlink"/>
-  </xsl:template>
-
-  <xsl:template match="identExtension" mode="xlink">
-    <xsl:value-of select="@extensionProducer"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@extensionCode"/>
-  </xsl:template>
-
-  <xsl:template match="dmCode" mode="xlink">
-    <xsl:value-of select="@modelIdentCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@systemDiffCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@systemCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@subSystemCode"/>
-    <xsl:value-of select="@subSubSystemCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@assyCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@disassyCode"/>
-    <xsl:value-of select="@disassyCodeVariant"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@infoCode"/>
-    <xsl:value-of select="@infoCodeVariant"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@itemLocationCode"/>
-    <xsl:if test="@learnCode and @learnEventCode">
-      <xsl:text>-</xsl:text>
-      <xsl:value-of select="@learnCode"/>
-      <xsl:value-of select="@learnEventCode"/>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template match="avee" mode="xlink">
-    <xsl:value-of select="modelic"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="sdc"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="chapnum"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="section"/>
-    <xsl:value-of select="subsect"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="subject"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="discode"/>
-    <xsl:value-of select="discodev"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="incode"/>
-    <xsl:value-of select="incodev"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="itemloc"/>
-  </xsl:template>
-
-  <xsl:template match="dmTitle" mode="xlink">
-    <xsl:apply-templates select="techName" mode="xlink"/>
-    <xsl:if test="infoName">
-      <xsl:text> - </xsl:text>
-      <xsl:apply-templates select="infoName" mode="xlink"/>
-    </xsl:if>
-    <xsl:if test="infoNameVariant">
-      <xsl:text>, </xsl:text>
-      <xsl:apply-templates select="infoNameVariant" mode="xlink"/>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template match="dmtitle" mode="xlink">
-    <xsl:apply-templates select="techname" mode="xlink"/>
-    <xsl:if test="infoname">
-      <xsl:text> - </xsl:text>
-      <xsl:apply-templates select="infoname" mode="xlink"/>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template match="behavior" mode="xlink">
-    <xsl:choose>
-      <xsl:when test="@linkShow = 'newPane'">new</xsl:when>
-      <xsl:when test="@linkShow = 'embedInContext'">embed</xsl:when>
-      <xsl:when test="@linkShow = 'replaceAndReturnToSource'">replace</xsl:when>
-      <xsl:when test="@linkShow = 'replaceAndNoReturn'">replace</xsl:when>
-      <xsl:otherwise>none</xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template match="pmCode" mode="xlink">
-    <xsl:value-of select="@modelIdentCode"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@pmIssuer"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@pmNumber"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="@pmVolume"/>
-  </xsl:template>
-
-  <xsl:template match="pmc" mode="xlink">
-    <xsl:value-of select="modelic"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="pmissuer"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="pmnumber"/>
-    <xsl:text>-</xsl:text>
-    <xsl:value-of select="pmvolume"/>
-  </xsl:template>
-
-  <xsl:template match="pmRefIdent" mode="xlink">
-    <xsl:text>URN:S1000D:</xsl:text>
-    <xsl:choose>
-      <xsl:when test="identExtension">
-        <xsl:text>PME-</xsl:text>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:text>PMC-</xsl:text>
-      </xsl:otherwise>
-    </xsl:choose>
-    <xsl:if test="identExtension">
-      <xsl:apply-templates select="identExtension" mode="xlink"/>
-      <xsl:text>-</xsl:text>
-    </xsl:if>
-    <xsl:apply-templates select="pmCode" mode="xlink"/>
   </xsl:template>
 
 </xsl:stylesheet>

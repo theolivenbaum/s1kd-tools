@@ -1,0 +1,1 @@
+cp ../../../s1000d/schemas/S1000D_5-0/xml_schema_flat/{descript,xlink,rdf,dc}.xsd . && s1kd validate dm.xml; echo "exit=$?"; rm -f descript.xsd xlink.xsd rdf.xsd dc.xsd

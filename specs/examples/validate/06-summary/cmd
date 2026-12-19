@@ -1,0 +1,1 @@
+s1kd validate -T -q ok.xml noschema.xml junk.xml; echo "exit=$?"; s1kd validate -T -e junk.xml

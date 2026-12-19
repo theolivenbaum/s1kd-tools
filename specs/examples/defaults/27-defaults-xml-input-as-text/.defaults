@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<defaults>
+  <!-- a comment -->
+  <default ident="modelIdentCode" value="EX"/>
+  <default ident="responsiblePartnerCompany" value="Example Company Ltd"/>
+  <other ident="x" value="y"/>
+</defaults>

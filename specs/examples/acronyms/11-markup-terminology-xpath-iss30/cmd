@@ -1,0 +1,1 @@
+s1kd acronyms -M terms.xml T.XML; s1kd acronyms -m -X '//title/text()' -X '//para/text()' T.XML; s1kd acronyms -m O30.XML

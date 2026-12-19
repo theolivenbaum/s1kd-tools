@@ -1,0 +1,7 @@
+validate: ERROR: dm.xml (6): No matching ID for 'p2'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu1'.
+validate: ERROR: dm.xml (7): No matching ID for 'rfu2'.
+validate: ERROR: (3): The element 'dmodule' has invalid child element 'content'. List of possible elements expected: 'Description' in namespace 'http://www.w3.org/1999/02/22-rdf-syntax-ns#' as well as 'identAndStatusSection'.
+validate: ERROR: (6): Reference to undeclared ID is 'rfu2'.
+validate: ERROR: (6): Reference to undeclared ID is 'rfu1'.
+validate: ERROR: (5): Reference to undeclared ID is 'p2'.

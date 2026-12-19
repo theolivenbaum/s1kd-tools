@@ -1,0 +1,15 @@
+<icnCatalog>
+<notation name="jpg" systemId="jpg"/>
+<notation name="png" systemId="png"/>
+<notation name="svg" publicId="-//W3C//DTD SVG 1.1//EN" systemId="svg"/>
+<media name="pdf">
+<icn infoEntityIdent="ICN-12345-00001-001-01" uri="ICN-12345-00001-001-01.JPG" notation="jpg"/>
+</media>
+<media name="web">
+<icn infoEntityIdent="ICN-12345-00001-001-01" uri="ICN-12345-00001-001-01.SVG" notation="svg"/>
+</media>
+<icn infoEntityIdent="ICN-12345-00001-001-01" uri="ICN-12345-00001-001-01.PNG" notation="png"/>
+<icn infoEntityIdent="ICN-12345-00002-001-01" uri="graphics/ICN-12345-00002-001-01.CGM"/>
+<icn type="pattern" infoEntityIdent="ICN-(.*)-00003-(...)-01" uri="pat/\1-\2.TIF" notation="tif"/>
+<icn infoEntityIdent="ICN-UNUSED-001-01" uri="unused.PNG"/>
+</icnCatalog>

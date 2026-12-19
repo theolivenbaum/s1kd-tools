@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/prdcrossreftable.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00P" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Product cross-reference table</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applicCrossRefTableRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00W" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </applicCrossRefTableRef>
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <productCrossRefTable>
+      <product id="prod-A">
+        <assign applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValue="A" />
+        <assign applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValue="hot" />
+      </product>
+      <product id="prod-B">
+        <assign applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValue="B" />
+        <assign applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValue="cold" />
+      </product>
+      <product id="prod-C">
+        <assign applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValue="C" />
+        <assign applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValue="cold" />
+      </product>
+    </productCrossRefTable>
+  </content>
+</dmodule>
+

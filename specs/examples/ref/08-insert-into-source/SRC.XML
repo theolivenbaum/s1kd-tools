@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress/>
+    <dmStatus>
+      <sourceDmIdent><dmCode modelIdentCode="OLD"/></sourceDmIdent>
+      <security securityClassification="01"/>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description><para>X</para></description>
+  </content>
+</dmodule>

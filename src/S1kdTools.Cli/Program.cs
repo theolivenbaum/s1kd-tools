@@ -1,69 +1,101 @@
+// SPDX-License-Identifier: MIT
+
 using System.Diagnostics;
 using System.Reflection;
+using System.Text;
 using S1kdTools.Tools;
 
-// The s1kd CLI hosts every ported tool behind sub-commands:
-//
-//     s1kd <tool> [options] [files]
-//
-// For drop-in compatibility it also supports multi-call dispatch: when invoked
-// via a name like "s1kd-metadata" (argv[0]), it routes straight to that tool,
-// so symlinks reproduce the original per-tool executable names.
+namespace S1kdTools;
 
-string invokedName = Path.GetFileNameWithoutExtension(
-    Process.GetCurrentProcess().MainModule?.FileName ?? "s1kd");
-
-var arguments = new List<string>(args);
-ITool? tool = null;
-
-if (invokedName.StartsWith("s1kd-", StringComparison.Ordinal))
+/// <summary>The <c>s1kd</c> host: chooses a tool and runs it.</summary>
+public static class Program
 {
-    tool = ToolRegistry.Resolve(invokedName);
-}
-
-if (tool == null)
-{
-    if (arguments.Count == 0)
+    public static int Main(string[] args)
     {
-        ShowTopLevelHelp();
-        return 0;
+        var encoding = new UTF8Encoding(false);
+        var stdout = new StreamWriter(Console.OpenStandardOutput(), encoding) { AutoFlush = true, NewLine = "\n" };
+        var stderr = new StreamWriter(Console.OpenStandardError(), encoding) { AutoFlush = true, NewLine = "\n" };
+        Console.SetOut(stdout);
+        Console.SetError(stderr);
+
+        try
+        {
+            return Dispatch(InvokedName(), args, new ToolIO(stdout, stderr, openStdout: Console.OpenStandardOutput));
+        }
+        finally
+        {
+            stdout.Flush();
+            stderr.Flush();
+        }
     }
 
-    string command = arguments[0];
-    if (command is "-h" or "--help" or "help")
+    /// <summary>The name the executable was started under, without directory or extension.</summary>
+    public static string InvokedName()
     {
-        ShowTopLevelHelp();
-        return 0;
-    }
-    if (command is "--version")
-    {
-        Console.WriteLine($"s1kd-tools (C# port) {Assembly.GetExecutingAssembly().GetName().Version}");
-        return 0;
+        try
+        {
+            string? path = Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(path)) return Path.GetFileNameWithoutExtension(path);
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+        }
+        return "s1kd";
     }
 
-    tool = ToolRegistry.Resolve(command);
-    if (tool == null)
+    /// <summary>The dispatch algorithm, given the invoked name and the arguments.</summary>
+    public static int Dispatch(string invokedName, IReadOnlyList<string> args, ToolIO io)
     {
-        Console.Error.WriteLine($"s1kd: unknown tool '{command}'");
-        Console.Error.WriteLine("Run 's1kd help' for the list of available tools.");
-        return 127;
+        if (invokedName.StartsWith("s1kd-", StringComparison.Ordinal) && ToolRegistry.Find(invokedName) is { } multi)
+            return multi.Run(args, io);
+
+        if (args.Count == 0)
+        {
+            io.Out.Write(HelpText());
+            return 0;
+        }
+
+        string command = args[0];
+
+        if (command is "-h" or "--help" or "help")
+        {
+            io.Out.Write(HelpText());
+            return 0;
+        }
+
+        if (command == "--version")
+        {
+            io.Out.Write(VersionText());
+            return 0;
+        }
+
+        var tool = ToolRegistry.Find(command);
+        if (tool is null)
+        {
+            io.Err.Write($"s1kd: unknown tool '{command}'\nRun 's1kd help' for the list of available tools.\n");
+            return 127;
+        }
+
+        return tool.Run(args.Skip(1).ToList(), io);
     }
-    arguments.RemoveAt(0);
-}
 
-return tool.Run(arguments, Console.Out, Console.Error);
-
-static void ShowTopLevelHelp()
-{
-    Console.WriteLine("s1kd-tools — tools for S1000D data (C# port)");
-    Console.WriteLine();
-    Console.WriteLine("Usage: s1kd <tool> [options] [files]");
-    Console.WriteLine();
-    Console.WriteLine("Available tools:");
-    foreach (var t in ToolRegistry.Tools)
+    /// <summary>The top-level help, exactly.</summary>
+    public static string HelpText()
     {
-        Console.WriteLine($"  {t.Name,-14} {t.Description}");
+        var sb = new StringBuilder();
+        sb.Append("s1kd-tools \u2014 tools for S1000D data (C# port)\n\n");
+        sb.Append("Usage: s1kd <tool> [options] [files]\n\n");
+        sb.Append("Available tools:\n");
+        foreach (var tool in ToolRegistry.All)
+            sb.Append("  ").Append(tool.Name.PadRight(14)).Append(' ').Append(tool.Description).Append('\n');
+        sb.Append("\nRun 's1kd <tool> --help' for tool-specific options.\n");
+        return sb.ToString();
     }
-    Console.WriteLine();
-    Console.WriteLine("Run 's1kd <tool> --help' for tool-specific options.");
+
+    /// <summary>The host's version line.</summary>
+    public static string VersionText()
+    {
+        var version = typeof(Program).Assembly.GetName().Version ?? new Version(0, 1, 0, 0);
+        return $"s1kd-tools (C# port) {version}\n";
+    }
 }

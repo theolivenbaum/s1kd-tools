@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dml []>
+<dml xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/dml.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <dmlAddress>
+      <dmlIdent>
+        <dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="p" yearOfDataIssue="2024" seqNumber="00001" />
+        <issueInfo inWork="03" issueNumber="002" />
+      </dmlIdent>
+      <dmlAddressItems>
+        <issueDate day="02" month="01" year="2024" />
+      </dmlAddressItems>
+    </dmlAddress>
+    <dmlStatus issueType="changed">
+      <security securityClassification="02" />
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <remarks><simplePara>A remark</simplePara></remarks>
+    </dmlStatus>
+  </identAndStatusSection>
+  <dmlContent />
+</dml>

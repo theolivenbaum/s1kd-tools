@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>S1kdTools.Core.Original</AssemblyName>
+    <RootNamespace>S1kdTools</RootNamespace>
+  </PropertyGroup>
+
+  <!-- NuGet package metadata. Produced via `dotnet pack -c Release`. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <PackageId>S1kdTools.Core</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>s1kd-tools contributors</Authors>
+    <Company>s1kd-tools contributors</Company>
+    <Description>C#/.NET reimplementation of the s1kd-tools shared library for S1000D (technical publications) CSDB objects: metadata, applicability filtering, BREX checking, WYSIWYG editing and concurrent-edit merging, XSL-FO rendering and PDF comparison. Implements S1kdTools.Interfaces; the command-line tools are in S1kdTools.Cli.</Description>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/theolivenbaum/s1kd-tools</PackageProjectUrl>
+    <PackageTags>s1000d;csdb;technical-publications;xml;brex;metadata</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <!-- The contract this library implements (S1kdTools.Glue), and which an application may reference alone. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ship the repository README at the package root. -->
+    
+  </ItemGroup>
+
+  <!-- Embed every file under Resources/ (templates, XSLT, data files) so tools
+       can load them via EmbeddedResources without per-tool csproj edits. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/**/*" />
+  </ItemGroup>
+
+  <!-- FOP.Sharp: the C# port of Apache FOP. Powers s1kd-render, which renders
+       XSL-FO (produced from a S1000D object via a presentation stylesheet, or
+       supplied directly) to PDF, plain text, Markdown or HTML. -->
+  <ItemGroup>
+    <PackageReference Include="FOP.Sharp" Version="26.8.4329" />
+  </ItemGroup>
+
+  <!-- PdfPig: a pure-managed PDF reader (Apache-2.0). Powers s1kd-pdfdiff and
+       s1kd-pdfdump, which read back a *rendered* PDF — its text runs, glyph
+       boxes, fonts, colours and vector marks — to compare one rendering against
+       another. Managed-only matters: no native rasteriser and no external
+       process, so the comparison runs anywhere the rest of the suite does. -->
+  <ItemGroup>
+    <PackageReference Include="PdfPig" Version="0.1.15" />
+  </ItemGroup>
+
+</Project>

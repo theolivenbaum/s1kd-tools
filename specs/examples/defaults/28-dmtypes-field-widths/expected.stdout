@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="040AB" schema="-C-H10A" infoName="descriptx Long schema name" />
+  <type infoCode="12345" schema="678" infoName="sch" />
+</dmtypes>

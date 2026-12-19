@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_4-1/xml_schema_flat/descript.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="001" inWork="00"/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="02"/>
+        <dmTitle><techName>Tech</techName><infoName>Info</infoName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="12345"><enterpriseName>Acme</enterpriseName></responsiblePartnerCompany>
+      <originator enterpriseCode="54321"/>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para><dmRef referredFragment="par-1"><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="01" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent><dmRefAddressItems><dmTitle><techName>T</techName><infoName>I</infoName><infoNameVariant>V</infoNameVariant></dmTitle></dmRefAddressItems><behavior linkShow="newPane"/></dmRef></para>
+      <para><pmRef><pmRefIdent><identExtension extensionProducer="P" extensionCode="C"/><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/></pmRefIdent></pmRef> <internalRef internalRefId="fig-1"/> <internalRef internalRefId="x" targetTitle="Tgt">txt</internalRef></para>
+      <figure id="fig-1"><title>My <emphasis>figure</emphasis></title><graphic infoEntityIdent="ICN-1"/></figure>
+      <para><symbol infoEntityIdent="ICN-2"/> <catalogSeqNumberRef figureNumber="01" item="004"/> <catalogSeqNumberRef modelIdentCode="X" systemDiffCode="B" systemCode="21" subSystemCode="1" subSubSystemCode="2" assyCode="03" figureNumber="02" figureNumberVariant="B" item="005" itemVariant="C" itemLocationCode="A"/> <catalogSeqNumberRef responsiblePartnerCompanyCode="K0378" initialProvisioningProjectNumber="AB1234" figureNumber="03" item="006"/></para>
+    </description>
+  </content>
+</dmodule>

@@ -1,0 +1,25 @@
+Usage: s1kd-addicn [-o <file>] [-s <src>] [-fh?] <ICN>...
+
+Options:
+  -F, --full-path     Include full ICN file path.
+  -f, --overwrite     Overwrite source file.
+  -h, -?, --help      Show help/usage message.
+  -o, --out <file>    Output filename.
+  -s, --source <src>  Source filename.
+  --version           Show version information.
+  <ICN>...            ICNs to add.
+s1kd-addicn (s1kd-tools) 1.5.1
+[exit 0]
+[exit 2]
+[exit 2]
+[exit 2]
+Usage: s1kd-addicn [-o <file>] [-s <src>] [-fh?] <ICN>...
+
+Options:
+  -F, --full-path     Include full ICN file path.
+  -f, --overwrite     Overwrite source file.
+  -h, -?, --help      Show help/usage message.
+  -o, --out <file>    Output filename.
+  -s, --source <src>  Source filename.
+  --version           Show version information.
+  <ICN>...            ICNs to add.

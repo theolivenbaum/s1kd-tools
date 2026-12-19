@@ -1,0 +1,90 @@
+# baseline.pdf
+
+pages          2
+words          601
+paper          A4 (595.3x841.9pt)
+margins        left   56.7pt (20.0mm)  right   57.5pt (20.3mm)  top   59.6pt (21.0mm)  bottom   64.5pt (22.8mm)
+body style     Liberation Serif 12.0pt
+leading        14.4pt  (1.20x the body size)
+graphics       0 rule(s), 0 fill(s), 0 image(s)
+
+## Text styles (most glyphs first)
+
+     3022 glyphs    49 lines  Liberation Serif 12.0pt
+                             e.g. "cavitation threshold of the engine-driven pump at all attit…"
+      145 glyphs     8 lines  Liberation Serif,Bold 12.0pt bold
+                             e.g. "Hydraulic power system — General description"
+
+## Indent stops (line-start x, and how many lines use it)
+
+  x=   57.0pt (  20.1mm)  57 line(s)
+
+## Page 1 — 595.3x841.9pt, 42 line(s), 0 graphic mark(s), 467 words
+
+   content box  (56.7,59.6) 481.0x717.7pt
+   margins      left   56.7pt (20.0mm)  right   57.5pt (20.3mm)  top   59.6pt (21.0mm)  bottom   64.5pt (22.8mm)
+
+   y=   67.9 x=  56.7 w= 244.1   12.0pt Liberation Serif,Bold bold  "Hydraulic power system — General description"
+   y=   94.3 x=  56.7 w=  41.3   12.0pt Liberation Serif,Bold bold  "General"
+   y=  111.7 x=  56.7 w= 463.5   12.0pt Liberation Serif  "The hydraulic power system supplies pressurized fluid to the flight control actuators, the landing"
+   y=  126.1 x=  56.7 w= 470.7   12.0pt Liberation Serif  "gear retraction jacks, the wheel brakes and the nose wheel steering unit. The system is arranged as"
+   y=  140.5 x=  56.7 w= 474.4   12.0pt Liberation Serif  "two independent circuits, referred to throughout this publication as the green circuit and the yellow"
+   y=  154.9 x=  56.7 w= 450.8   12.0pt Liberation Serif  "circuit, so that the loss of one circuit does not remove hydraulic power from any flight-critical"
+   y=  169.3 x=  56.7 w=  43.0   12.0pt Liberation Serif  "function."
+   y=  187.7 x=  56.7 w= 447.1   12.0pt Liberation Serif  "Each circuit has its own reservoir, engine-driven pump, filter assembly and accumulator. The"
+   y=  202.1 x=  56.7 w= 450.8   12.0pt Liberation Serif  "circuits share no fluid path in normal operation. A power transfer unit couples the two circuits"
+   y=  216.5 x=  56.7 w= 438.8   12.0pt Liberation Serif  "mechanically, without transferring fluid, so that a circuit whose pump has failed can still be"
+   y=  230.9 x=  56.7 w= 167.5   12.0pt Liberation Serif  "pressurized from the opposite side."
+   y=  253.3 x=  56.7 w= 475.4   12.0pt Liberation Serif  "Do not disconnect any hydraulic line before the circuit has been depressurized and the accumulator"
+   y=  267.7 x=  56.7 w= 435.1   12.0pt Liberation Serif  "has been discharged. Residual pressure in an accumulator can be sufficient to cause injury."
+   y=  290.1 x=  56.7 w= 471.5   12.0pt Liberation Serif  "Nominal system pressure is 3000 psi. The relief valve in each circuit opens at 3500 psi and reseats"
+   y=  304.5 x=  56.7 w= 468.4   12.0pt Liberation Serif  "at 3200 psi. Reservoir pressurization is taken from engine bleed air through a dedicated regulator;"
+   y=  318.9 x=  56.7 w= 471.9   12.0pt Liberation Serif  "on the ground, with the engines shut down, the reservoirs are pressurized by the hand pump on the"
+   y=  333.3 x=  56.7 w= 102.9   12.0pt Liberation Serif  "ground service panel."
+   y=  355.7 x=  56.7 w= 447.5   12.0pt Liberation Serif  "All pressures quoted in this data module are gauge pressures measured at the system pressure"
+   y=  370.1 x=  56.7 w= 208.4   12.0pt Liberation Serif  "transducer unless another location is stated."
+   y=  398.5 x=  56.7 w= 120.3   12.0pt Liberation Serif,Bold bold  "Component description"
+   y=  415.9 x=  56.7 w= 481.0   12.0pt Liberation Serif  "The main components of each circuit are listed below. Part numbers are given in the illustrated parts"
+   y=  430.3 x=  56.7 w= 132.9   12.0pt Liberation Serif  "data module for the system."
+   y=  454.7 x=  56.7 w=  49.9   12.0pt Liberation Serif,Bold bold  "Reservoir"
+   y=  472.1 x=  56.7 w= 460.8   12.0pt Liberation Serif  "The reservoir is a welded aluminium cylinder of 12 litre usable capacity with a bootstrap piston."
+   y=  486.5 x=  56.7 w= 444.2   12.0pt Liberation Serif  "The piston is driven by system pressure so that the return side of the circuit is held above the"
+   y=  500.9 x=  56.7 w= 466.4   12.0pt Liberation Serif  "cavitation threshold of the engine-driven pump at all attitudes and at all altitudes within the flight"
+   y=  515.3 x=  56.7 w=  46.3   12.0pt Liberation Serif  "envelope."
+   y=  533.7 x=  56.7 w= 480.5   12.0pt Liberation Serif  "A sight glass on the forward face of the reservoir shows the fluid level against three marks: REFILL"
+   y=  548.1 x=  56.7 w= 477.8   12.0pt Liberation Serif  ", FULL and MAX . The level must be read with the aircraft on the ground, the circuit depressurized"
+   y=  562.5 x=  56.7 w= 146.8   12.0pt Liberation Serif  "and the landing gear extended."
+   y=  586.9 x=  56.7 w= 106.3   12.0pt Liberation Serif,Bold bold  "Engine-driven pump"
+   y=  604.3 x=  56.7 w= 453.1   12.0pt Liberation Serif  "The engine-driven pump is a variable displacement axial piston unit mounted on the accessory"
+   y=  618.7 x=  56.7 w= 445.8   12.0pt Liberation Serif  "gearbox. Displacement is controlled by a compensator that maintains delivery pressure at the"
+   y=  633.1 x=  56.7 w= 464.8   12.0pt Liberation Serif  "nominal value across the whole flow range. At zero demand the pump destrokes and the delivery"
+   y=  647.5 x=  56.7 w= 179.1   12.0pt Liberation Serif  "flow falls to the case drain flow only."
+   y=  669.9 x=  56.7 w= 479.2   12.0pt Liberation Serif  "Running the pump dry for more than fifteen seconds will damage the piston shoes. Prime the circuit"
+   y=  684.3 x=  56.7 w= 270.6   12.0pt Liberation Serif  "before the first engine start after any component change."
+   y=  712.7 x=  56.7 w=  67.3   12.0pt Liberation Serif,Bold bold  "Accumulator"
+   y=  730.1 x=  56.7 w= 443.1   12.0pt Liberation Serif  "Each circuit has a piston accumulator precharged with dry nitrogen. The accumulator damps"
+   y=  744.5 x=  56.7 w= 470.8   12.0pt Liberation Serif  "pressure transients caused by rapid actuator movement and provides a reserve of stored energy for"
+   y=  758.9 x=  56.7 w= 222.4   12.0pt Liberation Serif  "brake application after the loss of both pumps."
+   y=  777.3 x=  56.7 w= 287.0   12.0pt Liberation Serif  "Green circuit accumulator, 1.5 litre, precharged to 1800 psi."
+
+## Page 2 — 595.3x841.9pt, 15 line(s), 0 graphic mark(s), 134 words
+
+   content box  (56.7,59.6) 455.1x242.9pt
+   margins      left   56.7pt (20.0mm)  right   83.5pt (29.4mm)  top   59.6pt (21.0mm)  bottom  539.3pt (190.3mm)
+
+   y=   67.9 x=  56.7 w= 293.0   12.0pt Liberation Serif  "Yellow circuit accumulator, 1.0 litre, precharged to 1800 psi."
+   y=   86.3 x=  56.7 w= 252.7   12.0pt Liberation Serif  "Brake accumulator, 0.5 litre, precharged to 1200 psi."
+   y=  114.7 x=  56.7 w= 101.6   12.0pt Liberation Serif,Bold bold  "Leading particulars"
+   y=  132.1 x=  56.7 w= 455.1   12.0pt Liberation Serif  "The table that follows gives the values used when the system is set up after installation. Values"
+   y=  146.5 x=  56.7 w= 321.6   12.0pt Liberation Serif  "marked with an asterisk are checked at every scheduled inspection."
+   y=  168.9 x=  56.7 w= 136.6   12.0pt Liberation Serif,Bold bold  "System leading particulars"
+   y=  183.3 x=  56.7 w= 131.1   12.0pt Liberation Serif  "Parameter Value Tolerance"
+   y=  197.7 x=  56.7 w= 180.3   12.0pt Liberation Serif  "System pressure * 3000 psi +/- 50 psi"
+   y=  212.1 x=  56.7 w= 238.5   12.0pt Liberation Serif  "Relief valve cracking pressure 3500 psi +/- 75 psi"
+   y=  226.5 x=  56.7 w= 160.2   12.0pt Liberation Serif  "Reservoir capacity 12 L +/- 0.2 L"
+   y=  240.9 x=  56.7 w= 214.9   12.0pt Liberation Serif  "Accumulator precharge * 1800 psi +/- 25 psi"
+   y=  255.3 x=  56.7 w= 182.4   12.0pt Liberation Serif  "Case drain flow at idle 1.2 L/min max"
+   y=  273.7 x=  56.7 w= 436.5   12.0pt Liberation Serif  "Fluid conforming to the specification quoted in the consumables data module must be used"
+   y=  288.1 x=  56.7 w= 437.5   12.0pt Liberation Serif  "throughout. Fluids of different specifications must not be mixed, and a circuit that has been"
+   y=  302.5 x=  56.7 w= 392.8   12.0pt Liberation Serif  "contaminated must be drained, flushed and refilled before it is returned to service."
+

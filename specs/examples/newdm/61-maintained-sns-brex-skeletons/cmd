@@ -1,0 +1,8 @@
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "Generic" -t "SNS 1" -I 2024-01-02 -L en -C US -@ sns-1.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "Support and training equipment" -t "SNS 2" -I 2024-01-02 -L en -C US -@ sns-2.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "Ordnance" -t "SNS 3" -I 2024-01-02 -L en -C US -@ sns-3.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "General communications" -t "SNS 4" -I 2024-01-02 -L en -C US -@ sns-4.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "Air vehicle, engines and equipment" -t "SNS 5" -I 2024-01-02 -L en -C US -@ sns-5.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "Tactical missiles" -t "SNS 6" -I 2024-01-02 -L en -C US -@ sns-6.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "General surface vehicles" -t "SNS 7" -I 2024-01-02 -L en -C US -@ sns-7.xml -v
+s1kd newdm -# EX-A-00-00-00-00A-022A-D -T brex -M "General sea vehicles" -t "SNS 8" -I 2024-01-02 -L en -C US -@ sns-8.xml -v

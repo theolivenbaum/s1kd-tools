@@ -1,0 +1,13 @@
+apply:edit1.json
+apply:edit2.json
+apply:bad.json
+apply:empty.json
+undo
+undo
+undo
+redo
+apply:edit1.json
+redo
+setxml:malformed.xml
+setxml:source-edit.xml
+undo

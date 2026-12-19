@@ -1,0 +1,1 @@
+s1kd refs -b ZD-00-35 -B -M -k 'X%%Y' DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo ---; s1kd refs -x -M -K DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

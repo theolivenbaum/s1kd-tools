@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="040" schema="descript" infoName="Description" infoNameVariant="Overview"/>
+  <type infoCode="520" schema="proced"/>
+  <!--c-->
+</dmtypes>

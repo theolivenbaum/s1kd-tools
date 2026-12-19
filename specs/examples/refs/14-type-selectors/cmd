@@ -1,0 +1,1 @@
+s1kd refs -M -C -L -S -E DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo ---; s1kd refs -M -Z -Y DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo ---; s1kd refs -M -B DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo ---; s1kd refs -M -K DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo ---; s1kd refs -M -T DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

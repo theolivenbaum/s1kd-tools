@@ -1,0 +1,1 @@
+s1kd instance -O out -5 DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; s1kd instance -O out -5 DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo second-exit=$?; s1kd instance -O out -5 -f -N -l de-DE DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

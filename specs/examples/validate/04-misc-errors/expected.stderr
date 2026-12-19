@@ -1,0 +1,7 @@
+validate: ERROR: junk.xml: Data at the root level is invalid. Line 1, position 1.
+validate: ERROR: empty.xml: Root element is missing.
+validate: ERROR: junk.xml: Data at the root level is invalid. Line 1, position 1.
+validate: WARNING: ok.xml: schema unavailable (http://example.com/x.xsd): schema is not locally resolvable
+validate: ERROR: -: Data at the root level is invalid. Line 1, position 1.
+validate: ERROR: Unknown option: -xT
+validate: ERROR: -s requires an argument

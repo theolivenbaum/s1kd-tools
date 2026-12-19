@@ -1,0 +1,30 @@
+DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML
+      <qualityAssurance><firstVerification verificationType="ttandoo" /><secondVerification verificationType="onobject" /></qualityAssurance>
+      <qualityAssurance><firstVerification verificationType="onobject" /><secondVerification verificationType="onobject" /></qualityAssurance>
+      <qualityAssurance>
+        
+      <firstVerification verificationType="tabtop" /></qualityAssurance>
+    <dmStatus issueType="status">
+      <security securityClassification="01" />
+      <qualityAssurance>
+        <firstVerification verificationType="tabtop" />
+      </qualityAssurance>
+      <reasonForUpdate id="rfu-1"><simplePara>Old reason.</simplePara></reasonForUpdate>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para changeType="modify" changeMark="1" reasonForUpdateRefIds="rfu-1">Changed <changeInline>inline</changeInline> text.</para>
+      <para changeType="delete" changeMark="1">Deleted.</para>
+    </description>
+    <dmStatus issueType="status">
+      <security securityClassification="01" />
+      <qualityAssurance><unverified /></qualityAssurance>
+      
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para>Changed inline text.</para>
+      <para changeType="delete" changeMark="1">Deleted.</para>
+    </description>

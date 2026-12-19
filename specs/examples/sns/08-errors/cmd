@@ -1,0 +1,1 @@
+s1kd sns -h; s1kd sns --version; s1kd sns nobrex.xml; echo "[exit $?]"; s1kd sns nosns.xml; echo "[exit $?]"; ls; s1kd sns -cn X; echo "[exit $?]"; s1kd sns -d; echo "[exit $?]"; s1kd sns -D nowhere -d x BREX.XML; echo "[exit $?]"; find x | LC_ALL=C sort

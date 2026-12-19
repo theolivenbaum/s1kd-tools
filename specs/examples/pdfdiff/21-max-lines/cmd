@@ -1,0 +1,1 @@
+s1kd pdfdiff -l 3 baseline.pdf reference.pdf

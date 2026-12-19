@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?><acronyms><acronym acronymType="at01"><acronymTerm>ABC</acronymTerm><acronymDefinition>Alpha Beta</acronymDefinition></acronym><acronym acronymType="at01"><acronymTerm>ABC</acronymTerm><acronymDefinition>Another</acronymDefinition></acronym><acronym><acronymTerm>Abd</acronymTerm><acronymDefinition>mixed</acronymDefinition></acronym><acronym><acronymTerm>DEL</acronymTerm><acronymDefinition>Deleted one</acronymDefinition></acronym><acronym acronymType="at02"><acronymTerm>XYZ</acronymTerm><acronymDefinition>Ex Why</acronymDefinition></acronym><acronym><acronymTerm>abc</acronymTerm><acronymDefinition>lower</acronymDefinition></acronym></acronyms>
+<?xml version="1.0" encoding="utf-8"?><definitionList><definitionListItem><listItemTerm>OLD</listItemTerm><listItemDefinition><para>Old style</para></listItemDefinition></definitionListItem><definitionListItem><listItemTerm>ZZZ</listItemTerm><listItemDefinition><para>Zed</para></listItemDefinition></definitionListItem></definitionList>
+<?xml version="1.0" encoding="utf-8"?><table><tgroup cols="2"><tbody><row><entry><para>OLD</para></entry><entry><para>Old style</para></entry></row><row><entry><para>ZZZ</para></entry><entry><para>Zed</para></entry></row></tbody></tgroup></table>
+<?xml version="1.0" encoding="utf-8"?>
+<acronyms>
+  <acronym acronymType="">
+    <acronymTerm>OLD</acronymTerm>
+    <acronymDefinition>Old style</acronymDefinition>
+  </acronym>
+  <acronym acronymType="at01">
+    <acronymTerm>ZZZ</acronymTerm>
+    <acronymDefinition>Zed</acronymDefinition>
+  </acronym>
+</acronyms>
+<?xml version="1.0" encoding="utf-8"?>
+<table>
+  <tgroup cols="2">
+    <tbody>
+      <row>
+        <entry>
+          <para>OLD</para>
+        </entry>
+        <entry>
+          <para>Old style</para>
+        </entry>
+      </row>
+      <row>
+        <entry>
+          <para>ZZZ</para>
+        </entry>
+        <entry>
+          <para>Zed</para>
+        </entry>
+      </row>
+    </tbody>
+  </tgroup>
+</table>
+<?xml version="1.0" encoding="utf-8"?>
+<definitionList>
+  <definitionListItem>
+    <listItemTerm>OLD</listItemTerm>
+    <listItemDefinition>
+      <para>Old style</para>
+    </listItemDefinition>
+  </definitionListItem>
+  <definitionListItem>
+    <listItemTerm>ZZZ</listItemTerm>
+    <listItemDefinition>
+      <para>Zed</para>
+    </listItemDefinition>
+  </definitionListItem>
+</definitionList>
+<?xml version="1.0" encoding="utf-8"?><acronyms />
+[exit 0]

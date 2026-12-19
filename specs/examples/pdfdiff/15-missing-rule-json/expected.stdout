@@ -1,0 +1,282 @@
+{
+  "schema": "s1kd-pdfdiff/1",
+  "actual": {
+    "path": "rendered.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 56.69,
+      "right": 63.87,
+      "top": 59.13,
+      "bottom": 739.82
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "tango uniform victor whiskey x-ray yankee zulu, and again a\u2026"
+      }
+    ],
+    "runningHeader": [
+      "Heading (page #)"
+    ],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "reference": {
+    "path": "reference.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 56.69,
+      "right": 56.69,
+      "top": 59.13,
+      "bottom": 736.2
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "tango uniform victor whiskey x-ray yankee zulu, and again a\u2026"
+      }
+    ],
+    "runningHeader": [
+      "Heading (page #)"
+    ],
+    "runningFooter": [],
+    "rules": 1,
+    "fills": 0,
+    "images": 0
+  },
+  "score": {
+    "parity": 96.32,
+    "pageCountAgreement": 1,
+    "textAgreement": 1,
+    "pageTextAgreement": 1,
+    "inkAmountAgreement": 0.908,
+    "inkPlacementAgreement": 0.908
+  },
+  "firstDivergentPage": 1,
+  "identical": false,
+  "progressLine": "parity=96.3 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=0.908 place=0.908 firstdiff=1",
+  "styleFindings": [
+    {
+      "property": "page.margin-bottom",
+      "actual": "739.8pt (261.0mm)",
+      "reference": "736.2pt (259.7mm)",
+      "delta": "\u002B3.6pt (\u002B1.3mm)",
+      "foHint": "fo:simple-page-master/@margin-bottom (or region-after/@extent)",
+      "severity": "structural"
+    },
+    {
+      "property": "page.margin-right",
+      "actual": "63.9pt (22.5mm)",
+      "reference": "56.7pt (20.0mm)",
+      "delta": "\u002B7.2pt (\u002B2.5mm)",
+      "foHint": "fo:simple-page-master/@margin-right",
+      "severity": "structural"
+    },
+    {
+      "property": "graphics.rules",
+      "actual": "0",
+      "reference": "1",
+      "delta": "-1",
+      "foHint": "fo:block/@border-*, fo:leader, or table borders",
+      "severity": "significant"
+    }
+  ],
+  "pages": [
+    {
+      "number": 1,
+      "inActual": true,
+      "inReference": true,
+      "actualWords": 47,
+      "referenceWords": 47,
+      "score": 0.9356,
+      "hasDifference": true,
+      "detailed": true,
+      "verdict": "CONTENT MISSING \u2014 9% less ink than the reference. Look for something the stylesheet never emits.",
+      "ink": {
+        "geometryMatches": true,
+        "actualCoverage": 0.01425,
+        "referenceCoverage": 0.01569,
+        "ratio": 0.908,
+        "iou": 0.908,
+        "differingFraction": 0.00144,
+        "meanAbsError": 0.00096,
+        "verticalShiftPt": -0,
+        "totalRegions": 1,
+        "regions": [
+          {
+            "kind": "MissingRule",
+            "where": "top-centre",
+            "boundsPt": [
+              55,
+              103,
+              485.5,
+              4.5
+            ],
+            "pageFraction": 0.00436,
+            "actualInk": 0,
+            "referenceInk": 0.2204,
+            "summary": "a rule or border the reference draws and we do not",
+            "referenceText": [],
+            "actualText": []
+          }
+        ]
+      },
+      "structure": {
+        "pageShiftPt": 0,
+        "pageShiftXPt": 0,
+        "textSimilarity": 1,
+        "rewrapped": false,
+        "counts": {
+          "same": 4,
+          "moved": 0,
+          "restyled": 0,
+          "retexted": 0,
+          "missing": 0,
+          "extra": 0
+        },
+        "changes": []
+      },
+      "referenceOutline": {
+        "widthPt": 595.28,
+        "heightPt": 841.89,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 56.7,
+            "baselinePt": 66.1,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "xPt": 56.7,
+            "baselinePt": 78.1,
+            "widthPt": 470.5,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "xPt": 56.7,
+            "baselinePt": 90.1,
+            "widthPt": 474.7,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "kilo lima mike november oscar papa.",
+            "xPt": 56.7,
+            "baselinePt": 102.1,
+            "widthPt": 148.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": [
+          {
+            "kind": "rule",
+            "boundsPt": [
+              56.7,
+              104.7,
+              481.9,
+              1
+            ],
+            "color": "#000000"
+          }
+        ]
+      },
+      "actualOutline": {
+        "widthPt": 595.28,
+        "heightPt": 841.89,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 56.7,
+            "baselinePt": 66.1,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "xPt": 56.7,
+            "baselinePt": 78.1,
+            "widthPt": 470.5,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "xPt": 56.7,
+            "baselinePt": 90.1,
+            "widthPt": 474.7,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "kilo lima mike november oscar papa.",
+            "xPt": 56.7,
+            "baselinePt": 102.1,
+            "widthPt": 148.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": []
+      }
+    }
+  ]
+}

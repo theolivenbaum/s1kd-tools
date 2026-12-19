@@ -1,11 +1,11 @@
 # S1kdTools
 
-S1kdTools is a C# / .NET toolkit for manipulating [S1000D](http://www.s1000d.org)
-data: a reimplementation of [s1kd-tools](http://github.com/kibook/s1kd-tools),
-the original C code base by khzae.net. It keeps the original tools' commands, options, exit codes
-and output, and is available as a NuGet library (`S1kdTools.Core`), as an
-MIT-licensed set of interfaces over it (`S1kdTools.Interfaces`), and as a
-single `s1kd` executable whose sub-commands are the familiar tools:
+S1kdTools is a C# / .NET toolkit for manipulating [S1000D](https://s1000d.org)
+data, compatible with [s1kd-tools](http://github.com/kibook/s1kd-tools), the
+original C code base by khzae.net. It keeps the original tools' commands, options,
+exit codes and output, and is available as a NuGet library (`S1kdTools.Core`), a
+set of interfaces over it (`S1kdTools.Interfaces`), the editor's server and browser
+halves, and a single `s1kd` executable whose sub-commands are the familiar tools:
 
 ```
 s1kd metadata -n issueInfo FILE.XML
@@ -13,6 +13,14 @@ s1kd metadata -n issueInfo FILE.XML
 
 Invoked through a link named after an original tool (`s1kd-metadata`, …), the
 executable behaves as that tool, so existing scripts keep working.
+
+**Everything under `src/` is MIT-licensed.** `S1kdTools.Core` and `S1kdTools.Cli` are
+an independent, clean-room implementation: they were written from a behavioural
+specification (`specs/`) and checked against the earlier GPL port's observable
+behaviour, by implementers who never saw that port's source. The GPL port and the
+upstream C code it came from are kept, frozen, under `original/` as the behavioural
+reference. See [Licensing](#licensing) and `CLAUDE.md`; per-tool status and every
+deliberate difference from the original are in `PROGRESS.md`.
 
 ## Building
 
@@ -48,10 +56,9 @@ resolve correctly when bundled into the single-file host.
 
 ## Using S1kdTools from an application
 
-Reference `S1kdTools.Core` and call its API directly, or — where linking a
-GPL-3.0-or-later library is not an option — reference only
-`S1kdTools.Interfaces` (MIT) and look for an implementation when the application
-runs:
+Reference `S1kdTools.Core` and call its API directly, or reference only
+`S1kdTools.Interfaces` and look for an implementation when the application runs
+(useful for plug-in hosts that load the implementation separately):
 
 ```csharp
 IS1kdTools? tools = S1kdToolsRuntime.TryCreate();   // null unless S1kdTools.Core is loaded
@@ -185,3 +192,18 @@ management system, an object store or a zip is a resolver rather than a fork.
 
 See **[doc/EDITOR.md](doc/EDITOR.md)** for the design and
 [`samples/editor/`](samples/editor/README.md) for the running sample.
+
+## Licensing
+
+| what | licence |
+|---|---|
+| `src/` — Interfaces, Core, Cli, Editor, Editor.Server — and `tests/S1kdTools.Tests` | MIT (`LICENSE`) |
+| `original/` — the earlier C# port and the upstream C s1kd-tools | GPL-3.0-or-later (`original/COPYING`) |
+| upstream user documentation (`INTRO.md`, `TUTORIAL.md`, `DEFAULTS.md`, `EXAMPLE.md`, `COMPATIBILITY.md`, `doc/`) | from s1kd-tools, GPL-3.0-or-later |
+| `specs/` | written for this project; behavioural descriptions and captured program output |
+| `specs/s1000d/` | S1000D-issued material (default BREX modules; schemas fetched from s1000d.org, not committed) |
+| `samples/datasets/` | third-party data; see `samples/README.md` |
+
+Nothing in `src/` is derived from `original/`. The process that keeps it that way is
+described in `CLAUDE.md` and `specs/README.md`.
+

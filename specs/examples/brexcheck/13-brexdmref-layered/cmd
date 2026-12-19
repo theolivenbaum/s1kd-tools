@@ -1,0 +1,5 @@
+s1kd brexcheck -v -x obj.XML; echo "exit=$?"
+s1kd brexcheck -l -v -x obj.XML; echo "exit=$?"
+s1kd brexcheck -l -^ -x obj.XML; echo "exit=$?"
+s1kd brexcheck -x s1000d.XML; echo "exit=$?"
+s1kd brexcheck -v DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML; echo "exit=$?"

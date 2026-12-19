@@ -1,0 +1,1 @@
+Instance.Filter(XmlUtils.ReadMem("<root/>"), app /* version:prodattr=A */, FilterMode.Default) serialised with XmlUtils.ToXmlString

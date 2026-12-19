@@ -1,0 +1,16 @@
+Usage:
+  s1kd-index -h?
+  s1kd-index [-I <index>] [-filqv] [<module>...]
+  s1kd-index -D [-filqv] [<module>...]
+
+Options:
+  -D, --delete              Delete current index flags.
+  -f, --overwrite           Overwrite input module(s).
+  -h, -?, --help            Show help/usage message.
+  -I, --indexflags <index>  Specify a custom .indexflags file
+  -i, --ignore-case         Ignore case when flagging terms.
+  -l, --list                Input is a list of file names.
+  -q, --quiet               Quiet mode.
+  -v, --verbose             Verbose output.
+  --version                 Show version information.
+s1kd-index (s1kd-tools) 1.10.0

@@ -1,0 +1,1 @@
+s1kd metadata -n issueNumber -n techName small.XML; s1kd metadata -t -n issueNumber -n techName small.XML; s1kd metadata -0 -n code -n issueDate small.XML; s1kd metadata -n issueDate -d "%d/%m/%Y" small.XML; s1kd metadata -n path -n format small.XML; s1kd metadata -n code < small.XML

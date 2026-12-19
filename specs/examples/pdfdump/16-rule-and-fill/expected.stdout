@@ -1,0 +1,108 @@
+{
+  "schema": "s1kd-pdfdump/1",
+  "path": "rule.pdf",
+  "pages": 1,
+  "words": 47,
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "marginsPt": {
+    "left": 56.69,
+    "right": 56.69,
+    "top": 59.13,
+    "bottom": 736.2
+  },
+  "bodyStyle": "Liberation Serif 10.0pt",
+  "leadingPt": 12,
+  "lineHeightRatio": 1.2,
+  "fonts": [
+    {
+      "font": "Liberation Serif",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 245,
+      "lines": 4,
+      "sample": "tango uniform victor whiskey x-ray yankee zulu, and again a\u2026"
+    }
+  ],
+  "indentStopsPt": [
+    {
+      "x": 57,
+      "lines": 4
+    }
+  ],
+  "runningHeader": [
+    "Heading (page #)"
+  ],
+  "runningFooter": [],
+  "rules": 1,
+  "fills": 0,
+  "images": 0,
+  "outlines": [
+    {
+      "widthPt": 595.28,
+      "heightPt": 841.89,
+      "lines": [
+        {
+          "text": "Heading (page 1)",
+          "xPt": 56.7,
+          "baselinePt": 66.1,
+          "widthPt": 69.4,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+          "xPt": 56.7,
+          "baselinePt": 78.1,
+          "widthPt": 470.5,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+          "xPt": 56.7,
+          "baselinePt": 90.1,
+          "widthPt": 474.7,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        },
+        {
+          "text": "kilo lima mike november oscar papa.",
+          "xPt": 56.7,
+          "baselinePt": 102.1,
+          "widthPt": 148.2,
+          "font": "Liberation Serif",
+          "sizePt": 10,
+          "bold": false,
+          "italic": false,
+          "color": "#000000"
+        }
+      ],
+      "graphics": [
+        {
+          "kind": "rule",
+          "boundsPt": [
+            56.7,
+            104.7,
+            481.9,
+            1
+          ],
+          "color": "#000000"
+        }
+      ],
+      "page": 1
+    }
+  ]
+}

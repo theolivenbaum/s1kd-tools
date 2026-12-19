@@ -1,0 +1,1437 @@
+{
+  "root": "dmodule",
+  "schema": "checklist",
+  "objectType": "Checklist",
+  "code": "DMC-AE100-A-27-81-00-00A-301A-A",
+  "title": "Slat actuation power control unit \u2014 Post-installation check list",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Slat actuation power control unit",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Slat actuation power control unit"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Post-installation check list",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Post-installation check list"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "001",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "07",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "15",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "new",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Technical Data",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Technical Data"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900 and AE100-1000, all aircraft",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900 and AE100-1000, all aircraft"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]",
+          "element": "referencedApplicGroup",
+          "kind": "group",
+          "label": "",
+          "heading": "Applicability definitions",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]",
+              "element": "applic",
+              "kind": "applic",
+              "label": "",
+              "heading": "app-1000",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]/displayText[1]/simplePara[1]",
+                  "element": "simplePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "AE100-1000 only",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "AE100-1000 only"
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/checkList[1]",
+          "element": "checkList",
+          "kind": "group",
+          "label": "",
+          "heading": "Check list",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/checkList[1]/para[1]",
+              "element": "para",
+              "kind": "para",
+              "label": "",
+              "heading": "",
+              "level": 1,
+              "editable": "text",
+              "placeholder": "Paragraph text",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [
+                {
+                  "text": "Complete this check list after the installation of a slat actuation power control unit and before the aircraft is released to service. An item that cannot be signed off makes the aircraft unserviceable.",
+                  "style": "",
+                  "atomic": false,
+                  "element": "",
+                  "refKind": "",
+                  "target": "",
+                  "src": 0
+                }
+              ],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [],
+              "insertChildren": [],
+              "text": "Complete this check list after the installation of a slat actuation power control unit and before the aircraft is released to service. An item that cannot be signed off makes the aircraft unserviceable."
+            },
+            {
+              "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]",
+              "element": "checkListInfo",
+              "kind": "group",
+              "label": "",
+              "heading": "Check list info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Post-installation check list",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Post-installation check list"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]",
+                  "element": "checkListItems",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Check list items",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[1]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Attachment bolts installed, tightened and lockwired.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Attachment bolts installed, tightened and lockwired."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[1]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Torque 48 Nm to 52 Nm",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Torque 48 Nm to 52 Nm"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[2]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[2]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Green system supply and return couplings tightened.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Green system supply and return couplings tightened."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[2]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Torque 34 Nm to 38 Nm",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Torque 34 Nm to 38 Nm"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[3]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[3]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Yellow system supply and return couplings tightened.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Yellow system supply and return couplings tightened."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[3]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Torque 34 Nm to 38 Nm",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Torque 34 Nm to 38 Nm"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[4]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[4]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Electrical connectors 2027VC and 2028VC engaged and locked.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Electrical connectors 2027VC and 2028VC engaged and locked."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[4]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Coupling ring fully home",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Coupling ring fully home"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[5]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[5]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "External leak check at operating pressure.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "External leak check at operating pressure."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[5]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "No leakage permitted",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "No leakage permitted"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[6]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[6]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Slat position drift measured against the rigging position.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Slat position drift measured against the rigging position."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[6]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Less than 0.4 deg",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Less than 0.4 deg"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[7]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "applicRefId",
+                          "value": "app-1000",
+                          "label": "Applicability",
+                          "type": "applic",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[7]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Thermal blanket installed and all six fasteners engaged.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Thermal blanket installed and all six fasteners engaged."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[7]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Visual",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Visual"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[8]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[8]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Slat system operational test done with no fault message.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Slat system operational test done with no fault message."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[8]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Maintenance status page clear",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Maintenance status page clear"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[9]",
+                      "element": "checkListItem",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Check list item",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[9]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Work area clear of tools and of loose articles.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Work area clear of tools and of loose articles."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/checkList[1]/checkListInfo[1]/checkListItems[1]/checkListItem[9]/checkListItemLimits[1]",
+                          "element": "checkListItemLimits",
+                          "kind": "field",
+                          "label": "Check list item limits",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Tool check complete",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Tool check complete"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "checkListItem",
+                          "label": "Check list item",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

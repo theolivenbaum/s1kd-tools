@@ -1,34 +1,72 @@
-using System.Reflection;
+// SPDX-License-Identifier: MIT
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Central registry of available tools. Tools are discovered automatically by
-/// reflection: any public, non-abstract <see cref="ITool"/> with a parameterless
-/// constructor in this assembly is registered. This lets new tools be added as
-/// standalone files without editing a shared list.
-/// </summary>
+/// <summary>The tool set: name → tool, for the host and for tools that run other tools in-process.</summary>
 public static class ToolRegistry
 {
-    /// <summary>All registered tools, ordered by name.</summary>
-    public static IReadOnlyList<ITool> Tools { get; } = DiscoverTools();
-
-    private static ITool[] DiscoverTools()
+    /// <summary>Tools whose messages use the bare tool name as prefix.</summary>
+    public static readonly HashSet<string> BarePrefixTools = new(StringComparer.Ordinal)
     {
-        return typeof(ToolRegistry).Assembly
-            .GetTypes()
-            .Where(t => typeof(ITool).IsAssignableFrom(t)
-                        && t is { IsAbstract: false, IsInterface: false }
-                        && t.GetConstructor(Type.EmptyTypes) != null)
-            .Select(t => (ITool)Activator.CreateInstance(t)!)
-            .OrderBy(t => t.Name, StringComparer.Ordinal)
-            .ToArray();
+        "aspp", "brexcheck", "defaults", "dmrl", "flatten", "instance", "ls", "mvref",
+        "newdm", "newpm", "newsmc", "ref", "refs", "syncrefs", "upissue", "validate",
+    };
+
+    /// <summary>Every tool's constructor.</summary>
+    private static readonly Func<Tool>[] Factories =
+    [
+        () => new AddicnTool(),
+        () => new AppcheckTool(),
+        () => new BrexcheckTool(),
+        () => new LsTool(),
+        () => new NeutralizeTool(),
+        () => new MetadataTool(),
+        () => new RefTool(),
+        () => new NewdmTool(),
+        () => new NewpmTool(),
+        () => new DmrlTool(),
+        () => new DefaultsTool(),
+        () => new NewupfTool(),
+        () => new NewimfTool(),
+        () => new NewdmlTool(),
+        () => new NewddnTool(),
+        () => new NewcomTool(),
+        () => new NewsmcTool(),
+        () => new RenderTool(),
+        () => new PdfDumpTool(),
+        () => new PdfDiffTool(),
+        () => new RepcheckTool(),
+        () => new UpissueTool(),
+        () => new ValidateTool(),
+        () => new InstanceTool(),
+        () => new AsppTool(),
+        () => new FlattenTool(),
+        () => new FmgenTool(),
+        () => new RefsTool(),
+        () => new MvrefTool(),
+        () => new SyncrefsTool(),
+        () => new SnsTool(),
+        () => new IndexTool(),
+        () => new IcnCatalogTool(),
+        () => new UomTool(),
+        () => new AcronymsTool(),
+    ];
+
+    /// <summary>Every tool, ordered by name.</summary>
+    public static IReadOnlyList<Tool> All { get; } = Factories
+        .Select(make => make())
+        .OrderBy(t => t.Name, StringComparer.Ordinal)
+        .ToList();
+
+    /// <summary>The tool <paramref name="name"/> names (one leading <c>s1kd-</c> stripped), or null.</summary>
+    public static Tool? Find(string name)
+    {
+        if (name.StartsWith("s1kd-", StringComparison.Ordinal)) name = name[5..];
+        foreach (var tool in All)
+            if (tool.Name == name) return tool;
+        return null;
     }
 
-    /// <summary>Resolve a tool by its command name (with or without the s1kd- prefix).</summary>
-    public static ITool? Resolve(string name)
-    {
-        string normalized = name.StartsWith("s1kd-", StringComparison.Ordinal) ? name[5..] : name;
-        return Tools.FirstOrDefault(t => t.Name == normalized);
-    }
+    /// <summary>Runs the tool <paramref name="name"/> in-process; null when there is no such tool.</summary>
+    public static int? Run(string name, IReadOnlyList<string> args, ToolIO io) => Find(name)?.Run(args, io);
 }

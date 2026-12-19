@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <uomDisplay>
-  <format name="SI" decimalSeparator="," groupingSeparator=" "/>
-  <format name="euro" decimalSeparator="," groupingSeparator="."/>
-  <format name="imperial" decimalSeparator="." groupingSeparator=","/>
+  <format name="SI" decimalSeparator="," groupingSeparator=" " />
+  <format name="euro" decimalSeparator="," groupingSeparator="." />
+  <format name="imperial" decimalSeparator="." groupingSeparator="," />
   <groupTypePrefixes>
     <minimum>a minimum of </minimum>
     <maximum>a maximum of </maximum>

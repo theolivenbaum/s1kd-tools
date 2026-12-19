@@ -1,0 +1,1 @@
+s1kd upissue -s < in.xml; echo "exit=$?"; ls; printf "<dmodule/>" > noinfo.xml; s1kd upissue < noinfo.xml; echo "exit=$?"

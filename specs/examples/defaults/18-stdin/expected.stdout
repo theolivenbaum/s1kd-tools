@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="infoCode" value="040" />
+  <default ident="systemCode" value="00" />
+</defaults>

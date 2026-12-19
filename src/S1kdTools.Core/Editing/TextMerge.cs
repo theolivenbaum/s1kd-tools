@@ -1,39 +1,130 @@
+// SPDX-License-Identifier: MIT
+
+using System.Text;
+
 namespace S1kdTools.Editing;
 
-/// <summary>
-/// A three-way merge of text: put the changes one author made to a revision on top
-/// of what the document became meanwhile.
-///
-/// <b>Why text, and not the commands.</b> A command addresses its element by a
-/// positional path, and a concurrent insert renumbers the paths after it - so
-/// replaying "set the text of <c>para[3]</c>" against a document someone has since
-/// added a paragraph to edits the wrong paragraph, silently. The text the command
-/// produced has no such problem: it is the base with a few characters changed, and
-/// those characters are found again in the current document by the ordinary diff3
-/// argument. A WYSIWYG edit is applied to the revision its author saw, the result is
-/// diffed against that revision, and the difference is what is merged.
-///
-/// <b>Overlaps are refused, not guessed.</b> Two edits to the same stretch of text
-/// are a conflict, and the caller is told so (it re-projects and the author sees the
-/// other person's version). Edits that only touch at a boundary are both kept.
-/// </summary>
+/// <summary>Three-way text merging over a line diff with character-trimmed hunks.</summary>
 public static class TextMerge
 {
-    /// <summary>One change against a base text: replace <see cref="Length"/> characters at <see cref="Start"/> with <see cref="Text"/>.</summary>
+    /// <summary>Replace <see cref="Length"/> characters at <see cref="Start"/> with <see cref="Text"/>.</summary>
     public readonly record struct Hunk(int Start, int Length, string Text)
     {
-        /// <summary>The first base offset after the replaced range.</summary>
         public int End => Start + Length;
     }
 
-    // Past this many cells the line LCS costs more than a coarser hunk is worth.
-    private const long MaxLineCells = 4_000_000;
+    private const long LcsLimit = 4_000_000;
+
+    /// <summary>The hunks turning <paramref name="a"/> into <paramref name="b"/>: sorted, non-overlapping.</summary>
+    public static List<Hunk> Diff(string a, string b)
+    {
+        a ??= "";
+        b ??= "";
+        var hunks = new List<Hunk>();
+        if (string.Equals(a, b, StringComparison.Ordinal)) return hunks;
+
+        int min = Math.Min(a.Length, b.Length);
+        int p = 0;
+        while (p < min && a[p] == b[p]) p++;
+        int s = 0;
+        while (s < min - p && a[a.Length - 1 - s] == b[b.Length - 1 - s]) s++;
+
+        while (p > 0 && a[p - 1] != '\n') p--;
+        // A suffix that is the whole of a starts at a line start (the start of the text).
+        while (s > 0 && s < a.Length && a[a.Length - s - 1] != '\n') s--;
+
+        string oldMid = a.Substring(p, a.Length - s - p);
+        string newMid = b.Substring(p, b.Length - s - p);
+        var oldLines = Lines(oldMid);
+        var newLines = Lines(newMid);
+
+        if (oldLines.Count <= 1 || newLines.Count <= 1 || (long)oldLines.Count * newLines.Count > LcsLimit)
+        {
+            AddTrimmed(hunks, oldMid, newMid, p);
+            return hunks;
+        }
+
+        int n = oldLines.Count, m = newLines.Count;
+        var lcs = new int[n + 1, m + 1];
+        for (int i = n - 1; i >= 0; i--)
+            for (int j = m - 1; j >= 0; j--)
+                lcs[i, j] = string.Equals(oldLines[i], newLines[j], StringComparison.Ordinal)
+                    ? lcs[i + 1, j + 1] + 1
+                    : Math.Max(lcs[i + 1, j], lcs[i, j + 1]);
+
+        int oi = 0, nj = 0, offset = p;
+        int runStart = -1, runLength = 0;
+        var runText = new StringBuilder();
+
+        void Flush()
+        {
+            if (runStart < 0) return;
+            AddTrimmed(hunks, a.Substring(runStart, runLength), runText.ToString(), runStart);
+            runStart = -1;
+            runLength = 0;
+            runText.Clear();
+        }
+
+        while (oi < n || nj < m)
+        {
+            if (oi < n && nj < m && string.Equals(oldLines[oi], newLines[nj], StringComparison.Ordinal))
+            {
+                Flush();
+                offset += oldLines[oi].Length;
+                oi++;
+                nj++;
+            }
+            else if (nj < m && (oi == n || lcs[oi, nj + 1] >= lcs[oi + 1, nj]))
+            {
+                if (runStart < 0) runStart = offset;
+                runText.Append(newLines[nj]);
+                nj++;
+            }
+            else
+            {
+                if (runStart < 0) runStart = offset;
+                runLength += oldLines[oi].Length;
+                offset += oldLines[oi].Length;
+                oi++;
+            }
+        }
+        Flush();
+        return hunks;
+    }
+
+    private static List<string> Lines(string text)
+    {
+        var lines = new List<string>();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '\n') continue;
+            lines.Add(text.Substring(start, i + 1 - start));
+            start = i + 1;
+        }
+        if (start < text.Length) lines.Add(text[start..]);
+        return lines;
+    }
+
+    private static void AddTrimmed(List<Hunk> hunks, string old, string neu, int offset)
+    {
+        int min = Math.Min(old.Length, neu.Length);
+        int q = 0;
+        while (q < min && old[q] == neu[q]) q++;
+        int r = 0;
+        while (r < min - q && old[old.Length - 1 - r] == neu[neu.Length - 1 - r]) r++;
+
+        if (q > 0 && char.IsHighSurrogate(old[q - 1])) q--;
+        if (r > 0 && char.IsLowSurrogate(old[old.Length - r])) r--;
+
+        if (old.Length - q - r == 0 && neu.Length - q - r == 0) return;
+        hunks.Add(new Hunk(offset + q, old.Length - q - r, neu.Substring(q, neu.Length - q - r)));
+    }
 
     /// <summary>
-    /// Merge <paramref name="ours"/> (an edit of <paramref name="baseText"/>) into
-    /// <paramref name="theirs"/> (what <paramref name="baseText"/> became meanwhile).
+    /// Merges <paramref name="ours"/> and <paramref name="theirs"/>, both edited from
+    /// <paramref name="baseText"/>. False (and a null result) when the two edits overlap.
     /// </summary>
-    /// <returns>Whether the two edits could both be kept. <paramref name="merged"/> is null when not.</returns>
     public static bool TryMerge(string baseText, string ours, string theirs, out string? merged)
     {
         baseText ??= "";
@@ -44,166 +135,172 @@ public static class TextMerge
         if (string.Equals(baseText, ours, StringComparison.Ordinal)) { merged = theirs; return true; }
         if (string.Equals(ours, theirs, StringComparison.Ordinal)) { merged = ours; return true; }
 
-        List<Hunk> other = Diff(baseText, theirs);
+        var other = Diff(baseText, theirs);
+        var theirSet = new HashSet<Hunk>(other);
+        var mine = Diff(baseText, ours).Where(h => !theirSet.Contains(h)).ToList();
 
-        // A change both sides made is one change, kept once. It is common rather than
-        // rare: the editor re-serializes the document it edits, so the first edit by
-        // each of two authors rewrites the same declaration and empty-element tags.
-        var made = new HashSet<Hunk>(other);
-        List<Hunk> mine = Diff(baseText, ours).Where(h => !made.Contains(h)).ToList();
-
-        // Both lists are sorted and non-overlapping, so a single sweep finds a clash.
-        int j = 0;
-        foreach (Hunk h in mine)
+        int k0 = 0;
+        foreach (var h in mine)
         {
-            while (j < other.Count && Before(other[j], h)) j++;
-
-            for (int k = j; k < other.Count && !Before(h, other[k]); k++)
+            while (k0 < other.Count && Before(other[k0], h)) k0++;
+            for (int k = k0; k < other.Count && !Before(h, other[k]); k++)
             {
-                if (Clash(h, other[k])) { merged = null; return false; }
+                if (Clash(h, other[k]))
+                {
+                    merged = null;
+                    return false;
+                }
             }
         }
 
-        var all = new List<(Hunk Hunk, int Order)>(mine.Count + other.Count);
-        all.AddRange(other.Select(h => (h, 0)));
-        all.AddRange(mine.Select(h => (h, 1)));
+        // Bug B4 fixed: a pure insertion or deletion of whole lines can come out of the trim
+        // straddling a line boundary ("l2\n" deleted is trimmed to "2\nl"), and then an edit to
+        // that line by the other side no longer overlaps it and the two merge into garbage. So the
+        // check is repeated with every such hunk slid back onto its line boundaries; a clash there
+        // is a conflict too. The merge itself is built from the hunks as diffed.
+        var alignedMine = mine.Select(h => LineAligned(baseText, h)).ToList();
+        var alignedOther = other.Select(h => LineAligned(baseText, h)).ToList();
+        for (int i = 0; i < alignedMine.Count; i++)
+        {
+            for (int k = 0; k < alignedOther.Count; k++)
+            {
+                if (alignedMine[i] == mine[i] && alignedOther[k] == other[k]) continue;
+                if (Clash(alignedMine[i], alignedOther[k]))
+                {
+                    merged = null;
+                    return false;
+                }
+            }
+        }
 
-        // Theirs before ours at the same point: an insertion both made at one offset
-        // keeps the one already in the document first, which is what its author sees.
-        all.Sort((a, b) => a.Hunk.Start != b.Hunk.Start ? a.Hunk.Start.CompareTo(b.Hunk.Start) : a.Order.CompareTo(b.Order));
+        // Rank: at one offset an insertion goes before a replacement that starts there (so the
+        // cursor never runs backwards, which crashed the reference implementation: bug B3), and
+        // theirs before ours.
+        var all = other.Select(h => (Hunk: h, Rank: 0))
+            .Concat(mine.Select(h => (Hunk: h, Rank: 1)))
+            .OrderBy(x => x.Hunk.Start)
+            .ThenBy(x => x.Hunk.Length == 0 ? 0 : 1)
+            .ThenBy(x => x.Rank)
+            .ToList();
 
-        var sb = new System.Text.StringBuilder(theirs.Length + ours.Length - baseText.Length + 16);
+        var sb = new StringBuilder(baseText.Length + 64);
         int at = 0;
         foreach (var (hunk, _) in all)
         {
+            if (hunk.Start < at)
+            {
+                // Two hunks overlap in a way the clash test did not catch; refuse rather than garble.
+                merged = null;
+                return false;
+            }
             sb.Append(baseText, at, hunk.Start - at);
             sb.Append(hunk.Text);
             at = hunk.End;
         }
         sb.Append(baseText, at, baseText.Length - at);
-
         merged = sb.ToString();
         return true;
     }
 
-    // a lies wholly before b, with nothing of b touching it.
-    private static bool Before(Hunk a, Hunk b) => a.End < b.Start || (a.End == b.Start && a.Length > 0 && b.Length > 0);
-
-    private static bool Clash(Hunk a, Hunk b)
-    {
-        // Two insertions at one point: both kept, in a fixed order.
-        if (a.Length == 0 && b.Length == 0) return false;
-
-        // An insertion at the edge of a replaced range is next to it, not in it.
-        if (a.Length == 0) return a.Start > b.Start && a.Start < b.End;
-        if (b.Length == 0) return b.Start > a.Start && b.Start < a.End;
-
-        return a.Start < b.End && b.Start < a.End;
-    }
-
     /// <summary>
-    /// The hunks that turn <paramref name="a"/> into <paramref name="b"/>, sorted and
-    /// non-overlapping, each as small as a line diff then a character trim makes it.
+    /// A pure insertion or deletion slid, without changing what it does, to the nearest placement
+    /// where it covers whole lines (it starts at a line start and its text ends with a newline).
+    /// Any other hunk, or one with no such placement, is returned as it is.
     /// </summary>
-    public static List<Hunk> Diff(string a, string b)
+    private static Hunk LineAligned(string a, Hunk h)
     {
-        var hunks = new List<Hunk>();
-        if (string.Equals(a, b, StringComparison.Ordinal)) return hunks;
+        bool AtLineStart(int i) => i == 0 || a[i - 1] == '\n';
 
-        int prefix = 0, limit = Math.Min(a.Length, b.Length);
-        while (prefix < limit && a[prefix] == b[prefix]) prefix++;
-
-        int suffix = 0;
-        while (suffix < limit - prefix && a[a.Length - 1 - suffix] == b[b.Length - 1 - suffix]) suffix++;
-
-        // Back off to whole lines, so the line diff below sees whole lines.
-        while (prefix > 0 && a[prefix - 1] != '\n') prefix--;
-        while (suffix > 0 && a.Length - suffix - 1 >= 0 && a[a.Length - suffix - 1] != '\n') suffix--;
-
-        string oldMid = a.Substring(prefix, a.Length - prefix - suffix);
-        string newMid = b.Substring(prefix, b.Length - prefix - suffix);
-
-        string[] oldLines = SplitLines(oldMid);
-        string[] newLines = SplitLines(newMid);
-
-        if ((long)oldLines.Length * newLines.Length > MaxLineCells || oldLines.Length <= 1 || newLines.Length <= 1)
+        if (h.Length == 0 && h.Text.Length > 0)
         {
-            AddTrimmed(hunks, oldMid, newMid, prefix);
-            return hunks;
+            // Insertion of t at p: it can move left while a[p-1] equals t's last character, and
+            // right while a[p] equals t's first, the text rotating as it goes.
+            if (AtLineStart(h.Start) && h.Text[^1] == '\n') return h;
+            Hunk? left = null, right = null;
+            string t = h.Text;
+            for (int p = h.Start; p > 0 && a[p - 1] == t[^1];)
+            {
+                t = a[p - 1] + t.Substring(0, t.Length - 1);
+                p--;
+                if (AtLineStart(p) && t[^1] == '\n') { left = new Hunk(p, 0, t); break; }
+            }
+            t = h.Text;
+            for (int p = h.Start; p < a.Length && a[p] == t[0];)
+            {
+                t = t.Substring(1) + a[p];
+                p++;
+                if (AtLineStart(p) && t[^1] == '\n') { right = new Hunk(p, 0, t); break; }
+            }
+            return Nearest(h, left, right);
         }
 
-        // LCS over lines.
-        int n = oldLines.Length, m = newLines.Length;
-        var table = new int[n + 1, m + 1];
-        for (int i = n - 1; i >= 0; i--)
-            for (int k = m - 1; k >= 0; k--)
-                table[i, k] = oldLines[i] == newLines[k] ? table[i + 1, k + 1] + 1 : Math.Max(table[i + 1, k], table[i, k + 1]);
-
-        int oi = 0, ni = 0, oldPos = prefix;
-        int runOldStart = -1, runOld = 0;
-        var runNew = new System.Text.StringBuilder();
-
-        void Flush(ref int start, ref int oldLen, System.Text.StringBuilder text)
+        if (h.Length > 0 && h.Text.Length == 0)
         {
-            if (start < 0) return;
-            AddTrimmed(hunks, a.Substring(start, oldLen), text.ToString(), start);
-            start = -1; oldLen = 0; text.Clear();
+            // Deletion of a[s, e): it can move left while a[s-1] == a[e-1], right while a[s] == a[e].
+            bool Whole(int s, int e) => AtLineStart(s) && a[e - 1] == '\n';
+            if (Whole(h.Start, h.End)) return h;
+            Hunk? left = null, right = null;
+            for (int s = h.Start, e = h.End; s > 0 && a[s - 1] == a[e - 1];)
+            {
+                s--; e--;
+                if (Whole(s, e)) { left = new Hunk(s, h.Length, ""); break; }
+            }
+            for (int s = h.Start, e = h.End; e < a.Length && a[s] == a[e];)
+            {
+                s++; e++;
+                if (Whole(s, e)) { right = new Hunk(s, h.Length, ""); break; }
+            }
+            return Nearest(h, left, right);
         }
 
-        while (oi < n || ni < m)
-        {
-            if (oi < n && ni < m && oldLines[oi] == newLines[ni])
-            {
-                Flush(ref runOldStart, ref runOld, runNew);
-                oldPos += oldLines[oi].Length;
-                oi++; ni++;
-            }
-            else if (ni < m && (oi == n || table[oi, ni + 1] >= table[oi + 1, ni]))
-            {
-                if (runOldStart < 0) runOldStart = oldPos;
-                runNew.Append(newLines[ni]);
-                ni++;
-            }
-            else
-            {
-                if (runOldStart < 0) runOldStart = oldPos;
-                runOld += oldLines[oi].Length;
-                oldPos += oldLines[oi].Length;
-                oi++;
-            }
-        }
-        Flush(ref runOldStart, ref runOld, runNew);
-
-        return hunks;
+        return h;
     }
 
-    private static void AddTrimmed(List<Hunk> hunks, string oldText, string newText, int offset)
+    private static Hunk Nearest(Hunk h, Hunk? left, Hunk? right)
     {
-        int p = 0, limit = Math.Min(oldText.Length, newText.Length);
-        while (p < limit && oldText[p] == newText[p]) p++;
-        int s = 0;
-        while (s < limit - p && oldText[oldText.Length - 1 - s] == newText[newText.Length - 1 - s]) s++;
-
-        if (p > 0 && char.IsHighSurrogate(oldText[p - 1])) p--;
-        if (s > 0 && char.IsLowSurrogate(oldText[oldText.Length - s])) s--;
-
-        int length = oldText.Length - p - s;
-        string insert = newText.Substring(p, newText.Length - p - s);
-        if (length == 0 && insert.Length == 0) return;
-
-        hunks.Add(new Hunk(offset + p, length, insert));
+        if (left is null) return right ?? h;
+        if (right is null) return left.Value;
+        return h.Start - left.Value.Start <= right.Value.Start - h.Start ? left.Value : right.Value;
     }
 
-    // Lines keep their terminator, so concatenating them is the original text.
-    private static string[] SplitLines(string text)
+    private static bool Before(Hunk x, Hunk y) =>
+        x.End < y.Start || (x.End == y.Start && x.Length > 0 && y.Length > 0);
+
+    private static bool Clash(Hunk x, Hunk y)
     {
-        var lines = new List<string>();
-        int start = 0;
-        for (int i = 0; i < text.Length; i++)
+        if (x.Length == 0 && y.Length == 0) return false;
+        if (x.Length == 0) return y.Start < x.Start && x.Start < y.End;
+        if (y.Length == 0) return x.Start < y.Start && y.Start < x.End;
+        return x.Start < y.End && y.Start < x.End;
+    }
+}
+
+/// <summary>Carrying an edit made against an older revision over to the current text.</summary>
+public static class EditRebase
+{
+    public static string Apply(string baseXml, IReadOnlyList<EditCommand> commands, string currentXml, EditProfile? profile = null)
+    {
+        var session = EditSession.Parse(baseXml, profile);
+        session.Apply(commands);
+        return Merge(baseXml, session.Xml, currentXml);
+    }
+
+    public static string Merge(string baseXml, string editedXml, string currentXml)
+    {
+        if (!TextMerge.TryMerge(baseXml, editedXml, currentXml, out string? merged) || merged is null)
+            throw new EditConflictException(
+                "Somebody else changed this part of the document at the same time. Their version is shown; make the change again if it still applies.");
+
+        try
         {
-            if (text[i] == '\n') { lines.Add(text.Substring(start, i - start + 1)); start = i + 1; }
+            XmlUtils.ReadMem(merged);
         }
-        if (start < text.Length) lines.Add(text.Substring(start));
-        return [.. lines];
+        catch (System.Xml.XmlException)
+        {
+            throw new EditConflictException(
+                "This change and one made at the same time by somebody else do not combine into a well-formed document. Their version is shown; make the change again if it still applies.");
+        }
+
+        return merged;
     }
 }

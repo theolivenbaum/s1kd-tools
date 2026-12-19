@@ -1,0 +1,25 @@
+<dmodule>
+  <content>
+    <brex>
+      <contextRules>
+        <structureObjectRule>
+          <brDecisionRef brDecisionIdentNumber="V1"/>
+          <objectPath allowedObjectFlag="2">//para/@status</objectPath>
+          <objectUse>status single</objectUse>
+          <objectValue valueAllowed="draft">Draft</objectValue>
+          <objectValue valueAllowed="final"/>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="2">//para/@n</objectPath>
+          <objectUse>range</objectUse>
+          <objectValue valueForm="range" valueAllowed="1~5|9"/>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath>//para/@code</objectPath>
+          <objectUse>pattern</objectUse>
+          <objectValue valueForm="pattern" valueAllowed="[A-Z]{3}"/>
+        </structureObjectRule>
+      </contextRules>
+    </brex>
+  </content>
+</dmodule>

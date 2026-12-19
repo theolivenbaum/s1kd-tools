@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/><language languageIsoCode="en" countryIsoCode="CA"/><issueInfo issueNumber="001" inWork="00"/></pmIdent>
+      <pmAddressItems><issueDate year="2026" month="01" day="01"/><pmTitle>Main publication</pmTitle></pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="new"><security securityClassification="01"/></pmStatus>
+  </identAndStatusSection>
+  <content>
+    <pmEntry>
+      <pmEntryTitle>Latest issue (no issueInfo in ref)</pmEntryTitle>
+      <dmRef applicRefId="app-1"><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/><issueInfo issueNumber="001" inWork="00"/><language languageIsoCode="en" countryIsoCode="CA"/></dmRefIdent></dmRef>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/><language languageIsoCode="en" countryIsoCode="CA"/></dmRefIdent></dmRef>
+      <pmEntry>
+        <pmEntryTitle>Nested</pmEntryTitle>
+        <dmRef><dmRefIdent><dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="A"/></dmRefIdent></dmRef>
+      </pmEntry>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Unresolved</pmEntryTitle>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="ZZ" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Sub PM</pmEntryTitle>
+      <pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00002" pmVolume="00"/></pmRefIdent></pmRef>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Empty</pmEntryTitle>
+    </pmEntry>
+  </content>
+</pm>

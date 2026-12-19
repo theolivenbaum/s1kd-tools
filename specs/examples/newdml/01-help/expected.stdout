@@ -1,0 +1,31 @@
+Usage: s1kd-newdml [options] [<object>...]
+
+Options:
+  -$, --issue <issue>         Specify which S1000d issue to use.
+  -@, --out <path>            Output to specified file or directory.
+  -%, --templates <dir>       Use template in specified directory.
+  -~, --dump-templates <dir>  Dump built-in template to directory.
+  -d, --defaults <file>       Specify .defaults file name.
+  -f, --overwrite             Overwrite existing file.
+  -h, -?, --help              Show usage message.
+  -i, --info-code <code>      Specify info code for SNS-generated DMRL.
+  -l, --list                  Treat input as a list of objects to add to the new list.
+  -N, --omit-issue            Omit issue/inwork from filename.
+  -p, --prompt                Prompt the user for each value.
+  -q, --quiet                 Don't report an error if file exists.
+  -S, --sns <BREX>            Create a DMRL from SNS rules.
+  -v, --verbose               Print file name of DML.
+  --version                   Show version information.
+  <object>...                 CSDB object(s) to add to the new list.
+
+In addition, the following pieces of metadata can be set:
+  -#, --code <code>           DML code
+  -b, --brex <BREX>           BREX data module code
+  -c, --security <sec>        Security classification
+  -I, --date <date>           Issue date
+  -m, --remarks <remarks>     Remarks
+  -n, --issno <iss>           Issue number
+  -R, --rpccode <CAGE>        Default RPC code
+  -r, --rpcname <RPC>         Default RPC name
+  -w, --inwork <inwork>       Inwork issue
+  -z, --issue-type <type>     Issue type

@@ -1,0 +1,1 @@
+s1kd fmgen -P FLAT.XML -t LOT -x pipe.xpl; s1kd fmgen -P FLAT.XML -t LOT -x pipe.xpl -p who=user

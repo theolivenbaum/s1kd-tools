@@ -1,0 +1,1 @@
+s1kd dmrl -s -N -f -q -v -m -$ 4.2 -% tpl -@ out -d my.defaults -D my.dmtypes DML.XML

@@ -1,0 +1,26 @@
+Usage: s1kd-render (-s <stylesheet> | -F) [-t <format>] [-o <file>] [options] [<object>...]
+
+Render S1000D CSDB objects to a presentation format using FOP.Sharp.
+A presentation stylesheet (-s) transforms each object into XSL-FO, which is
+then rendered. Use -F when the input is already XSL-FO.
+
+With several inputs and an explicit -o, the objects are merged into a single
+rendered document (e.g. one combined PDF). Without -o, each input renders to
+its own file (named after the input); a lone stdin object renders to stdout.
+
+Options:
+  -s, --stylesheet <xsl>  XSLT stylesheet that produces XSL-FO from the object.
+  -F, --fo                Input is already XSL-FO; skip the transform.
+  -t, --format <fmt>      Output format: pdf (default), text, md or html.
+  -o, --out <file>        Output file. With multiple inputs they are merged
+                          into this one file. Default: derived from each input
+                          name, or stdout when reading stdin.
+  -p, --param <n=v>       Pass a parameter to the stylesheet (repeatable).
+  -d, --fontdir <dir>     Register TTF/OTF fonts from <dir> (repeatable, PDF).
+  -n, --native            Use the native (PdfSharp-free) PDF renderer.
+  -q, --quiet             Quiet mode.
+  -v, --verbose           Verbose output.
+  -h, -?, --help          Show usage message.
+      --version           Show version information.
+
+If -t is omitted, the format is inferred from the output extension, else PDF.

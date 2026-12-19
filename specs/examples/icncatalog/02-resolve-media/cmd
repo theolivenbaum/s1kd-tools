@@ -1,0 +1,1 @@
+s1kd icncatalog -m pdf DM.XML; s1kd icncatalog -m web -v DM.XML

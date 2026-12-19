@@ -1,0 +1,1227 @@
+{
+  "root": "dmodule",
+  "schema": "schedul",
+  "objectType": "Maintenance planning",
+  "code": "DMC-AE100-A-27-81-00-00A-310A-A",
+  "title": "Slat actuation and transmission \u2014 Scheduled maintenance requirements",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Slat actuation and transmission",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Slat actuation and transmission"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Scheduled maintenance requirements",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Scheduled maintenance requirements"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "005",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "06",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "09",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "revised",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Maintenance Programme Engineering",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Maintenance Programme Engineering"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900 and AE100-1000, all aircraft",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900 and AE100-1000, all aircraft"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/maintPlanning[1]",
+          "element": "maintPlanning",
+          "kind": "group",
+          "label": "",
+          "heading": "Maint planning",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]",
+              "element": "inspectionDefinition",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Inspection definition",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Slat transmission \u2014 inspections",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Slat transmission \u2014 inspections"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]",
+                  "element": "inspection",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Inspection",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]/inspectionName[1]",
+                      "element": "inspectionName",
+                      "kind": "field",
+                      "label": "Inspection name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "General visual inspection of the slat transmission shafts and couplings",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "General visual inspection of the slat transmission shafts and couplings"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]/inspectionDescr[1]",
+                      "element": "inspectionDescr",
+                      "kind": "field",
+                      "label": "Inspection descr",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Examine the transmission for corrosion, for damaged couplings and for security of the support bearings between rib 1 and rib 14.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Examine the transmission for corrosion, for damaged couplings and for security of the support bearings between rib 1 and rib 14."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]/manHours[1]",
+                      "element": "manHours",
+                      "kind": "field",
+                      "label": "Man hours",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1.5",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1.5"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]/dmRef[1]",
+                      "element": "dmRef",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[1]/dmRef[1]/dmRefIdent[1]",
+                          "element": "dmRefIdent",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm ref ident",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "inspection",
+                      "label": "Inspection",
+                      "kind": "unknown"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[2]",
+                  "element": "inspection",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Inspection",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[2]/inspectionName[1]",
+                      "element": "inspectionName",
+                      "kind": "field",
+                      "label": "Inspection name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Detailed inspection of the wing tip brake attachment",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Detailed inspection of the wing tip brake attachment"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[2]/inspectionDescr[1]",
+                      "element": "inspectionDescr",
+                      "kind": "field",
+                      "label": "Inspection descr",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Examine the wing tip brake attachment lugs for cracks with the transmission in the retracted position.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Examine the wing tip brake attachment lugs for cracks with the transmission in the retracted position."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[2]/manHours[1]",
+                      "element": "manHours",
+                      "kind": "field",
+                      "label": "Man hours",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "2.0",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "2.0"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "inspection",
+                      "label": "Inspection",
+                      "kind": "unknown"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[3]",
+                  "element": "inspection",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Inspection",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[3]/inspectionName[1]",
+                      "element": "inspectionName",
+                      "kind": "field",
+                      "label": "Inspection name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Operational check of the asymmetry detection",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Operational check of the asymmetry detection"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[3]/inspectionDescr[1]",
+                      "element": "inspectionDescr",
+                      "kind": "field",
+                      "label": "Inspection descr",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Do the asymmetry detection test and make sure that the wing tip brakes engage inside the permitted time.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Do the asymmetry detection test and make sure that the wing tip brakes engage inside the permitted time."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/inspectionDefinition[1]/inspection[3]/manHours[1]",
+                      "element": "manHours",
+                      "kind": "field",
+                      "label": "Man hours",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "0.8",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "0.8"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "inspection",
+                      "label": "Inspection",
+                      "kind": "unknown"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]",
+              "element": "taskDefinition",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Task definition",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Slat actuation \u2014 servicing tasks",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Slat actuation \u2014 servicing tasks"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[1]",
+                  "element": "task",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Task",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[1]/taskName[1]",
+                      "element": "taskName",
+                      "kind": "field",
+                      "label": "Task name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Lubrication of the transmission support bearings",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Lubrication of the transmission support bearings"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[1]/taskDescr[1]",
+                      "element": "taskDescr",
+                      "kind": "field",
+                      "label": "Task descr",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Apply grease to the eleven support bearings of each wing through the lubrication nipples.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Apply grease to the eleven support bearings of each wing through the lubrication nipples."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[1]/manHours[1]",
+                      "element": "manHours",
+                      "kind": "field",
+                      "label": "Man hours",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "3.0",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "3.0"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "task",
+                      "label": "Task",
+                      "kind": "unknown"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[2]",
+                  "element": "task",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Task",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[2]/taskName[1]",
+                      "element": "taskName",
+                      "kind": "field",
+                      "label": "Task name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Functional check of the feedback position pick-off units",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Functional check of the feedback position pick-off units"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[2]/taskDescr[1]",
+                      "element": "taskDescr",
+                      "kind": "field",
+                      "label": "Task descr",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Measure the drift of the position signal against the rigging position and record the value in the maintenance record.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Measure the drift of the position signal against the rigging position and record the value in the maintenance record."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/maintPlanning[1]/taskDefinition[1]/task[2]/manHours[1]",
+                      "element": "manHours",
+                      "kind": "field",
+                      "label": "Man hours",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1.2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1.2"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "task",
+                      "label": "Task",
+                      "kind": "unknown"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/maintPlanning[1]/note[1]",
+              "element": "note",
+              "kind": "note",
+              "label": "",
+              "heading": "NOTE",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/maintPlanning[1]/note[1]/notePara[1]",
+                  "element": "notePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "The thresholds are counted from the date of manufacture of the aircraft. An operator that has an approved reliability programme may escalate the intervals by up to 10 percent with the agreement of the national authority.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "The thresholds are counted from the date of manufacture of the aircraft. An operator that has an approved reliability programme may escalate the intervals by up to 10 percent with the agreement of the national authority."
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

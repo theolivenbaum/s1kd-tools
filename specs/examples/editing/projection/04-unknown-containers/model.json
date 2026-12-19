@@ -1,0 +1,576 @@
+{
+  "root": "dmodule",
+  "schema": "dmodule",
+  "objectType": "Descriptive",
+  "code": "",
+  "title": "Actuator",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Actuator",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Actuator"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/description[1]",
+          "element": "description",
+          "kind": "group",
+          "label": "",
+          "heading": "",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/table[1]",
+              "element": "table",
+              "kind": "table",
+              "label": "Table 1",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/table[1]/tgroup[1]",
+                  "element": "tgroup",
+                  "kind": "tableBody",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/table[1]/tgroup[1]/tbody[1]",
+                      "element": "tbody",
+                      "kind": "tableBody",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/table[1]/tgroup[1]/tbody[1]/row[1]",
+                          "element": "row",
+                          "kind": "row",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[1]",
+                              "element": "entry",
+                              "kind": "cell",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Cell",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [
+                                {
+                                  "text": "Torque",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [
+                                {
+                                  "element": "entry",
+                                  "label": "Entry",
+                                  "kind": "cell"
+                                }
+                              ],
+                              "insertChildren": [],
+                              "text": "Torque"
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[2]",
+                              "element": "entry",
+                              "kind": "cell",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Cell",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [
+                                {
+                                  "text": "12 Nm",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [
+                                {
+                                  "element": "entry",
+                                  "label": "Entry",
+                                  "kind": "cell"
+                                }
+                              ],
+                              "insertChildren": [],
+                              "text": "12 Nm"
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "row",
+                              "label": "Table row",
+                              "kind": "row"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/houseList[1]",
+              "element": "houseList",
+              "kind": "unknown",
+              "label": "",
+              "heading": "House list",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/houseList[1]/houseItem[1]",
+                  "element": "houseItem",
+                  "kind": "field",
+                  "label": "House item",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "One",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "houseItem",
+                      "label": "House item",
+                      "kind": "field"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "One"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/houseList[1]/houseItem[2]",
+                  "element": "houseItem",
+                  "kind": "field",
+                  "label": "House item",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "Two",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "houseItem",
+                      "label": "House item",
+                      "kind": "field"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Two"
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/houseBox[1]",
+              "element": "houseBox",
+              "kind": "unknown",
+              "label": "",
+              "heading": "House box",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/houseBox[1]/houseItem[1]",
+                  "element": "houseItem",
+                  "kind": "field",
+                  "label": "House item",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Only",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Only"
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "levelledPara",
+              "label": "Section",
+              "kind": "section"
+            },
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

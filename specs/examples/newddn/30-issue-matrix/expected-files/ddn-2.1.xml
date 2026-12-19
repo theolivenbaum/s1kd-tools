@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><ddn xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_2-1/xml_schema/ddn/ddnSchema.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:link="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ddnc><modelic /><sendid /><recvid /><diyear /><seqnum /></ddnc><issdate year="2024" month="01" day="02" /><security class="" /><dispto>
+          <dispaddr>
+            <enterprise>
+              <ent-name>Receiver</ent-name>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispaddr>
+        </dispto><dispfrom>
+          <dispaddr>
+            <enterprise>
+              <ent-name>Sender</ent-name>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispaddr>
+        </dispfrom><authrtn>Auth</authrtn>
+  <delivlst><ddnfilen>F1.XML</ddnfilen><ddnfilen>F2.XML</ddnfilen></delivlst>
+</ddn>

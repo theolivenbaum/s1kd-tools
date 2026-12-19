@@ -1,0 +1,1 @@
+s1kd acronyms -x DM1.XML; s1kd acronyms -d DM2.XML; s1kd acronyms -t DM2.XML; s1kd acronyms -x -p DM2.XML; s1kd acronyms -t -p DM2.XML; s1kd acronyms -d -p DM2.XML; echo "<a/>" | s1kd acronyms -x; echo "<a/>" | s1kd acronyms; echo "[exit $?]"

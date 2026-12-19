@@ -1,0 +1,1 @@
+s1kd sns -s BREX.XML; find SNS -type l | LC_ALL=C sort; find SNS -type l -name "DMC-EX-A-21*" -exec readlink {} \; | sed "s|^$PWD/|<cwd>/|"

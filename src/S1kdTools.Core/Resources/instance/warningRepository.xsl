@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Resolves warningRef against a warning repository. -->
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:key name="spec" match="warningSpec" use="warningIdent/@warningIdentNumber"/>
 
   <xsl:template match="@*|node()">
     <xsl:copy>
@@ -14,19 +18,16 @@
   </xsl:template>
 
   <xsl:template match="warningRef">
-    <xsl:variable name="warningIdentNumber" select="@warningIdentNumber"/>
-    <xsl:variable name="warningSpec" select="(//warningSpec[warningIdent[@warningIdentNumber = $warningIdentNumber]])[1]"/>
+    <xsl:variable name="spec" select="key('spec', @warningIdentNumber)[1]"/>
     <xsl:choose>
-      <xsl:when test="$warningSpec">
+      <xsl:when test="$spec">
         <warning>
           <xsl:apply-templates select="@id"/>
-          <xsl:apply-templates select="$warningSpec/warningAndCautionPara"/>
+          <xsl:apply-templates select="$spec/warningAndCautionPara"/>
         </warning>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:copy>
-          <xsl:apply-templates select="@*|node()"/>
-        </xsl:copy>
+        <xsl:copy-of select="."/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

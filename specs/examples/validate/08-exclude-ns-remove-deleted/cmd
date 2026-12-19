@@ -1,0 +1,1 @@
+s1kd validate -s nofile.xsd del.xml; s1kd validate -^ -s nofile.xsd del.xml; s1kd validate noschema.xml; s1kd validate -X urn:x noschema.xml

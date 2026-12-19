@@ -1,0 +1,36 @@
+Usage: s1kd-newsmc [options] [<dmodule>...]
+
+Options:
+  -$, --issue <issue>         Specify which S1000D issue to use.
+  -@, --out <path>            Output to specified file or directory.
+  -%, --templates <dir>       Use template in specified directory.
+  -~, --dump-templates <dir>  Dump built-in template to directory.
+  -D, --include-date          Include issue date in referenced data modules.
+  -d, --defaults <file>       Specify the .defaults file name.
+  -f, --overwrite             Overwrite existing file.
+  -i, --include-issue         Include issue info in referenced data modules.
+  -l, --include-lang          Include language info in referenced data modules.
+  -N, --omit-issue            Omit issue/inwork from file name.
+  -p, --prompt                Prompt the user for each value.
+  -q, --quiet                 Don't report an error if file exists.
+  -T, --include-title         Include titles in referenced data modules.
+  -v, --verbose               Print file name of SMC.
+  --version                   Show version information.
+  <dmodule>...                Data modules to include in new SMC.
+
+In addition, the following pieces of meta data can be set:
+  -#, --code <code>           SCORM content package code
+  -a, --act <ACT>             ACT data module code
+  -b, --brex <BREX>           BREX data module code
+  -C, --country <country>     Country ISO code
+  -c, --security <sec>        Security classification
+  -I, --date <date>           Issue date
+  -k, --skill <skill>         Skill level
+  -L, --language <lang>       Language ISO code
+  -m, --remarks <remarks>     Remarks
+  -n, --issno <iss>           Issue number
+  -R, --rpccode <CAGE>        Responsible partner company code
+  -r, --rpcname <RPC>         Responsible partner company enterprise name
+  -t, --title <title>         SCORM content package title
+  -w, --inwork <inwork>       Inwork issue
+  -z, --issue-type <type>     Issue type

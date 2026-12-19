@@ -1,0 +1,23 @@
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T descript -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ descript.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T proced -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ proced.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T frontmatter -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ frontmatter.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T brex -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ brex.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T brdoc -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ brdoc.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T appliccrossreftable -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ appliccrossreftable.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T prdcrossreftable -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ prdcrossreftable.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T condcrossreftable -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ condcrossreftable.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T comrep -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ comrep.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T process -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ process.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T ipd -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ ipd.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T fault -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ fault.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T checklist -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ checklist.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T learning -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ learning.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T container -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ container.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T crew -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ crew.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T sb -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ sb.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T schedul -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ schedul.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T wrngdata -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ wrngdata.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T wrngflds -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ wrngflds.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T scocontent -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ scocontent.xml
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -T techrep -$ 4.1 -I 2024-01-02 -L en -C US -t "Title" -n 001 -w 00 -r RPC -R 12345 -o ORIG -O 54321 -k sk01 -m Remark -V Variant -a EX-A-00-00-00-00A-00WA-D -@ techrep.xml
+true

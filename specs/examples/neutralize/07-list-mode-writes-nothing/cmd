@@ -1,0 +1,1 @@
+printf 'PM.XML\tx\n\nmissing.xml\n' > list; s1kd neutralize -v -l list; echo "[exit $?]"; s1kd neutralize -f -l list; s1kd neutralize -l nolist; echo "[exit $?]"

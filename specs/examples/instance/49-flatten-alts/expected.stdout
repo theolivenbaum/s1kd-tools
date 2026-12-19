@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "png">
+<!ENTITY ICN-USED SYSTEM "ICN-USED.PNG" NDATA png>
+<!ENTITY ICN-UNUSED SYSTEM "ICN-UNUSED.PNG" NDATA png>
+]>
+<dmodule>
+  <identAndStatusSection><dmStatus><security securityClassification="01" /></dmStatus></identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" /></applic>
+      <applic id="app-B"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" /></applic>
+    </referencedApplicGroup>
+    <procedure>
+      <preliminaryRqmts>
+        <reqCondGroup />
+        <reqSupportEquips><supportEquipDescrGroup /></reqSupportEquips>
+        <reqSupplies><supplyDescrGroup /></reqSupplies>
+        <reqSpares><spareDescrGroup /></reqSpares>
+        <reqSafety><safetyRqmts /></reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        
+        <proceduralStep><para>Use the <acronymTerm internalRefId="acrd-1">ABC</acronymTerm> again, and <acronymTerm internalRefId="acrd-1">ABC</acronymTerm>.</para>
+          <figure id="fa-1"><title>F</title><graphic infoEntityIdent="ICN-USED" /></figure>
+          <figure id="fa-2" applicRefId="app-A"><title>FA</title></figure>
+          <para>See <internalRef internalRefId="fa-1" internalRefTargetType="irtt02" /> and <internalRef internalRefId="fa-2" internalRefTargetType="irtt02" /> and <internalRef internalRefId="acr-1" internalRefTargetType="irtt99" />.</para>
+          
+        </proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>
+

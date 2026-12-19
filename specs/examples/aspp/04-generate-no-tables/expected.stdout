@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="041" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Example</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applicCrossRefTableRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00W" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </applicCrossRefTableRef>
+      <applic>
+        
+        <displayText><simplePara>version: A or version: B</simplePara></displayText><evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+        </evaluate>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A">
+        
+        <displayText><simplePara>version: A</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <applic id="app-C">
+        <displayText><simplePara>version: C</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="C" />
+      </applic>
+      <applic id="app-A2">
+        
+        <displayText><simplePara>version: A</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <applic id="app-AC">
+        <displayText><simplePara>version: A or version: C</simplePara></displayText><evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="C" />
+        </evaluate>
+      </applic>
+      <applic id="app-undef">
+        <displayText><simplePara>colour: red and version: Z and climate: hot, warm</simplePara></displayText><evaluate andOr="and">
+          <assert applicPropertyIdent="colour" applicPropertyType="prodattr" applicPropertyValues="red" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="Z" />
+          <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="hot|warm" />
+        </evaluate>
+      </applic>
+    </referencedApplicGroup>
+    <description>
+      <levelledPara applicRefId="app-A">
+        <title>Version A</title>
+        <para applicRefId="app-A">Redundant annotation.</para>
+        <para applicRefId="app-C">Nested: version C inside version A.</para>
+        <para applicRefId="app-AC">Version A or C inside version A.</para>
+      </levelledPara>
+      <levelledPara applicRefId="app-undef">
+        <title>Undefined</title>
+        <para applicRefId="app-A2">Duplicate annotation.</para>
+      </levelledPara>
+    </description>
+  </content>
+</dmodule>
+

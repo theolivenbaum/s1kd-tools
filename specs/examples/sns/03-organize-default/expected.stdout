@@ -1,0 +1,15 @@
+[exit 0]
+SNS
+SNS/00 - General
+SNS/00 - General/0 - Gen Sub
+SNS/00 - General/0 - Gen Sub/0 - A B C
+SNS/00 - General/0 - Gen Sub/0 - A B C/00 - Assy 00
+SNS/00 - General/0 - Gen Sub/0 - A B C/00 - Assy 00/DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML
+SNS/00 - General/0 - Gen Sub/0 - A B C/01 - Assy 01
+SNS/00 - General/0 - Gen Sub/0 - A B C/01 - Assy 01/DMC-EX-A-00-00-01-00A-040A-D_001-00_EN-CA.XML
+SNS/00 - General/0 - Gen Sub/0 - A B C/DMC-EX-A-00-00-05-00A-040A-D.XML
+SNS/00 - General/1
+SNS/00 - General/1/DMC-EX-A-00-10-00-00A-040A-D.XML
+SNS/21 - Air conditioning
+SNS/21 - Air conditioning/DMC-EX-A-21-00-00-00A-040A-D.XML
+SNS/DMC-EX-A-99-00-00-00A-040A-D.XML

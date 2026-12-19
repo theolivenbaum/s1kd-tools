@@ -1,0 +1,5 @@
+s1kd newupf -$ 7 -@ upf-7.xml SRC.XML TGT.XML
+s1kd newupf -$ 6 -@ upf-6.xml SRC.XML TGT.XML
+s1kd newupf -$ 5.0 -@ upf-5.0.xml SRC.XML TGT.XML
+s1kd newupf -$ 4.2 -@ upf-4.2.xml SRC.XML TGT.XML
+s1kd newupf -$ 4.1 -@ upf-4.1.xml SRC.XML TGT.XML

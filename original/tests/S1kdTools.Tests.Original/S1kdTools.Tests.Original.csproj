@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <!-- The editor back-end (MIT) is compiled in from src/ against the original Core,
+       so the original suite keeps its EditorPresentation tests without referencing
+       the reimplemented Core. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="..\..\..\src\S1kdTools.Editor.Server\**\*.cs" Exclude="..\..\..\src\S1kdTools.Editor.Server\obj\**;..\..\..\src\S1kdTools.Editor.Server\bin\**" LinkBase="EditorServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\S1kdTools.Core.Original\S1kdTools.Core.Original.csproj" />
+    <ProjectReference Include="..\..\src\S1kdTools.Cli.Original\S1kdTools.Cli.Original.csproj" />
+  </ItemGroup>
+
+</Project>

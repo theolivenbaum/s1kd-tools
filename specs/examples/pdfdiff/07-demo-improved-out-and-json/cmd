@@ -1,0 +1,1 @@
+s1kd pdfdiff -o out/report.md -j out/report.json improved.pdf reference.pdf

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "png">
+<!NOTATION TIF SYSTEM "TIF">
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.PNG" NDATA png>
+<!ENTITY ABC-123 SYSTEM "pat/ABC-123.TIF" NDATA TIF>
+]>
+<dmodule><content><graphic infoEntityIdent="ICN-12345-00001-001-01" /><graphic infoEntityIdent="ICN-ABC-00003-123-01" /></content></dmodule>
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><graphic infoEntityIdent="NONE" /></content></dmodule>
+

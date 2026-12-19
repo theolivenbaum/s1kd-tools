@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION cgm SYSTEM "cgm">
+<!NOTATION jpg SYSTEM "jpg">
+<!ENTITY other SYSTEM "x.y" NDATA cgm>
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.JPG" NDATA jpg>
+]>
+<dmodule>
+  <content>
+    <figure><graphic infoEntityIdent="ICN-12345-00001-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-12345-00002-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-ABC-00003-007-01" /></figure>
+  </content>
+</dmodule>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION cgm SYSTEM "cgm">
+<!NOTATION svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg">
+<!ENTITY other SYSTEM "x.y" NDATA cgm>
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.SVG" NDATA svg>
+]>
+<dmodule>
+  <content>
+    <figure><graphic infoEntityIdent="ICN-12345-00001-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-12345-00002-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-ABC-00003-007-01" /></figure>
+  </content>
+</dmodule>

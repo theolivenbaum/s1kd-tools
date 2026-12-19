@@ -1,0 +1,1 @@
+s1kd refs -f -P; echo "[exit $?]"; s1kd refs -l -P list.txt; echo "[exit $?]"; s1kd refs -l -P missing-list.txt; echo "[exit $?]"; echo junk | s1kd refs; echo "[exit $?]"

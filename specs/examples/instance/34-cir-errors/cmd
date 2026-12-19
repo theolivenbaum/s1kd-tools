@@ -1,0 +1,1 @@
+s1kd instance -R nope.XML -R bad.XML -R pct.XML DMC-TEST-A-00-00-00-00A-100A-D_000-01_EN-US.XML > out.xml; echo exit=$?; grep -c repositorySourceDmIdent out.xml

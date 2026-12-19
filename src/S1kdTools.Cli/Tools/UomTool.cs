@@ -1,1543 +1,785 @@
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Text;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-uom</c>: convert units of measure in the quantity data of
-/// CSDB objects.
-/// <para>
-/// The C tool builds an XSLT stylesheet on the fly from its <c>.uom</c>
-/// configuration (a list of <c>&lt;convert&gt;</c> rules, each with an XPath
-/// <c>formula</c>) and applies it with libxslt. This port performs the same
-/// conversion directly against the <see cref="XmlDocument"/> DOM: it locates the
-/// quantity elements, resolves their unit of measure, applies the matching
-/// conversion formula, formats the result and rewrites the unit attributes.
-/// </para>
-/// <para>
-/// Implemented: unit conversion (<c>-u/-t/-e/-F</c>), predefined and custom
-/// conversion sets (<c>-s/-S</c>), duplicate quantities (<c>-d/-D</c>), custom
-/// <c>.uom</c> files (<c>-U</c>), dumping the built-in configuration
-/// (<c>-,</c>/<c>-.</c>), list input (<c>-l</c>), overwrite (<c>-f</c>), the
-/// matching exit codes, and display preformatting (<c>-p</c>/<c>-P</c>).
-/// </para>
-/// <para>
-/// Preformatting reproduces the effect of the C tool's two-stage transform
-/// (<c>uomdisplay.xsl</c> turns the <c>.uomdisplay</c> configuration into a
-/// stylesheet that is then applied to the data module). Rather than chain two
-/// XSLT passes, this port walks the DOM and rewrites the quantity structures
-/// into their rendered display form: group-type prefixes, the value formatted
-/// with the selected decimal/grouping separators, and the unit-of-measure
-/// display string (including any <c>&lt;superScript&gt;</c> markup) looked up
-/// from the configuration. See <see cref="PreformatQuantities"/>.
-/// </para>
-/// </summary>
-public sealed class UomTool : ITool
+/// <summary><c>s1kd-uom</c>: convert and preformat units of measure in quantity data.</summary>
+public sealed class UomTool : Tool
 {
-    public string Name => "uom";
-    public string Description => "Convert units of measure in quantity data.";
-    public string Version => "1.20.0";
+    public override string Name => "uom";
+    public override string Description => "Convert units of measure in quantity data.";
+    public override string VersionLine => "s1kd-uom (s1kd-tools) 1.20.0";
 
-    /* Exit codes (mirror the EXIT_* defines). */
-    private const int ExitNoConv = 1;
-    private const int ExitNoUom = 2;
+    private const int ExitBadOption = 2;
+    private const string DuplicateElement = "s1kd-uom_DUPLICATE";
+    private const string DefaultFormat = "0.##";
 
-    private enum Verbosity { Quiet = 0, Normal = 1, Verbose = 2 }
+    private const string Usage = """
+        Usage: s1kd-uom [-dflqv,.h?] [-D <fmt>] [-F <fmt>] [-u <uom> -t <uom> [-e <expr>] [-F <fmt>] ...] [-p <fmt> [-P <path>]] [-s <name>|-S <path> ...] [-U <path>] [<object>...]
 
-    private const string ErrPrefix = "s1kd-uom: ERROR: ";
-    private const string WrnPrefix = "s1kd-uom: WARNING: ";
-    private const string InfPrefix = "s1kd-uom: INFO: ";
+          -D, --duplicate-format <fmt>  Custom format for duplicate quantities (-d).
+          -d, --duplicate               Include conversions as duplicate quantities in parenthesis.
+          -e, --formula <expr>          Specify formula for a conversion.
+          -F, --format <fmt>            Number format for converted values.
+          -f, --overwrite               Overwrite input objects.
+          -h, -?, --help                Show help/usage message.
+          -l, --list                    Treat input as list of CSDB objects.
+          -P, --uomdisplay <path>       Use custom UOM display file.
+          -p, --preformat <fmt>         Preformat quantity data.
+          -q, --quiet                   Quiet mode.
+          -S, --set <path>              Apply a custom set of conversions.
+          -s, --preset <name>           Apply a predefined set of conversions.
+          -t, --to <uom>                UOM to convert to.
+          -U, --uom <path>              Use custom .uom file.
+          -u, --from <uom>              UOM to convert from.
+          -v, --verbose                 Verbose output.
+          -,, --dump-uom                Dump default .uom file.
+          -., --dump-uomdisplay         Dump default UOM preformatting file.
+          --version                     Show version information.
+          <object>                      CSDB object to convert quantities in.
 
-    private Verbosity _verbosity = Verbosity.Normal;
+        """;
 
-    // Number format applied to converted values when a rule does not specify
-    // its own (mirrors the user-format param / -F at the global level).
-    private string? _format;
+    private const string ConversionSyntax = "Unit conversions must be specified as: -u <uom> -t <uom> [-e <expr>] [-F <fmt>]";
 
-    // Display preformat (-p) selects the decimal format (SI/euro/imperial);
-    // (-P) supplies a custom .uomdisplay configuration. When _dispFmt is set the
-    // quantity data is rewritten into its rendered display form after conversion.
-    private string? _dispFmt;
-
-    // Duplicate-quantity options (-d / -D).
-    private bool _duplicate;
-    private string? _duplFmt;
-
-    // The loaded .uomdisplay configuration (built-in or custom via -P), used for
-    // preformatting when -p is given. Set in Run before any object is processed.
-    private XmlDocument? _uomDisp;
-
-    /// <summary>Thrown internally to mirror the C tool's <c>exit()</c> calls.</summary>
-    private sealed class ExitException(int code) : Exception
+    /// <summary>The built-in presets (from → to; no formulas).</summary>
+    private static readonly Dictionary<string, (string From, string To)[]> Presets = new(StringComparer.Ordinal)
     {
-        public int Code { get; } = code;
-    }
-
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
-    {
-        bool list = false;
-        bool overwrite = false;
-        bool dumpUom = false;
-        bool dumpUomDisp = false;
-        string uomFname = "";
-        string uomDispFname = "";
-        var files = new List<string>();
-
-        // The requested set of conversions (mirrors the C "conversions" node).
-        var convDoc = XmlUtils.NewDocument();
-        XmlElement conversions = convDoc.CreateElement("conversions");
-        convDoc.AppendChild(conversions);
-        XmlElement? cur = null; // the conversion currently being built (-u …)
-
-        try
-        {
-            for (int i = 0; i < args.Count; i++)
-            {
-                string a = args[i];
-                switch (a)
-                {
-                    case "-h" or "-?" or "--help":
-                        ShowHelp(stdout);
-                        return 0;
-                    case "--version":
-                        ShowVersion(stdout);
-                        return 0;
-                    case "-D" or "--duplicate-format":
-                        _duplFmt ??= NextArg(args, ref i, "-D", stderr);
-                        _duplicate = true;
-                        break;
-                    case "-d" or "--duplicate":
-                        _duplicate = true;
-                        break;
-                    case "-e" or "--formula":
-                    {
-                        string expr = NextArg(args, ref i, "-e", stderr);
-                        if (cur == null)
-                        {
-                            if (_verbosity >= Verbosity.Normal)
-                            {
-                                stderr.WriteLine($"{ErrPrefix}-e: Unit conversions must be specified as: " +
-                                                 "-u <uom> -t <uom> [-e <expr>] [-F <fmt>]");
-                            }
-                            return ExitNoUom;
-                        }
-                        cur.SetAttribute("formula", expr);
-                        break;
-                    }
-                    case "-F" or "--format":
-                    {
-                        string fmt = NextArg(args, ref i, "-F", stderr);
-                        if (cur != null)
-                        {
-                            cur.SetAttribute("format", fmt);
-                        }
-                        else
-                        {
-                            _format = fmt;
-                        }
-                        break;
-                    }
-                    case "-f" or "--overwrite":
-                        overwrite = true;
-                        break;
-                    case "-l" or "--list":
-                        list = true;
-                        break;
-                    case "-P" or "--uomdisplay":
-                        uomDispFname = NextArg(args, ref i, "-P", stderr);
-                        break;
-                    case "-p" or "--preformat":
-                        _dispFmt = NextArg(args, ref i, "-p", stderr);
-                        break;
-                    case "-q" or "--quiet":
-                        _verbosity--;
-                        break;
-                    case "-S" or "--set":
-                        LoadPresets(conversions, NextArg(args, ref i, "-S", stderr), file: true, stderr);
-                        break;
-                    case "-s" or "--preset":
-                        LoadPresets(conversions, NextArg(args, ref i, "-s", stderr), file: false, stderr);
-                        break;
-                    case "-t" or "--to":
-                    {
-                        string to = NextArg(args, ref i, "-t", stderr);
-                        if (cur == null)
-                        {
-                            if (_verbosity >= Verbosity.Normal)
-                            {
-                                stderr.WriteLine($"{ErrPrefix}-t: Unit conversions must be specified as: " +
-                                                 "-u <uom> -t <uom> [-e <expr>] [-F <fmt>]");
-                            }
-                            return ExitNoUom;
-                        }
-                        cur.SetAttribute("to", to);
-                        break;
-                    }
-                    case "-U" or "--uom":
-                        uomFname = NextArg(args, ref i, "-U", stderr);
-                        break;
-                    case "-u" or "--from":
-                    {
-                        string from = NextArg(args, ref i, "-u", stderr);
-                        cur = convDoc.CreateElement("convert");
-                        cur.SetAttribute("from", from);
-                        conversions.AppendChild(cur);
-                        break;
-                    }
-                    case "-v" or "--verbose":
-                        _verbosity++;
-                        break;
-                    case "-," or "--dump-uom":
-                        dumpUom = true;
-                        break;
-                    case "-." or "--dump-uomdisplay":
-                        dumpUomDisp = true;
-                        break;
-                    default:
-                        if (a.Length > 1 && a[0] == '-' && a != "-")
-                        {
-                            stderr.WriteLine($"{ErrPrefix}Unknown option: {a}");
-                            return ExitNoUom;
-                        }
-                        files.Add(a);
-                        break;
-                }
-            }
-
-            // Load .uom configuration file (or built-in copy).
-            XmlDocument? uom = null;
-            if (!dumpUom)
-            {
-                if (uomFname.Length != 0)
-                {
-                    uom = TryReadDoc(uomFname);
-                }
-                else if (Csdb.FindConfig(Csdb.UomFileName, out string found))
-                {
-                    uom = TryReadDoc(found);
-                }
-            }
-            uom ??= EmbeddedResources.LoadXml("uom/uom.xml");
-
-            // Load .uomdisplay configuration file (or built-in copy).
-            XmlDocument? uomDisp = null;
-            if (!dumpUomDisp)
-            {
-                if (uomDispFname.Length != 0)
-                {
-                    uomDisp = TryReadDoc(uomDispFname);
-                }
-                else if (Csdb.FindConfig(Csdb.UomDisplayFileName, out string found))
-                {
-                    uomDisp = TryReadDoc(found);
-                }
-            }
-            uomDisp ??= EmbeddedResources.LoadXml("uom/uomdisplay.xml");
-            _uomDisp = uomDisp;
-
-            // Narrow the configuration down to the requested conversions.
-            if (conversions.HasChildNodes && uom.DocumentElement != null)
-            {
-                SelectUoms(uom.DocumentElement, conversions, stderr);
-            }
-
-            if (dumpUom)
-            {
-                WriteDoc(uom, stdout);
-            }
-            else if (dumpUomDisp)
-            {
-                WriteDoc(uomDisp, stdout);
-            }
-            else if (files.Count > 0)
-            {
-                foreach (string f in files)
-                {
-                    if (list)
-                    {
-                        ConvertUomsList(f, uom, overwrite, stdout, stderr);
-                    }
-                    else
-                    {
-                        ConvertUoms(f, uom, overwrite, stdout, stderr);
-                    }
-                }
-            }
-            else if (list)
-            {
-                ConvertUomsList(null, uom, overwrite, stdout, stderr);
-            }
-            else
-            {
-                ConvertUoms(null, uom, overwrite: false, stdout, stderr);
-            }
-
-            return 0;
-        }
-        catch (ExitException ex)
-        {
-            return ex.Code;
-        }
-    }
-
-    /* ---- configuration set handling -------------------------------------- */
-
-    /// <summary>
-    /// Reduce <paramref name="uom"/> to the conversions requested in
-    /// <paramref name="conversions"/>, copying the per-rule <c>formula</c>/
-    /// <c>format</c> overrides across. Mirrors <c>select_uoms</c>.
-    /// </summary>
-    private void SelectUoms(XmlElement uom, XmlElement conversions, TextWriter stderr)
-    {
-        // First pass: keep only the .uom rules that were requested, applying any
-        // formula/format overrides from the requested conversion onto them.
-        XmlNode? node = uom.FirstChild;
-        while (node != null)
-        {
-            XmlNode? next = node.NextSibling;
-
-            if (node is XmlElement rule)
-            {
-                string uomFrom = rule.GetAttribute("from");
-                string uomTo = rule.GetAttribute("to");
-                bool match = false;
-
-                XmlNode? c = conversions.FirstChild;
-                while (c != null)
-                {
-                    XmlNode? cn = c.NextSibling;
-                    if (c is XmlElement conv)
-                    {
-                        string convertFrom = conv.GetAttribute("from");
-                        string convertTo = conv.HasAttribute("to") ? conv.GetAttribute("to") : convertFrom;
-
-                        if (convertFrom.Length != 0 && uomFrom == convertFrom && uomTo == convertTo)
-                        {
-                            if (conv.HasAttribute("formula"))
-                            {
-                                rule.SetAttribute("formula", conv.GetAttribute("formula"));
-                            }
-                            if (conv.HasAttribute("format"))
-                            {
-                                rule.SetAttribute("format", conv.GetAttribute("format"));
-                            }
-                            conversions.RemoveChild(conv);
-                            match = true;
-                            break;
-                        }
-                    }
-                    c = cn;
-                }
-
-                if (!match)
-                {
-                    uom.RemoveChild(rule);
-                }
-            }
-            else
-            {
-                uom.RemoveChild(node);
-            }
-
-            node = next;
-        }
-
-        // Second pass: any requested conversions that defined their own formula
-        // (i.e. not found in the .uom file) get appended; the rest warn.
-        XmlNode? leftover = conversions.FirstChild;
-        while (leftover != null)
-        {
-            XmlNode? next = leftover.NextSibling;
-            if (leftover is XmlElement conv)
-            {
-                if (conv.HasAttribute("formula"))
-                {
-                    uom.AppendChild(uom.OwnerDocument.ImportNode(conv, true));
-                }
-                else if (_verbosity >= Verbosity.Normal)
-                {
-                    string from = conv.GetAttribute("from");
-                    if (conv.HasAttribute("to"))
-                    {
-                        stderr.WriteLine($"{WrnPrefix}No conversion defined for {from} -> {conv.GetAttribute("to")}.");
-                    }
-                    else
-                    {
-                        stderr.WriteLine($"{WrnPrefix}No target UOM given for {from}.");
-                    }
-                }
-            }
-            conversions.RemoveChild(leftover);
-            leftover = next;
-        }
-    }
-
-    /// <summary>Load a predefined or custom set of conversions. Mirrors <c>load_presets</c>.</summary>
-    private void LoadPresets(XmlElement convs, string preset, bool file, TextWriter stderr)
-    {
-        XmlDocument? doc;
-        if (file)
-        {
-            doc = TryReadDoc(preset);
-        }
-        else
-        {
-            string resource = preset switch
-            {
-                "SI" => "uom/presets/SI.xml",
-                "imperial" => "uom/presets/imperial.xml",
-                "US" => "uom/presets/US.xml",
-                _ => "",
-            };
-            if (resource.Length == 0)
-            {
-                if (_verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{WrnPrefix}No such preset: {preset}.");
-                }
-                return;
-            }
-            doc = EmbeddedResources.LoadXml(resource);
-        }
-
-        if (doc?.DocumentElement == null)
-        {
-            if (_verbosity >= Verbosity.Normal)
-            {
-                stderr.WriteLine($"{WrnPrefix}Could not read set of conversions: {preset}");
-            }
-            return;
-        }
-
-        foreach (XmlNode child in doc.DocumentElement.ChildNodes)
-        {
-            if (child is XmlElement el && el.Name == "convert")
-            {
-                convs.AppendChild(convs.OwnerDocument.ImportNode(el, true));
-            }
-        }
-    }
-
-    /* ---- conversion ------------------------------------------------------ */
-
-    private void ConvertUomsList(string? path, XmlDocument uom, bool overwrite, TextWriter stdout, TextWriter stderr)
-    {
-        TextReader reader;
-        if (path != null)
-        {
-            try
-            {
-                reader = new StreamReader(path);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (_verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{WrnPrefix}Could not read list: {path}");
-                }
-                return;
-            }
-        }
-        else
-        {
-            reader = Console.In;
-        }
-
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                line = line.TrimEnd('\t', '\r', '\n');
-                if (line.Length == 0)
-                {
-                    continue;
-                }
-                ConvertUoms(line, uom, overwrite, stdout, stderr);
-            }
-        }
-        finally
-        {
-            if (path != null)
-            {
-                reader.Dispose();
-            }
-        }
-    }
-
-    /// <summary>Convert UOM for a single object. Mirrors <c>convert_uoms</c>.</summary>
-    private void ConvertUoms(string? path, XmlDocument uom, bool overwrite, TextWriter stdout, TextWriter stderr)
-    {
-        if (_verbosity >= Verbosity.Verbose)
-        {
-            stderr.WriteLine($"{InfPrefix}Converting units in {path ?? "-"}...");
-        }
-
-        XmlDocument doc;
-        try
-        {
-            if (path != null)
-            {
-                doc = XmlUtils.ReadDoc(path);
-            }
-            else
-            {
-                doc = XmlUtils.NewDocument();
-                doc.Load(Console.OpenStandardInput());
-            }
-        }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
-        {
-            return;
-        }
-
-        if (doc.DocumentElement == null)
-        {
-            return;
-        }
-
-        ApplyConversions(doc.DocumentElement, uom, allowDuplicate: _duplicate);
-
-        // -p: preformat quantity data to the selected decimal format. Mirrors the
-        // C tool's final uomdisplay transform, applied after the conversion pass.
-        if (_dispFmt != null && _uomDisp?.DocumentElement != null)
-        {
-            PreformatQuantities(doc, _uomDisp.DocumentElement, _dispFmt);
-        }
-
-        if (overwrite && path != null)
-        {
-            XmlUtils.SaveDoc(doc, path);
-        }
-        else
-        {
-            WriteDoc(doc, stdout);
-        }
-    }
-
-    /// <summary>
-    /// Walk the document and convert every quantity value/tolerance element,
-    /// then rewrite the unit-of-measure attributes. Equivalent to applying the
-    /// stylesheet that the C tool generates from the .uom file.
-    /// </summary>
-    private void ApplyConversions(XmlElement root, XmlDocument uom, bool allowDuplicate)
-    {
-        var rules = BuildRuleTable(uom);
-        if (rules.Count == 0)
-        {
-            return;
-        }
-
-        if (allowDuplicate)
-        {
-            // Duplicate mode: leave originals intact and append a parenthesised,
-            // converted copy of each <quantity> that actually changes. Mirrors
-            // the dupl/undupl XSLT passes which protect the original quantity's
-            // units from conversion and keep only duplicates where a conversion
-            // occurred.
-            var quantities = new List<XmlElement>();
-            CollectQuantities(root, quantities);
-            foreach (XmlElement quantity in quantities)
-            {
-                if (quantity.ParentNode == null)
-                {
-                    continue;
-                }
-                var clone = (XmlElement)quantity.CloneNode(true);
-                bool converted = ConvertInPlace(clone, rules);
-                if (!converted)
-                {
-                    continue;
-                }
-
-                (string prefix, string postfix) = DuplicateAffixes();
-                XmlDocument owner = quantity.OwnerDocument;
-                var dupWrapper = owner.CreateElement("s1kd-uom_DUPLICATE");
-                dupWrapper.AppendChild(owner.CreateTextNode(prefix));
-                dupWrapper.AppendChild(clone);
-                dupWrapper.AppendChild(owner.CreateTextNode(postfix));
-                quantity.ParentNode.InsertAfter(dupWrapper, quantity);
-            }
-        }
-        else
-        {
-            ConvertInPlace(root, rules);
-        }
-    }
-
-    /// <summary>
-    /// Convert the value/tolerance text and rewrite UOM attributes inside
-    /// <paramref name="root"/>. Returns whether any value was actually converted
-    /// (i.e. a from != to rule applied).
-    /// </summary>
-    private bool ConvertInPlace(XmlElement root, Dictionary<string, Rule> rules)
-    {
-        var valueNodes = new List<XmlElement>();
-        var attrOwners = new List<XmlElement>();
-        CollectTargets(root, valueNodes, attrOwners);
-
-        bool anyConverted = false;
-
-        foreach (XmlElement el in valueNodes)
-        {
-            string? uomName = ResolveUom(el);
-            if (uomName == null || !rules.TryGetValue(uomName, out Rule rule) || rule.Formula == null)
-            {
-                continue;
-            }
-
-            if (!TryParseDouble(el.InnerText.Trim(), out double value))
-            {
-                continue;
-            }
-
-            double result = FormulaEvaluator.Evaluate(rule.Formula, value);
-            el.InnerText = XsltFormatNumber.Format(result, rule.Format ?? _format ?? "0.##");
-
-            if (rule.From != rule.To)
-            {
-                anyConverted = true;
-            }
-        }
-
-        // Rewrite the unit attributes per the from->to mapping.
-        foreach (XmlElement el in attrOwners)
-        {
-            RewriteUomAttribute(el, "quantityUnitOfMeasure", rules);
-            RewriteUomAttribute(el, "qtyuom", rules);
-            RewriteUomAttribute(el, "quantityTypeSpecifics", rules);
-        }
-
-        return anyConverted;
-    }
-
-    private static void CollectQuantities(XmlNode node, List<XmlElement> quantities)
-    {
-        if (node is XmlElement el && el.Name == "quantity")
-        {
-            quantities.Add(el);
-            // Do not descend into nested quantities (rare); avoid duplicating twice.
-            return;
-        }
-        foreach (XmlNode child in node.ChildNodes)
-        {
-            CollectQuantities(child, quantities);
-        }
-    }
-
-    /// <summary>Build a from -> conversion table for value conversion.</summary>
-    private static Dictionary<string, Rule> BuildRuleTable(XmlDocument uom)
-    {
-        var rules = new Dictionary<string, Rule>(StringComparer.Ordinal);
-        if (uom.DocumentElement == null)
-        {
-            return rules;
-        }
-        foreach (XmlNode node in uom.DocumentElement.ChildNodes)
-        {
-            if (node is XmlElement el && el.Name == "convert")
-            {
-                string from = el.GetAttribute("from");
-                if (from.Length == 0 || rules.ContainsKey(from))
-                {
-                    continue;
-                }
-                string to = el.HasAttribute("to") ? el.GetAttribute("to") : from;
-                string? formula = el.HasAttribute("formula") ? el.GetAttribute("formula") : null;
-                string? format = el.HasAttribute("format") ? el.GetAttribute("format") : null;
-                rules[from] = new Rule(from, to, formula, format);
-            }
-        }
-        return rules;
-    }
-
-    private static void RewriteUomAttribute(XmlElement el, string attr, Dictionary<string, Rule> rules)
-    {
-        if (el.HasAttribute(attr))
-        {
-            string v = el.GetAttribute(attr);
-            if (rules.TryGetValue(v, out Rule rule))
-            {
-                el.SetAttribute(attr, rule.To);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Gather the value/tolerance elements to convert and the elements whose
-    /// UOM attributes need rewriting. Matches
-    /// <c>quantityValue|qtyvalue|quantityTolerance|qtytolerance|quantity[not(*)]</c>.
-    /// </summary>
-    private static void CollectTargets(XmlNode node, List<XmlElement> values, List<XmlElement> attrOwners)
-    {
-        if (node is XmlElement el)
-        {
-            switch (el.Name)
-            {
-                case "quantityValue":
-                case "qtyvalue":
-                case "quantityTolerance":
-                case "qtytolerance":
-                    values.Add(el);
-                    break;
-                case "quantity":
-                    if (!HasElementChild(el))
-                    {
-                        values.Add(el);
-                    }
-                    break;
-            }
-
-            if (el.HasAttribute("quantityUnitOfMeasure") ||
-                el.HasAttribute("qtyuom") ||
-                el.HasAttribute("quantityTypeSpecifics"))
-            {
-                attrOwners.Add(el);
-            }
-        }
-
-        foreach (XmlNode child in node.ChildNodes)
-        {
-            CollectTargets(child, values, attrOwners);
-        }
-    }
-
-    private static bool HasElementChild(XmlElement el)
-    {
-        foreach (XmlNode child in el.ChildNodes)
-        {
-            if (child.NodeType == XmlNodeType.Element)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /// <summary>
-    /// Resolve the unit of measure that applies to a value element. Mirrors the
-    /// XSLT: own <c>@quantityUnitOfMeasure|@qtyuom</c>, else the parent group's,
-    /// else the enclosing quantity's <c>@quantityTypeSpecifics</c>.
-    /// </summary>
-    private static string? ResolveUom(XmlElement el)
-    {
-        if (el.HasAttribute("quantityUnitOfMeasure"))
-        {
-            return el.GetAttribute("quantityUnitOfMeasure");
-        }
-        if (el.HasAttribute("qtyuom"))
-        {
-            return el.GetAttribute("qtyuom");
-        }
-
-        if (el.ParentNode is XmlElement parent)
-        {
-            if (parent.Name == "quantityGroup" && parent.HasAttribute("quantityUnitOfMeasure"))
-            {
-                return parent.GetAttribute("quantityUnitOfMeasure");
-            }
-            if (parent.Name == "qtygrp" && parent.HasAttribute("qtyuom"))
-            {
-                return parent.GetAttribute("qtyuom");
-            }
-        }
-
-        // ancestor-or-self::quantity/@quantityTypeSpecifics
-        for (XmlNode? a = el; a != null; a = a.ParentNode)
-        {
-            if (a is XmlElement ae && ae.Name == "quantity" && ae.HasAttribute("quantityTypeSpecifics"))
-            {
-                return ae.GetAttribute("quantityTypeSpecifics");
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Compute the prefix/postfix around a duplicate quantity.</summary>
-    private (string prefix, string postfix) DuplicateAffixes()
-    {
-        if (_duplFmt == null)
-        {
-            return (" (", ")");
-        }
-
-        // The custom format is "<prefix>%s<postfix>" where %s marks where the
-        // converted quantity goes. Backslash escapes \n and \t.
-        var prefix = new StringBuilder();
-        var postfix = new StringBuilder();
-        int i = 0;
-        for (; i < _duplFmt.Length; i++)
-        {
-            char ch = _duplFmt[i];
-            if (ch == '\\' && i + 1 < _duplFmt.Length)
-            {
-                prefix.Append(Unescape(_duplFmt[++i]));
-            }
-            else if (ch == '%')
-            {
-                // skip the conversion specifier (e.g. %s)
-                if (i + 1 < _duplFmt.Length)
-                {
-                    i++;
-                }
-                i++;
-                break;
-            }
-            else
-            {
-                prefix.Append(ch);
-            }
-        }
-        for (; i < _duplFmt.Length; i++)
-        {
-            char ch = _duplFmt[i];
-            if (ch == '\\' && i + 1 < _duplFmt.Length)
-            {
-                postfix.Append(Unescape(_duplFmt[++i]));
-            }
-            else
-            {
-                postfix.Append(ch);
-            }
-        }
-        return (prefix.ToString(), postfix.ToString());
-    }
-
-    private static char Unescape(char c) => c switch
-    {
-        'n' => '\n',
-        't' => '\t',
-        _ => c,
+        ["SI"] =
+        [
+            ("degF", "degC"), ("ft", "m"), ("ft2", "m2"), ("ft3", "m3"), ("in", "cm"), ("in2", "cm2"), ("in3", "cm3"),
+            ("in4", "cm4"), ("lbm", "kg"), ("mi", "km"), ("mi/h", "km/h"), ("mi2", "km2"), ("mi3", "km3"),
+            ("lbf.ft", "N.m"), ("lbf.in", "N.m"), ("lbf/ft", "N/m"), ("lbf/in", "N/m"), ("tonUK", "kg"),
+            ("tonUS", "kg"), ("yd", "m"), ("yd2", "m2"), ("yd3", "m3"),
+        ],
+        ["US"] =
+        [
+            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("kg", "lbm"), ("km", "mi"),
+            ("km2", "mi2"), ("km3", "mi3"), ("km/h", "mi/h"), ("L", "galUS"), ("m", "ft"), ("m2", "ft2"), ("m3", "ft3"),
+            ("mm", "in"), ("mm2", "in2"), ("mm3", "in3"), ("N.m", "lbf.ft"), ("N/m", "lbf/ft"),
+        ],
+        ["imperial"] =
+        [
+            ("cm", "in"), ("cm2", "in2"), ("cm3", "in3"), ("cm4", "in4"), ("degC", "degF"), ("kg", "lbm"), ("km", "mi"),
+            ("km/h", "mi/h"), ("L", "galUK"), ("m", "ft"), ("m2", "ft2"), ("m3", "ft3"), ("mm", "in"), ("mm2", "in2"),
+            ("mm3", "in3"), ("N.m", "lbf.ft"), ("N/m", "lbf/ft"),
+        ],
     };
 
-    /* ---- preformatting (-p / -P) ----------------------------------------- */
-
-    /// <summary>
-    /// Decimal/grouping separators plus the lookup tables drawn from a
-    /// <c>.uomdisplay</c> configuration for a selected format.
-    /// </summary>
-    private sealed class DisplayConfig
+    private sealed class Request(string from)
     {
-        public string DecimalSeparator = ".";
-        public string GroupingSeparator = ",";
-
-        // Group-type prefixes (<groupTypePrefixes>).
-        public string Minimum = "";
-        public string Maximum = "";
-        public string MinimumRange = "";
-        public string MaximumRange = "";
-
-        // uom name -> its display child nodes (text and <superScript> elements).
-        public readonly Dictionary<string, XmlElement> Uoms = new(StringComparer.Ordinal);
+        public string From { get; } = from;
+        public string? To, Formula, Format;
+        public bool Consumed;
     }
 
-    /// <summary>
-    /// Rewrite every <c>quantity</c> element in <paramref name="doc"/> into its
-    /// rendered display form, reproducing the stylesheet that the C tool
-    /// generates from <c>uomdisplay.xsl</c> for the selected
-    /// <paramref name="format"/> (default <c>SI</c>).
-    /// </summary>
-    private static void PreformatQuantities(XmlDocument doc, XmlElement uomDisplay, string format)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        var cfg = BuildDisplayConfig(uomDisplay, format);
+        bool duplicate = false, overwrite = false, list = false, dumpUom = false, dumpDisplay = false;
+        int verbosity = 1;
+        string? duplicateFormat = null, globalFormat = null, displayPath = null, uomPath = null, preformat = null;
+        var requests = new List<Request>();
+        Request? current = null;
+        var operands = new List<string>();
+        var warnings = new List<string>();
 
-        // Collect quantity elements first; replacing them mutates the tree.
-        var quantities = new List<XmlElement>();
-        CollectQuantityElements(doc.DocumentElement!, quantities);
-
-        foreach (XmlElement quantity in quantities)
+        for (int i = 0; i < args.Count; i++)
         {
-            XmlNode? parent = quantity.ParentNode;
-            if (parent == null)
+            string arg = args[i];
+
+            bool Value(string letter, out string value)
             {
-                continue;
-            }
-
-            var rendered = new List<XmlNode>();
-            RenderQuantity(quantity, cfg, rendered);
-
-            foreach (XmlNode n in rendered)
-            {
-                parent.InsertBefore(n, quantity);
-            }
-            parent.RemoveChild(quantity);
-        }
-    }
-
-    private static void CollectQuantityElements(XmlNode node, List<XmlElement> result)
-    {
-        if (node is XmlElement el && el.Name == "quantity")
-        {
-            result.Add(el);
-            // Nested quantities are handled when rendering this one.
-            return;
-        }
-        foreach (XmlNode child in node.ChildNodes)
-        {
-            CollectQuantityElements(child, result);
-        }
-    }
-
-    private static DisplayConfig BuildDisplayConfig(XmlElement uomDisplay, string format)
-    {
-        var cfg = new DisplayConfig();
-
-        // format[@name = $format]
-        foreach (XmlNode node in uomDisplay.ChildNodes)
-        {
-            if (node is XmlElement f && f.Name == "format" && f.GetAttribute("name") == format)
-            {
-                if (f.HasAttribute("decimalSeparator"))
+                if (i + 1 < args.Count)
                 {
-                    cfg.DecimalSeparator = f.GetAttribute("decimalSeparator");
+                    value = args[++i];
+                    return true;
                 }
-                if (f.HasAttribute("groupingSeparator"))
-                {
-                    cfg.GroupingSeparator = f.GetAttribute("groupingSeparator");
-                }
-                break;
-            }
-        }
-
-        foreach (XmlNode node in uomDisplay.ChildNodes)
-        {
-            if (node is not XmlElement el)
-            {
-                continue;
-            }
-            switch (el.Name)
-            {
-                case "groupTypePrefixes":
-                    cfg.Minimum = ChildText(el, "minimum");
-                    cfg.Maximum = ChildText(el, "maximum");
-                    cfg.MinimumRange = ChildText(el, "minimumRange");
-                    cfg.MaximumRange = ChildText(el, "maximumRange");
-                    break;
-                case "uoms":
-                    foreach (XmlNode u in el.ChildNodes)
-                    {
-                        if (u is XmlElement ue && ue.Name == "uom" && ue.HasAttribute("name"))
-                        {
-                            cfg.Uoms[ue.GetAttribute("name")] = ue;
-                        }
-                    }
-                    break;
-            }
-        }
-
-        return cfg;
-    }
-
-    private static string ChildText(XmlElement parent, string name)
-    {
-        foreach (XmlNode child in parent.ChildNodes)
-        {
-            if (child is XmlElement el && el.Name == name)
-            {
-                return el.InnerText;
-            }
-        }
-        return "";
-    }
-
-    /// <summary>
-    /// Render a <c>quantity</c> element. Mirrors the generated stylesheet's
-    /// <c>quantity</c> / named <c>quantity</c> templates: optional
-    /// <c>wrapInto</c>, the quantityTypeSpecifics prefix/postfix, and the
-    /// rendered child quantity groups/values.
-    /// </summary>
-    private static void RenderQuantity(XmlElement quantity, DisplayConfig cfg, List<XmlNode> output)
-    {
-        XmlDocument doc = quantity.OwnerDocument;
-
-        // <xsl:when test="wrapInto/*"> -> apply-templates select="wrapInto/*"
-        XmlElement? wrapInto = FirstChildElement(quantity, "wrapInto");
-        XmlElement? wrapChild = wrapInto != null ? FirstElementChild(wrapInto) : null;
-        if (wrapChild != null)
-        {
-            // wrapInto/* template: copy the element + its attributes, then render
-            // the quantity content inside it.
-            XmlElement copy = (XmlElement)doc.ImportNode(wrapChild, false);
-            var inner = new List<XmlNode>();
-            RenderQuantityBody(quantity, cfg, inner);
-            foreach (XmlNode n in inner)
-            {
-                copy.AppendChild(n);
-            }
-            output.Add(copy);
-            return;
-        }
-
-        RenderQuantityBody(quantity, cfg, output);
-    }
-
-    /// <summary>The named <c>quantity</c> template body (prefix, content, postfix).</summary>
-    private static void RenderQuantityBody(XmlElement quantity, DisplayConfig cfg, List<XmlNode> output)
-    {
-        XmlDocument doc = quantity.OwnerDocument;
-        bool hasSpecifics = quantity.HasAttribute("quantityTypeSpecifics");
-        string specifics = quantity.GetAttribute("quantityTypeSpecifics");
-
-        // The @quantityTypeSpecifics prefix renders nothing: currencies are
-        // commented out in the built-in .uomdisplay configuration.
-
-        // apply-templates select="*|text()[normalize-space(.)!='']"
-        foreach (XmlNode child in quantity.ChildNodes)
-        {
-            if (child is XmlElement el)
-            {
-                switch (el.Name)
-                {
-                    case "quantityGroup":
-                        RenderQuantityGroup(el, cfg, output);
-                        break;
-                    case "quantityValue":
-                        RenderQuantityValue(el, cfg, output);
-                        break;
-                    case "quantityTolerance":
-                        RenderQuantityTolerance(el, cfg, output);
-                        break;
-                    case "wrapInto":
-                        // handled by RenderQuantity; ignore here.
-                        break;
-                    default:
-                        // Identity copy of any other element child.
-                        output.Add(doc.ImportNode(el, true));
-                        break;
-                }
-            }
-            else if (child.NodeType == XmlNodeType.Text || child.NodeType == XmlNodeType.CDATA)
-            {
-                if (!string.IsNullOrWhiteSpace(child.Value))
-                {
-                    output.Add(doc.CreateTextNode(child.Value!));
-                }
-            }
-        }
-
-        // postfix mode for @quantityTypeSpecifics: default config renders
-        // " <quantityTypeSpecifics-value>".
-        if (hasSpecifics)
-        {
-            output.Add(doc.CreateTextNode(" " + specifics));
-        }
-    }
-
-    /// <summary>Render a <c>quantityGroup</c> (group-type prefix, values, unit).</summary>
-    private static void RenderQuantityGroup(XmlElement group, DisplayConfig cfg, List<XmlNode> output)
-    {
-        XmlDocument doc = group.OwnerDocument;
-        string groupType = group.GetAttribute("quantityGroupType");
-
-        string prefix;
-        if (groupType == "minimum")
-        {
-            prefix = HasFollowingSibling(group, "quantityGroup") ? cfg.MinimumRange : cfg.Minimum;
-        }
-        else if (groupType == "maximum")
-        {
-            prefix = HasPrecedingSibling(group, "quantityGroup") ? cfg.MaximumRange : cfg.Maximum;
-        }
-        else
-        {
-            prefix = ""; // groupTypePrefixes/nominal (absent in built-in config)
-        }
-        if (prefix.Length != 0)
-        {
-            output.Add(doc.CreateTextNode(prefix));
-        }
-
-        // for-each quantityValue|quantityTolerance, space-separated.
-        bool first = true;
-        foreach (XmlNode child in group.ChildNodes)
-        {
-            if (child is XmlElement el && (el.Name == "quantityValue" || el.Name == "quantityTolerance"))
-            {
-                if (!first)
-                {
-                    output.Add(doc.CreateTextNode(" "));
-                }
-                first = false;
-                if (el.Name == "quantityValue")
-                {
-                    RenderQuantityValue(el, cfg, output);
-                }
-                else
-                {
-                    RenderQuantityTolerance(el, cfg, output);
-                }
-            }
-        }
-
-        // apply-templates select="@quantityUnitOfMeasure"
-        RenderUom(group, cfg, output);
-    }
-
-    private static void RenderQuantityValue(XmlElement value, DisplayConfig cfg, List<XmlNode> output)
-    {
-        XmlDocument doc = value.OwnerDocument;
-        output.Add(doc.CreateTextNode(FormatQuantityValue(value.InnerText, cfg)));
-        RenderUom(value, cfg, output);
-    }
-
-    private static void RenderQuantityTolerance(XmlElement tolerance, DisplayConfig cfg, List<XmlNode> output)
-    {
-        XmlDocument doc = tolerance.OwnerDocument;
-        string type = tolerance.GetAttribute("quantityToleranceType");
-        string sign = type switch
-        {
-            "plus" => "+",
-            "minus" => "-",
-            _ => "± ", // "± "
-        };
-        output.Add(doc.CreateTextNode(sign));
-        output.Add(doc.CreateTextNode(FormatQuantityValue(tolerance.InnerText, cfg)));
-        RenderUom(tolerance, cfg, output);
-    }
-
-    /// <summary>
-    /// Render the <c>@quantityUnitOfMeasure</c> of <paramref name="el"/>: the
-    /// configured display string (which may contain <c>&lt;superScript&gt;</c>
-    /// markup), or the default <c>" &lt;uom&gt;"</c>.
-    /// </summary>
-    private static void RenderUom(XmlElement el, DisplayConfig cfg, List<XmlNode> output)
-    {
-        if (!el.HasAttribute("quantityUnitOfMeasure"))
-        {
-            return;
-        }
-        string uom = el.GetAttribute("quantityUnitOfMeasure");
-        XmlDocument doc = el.OwnerDocument;
-
-        if (cfg.Uoms.TryGetValue(uom, out XmlElement? display))
-        {
-            foreach (XmlNode node in display.ChildNodes)
-            {
-                output.Add(doc.ImportNode(node, true));
-            }
-        }
-        else
-        {
-            output.Add(doc.CreateTextNode(" " + uom));
-        }
-    }
-
-    /// <summary>
-    /// Reproduce the generated stylesheet's value formatting: build a number
-    /// picture from the value's own digit layout (so no rounding occurs), then
-    /// format the number with grouping (by 3) and the selected separators.
-    /// </summary>
-    private static string FormatQuantityValue(string raw, DisplayConfig cfg)
-    {
-        string value = raw.Trim();
-        if (value.Length == 0)
-        {
-            return value;
-        }
-
-        bool negative = value.StartsWith('-');
-        string abs = negative ? value[1..] : value;
-
-        int dot = abs.IndexOf('.');
-        string intPart = dot < 0 ? abs : abs[..dot];
-        string fracPart = dot < 0 ? "" : abs[(dot + 1)..];
-
-        // Only format when the magnitude is a plain decimal number; otherwise
-        // (e.g. ranges, expressions) leave it untouched, matching format-number
-        // returning NaN handling is avoided by the picture being digit-derived.
-        if (intPart.Length == 0 || !IsAllDigits(intPart) || (fracPart.Length != 0 && !IsAllDigits(fracPart)))
-        {
-            return value;
-        }
-
-        // Strip leading zeros from the integer part for grouping (keep one).
-        string normalizedInt = intPart.TrimStart('0');
-        if (normalizedInt.Length == 0)
-        {
-            normalizedInt = "0";
-        }
-
-        var sb = new StringBuilder();
-        if (negative)
-        {
-            sb.Append('-');
-        }
-        sb.Append(GroupDigits(normalizedInt, cfg.GroupingSeparator));
-        if (fracPart.Length != 0)
-        {
-            sb.Append(cfg.DecimalSeparator);
-            sb.Append(fracPart);
-        }
-        return sb.ToString();
-    }
-
-    private static bool IsAllDigits(string s)
-    {
-        foreach (char c in s)
-        {
-            if (!char.IsAsciiDigit(c))
-            {
+                Error(io, $"{letter} requires an argument");
+                value = "";
                 return false;
             }
-        }
-        return true;
-    }
 
-    /// <summary>Group integer digits in threes from the right with the separator.</summary>
-    private static string GroupDigits(string digits, string separator)
-    {
-        if (separator.Length == 0 || digits.Length <= 3)
-        {
-            return digits;
-        }
-        var sb = new StringBuilder();
-        int firstGroup = digits.Length % 3;
-        if (firstGroup == 0)
-        {
-            firstGroup = 3;
-        }
-        sb.Append(digits, 0, firstGroup);
-        for (int i = firstGroup; i < digits.Length; i += 3)
-        {
-            sb.Append(separator);
-            sb.Append(digits, i, 3);
-        }
-        return sb.ToString();
-    }
-
-    private static XmlElement? FirstChildElement(XmlElement parent, string name)
-    {
-        foreach (XmlNode child in parent.ChildNodes)
-        {
-            if (child is XmlElement el && el.Name == name)
+            switch (arg)
             {
-                return el;
+                case "-D":
+                case "--duplicate-format":
+                {
+                    if (!Value("-D", out var v)) return ExitBadOption;
+                    duplicateFormat ??= v;
+                    duplicate = true;
+                    break;
+                }
+                case "-d": case "--duplicate": duplicate = true; break;
+                case "-e":
+                case "--formula":
+                {
+                    if (!Value("-e", out var v)) return ExitBadOption;
+                    if (current is null)
+                    {
+                        if (verbosity >= 1) Error(io, "-e: " + ConversionSyntax);
+                        return ExitBadOption;
+                    }
+                    current.Formula = v;
+                    break;
+                }
+                case "-F":
+                case "--format":
+                {
+                    if (!Value("-F", out var v)) return ExitBadOption;
+                    if (current is null) globalFormat = v;
+                    else current.Format = v;
+                    break;
+                }
+                case "-f": case "--overwrite": overwrite = true; break;
+                case "-l": case "--list": list = true; break;
+                case "-P":
+                case "--uomdisplay":
+                {
+                    if (!Value("-P", out var v)) return ExitBadOption;
+                    displayPath = v;
+                    break;
+                }
+                case "-p":
+                case "--preformat":
+                {
+                    if (!Value("-p", out var v)) return ExitBadOption;
+                    preformat = v;
+                    break;
+                }
+                case "-q": case "--quiet": verbosity--; break;
+                case "-v": case "--verbose": verbosity++; break;
+                case "-S":
+                case "--set":
+                {
+                    if (!Value("-S", out var v)) return ExitBadOption;
+                    XmlDocument? set = null;
+                    try { set = XmlUtils.ReadDoc(v); }
+                    catch (Exception e) when (CliCommon.IsReadError(e)) { }
+                    if (set?.DocumentElement is { } root) AddSet(root, requests);
+                    else if (verbosity >= 1) Warning(io, $"Could not read set of conversions: {v}");
+                    break;
+                }
+                case "-s":
+                case "--preset":
+                {
+                    if (!Value("-s", out var v)) return ExitBadOption;
+                    if (Presets.TryGetValue(v, out var preset))
+                    {
+                        foreach (var (from, to) in preset) requests.Add(new Request(from) { To = to });
+                    }
+                    else if (verbosity >= 1)
+                    {
+                        Warning(io, $"No such preset: {v}.");
+                    }
+                    break;
+                }
+                case "-t":
+                case "--to":
+                {
+                    if (!Value("-t", out var v)) return ExitBadOption;
+                    if (current is null)
+                    {
+                        if (verbosity >= 1) Error(io, "-t: " + ConversionSyntax);
+                        return ExitBadOption;
+                    }
+                    current.To = v;
+                    break;
+                }
+                case "-U":
+                case "--uom":
+                {
+                    if (!Value("-U", out var v)) return ExitBadOption;
+                    uomPath = v;
+                    break;
+                }
+                case "-u":
+                case "--from":
+                {
+                    if (!Value("-u", out var v)) return ExitBadOption;
+                    current = new Request(v);
+                    requests.Add(current);
+                    break;
+                }
+                case "-,": case "--dump-uom": dumpUom = true; break;
+                case "-.": case "--dump-uomdisplay": dumpDisplay = true; break;
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitBadOption;
+                    }
+                    operands.Add(arg);
+                    break;
             }
         }
-        return null;
-    }
 
-    private static XmlElement? FirstElementChild(XmlElement parent)
-    {
-        foreach (XmlNode child in parent.ChildNodes)
+        if (dumpUom)
         {
-            if (child is XmlElement el)
+            var builtin = EmbeddedResources.LoadXml("uom/uom.xml");
+            if (requests.Count > 0) Narrow(builtin, requests, verbosity, io);
+            CliCommon.WriteXml(io.Out, builtin);
+            io.Out.Write('\n');
+            return 0;
+        }
+        if (dumpDisplay)
+        {
+            CliCommon.WriteXml(io.Out, EmbeddedResources.LoadXml("uom/uomdisplay.xml"));
+            io.Out.Write('\n');
+            return 0;
+        }
+
+        var table = LoadConfig(uomPath, Csdb.UomFileName, "uom/uom.xml");
+        if (requests.Count > 0) Narrow(table, requests, verbosity, io);
+        var display = preformat is null ? null : LoadConfig(displayPath, Csdb.UomDisplayFileName, "uom/uomdisplay.xml");
+
+        var converter = new Converter(table, globalFormat ?? DefaultFormat);
+        (string Prefix, string Postfix) affixes = duplicateFormat is null ? (" (", ")") : SplitDuplicateFormat(duplicateFormat);
+
+        var paths = new List<string>();
+        if (list)
+        {
+            foreach (var listFile in operands.Count == 0 ? ["-"] : operands)
             {
-                return el;
+                var listed = ReadList(listFile, io);
+                if (listed is null)
+                {
+                    if (verbosity >= 1) Warning(io, $"Could not read list: {listFile}");
+                    continue;
+                }
+                paths.AddRange(listed);
             }
         }
-        return null;
-    }
-
-    private static bool HasFollowingSibling(XmlElement el, string name)
-    {
-        for (XmlNode? n = el.NextSibling; n != null; n = n.NextSibling)
+        else if (operands.Count == 0)
         {
-            if (n is XmlElement e && e.Name == name)
+            paths.Add("-");
+        }
+        else
+        {
+            paths.AddRange(operands);
+        }
+
+        foreach (var path in paths)
+        {
+            if (verbosity >= 2) Info(io, $"Converting units in {path}...");
+
+            XmlDocument doc;
+            try
             {
-                return true;
+                doc = CliCommon.LoadXml(path, io);
+            }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                continue;
+            }
+
+            if (duplicate) Duplicate(doc, converter, affixes);
+            else if (doc.DocumentElement is { } root) converter.Convert(root);
+
+            if (display is not null) Preformat(doc, display, preformat!);
+
+            if (overwrite && path != "-")
+            {
+                XmlUtils.SaveDoc(doc, path);
+            }
+            else
+            {
+                CliCommon.WriteXml(io.Out, doc);
+                io.Out.Write('\n');
             }
         }
-        return false;
+
+        return 0;
     }
 
-    private static bool HasPrecedingSibling(XmlElement el, string name)
-    {
-        for (XmlNode? n = el.PreviousSibling; n != null; n = n.PreviousSibling)
-        {
-            if (n is XmlElement e && e.Name == name)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* ---- helpers --------------------------------------------------------- */
-
-    private readonly record struct Rule(string From, string To, string? Formula, string? Format);
-
-    private static bool TryParseDouble(string s, out double d) =>
-        double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
-
-    private static XmlDocument? TryReadDoc(string path)
+    private static List<string>? ReadList(string path, ToolIO io)
     {
         try
         {
-            return XmlUtils.ReadDoc(path);
+            using TextReader reader = path == "-" ? io.StdinText() : new StreamReader(path, new UTF8Encoding(false));
+            var paths = new List<string>();
+            string? line;
+            while ((line = reader.ReadLine()) is not null)
+            {
+                string p = line.TrimEnd('\t', '\r', '\n');
+                if (p.Length > 0) paths.Add(p);
+            }
+            return paths;
         }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             return null;
         }
     }
 
-    private static void WriteDoc(XmlDocument doc, TextWriter stdout)
+    private static XmlDocument LoadConfig(string? explicitPath, string configName, string resource)
     {
-        stdout.Write(XmlUtils.ToXmlString(doc));
-        stdout.Write('\n');
-    }
-
-    private string NextArg(IReadOnlyList<string> args, ref int i, string opt, TextWriter stderr)
-    {
-        if (++i >= args.Count)
+        string? path = explicitPath;
+        if (path is null && Csdb.FindConfig(configName, out var found)) path = found;
+        if (path is not null)
         {
-            stderr.WriteLine($"{ErrPrefix}{opt} requires an argument");
-            throw new ExitException(ExitNoUom);
-        }
-        return args[i];
-    }
-
-    private static void ShowVersion(TextWriter stdout)
-    {
-        stdout.WriteLine("s1kd-uom (s1kd-tools) 1.20.0");
-    }
-
-    private static void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine("Usage: s1kd-uom [-dflqv,.h?] [-D <fmt>] [-F <fmt>] [-u <uom> -t <uom> [-e <expr>] [-F <fmt>] ...] [-p <fmt> [-P <path>]] [-s <name>|-S <path> ...] [-U <path>] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("  -D, --duplicate-format <fmt>  Custom format for duplicate quantities (-d).");
-        stdout.WriteLine("  -d, --duplicate               Include conversions as duplicate quantities in parenthesis.");
-        stdout.WriteLine("  -e, --formula <expr>          Specify formula for a conversion.");
-        stdout.WriteLine("  -F, --format <fmt>            Number format for converted values.");
-        stdout.WriteLine("  -f, --overwrite               Overwrite input objects.");
-        stdout.WriteLine("  -h, -?, --help                Show help/usage message.");
-        stdout.WriteLine("  -l, --list                    Treat input as list of CSDB objects.");
-        stdout.WriteLine("  -P, --uomdisplay <path>       Use custom UOM display file.");
-        stdout.WriteLine("  -p, --preformat <fmt>         Preformat quantity data.");
-        stdout.WriteLine("  -q, --quiet                   Quiet mode.");
-        stdout.WriteLine("  -S, --set <path>              Apply a custom set of conversions.");
-        stdout.WriteLine("  -s, --preset <name>           Apply a predefined set of conversions.");
-        stdout.WriteLine("  -t, --to <uom>                UOM to convert to.");
-        stdout.WriteLine("  -U, --uom <path>              Use custom .uom file.");
-        stdout.WriteLine("  -u, --from <uom>              UOM to convert from.");
-        stdout.WriteLine("  -v, --verbose                 Verbose output.");
-        stdout.WriteLine("  -,, --dump-uom                Dump default .uom file.");
-        stdout.WriteLine("  -., --dump-uomdisplay         Dump default UOM preformatting file.");
-        stdout.WriteLine("  --version                     Show version information.");
-        stdout.WriteLine("  <object>                      CSDB object to convert quantities in.");
-    }
-}
-
-/// <summary>
-/// Evaluates the small XPath-1.0 arithmetic expressions used in <c>.uom</c>
-/// conversion formulas (e.g. <c>$value * (9 div 5) + 32</c>). Supports the
-/// variables <c>$value</c> and <c>$pi</c>, numbers (including scientific
-/// notation), the operators <c>+ - * div</c> and parentheses. This replaces the
-/// libxslt <c>format-number(&lt;formula&gt;, …)</c> evaluation done in the C
-/// tool's generated stylesheet.
-/// </summary>
-public static class FormulaEvaluator
-{
-    private const double Pi = 3.14159265359;
-
-    public static double Evaluate(string expr, double value)
-    {
-        var p = new Parser(expr, value);
-        double r = p.ParseExpression();
-        p.ExpectEnd();
-        return r;
-    }
-
-    private sealed class Parser(string text, double value)
-    {
-        private readonly string _t = text;
-        private readonly double _value = value;
-        private int _pos;
-
-        public double ParseExpression() => ParseAdditive();
-
-        // additive: multiplicative (('+'|'-') multiplicative)*
-        private double ParseAdditive()
-        {
-            double left = ParseMultiplicative();
-            while (true)
+            try
             {
-                SkipWs();
-                if (Peek('+'))
-                {
-                    _pos++;
-                    left += ParseMultiplicative();
-                }
-                else if (Peek('-'))
-                {
-                    _pos++;
-                    left -= ParseMultiplicative();
-                }
-                else
-                {
-                    return left;
-                }
+                return XmlUtils.ReadDoc(path);
+            }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                // Falls back to the built-in table.
             }
         }
+        return EmbeddedResources.LoadXml(resource);
+    }
 
-        // multiplicative: unary (('*'|'div') unary)*
-        private double ParseMultiplicative()
+    private static void AddSet(XmlElement root, List<Request> requests)
+    {
+        foreach (XmlNode c in root.ChildNodes)
         {
-            double left = ParseUnary();
-            while (true)
+            if (c is not XmlElement e || e.Name != "convert") continue;
+            requests.Add(new Request(e.GetAttribute("from"))
             {
-                SkipWs();
-                if (Peek('*'))
-                {
-                    _pos++;
-                    left *= ParseUnary();
-                }
-                else if (MatchWord("div"))
-                {
-                    left /= ParseUnary();
-                }
-                else if (MatchWord("mod"))
-                {
-                    left %= ParseUnary();
-                }
-                else
-                {
-                    return left;
-                }
+                To = e.HasAttribute("to") ? e.GetAttribute("to") : null,
+                Formula = e.HasAttribute("formula") ? e.GetAttribute("formula") : null,
+                Format = e.HasAttribute("format") ? e.GetAttribute("format") : null,
+            });
+        }
+    }
+
+    /// <summary>Keeps only the rules that were requested, applying the requests' formulas and formats.</summary>
+    private void Narrow(XmlDocument table, List<Request> requests, int verbosity, ToolIO io)
+    {
+        var root = table.DocumentElement;
+        if (root is null) return;
+
+        foreach (var r in requests) r.Consumed = false;
+
+        foreach (var child in root.ChildNodes.Cast<XmlNode>().ToList())
+        {
+            if (child is not XmlElement rule || rule.Name != "convert")
+            {
+                root.RemoveChild(child);
+                continue;
             }
+
+            string from = rule.GetAttribute("from"), to = rule.GetAttribute("to");
+            var request = requests.FirstOrDefault(r => !r.Consumed && r.From == from && (r.To ?? r.From) == to);
+            if (request is null)
+            {
+                root.RemoveChild(rule);
+                continue;
+            }
+
+            request.Consumed = true;
+            if (request.Formula is not null) rule.SetAttribute("formula", request.Formula);
+            if (request.Format is not null) rule.SetAttribute("format", request.Format);
         }
 
-        private double ParseUnary()
+        foreach (var r in requests.Where(r => !r.Consumed))
         {
-            SkipWs();
-            if (Peek('-'))
+            if (r.Formula is not null)
             {
-                _pos++;
-                return -ParseUnary();
+                var rule = table.CreateElement("convert");
+                rule.SetAttribute("from", r.From);
+                rule.SetAttribute("to", r.To ?? r.From);
+                rule.SetAttribute("formula", r.Formula);
+                if (r.Format is not null) rule.SetAttribute("format", r.Format);
+                root.AppendChild(rule);
             }
-            return ParsePrimary();
+            else if (verbosity >= 1)
+            {
+                Warning(io, r.To is null ? $"No target UOM given for {r.From}." : $"No conversion defined for {r.From} -> {r.To}.");
+            }
+        }
+    }
+
+    private static (string, string) SplitDuplicateFormat(string format)
+    {
+        int pct = format.IndexOf('%');
+        if (pct < 0) return (Unescape(format), "");
+        string after = pct + 2 <= format.Length ? format[(pct + 2)..] : "";
+        return (Unescape(format[..pct]), Unescape(after));
+    }
+
+    private static string Unescape(string s)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (s[i] == '\\' && i + 1 < s.Length)
+            {
+                char c = s[++i];
+                sb.Append(c switch { 'n' => '\n', 't' => '\t', _ => c });
+            }
+            else
+            {
+                sb.Append(s[i]);
+            }
+        }
+        return sb.ToString();
+    }
+
+    private static List<XmlElement> OutermostQuantities(XmlNode root) =>
+        root.SelectNodes("//quantity[not(ancestor::quantity)]")!.Cast<XmlElement>().ToList();
+
+    private static void Duplicate(XmlDocument doc, Converter converter, (string Prefix, string Postfix) affixes)
+    {
+        foreach (var quantity in OutermostQuantities(doc))
+        {
+            var copy = (XmlElement)quantity.CloneNode(true);
+            if (!converter.Convert(copy)) continue;
+
+            var wrapper = doc.CreateElement(DuplicateElement);
+            if (affixes.Prefix.Length > 0) wrapper.AppendChild(doc.CreateTextNode(affixes.Prefix));
+            wrapper.AppendChild(copy);
+            if (affixes.Postfix.Length > 0) wrapper.AppendChild(doc.CreateTextNode(affixes.Postfix));
+            quantity.ParentNode!.InsertAfter(wrapper, quantity);
+        }
+    }
+
+    // ---- conversion ---------------------------------------------------------------
+
+    private sealed class Converter
+    {
+        private readonly Dictionary<string, XmlElement> _rules = new(StringComparer.Ordinal);
+        private readonly string _format;
+
+        public Converter(XmlDocument table, string format)
+        {
+            _format = format;
+            if (table.DocumentElement is null) return;
+            foreach (XmlNode c in table.DocumentElement.ChildNodes)
+                if (c is XmlElement e && e.Name == "convert") _rules.TryAdd(e.GetAttribute("from"), e);
         }
 
-        private double ParsePrimary()
+        private static bool IsValueElement(XmlElement e) => e.Name switch
         {
-            SkipWs();
-            if (Peek('('))
+            "quantityValue" or "qtyvalue" or "quantityTolerance" or "qtytolerance" => true,
+            "quantity" => !e.ChildNodes.Cast<XmlNode>().Any(n => n is XmlElement),
+            _ => false,
+        };
+
+        private static string? UnitOf(XmlElement e)
+        {
+            if (e.HasAttribute("quantityUnitOfMeasure")) return e.GetAttribute("quantityUnitOfMeasure");
+            if (e.HasAttribute("qtyuom")) return e.GetAttribute("qtyuom");
+            if (e.ParentNode is XmlElement p)
             {
-                _pos++;
-                double r = ParseAdditive();
-                SkipWs();
-                if (Peek(')'))
-                {
-                    _pos++;
-                }
-                return r;
+                if (p.Name == "quantityGroup" && p.HasAttribute("quantityUnitOfMeasure")) return p.GetAttribute("quantityUnitOfMeasure");
+                if (p.Name == "qtygrp" && p.HasAttribute("qtyuom")) return p.GetAttribute("qtyuom");
             }
-            if (Peek('$'))
-            {
-                _pos++;
-                string name = ReadName();
-                return name switch
-                {
-                    "value" => _value,
-                    "pi" => Pi,
-                    _ => 0.0,
-                };
-            }
-            return ReadNumber();
+            for (XmlNode? a = e; a is XmlElement q; a = a.ParentNode)
+                if (q.Name == "quantity") return q.HasAttribute("quantityTypeSpecifics") ? q.GetAttribute("quantityTypeSpecifics") : null;
+            return null;
         }
 
-        private double ReadNumber()
+        /// <summary>Converts the values and unit attributes in <paramref name="root"/>'s subtree; true when a value changed unit.</summary>
+        public bool Convert(XmlElement root)
         {
-            SkipWs();
-            int start = _pos;
-            while (_pos < _t.Length)
+            bool changed = false;
+            var elements = new List<XmlElement> { root };
+            elements.AddRange(root.SelectNodes(".//*")!.Cast<XmlElement>());
+
+            foreach (var e in elements)
             {
-                char c = _t[_pos];
-                if (char.IsDigit(c) || c == '.')
+                if (!IsValueElement(e)) continue;
+                string? unit = UnitOf(e);
+                if (unit is null || !_rules.TryGetValue(unit, out var rule) || !rule.HasAttribute("formula")) continue;
+                if (!double.TryParse(e.InnerText.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value)) continue;
+
+                double result = Formula.Evaluate(rule.GetAttribute("formula"), value);
+                string format = rule.HasAttribute("format") ? rule.GetAttribute("format") : _format;
+                e.InnerText = result.ToString(format, CultureInfo.InvariantCulture);
+                if (rule.GetAttribute("from") != rule.GetAttribute("to")) changed = true;
+            }
+
+            foreach (var e in elements)
+            {
+                foreach (var name in (string[])["quantityUnitOfMeasure", "qtyuom", "quantityTypeSpecifics"])
                 {
-                    _pos++;
+                    if (e.GetAttributeNode(name) is { } attr && _rules.TryGetValue(attr.Value, out var rule))
+                        attr.Value = rule.GetAttribute("to");
                 }
-                else if ((c == 'e' || c == 'E') && _pos > start)
+            }
+
+            return changed;
+        }
+    }
+
+    // ---- preformatting ------------------------------------------------------------
+
+    private static void Preformat(XmlDocument doc, XmlDocument display, string formatName)
+    {
+        string decimalSep = ".", groupSep = ",";
+        foreach (XmlElement f in display.SelectNodes("/*/format")!)
+        {
+            if (f.GetAttribute("name") != formatName) continue;
+            if (f.HasAttribute("decimalSeparator")) decimalSep = f.GetAttribute("decimalSeparator");
+            if (f.HasAttribute("groupingSeparator")) groupSep = f.GetAttribute("groupingSeparator");
+            break;
+        }
+
+        var units = new Dictionary<string, XmlElement>(StringComparer.Ordinal);
+        foreach (XmlElement u in display.SelectNodes("/*/uoms/uom")!) units.TryAdd(u.GetAttribute("name"), u);
+
+        string? Prefix(string name) => (display.SelectSingleNode("/*/groupTypePrefixes/" + name) as XmlElement)?.InnerText;
+
+        void UnitDisplay(XmlElement e, XmlNode target)
+        {
+            if (!e.HasAttribute("quantityUnitOfMeasure")) return;
+            string unit = e.GetAttribute("quantityUnitOfMeasure");
+            if (units.TryGetValue(unit, out var u))
+                foreach (XmlNode c in u.ChildNodes) target.AppendChild(doc.ImportNode(c, true));
+            else
+                target.AppendChild(doc.CreateTextNode(" " + unit));
+        }
+
+        void Value(XmlElement e, XmlNode target)
+        {
+            if (e.Name == "quantityTolerance")
+            {
+                string sign = e.GetAttribute("quantityToleranceType") switch { "plus" => "+", "minus" => "-", _ => "± " };
+                target.AppendChild(doc.CreateTextNode(sign));
+            }
+            target.AppendChild(doc.CreateTextNode(FormatValue(e.InnerText, decimalSep, groupSep)));
+            UnitDisplay(e, target);
+        }
+
+        foreach (var quantity in OutermostQuantities(doc))
+        {
+            var fragment = doc.CreateDocumentFragment();
+            XmlNode target = fragment;
+
+            var wrap = quantity.ChildNodes.Cast<XmlNode>().OfType<XmlElement>().FirstOrDefault(e => e.Name == "wrapInto");
+            if (wrap?.ChildNodes.Cast<XmlNode>().OfType<XmlElement>().FirstOrDefault() is { } wrapper)
+            {
+                var shallow = doc.ImportNode(wrapper, false);
+                fragment.AppendChild(shallow);
+                target = shallow;
+            }
+
+            foreach (XmlNode c in quantity.ChildNodes)
+            {
+                if (c is XmlElement e)
                 {
-                    _pos++;
-                    if (_pos < _t.Length && (_t[_pos] == '+' || _t[_pos] == '-'))
+                    switch (e.Name)
                     {
-                        _pos++;
+                        case "quantityGroup":
+                        {
+                            string type = e.GetAttribute("quantityGroupType");
+                            bool later = e.SelectSingleNode("following-sibling::quantityGroup") is not null;
+                            bool earlier = e.SelectSingleNode("preceding-sibling::quantityGroup") is not null;
+                            string? prefix = type switch
+                            {
+                                "minimum" => Prefix(later ? "minimumRange" : "minimum"),
+                                "maximum" => Prefix(earlier ? "maximumRange" : "maximum"),
+                                _ => null,
+                            };
+                            if (!string.IsNullOrEmpty(prefix)) target.AppendChild(doc.CreateTextNode(prefix));
+
+                            bool first = true;
+                            foreach (XmlNode v in e.ChildNodes)
+                            {
+                                if (v is not XmlElement ve || ve.Name is not ("quantityValue" or "quantityTolerance")) continue;
+                                if (!first) target.AppendChild(doc.CreateTextNode(" "));
+                                first = false;
+                                Value(ve, target);
+                            }
+                            UnitDisplay(e, target);
+                            break;
+                        }
+                        case "quantityValue":
+                        case "quantityTolerance":
+                            Value(e, target);
+                            break;
+                        case "wrapInto":
+                            break;
+                        default:
+                            target.AppendChild(e.CloneNode(true));
+                            break;
                     }
                 }
-                else
+                else if (c is XmlCharacterData t && c.NodeType is XmlNodeType.Text or XmlNodeType.CDATA
+                         && !string.IsNullOrWhiteSpace(t.Value))
                 {
-                    break;
+                    target.AppendChild(doc.CreateTextNode(t.Value!));
                 }
             }
-            string s = _t[start.._pos];
-            return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d)
-                ? d
-                : double.NaN;
+
+            if (quantity.HasAttribute("quantityTypeSpecifics"))
+                target.AppendChild(doc.CreateTextNode(" " + quantity.GetAttribute("quantityTypeSpecifics")));
+
+            quantity.ParentNode!.ReplaceChild(fragment, quantity);
         }
-
-        private string ReadName()
-        {
-            int start = _pos;
-            while (_pos < _t.Length && (char.IsLetterOrDigit(_t[_pos]) || _t[_pos] == '_' || _t[_pos] == '-'))
-            {
-                _pos++;
-            }
-            return _t[start.._pos];
-        }
-
-        private bool MatchWord(string word)
-        {
-            SkipWs();
-            if (_pos + word.Length > _t.Length)
-            {
-                return false;
-            }
-            if (string.CompareOrdinal(_t, _pos, word, 0, word.Length) != 0)
-            {
-                return false;
-            }
-            // Ensure it's a whole word.
-            int after = _pos + word.Length;
-            if (after < _t.Length && (char.IsLetterOrDigit(_t[after]) || _t[after] == '_'))
-            {
-                return false;
-            }
-            _pos = after;
-            return true;
-        }
-
-        private bool Peek(char c) => _pos < _t.Length && _t[_pos] == c;
-
-        private void SkipWs()
-        {
-            while (_pos < _t.Length && char.IsWhiteSpace(_t[_pos]))
-            {
-                _pos++;
-            }
-        }
-
-        public void ExpectEnd() => SkipWs();
     }
-}
 
-/// <summary>
-/// Implements the subset of XSLT 1.0 <c>format-number</c> picture strings used
-/// by s1kd-uom (e.g. <c>0.##</c>). The pattern uses <c>0</c> for a required
-/// digit and <c>#</c> for an optional digit; the number is rounded to the count
-/// of fractional digits in the pattern. The behaviour matches .NET's custom
-/// numeric format for these patterns, which is identical to XSLT for this
-/// subset.
-/// </summary>
-public static class XsltFormatNumber
-{
-    public static string Format(double value, string pattern)
+    /// <summary>Formats a plain decimal number with the display separators; anything else is returned unchanged.</summary>
+    private static string FormatValue(string text, string decimalSep, string groupSep)
     {
-        if (string.IsNullOrEmpty(pattern))
+        string t = text.Trim();
+        bool negative = t.StartsWith('-');
+        string body = negative ? t[1..] : t;
+        int dot = body.IndexOf('.');
+        string integer = dot < 0 ? body : body[..dot];
+        string fraction = dot < 0 ? "" : body[(dot + 1)..];
+
+        static bool Digits(string s) => s.All(c => c is >= '0' and <= '9');
+        if (integer.Length == 0 || !Digits(integer) || !Digits(fraction)) return text;
+
+        integer = integer.TrimStart('0');
+        if (integer.Length == 0) integer = "0";
+
+        var sb = new StringBuilder();
+        if (negative) sb.Append('-');
+        if (integer.Length > 3)
         {
-            pattern = "0.##";
+            int head = integer.Length % 3;
+            if (head > 0) sb.Append(integer, 0, head);
+            for (int i = head; i < integer.Length; i += 3)
+            {
+                if (i > 0) sb.Append(groupSep);
+                sb.Append(integer, i, 3);
+            }
         }
-        try
+        else
         {
-            return value.ToString(pattern, CultureInfo.InvariantCulture);
+            sb.Append(integer);
         }
-        catch (FormatException)
+        if (fraction.Length > 0) sb.Append(decimalSep).Append(fraction);
+        return sb.ToString();
+    }
+
+    // ---- formulas -----------------------------------------------------------------
+
+    /// <summary>XPath 1.0 arithmetic over <c>$value</c> and <c>$pi</c> (other variables are 0).</summary>
+    internal static class Formula
+    {
+        public static double Evaluate(string expr, double value)
         {
-            return value.ToString("0.##", CultureInfo.InvariantCulture);
+            var p = new Parser(expr, value);
+            try
+            {
+                return p.Additive();
+            }
+            catch (FormatException)
+            {
+                return double.NaN;
+            }
+        }
+
+        private sealed class Parser(string s, double value)
+        {
+            private int _pos;
+
+            private void Skip()
+            {
+                while (_pos < s.Length && s[_pos] is ' ' or '\t' or '\n' or '\r') _pos++;
+            }
+
+            private bool Peek(string token)
+            {
+                Skip();
+                if (string.CompareOrdinal(s, _pos, token, 0, token.Length) != 0) return false;
+                if (char.IsLetter(token[0]))
+                {
+                    int end = _pos + token.Length;
+                    if (end < s.Length && IsNameChar(s[end])) return false;
+                }
+                return true;
+            }
+
+            private static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.';
+
+            public double Additive()
+            {
+                double left = Multiplicative();
+                while (true)
+                {
+                    if (Peek("+")) { _pos++; left += Multiplicative(); }
+                    else if (Peek("-")) { _pos++; left -= Multiplicative(); }
+                    else return left;
+                }
+            }
+
+            private double Multiplicative()
+            {
+                double left = Unary();
+                while (true)
+                {
+                    if (Peek("*")) { _pos++; left *= Unary(); }
+                    else if (Peek("div")) { _pos += 3; left /= Unary(); }
+                    else if (Peek("mod")) { _pos += 3; left %= Unary(); }
+                    else return left;
+                }
+            }
+
+            private double Unary()
+            {
+                if (Peek("-"))
+                {
+                    _pos++;
+                    return -Unary();
+                }
+                return Primary();
+            }
+
+            private double Primary()
+            {
+                Skip();
+                if (_pos >= s.Length) throw new FormatException();
+                char c = s[_pos];
+
+                if (c == '(')
+                {
+                    _pos++;
+                    double v = Additive();
+                    if (Peek(")")) _pos++;
+                    return v;
+                }
+
+                if (c == '$')
+                {
+                    int start = ++_pos;
+                    while (_pos < s.Length && IsNameChar(s[_pos])) _pos++;
+                    return s[start.._pos] switch
+                    {
+                        "value" => value,
+                        "pi" => 3.14159265359,
+                        _ => 0,
+                    };
+                }
+
+                if (char.IsDigit(c) || c == '.')
+                {
+                    int start = _pos;
+                    while (_pos < s.Length && char.IsDigit(s[_pos])) _pos++;
+                    if (_pos < s.Length && s[_pos] == '.')
+                    {
+                        _pos++;
+                        while (_pos < s.Length && char.IsDigit(s[_pos])) _pos++;
+                    }
+                    if (_pos < s.Length && s[_pos] is 'e' or 'E')
+                    {
+                        int save = _pos++;
+                        if (_pos < s.Length && s[_pos] is '+' or '-') _pos++;
+                        if (_pos < s.Length && char.IsDigit(s[_pos]))
+                            while (_pos < s.Length && char.IsDigit(s[_pos])) _pos++;
+                        else
+                            _pos = save;
+                    }
+                    return double.TryParse(s[start.._pos], NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : double.NaN;
+                }
+
+                throw new FormatException();
+            }
         }
     }
 }

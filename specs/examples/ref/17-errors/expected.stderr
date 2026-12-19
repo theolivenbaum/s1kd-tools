@@ -1,0 +1,8 @@
+ref: ERROR: Data module code invalid: DMC-EX-A-00-00-00-00A-040A
+ref: ERROR: Comment code invalid: COM-EX-1-2-3
+ref: ERROR: Publication module extended code invalid: PME-1-2-3
+ref: ERROR: CSN invalid: CSN-EX-1
+ref: ERROR: DML code invalid: DML-EX
+ref: ERROR: Unsupported issue: 9.9
+ref: ERROR: Unknown option: -Z
+ref: ERROR: Unknown option: -tz

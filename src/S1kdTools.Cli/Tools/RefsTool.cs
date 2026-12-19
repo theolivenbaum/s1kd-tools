@@ -1,2118 +1,1409 @@
+// SPDX-License-Identifier: MIT
+
 using System.Text;
 using System.Xml;
-using System.Xml.XPath;
-using System.Xml.Xsl;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-refs</c>: list the references (dependencies) found in CSDB
-/// objects (dmRef, pmRef, externalPubRef, infoEntityRef/ICN, commentRef, dmlRef,
-/// SCORM content package refs, source/repository idents, IPD/CSN refs, fragments).
-///
-/// Implemented behaviour mirrors the C tool for the "listing" use cases:
-///   type selection (-CDEGLPSBKTZY), source-object column (-f/-n), recursive
-///   directory scan (-r), matching to CSDB files in a directory (-d), latest
-///   matching, unmatched-only (-u), show-unmatched (-a), fully-qualified
-///   filenames (default loose match / -m strict), content-only (-c), no-match
-///   (-M), ignore/omit issue (-i/-N), list input (-l), include source object
-///   (-s), XML report (-x), custom format (-t), remove-deleted (-^).
-///
-/// Mutating / advanced modes now ported:
-///   update refs (-U / -I) and overwrite (-F), tag unmatched (-X), output valid
-///   tree (-o), where-used (-w) and list-recursively (-R), and .externalpubs
-///   lookup (-3) for externalPubRef resolution.
-///
-/// Hotspot matching (-H/-j/-J) and exec (-e) are now ported: hotspots in a
-/// graphic are matched against APS IDs in the referenced (XML-based) ICN using
-/// the configurable hotspot XPath, and -e runs a command for each matched
-/// object. The non-chapterized IPD SNS construction (-b) is also ported: missing
-/// SNS components on a CSN/IPD reference are filled in from the supplied SNS (or
-/// inherited from the containing DM when the SNS is "-"), so non-chapterized CSN
-/// refs resolve to an IPD DMC. ICN entity rewriting on update (-U of an
-/// infoEntityIdent) is not performed because System.Xml's entity handling
-/// differs from libxml2.
-/// </summary>
-public sealed class RefsTool : ITool
+/// <summary><c>s1kd-refs</c>: list, resolve and update references between CSDB objects.</summary>
+public sealed class RefsTool : Tool
 {
-    public string Name => "refs";
-    public string Description => "List references in CSDB objects.";
-    public string Version => "5.2.3";
+    public override string Name => "refs";
+    public override string Description => "List references in CSDB objects.";
+    public override string VersionLine => "s1kd-refs (s1kd-tools) 5.2.3";
 
-    private const int ExitUnmatchedRef = 1;
+    private const int ExitUnmatched = 1;
+    private const int ExitBadOption = 2;
     private const int ExitBadStdin = 3;
-    private const int ExitBadCsnCode = 4;
+    private const int ExitBadSns = 4;
 
-    private const string FragmentSep = "#";
+    private const string Usage = """
+        Usage: s1kd-refs [-aBCcDEFfGHIiKLlMmNnoPqRrSsTUuvwXxYZ^h?] [-b <SNS>] [-d <dir>] [-t <fmt>] [-k <pattern>] [-3 <file>] [<object>...]
 
-    // Which kinds of object references will be listed (bit flags, mirroring the
-    // SHOW_* macros from the C source).
+        Options:
+          -a, --all              Print unmatched codes.
+          -B, --ipd              List IPD references.
+          -b, --ipd-sns <SNS>    The SNS for non-chapterized IPDs.
+          -C, --com              List comment references.
+          -c, --content          Only show references in content section.
+          -D, --dm               List data module references.
+          -d, --dir <dir>        Directory to search for matches in.
+          -E, --epr              List external pub refs.
+          -e, --exec <cmd>       Execute <cmd> for each CSDB object matched.
+          -F, --overwrite        Overwrite updated (-U) or tagged (-X) objects.
+          -f, --filename         Print the source filename for each reference.
+          -G, --icn              List ICN references.
+          -H, --hotspot          List hotspot matches in ICNs.
+          -I, --update-issue     Update references to the latest matched object (implies -U -i).
+          -i, --ignore-issue     Ignore issue info when matching.
+          -J, --namespace <ns=URL>   Register a namespace for the hotspot XPath.
+          -j, --hotspot-xpath <xpath>  XPath to use for matching hotspots (-H).
+          -K, --csn              List CSN references.
+          -L, --dml              List DML references.
+          -l, --list             Treat input as list of CSDB objects.
+          -M, --no-match         Do not attempt to match references to CSDB objects.
+          -m, --strict-match     Be more strict when matching filenames of objects.
+          -N, --omit-issue       Assume filenames omit issue info.
+          -n, --lineno           Print the source filename and line number for each reference.
+          -o, --output-valid     Output valid CSDB objects to stdout.
+          -P, --pm               List publication module references.
+          -q, --quiet            Quiet mode.
+          -R, --recursively      List references in matched objects recursively.
+          -r, --recursive        Search for matches in directories recursively.
+          -S, --smc              List SCORM content package references.
+          -s, --include-src      Include the source object as a reference.
+          -T, --fragment         List referred fragments in other DMs.
+          -t, --format <fmt>     The format to use when printing references.
+          -U, --update           Update address items in matched references.
+          -u, --unmatched        Show only unmatched references.
+          -v, --verbose          Verbose output.
+          -w, --where-used       List places where an object is referenced.
+          -X, --tag-unmatched    Tag unmatched references.
+          -x, --xml              Output XML report.
+          -Y, --repository       List repository source DMs.
+          -Z, --source           List source DM or PM.
+          -3, --externalpubs <file>  Use custom .externalpubs file.
+          -^, --remove-deleted   List refs with elements marked as "delete" removed.
+              --version          Show version information.
+          <object>               CSDB object to list references in.
+
+        """;
+
     [Flags]
-    private enum Show
+    private enum Kind
     {
         None = 0,
-        Com = 0x0001,
-        Dmc = 0x0002,
-        Icn = 0x0004,
-        Pmc = 0x0008,
-        Epr = 0x0010,
-        Hot = 0x0020,
-        Frg = 0x0040,
-        Dml = 0x0080,
-        Smc = 0x0100,
-        Src = 0x0200,
-        Rep = 0x0400,
-        Ipd = 0x0800,
-        Csn = 0x1000,
-        All = Com | Dmc | Icn | Pmc | Epr | Hot | Frg | Dml | Smc | Src | Rep | Ipd | Csn,
-
-        // Objects relevant to -w (where-used) mode (mirrors SHOW_WHERE_USED).
-        WhereUsed = Com | Dmc | Pmc | Dml | Smc | Icn | Src | Rep | Ipd | Epr,
+        Dm = 1 << 0,
+        Pm = 1 << 1,
+        Smc = 1 << 2,
+        Icn = 1 << 3,
+        Com = 1 << 4,
+        Dml = 1 << 5,
+        Epr = 1 << 6,
+        Src = 1 << 7,
+        Rep = 1 << 8,
+        Hotspot = 1 << 9,
+        Frag = 1 << 10,
+        Ipd = 1 << 11,
+        Csn = 1 << 12,
+        Dispatch = 1 << 13,
+        All = (1 << 13) - 1,
     }
 
-    private enum Verbosity { Quiet = 0, Normal = 1, Verbose = 2, Debug = 3 }
+    private enum Mode { Plain, FileName, LineNo, WhereUsed, Xml, Custom }
 
-    // Output mode selector for matched / unmatched references.
-    private enum OutputMode { Plain, Src, SrcLine, Xml, Custom, WhereUsed, Exec }
+    /// <summary>One printed reference.</summary>
+    private sealed record Hit(string Src, XmlNode? Node, string Code, string? Fragment, string? File);
 
-    // Default XPath for matching a hotspot's APS ID to a node in the ICN.
-    // Mirrors DEFAULT_HOTSPOT_XPATH from the C source.
-    private const string DefaultHotspotXPath = "/X3D//*[@DEF=$id]|//*[@id=$id]";
-
-    // ----- Runtime options (set from args, then immutable for the run) -----
     private sealed class Options
     {
-        public bool ContentOnly;
-        public Verbosity Verbosity = Verbosity.Normal;
-        public bool MatchReferences = true;
-        public bool NoIssue;
-        public bool ShowUnmatched;     // -a: print unmatched codes instead of error
-        public bool ShowMatched = true; // -u clears this
-        public bool Recursive;          // -r recurse directories when matching
-        public string Directory = ".";
-        public bool IgnoreIss;
-        public bool ListSrc;            // -s
-        public bool ListRecursively;    // -R
-        public bool LooseMatch = true;  // -m clears this
-        public OutputMode Mode = OutputMode.Plain;
-        public string? Format;          // -t
-        public bool RemDelete;          // -^
-        public bool XmlOutput;          // -x
-        public string? FigNumVarFormat = "%"; // -k
-
-        // Non-chapterized IPD SNS (-b). When set, missing SNS components on a
-        // CSN/IPD reference are filled in from this SNS (or, when the SNS is
-        // "-", inherited from the containing data module).
-        public bool NonChapIpdSns;
-        public string NonChapIpdSystemCode = "";
-        public string NonChapIpdSubSystemCode = "";
-        public string NonChapIpdSubSubSystemCode = "";
-        public string NonChapIpdAssyCode = "";
-
-        // Mutating modes.
-        public bool UpdateRefs;         // -U
-        public bool UpdateRefIdent;     // -I (implies UpdateRefs + IgnoreIss)
-        public bool OverwriteUpdated;   // -F
-        public bool TagUnmatched;       // -X
-        public bool OutputTree;         // -o
-        public bool FindUsed;           // -w
-
-        // .externalpubs document (-3 / autodiscovered).
-        public XmlDocument? ExternalPubs;
-
-        // Hotspot matching (-H/-j/-J).
-        public string HotspotXPath = DefaultHotspotXPath;
-        public readonly List<(string Prefix, string Uri)> HotspotNs = new();
-
-        // Exec mode (-e): run this command for each matched object.
-        public string? ExecStr;
-
-        // Recursion bookkeeping for -R (avoid loops).
-        public readonly HashSet<string> ListedFiles = new(StringComparer.Ordinal);
+        public Kind Selected;
+        public bool All, Content, Overwrite, FileName, LineNo, Update, UpdateIssue, IgnoreIssue, List, NoMatch;
+        public bool StrictMatch, OmitIssue, OutputValid, RecursivelyList, RecursiveDir, IncludeSrc;
+        public bool UnmatchedOnly, WhereUsed, Tag, Xml, RemoveDeleted;
+        public int Verbosity = 1;
+        public string Dir = ".";
+        public string? Format, Exec, ExternalPubs, IpdSns;
+        public string Dcv = "%";
+        public string HotspotXPath = "/X3D//*[@DEF=$id]|//*[@id=$id]";
+        public readonly List<(string Prefix, string Uri)> Namespaces = [];
+        public readonly List<string> Operands = [];
     }
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        var opts = new Options();
-        var inputs = new List<string>();
-        Show show = Show.None;
-        bool isList = false;
-        bool inclSrcFname = false;
-        bool inclLineNum = false;
-        string? extPubsFname = null;
+        var o = new Options();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+
+            bool Value(string shown, out string value)
             {
-                case "-h" or "-?" or "--help": ShowHelp(stdout); return 0;
-                case "--version":
-                    stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}");
+                if (i + 1 < args.Count)
+                {
+                    value = args[++i];
+                    return true;
+                }
+                Error(io, $"{shown} requires an argument");
+                value = "";
+                return false;
+            }
+
+            switch (arg)
+            {
+                case "-a": case "--all": o.All = true; break;
+                case "-B": case "--ipd": o.Selected |= Kind.Ipd; break;
+                case "-b":
+                case "--ipd-sns":
+                    if (!Value("-b", out var sns)) return ExitBadOption;
+                    if (!ValidSns(sns))
+                    {
+                        Error(io, $"Invalid non-chapterized IPD SNS: {sns}");
+                        return ExitBadSns;
+                    }
+                    o.IpdSns = sns;
+                    break;
+                case "-C": case "--com": o.Selected |= Kind.Com; break;
+                case "-c": case "--content": o.Content = true; break;
+                case "-D": case "--dm": o.Selected |= Kind.Dm; break;
+                case "-d":
+                case "--dir":
+                    if (!Value("-d", out o.Dir)) return ExitBadOption;
+                    break;
+                case "-E": case "--epr": o.Selected |= Kind.Epr; break;
+                case "-e":
+                case "--exec":
+                    if (!Value(arg, out var exec)) return ExitBadOption;
+                    o.Exec = exec;
+                    break;
+                case "-F": case "--overwrite": o.Overwrite = true; break;
+                case "-f": case "--filename": o.FileName = true; break;
+                case "-G": case "--icn": o.Selected |= Kind.Icn; break;
+                case "-H": case "--hotspot": o.Selected |= Kind.Hotspot; break;
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
                     return 0;
-                case "-q" or "--quiet": opts.Verbosity--; break;
-                case "-v" or "--verbose": opts.Verbosity++; break;
-                case "-c" or "--content": opts.ContentOnly = true; break;
-                case "-N" or "--omit-issue": opts.NoIssue = true; break;
-                case "-M" or "--no-match": opts.MatchReferences = false; opts.ShowUnmatched = true; break;
-                case "-a" or "--all": opts.ShowUnmatched = true; break;
-                case "-u" or "--unmatched": opts.ShowMatched = false; break;
-                case "-i" or "--ignore-issue": opts.IgnoreIss = true; break;
-                case "-m" or "--strict-match": opts.LooseMatch = false; break;
-                case "-r" or "--recursive": opts.Recursive = true; break;
-                case "-R" or "--recursively": opts.ListRecursively = true; break;
-                case "-l" or "--list": isList = true; break;
-                case "-s" or "--include-src": opts.ListSrc = true; break;
-                case "-f" or "--filename": inclSrcFname = true; break;
-                case "-n" or "--lineno": inclSrcFname = true; inclLineNum = true; break;
-                case "-x" or "--xml": opts.XmlOutput = true; break;
-                case "-^" or "--remove-deleted": opts.RemDelete = true; break;
-                // Mutating modes.
-                case "-U" or "--update": opts.UpdateRefs = true; break;
-                case "-I" or "--update-issue":
-                    opts.UpdateRefs = true;
-                    opts.IgnoreIss = true;
-                    opts.UpdateRefIdent = true;
+                case "-I":
+                case "--update-issue":
+                    o.UpdateIssue = o.Update = o.IgnoreIssue = true;
                     break;
-                case "-F" or "--overwrite": opts.OverwriteUpdated = true; break;
-                case "-X" or "--tag-unmatched": opts.TagUnmatched = true; break;
-                case "-o" or "--output-valid": opts.OutputTree = true; break;
-                case "-w" or "--where-used": opts.FindUsed = true; break;
-                // Object-type selectors.
-                case "-C" or "--com": show |= Show.Com; break;
-                case "-D" or "--dm": show |= Show.Dmc; break;
-                case "-G" or "--icn": show |= Show.Icn; break;
-                case "-P" or "--pm": show |= Show.Pmc; break;
-                case "-E" or "--epr": show |= Show.Epr; break;
-                case "-L" or "--dml": show |= Show.Dml; break;
-                case "-S" or "--smc": show |= Show.Smc; break;
-                case "-T" or "--fragment": show |= Show.Frg; break;
-                case "-Z" or "--source": show |= Show.Src; break;
-                case "-Y" or "--repository": show |= Show.Rep; break;
-                case "-B" or "--ipd": show |= Show.Ipd; break;
-                case "-K" or "--csn": show |= Show.Csn; break;
-                case "-H" or "--hotspot": show |= Show.Hot; break;
-                case "-d" or "--dir":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -d requires an argument"); return 2; }
-                    opts.Directory = args[i];
+                case "-i": case "--ignore-issue": o.IgnoreIssue = true; break;
+                case "-J":
+                case "--namespace":
+                    if (!Value(arg, out var ns)) return ExitBadOption;
+                    int eq = ns.IndexOf('=');
+                    o.Namespaces.Add(eq < 0 ? (ns, "") : (ns[..eq], ns[(eq + 1)..]));
                     break;
-                case "-t" or "--format":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -t requires an argument"); return 2; }
-                    opts.Format = args[i];
+                case "-j":
+                case "--hotspot-xpath":
+                    if (!Value(arg, out o.HotspotXPath)) return ExitBadOption;
                     break;
-                case "-k" or "--ipd-dcv":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -k requires an argument"); return 2; }
-                    opts.FigNumVarFormat = args[i];
+                case "-K": case "--csn": o.Selected |= Kind.Csn; break;
+                case "-k":
+                case "--ipd-dcv":
+                    if (!Value("-k", out o.Dcv)) return ExitBadOption;
                     break;
-                case "-3" or "--externalpubs":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: {a} requires an argument"); return 2; }
-                    extPubsFname = args[i];
+                case "-L": case "--dml": o.Selected |= Kind.Dml; break;
+                case "-l": case "--list": o.List = true; break;
+                case "-M": case "--no-match": o.NoMatch = o.All = true; break;
+                case "-m": case "--strict-match": o.StrictMatch = true; break;
+                case "-N": case "--omit-issue": o.OmitIssue = true; break;
+                case "-n": case "--lineno": o.LineNo = o.FileName = true; break;
+                case "-o": case "--output-valid": o.OutputValid = true; break;
+                case "-P": case "--pm": o.Selected |= Kind.Pm; break;
+                case "-q": case "--quiet": o.Verbosity--; break;
+                case "-R": case "--recursively": o.RecursivelyList = true; break;
+                case "-r": case "--recursive": o.RecursiveDir = true; break;
+                case "-S": case "--smc": o.Selected |= Kind.Smc; break;
+                case "-s": case "--include-src": o.IncludeSrc = true; break;
+                case "-T": case "--fragment": o.Selected |= Kind.Frag; break;
+                case "-t":
+                case "--format":
+                    if (!Value("-t", out var fmt)) return ExitBadOption;
+                    o.Format = fmt;
                     break;
-                case "-b" or "--ipd-sns":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -b requires an argument"); return 2; }
-                    if (!ReadNonChapIpdSns(args[i], opts, stderr)) { return ExitBadCsnCode; }
-                    opts.NonChapIpdSns = true;
+                case "-U": case "--update": o.Update = true; break;
+                case "-u": case "--unmatched": o.UnmatchedOnly = true; break;
+                case "-v": case "--verbose": o.Verbosity++; break;
+                case "-w": case "--where-used": o.WhereUsed = true; break;
+                case "-X": case "--tag-unmatched": o.Tag = true; break;
+                case "-x": case "--xml": o.Xml = true; break;
+                case "-Y": case "--repository": o.Selected |= Kind.Rep; break;
+                case "-Z": case "--source": o.Selected |= Kind.Src; break;
+                case "-3":
+                case "--externalpubs":
+                    if (!Value(arg, out var pubs)) return ExitBadOption;
+                    o.ExternalPubs = pubs;
                     break;
-                case "-j" or "--hotspot-xpath":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: {a} requires an argument"); return 2; }
-                    opts.HotspotXPath = args[i];
-                    break;
-                case "-J" or "--namespace":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: {a} requires an argument"); return 2; }
-                    AddHotspotNs(opts, args[i]);
-                    break;
-                case "-e" or "--exec":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: {a} requires an argument"); return 2; }
-                    opts.ExecStr = args[i];
-                    break;
+                case "-^": case "--remove-deleted": o.RemoveDeleted = true; break;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
                 default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
+                    if (arg.Length > 1 && arg[0] == '-')
                     {
-                        stderr.WriteLine($"{Name}: ERROR: Unknown option: {a}");
-                        return 2;
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitBadOption;
                     }
-                    inputs.Add(a);
+                    o.Operands.Add(arg);
                     break;
             }
         }
 
-        // If no type selector given, show all.
-        if (show == Show.None)
-        {
-            show = Show.All;
-        }
+        if (o.Selected == Kind.None) o.Selected = Kind.All;
+        o.Selected |= Kind.Dispatch;
 
-        // Load the .externalpubs config (explicit -3 file, or autodiscovered).
-        if (extPubsFname != null)
-        {
-            opts.ExternalPubs = TryReadDoc(extPubsFname);
-        }
-        else if (Csdb.FindConfig(Csdb.ExternalPubsFileName, out string foundExtPubs))
-        {
-            opts.ExternalPubs = TryReadDoc(foundExtPubs);
-        }
+        return new Runner(this, o, io).Run();
+    }
 
-        // Pick the output mode (precedence mirrors main() in the C tool).
-        if (opts.Format != null)
-        {
-            opts.Mode = OutputMode.Custom;
-        }
-        else if (opts.XmlOutput)
-        {
-            opts.Mode = OutputMode.Xml;
-        }
-        else if (opts.FindUsed)
-        {
-            // -w prints the source object path for each match (printMatchedWhereUsed).
-            opts.Mode = OutputMode.WhereUsed;
-        }
-        else if (inclSrcFname)
-        {
-            opts.Mode = inclLineNum ? OutputMode.SrcLine : OutputMode.Src;
-        }
+    /// <summary>The <c>-b</c> syntax: <c>-</c>, or SYS(1–3)-S S-ASSY(1–4) in upper case and digits.</summary>
+    private static bool ValidSns(string s)
+    {
+        if (s == "-") return true;
+        int i = 0;
+        int n = 0;
+        while (i < s.Length && IsSnsChar(s[i]) && n < 3) { i++; n++; }
+        if (n == 0 || i >= s.Length || s[i] != '-') return false;
+        i++;
+        if (i + 2 > s.Length) return false;
+        i += 2;
+        if (i >= s.Length || s[i] != '-') return false;
+        i++;
+        n = 0;
+        while (i < s.Length && IsSnsChar(s[i]) && n < 4) { i++; n++; }
+        return n > 0;
+    }
 
-        // -e overrides all the print modes for matched refs (mirrors the C tool
-        // assigning printMatchedFn = execMatched last in main()).
-        if (opts.ExecStr != null)
-        {
-            opts.Mode = OutputMode.Exec;
-        }
+    private static bool IsSnsChar(char c) => c is >= '0' and <= '9' or >= 'A' and <= 'Z';
 
-        if (opts.XmlOutput)
-        {
-            stdout.WriteLine("<?xml version=\"1.0\"?>");
-            stdout.Write("<results>");
-        }
+    private sealed class Runner(RefsTool tool, Options o, ToolIO io)
+    {
+        private readonly HashSet<string> _listed = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _searched = new(StringComparer.Ordinal);
+        private List<(string Path, string Name)>? _dirEntries;
+        private XmlDocument? _externalPubs;
+        private bool _externalPubsLoaded;
+        private bool _inWhereUsed;
 
-        int unmatched = 0;
-        try
+        private Mode PrintMode =>
+            o.Format is not null ? Mode.Custom :
+            o.Xml ? Mode.Xml :
+            o.WhereUsed ? Mode.WhereUsed :
+            o.LineNo ? Mode.LineNo :
+            o.FileName ? Mode.FileName : Mode.Plain;
+
+        public int Run()
         {
-            if (inputs.Count > 0)
+            if (o.Xml) io.Out.Write("<?xml version=\"1.0\"?>\n<results>");
+
+            int unmatched = 0;
+            bool stdinError = false;
+
+            void One(string path)
             {
-                foreach (string input in inputs)
+                if (stdinError) return;
+                int n = o.WhereUsed ? WhereUsed(path) : ListRefs(path, out stdinError);
+                unmatched += n;
+            }
+
+            if (o.List)
+            {
+                if (o.Operands.Count == 0)
                 {
-                    unmatched += DispatchInput(input, isList, show, opts, stdout, stderr);
-                }
-            }
-            else
-            {
-                unmatched += DispatchInput(isList ? null : "-", isList, show, opts, stdout, stderr);
-            }
-        }
-        catch (BadStdinException)
-        {
-            stderr.WriteLine($"{Name}: ERROR: stdin does not contain valid XML.");
-            return ExitBadStdin;
-        }
-
-        if (opts.XmlOutput)
-        {
-            stdout.Write("</results>\n");
-        }
-
-        return unmatched > 0 ? ExitUnmatchedRef : 0;
-    }
-
-    private int DispatchInput(string? input, bool isList, Show show, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        if (isList)
-        {
-            return opts.FindUsed
-                ? ListWhereUsedList(input, show, opts, stdout, stderr)
-                : ListReferencesInList(input, show, opts, stdout, stderr);
-        }
-        return opts.FindUsed
-            ? ListWhereUsed(input!, show, opts, stdout, stderr)
-            : ListReferences(input!, show, null, Show.None, opts, stdout, stderr);
-    }
-
-    private sealed class BadStdinException : Exception { }
-
-    private static XmlDocument? TryReadDoc(string path)
-    {
-        try
-        {
-            return XmlUtils.ReadDoc(path);
-        }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
-    // ----- List input (-l) -----
-
-    private int ListReferencesInList(string? path, Show show, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        int unmatched = 0;
-        foreach (string trimmed in ReadList(path, stderr))
-        {
-            unmatched += ListReferences(trimmed, show, null, Show.None, opts, stdout, stderr);
-        }
-        return unmatched;
-    }
-
-    private int ListWhereUsedList(string? path, Show show, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        int unmatched = 0;
-        foreach (string trimmed in ReadList(path, stderr))
-        {
-            unmatched += ListWhereUsed(trimmed, show, opts, stdout, stderr);
-        }
-        return unmatched;
-    }
-
-    private IEnumerable<string> ReadList(string? path, TextWriter stderr)
-    {
-        TextReader reader;
-        bool dispose = false;
-        if (path == null)
-        {
-            reader = Console.In;
-        }
-        else
-        {
-            StreamReader sr;
-            try
-            {
-                sr = new StreamReader(path);
-            }
-            catch (IOException)
-            {
-                stderr.WriteLine($"{Name}: ERROR: Could not read list: {path}");
-                yield break;
-            }
-            reader = sr;
-            dispose = true;
-        }
-
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                string trimmed = line.Split('\t')[0].TrimEnd('\r', '\n');
-                if (trimmed.Length == 0) continue;
-                yield return trimmed;
-            }
-        }
-        finally
-        {
-            if (dispose) reader.Dispose();
-        }
-    }
-
-    // ----- Core listing -----
-
-    private int ListReferences(string path, Show show, string? targetRef, Show targetShow,
-        Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        int unmatched = 0;
-
-        // In recursive (-R) mode, track which files have been listed to avoid
-        // infinite loops. In -w mode this is handled by ListWhereUsed.
-        if (opts.ListRecursively && targetRef == null)
-        {
-            if (!opts.ListedFiles.Add(path))
-            {
-                return 0;
-            }
-        }
-
-        if (opts.ListSrc)
-        {
-            PrintMatched(null, path, path, null, path, opts, stdout);
-        }
-
-        XmlDocument doc;
-        try
-        {
-            if (path == "-")
-            {
-                doc = XmlUtils.ReadStream(Console.OpenStandardInput());
-            }
-            else
-            {
-                doc = XmlUtils.ReadDoc(path);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or XmlException)
-        {
-            if (path == "-")
-            {
-                throw new BadStdinException();
-            }
-            return 0;
-        }
-
-        // Make a copy of the tree before any extra processing (for -o).
-        XmlDocument? validTree = null;
-        if (opts.OutputTree)
-        {
-            validTree = (XmlDocument)doc.CloneNode(true);
-        }
-
-        if (opts.RemDelete)
-        {
-            XmlUtils.RemoveDeleteElements(doc);
-        }
-
-        XmlNode? contextNode;
-        if (opts.ContentOnly)
-        {
-            contextNode = XmlUtils.XPathFirstNode(doc, null,
-                "//content|//dmlContent|//dml|//ddnContent|//delivlst");
-        }
-        else
-        {
-            contextNode = doc.DocumentElement;
-        }
-
-        if (contextNode != null)
-        {
-            // Snapshot the matched nodes first: updating/tagging mutates the DOM,
-            // so we must not enumerate a live node list while editing it.
-            var nodes = contextNode.SelectNodes(RefsXPath);
-            if (nodes != null)
-            {
-                var snapshot = nodes.Cast<XmlNode>().ToList();
-                foreach (XmlNode node in snapshot)
-                {
-                    unmatched += PrintReference(node, path, show, targetRef, targetShow, opts, stdout, stderr);
-                }
-            }
-        }
-
-        // Write valid CSDB object to stdout when there were no unmatched refs.
-        if (opts.OutputTree && validTree != null)
-        {
-            if (unmatched == 0)
-            {
-                WriteDoc(validTree, stdout);
-            }
-        }
-
-        // If the object was modified by updating matched refs or tagging
-        // unmatched refs, write the changes.
-        if (opts.UpdateRefs || opts.TagUnmatched)
-        {
-            if (opts.OverwriteUpdated && path != "-")
-            {
-                XmlUtils.SaveDoc(doc, path);
-            }
-            else
-            {
-                WriteDoc(doc, stdout);
-            }
-        }
-
-        if (opts.Verbosity >= Verbosity.Verbose && targetRef == null)
-        {
-            if (unmatched != 0)
-            {
-                stderr.WriteLine($"{Name}: FAILURE: Unmatched references in {path}");
-            }
-            else
-            {
-                stderr.WriteLine($"{Name}: SUCCESS: No unmatched references in {path}");
-            }
-        }
-
-        return unmatched;
-    }
-
-    // Serialize a document to a TextWriter (mirrors save_xml_doc to "-").
-    private static void WriteDoc(XmlDocument doc, TextWriter stdout)
-    {
-        stdout.Write(XmlUtils.ToXmlString(doc));
-        stdout.Write('\n');
-    }
-
-    // XPath selecting all reference types (mirrors REFS_XPATH).
-    private const string RefsXPath =
-        ".//dmRef|.//refdm|.//addresdm|" +
-        ".//pmRef|.//refpm|" +
-        ".//infoEntityRef|.//@infoEntityIdent|.//@boardno|" +
-        ".//commentRef|" +
-        ".//dmlRef|" +
-        ".//externalPubRef|.//reftp|" +
-        ".//dispatchFileName|.//ddnfilen|" +
-        ".//graphic[hotspot]|" +
-        ".//dmRef/@referredFragment|.//refdm/@target|" +
-        ".//scormContentPackageRef|" +
-        ".//sourceDmIdent|.//sourcePmIdent|.//repositorySourceDmIdent|" +
-        ".//catalogSeqNumberRef|.//csnref|" +
-        ".//catalogSeqNumberRef/@item|.//catalogSeqNumberRef/@catalogSeqNumberValue|.//@refcsn";
-
-    private int PrintReference(XmlNode node, string src, Show show, string? targetRef, Show targetShow,
-        Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        string name = node.Name;
-        string? code = null;
-
-        if (Has(show, Show.Dmc) && name is "dmRef" or "refdm" or "addresdm")
-            code = GetDmCode(node, opts);
-        else if (Has(show, Show.Pmc) && name is "pmRef" or "refpm")
-            code = GetPmCode(node, opts);
-        else if (Has(show, Show.Smc) && name == "scormContentPackageRef")
-            code = GetSmcCode(node, opts);
-        else if (Has(show, Show.Icn) && name == "infoEntityRef")
-            code = GetIcn(node);
-        else if (Has(show, Show.Com) && name == "commentRef")
-            code = GetComCode(node);
-        else if (Has(show, Show.Dml) && name == "dmlRef")
-            code = GetDmlCode(node);
-        else if (Has(show, Show.Icn) && name is "infoEntityIdent" or "boardno")
-            code = GetIcnAttr(node, opts);
-        else if (Has(show, Show.Epr) && name is "externalPubRef" or "reftp")
-            code = GetExternalPubCode(node);
-        else if (name is "dispatchFileName" or "ddnfilen")
-            code = node.InnerText;
-        else if (Has(show, Show.Src) && name is "sourceDmIdent" or "sourcePmIdent")
-            code = GetSourceIdent(node, opts);
-        else if (Has(show, Show.Rep) && name == "repositorySourceDmIdent")
-            code = GetSourceIdent(node, opts);
-        else if (Has(show, Show.Hot) && name == "graphic")
-            return GetHotspots(node, src, opts, stdout, stderr);
-        else if (Has(show, Show.Ipd) && name is "catalogSeqNumberRef" or "csnref")
-            code = GetIpdCode(node, opts);
-        else if (Has(show, Show.Csn) && name is "item" or "catalogSeqNumberValue" or "refcsn")
-            return GetCsnItem(node, src, opts, stdout, stderr);
-        else
-            return 0;
-
-        if (code == null)
-        {
-            return 0;
-        }
-
-        // In -w mode, only consider the target ref; replace the code so we match
-        // that specific object rather than the latest with the same code.
-        if (targetRef != null)
-        {
-            // Mirrors strnmatch(targetRef, code, strlen(code)): the target ref
-            // must agree with the ref's code over the code's length (the target
-            // ref may carry extra trailing components such as a language).
-            if (!StrNMatch(targetRef, code, code.Length))
-            {
-                return 0;
-            }
-            code = targetRef;
-        }
-
-        string? fname = FindObjectFile(code, opts);
-        if (fname != null)
-        {
-            if (opts.UpdateRefs)
-            {
-                UpdateRef(node, code, fname, opts, stderr);
-            }
-            else if (!opts.TagUnmatched)
-            {
-                if (opts.ShowMatched)
-                {
-                    PrintMatched(node, src, code, null, fname, opts, stdout);
-                }
-
-                if (opts.ListRecursively)
-                {
-                    if (targetRef != null)
-                    {
-                        ListWhereUsed(src, targetShow, opts, stdout, stderr);
-                    }
-                    else
-                    {
-                        ListReferences(fname, show, null, Show.None, opts, stdout, stderr);
-                    }
-                }
-            }
-            return 0;
-        }
-
-        // Unmatched.
-        if (opts.TagUnmatched)
-        {
-            TagUnmatchedRef(node);
-        }
-        else if (opts.ShowUnmatched)
-        {
-            PrintMatched(node, src, code, null, null, opts, stdout);
-        }
-        else if (opts.Verbosity >= Verbosity.Normal)
-        {
-            PrintUnmatched(node, src, code, null, opts, stdout, stderr);
-        }
-
-        // Update metadata for unmatched external pubs (these are resolved from
-        // the .externalpubs file, whether matched to a file or not).
-        if (opts.UpdateRefs && opts.ExternalPubs != null && name == "externalPubRef")
-        {
-            UpdateRef(node, code, fname, opts, stderr);
-        }
-
-        return 1;
-    }
-
-    // ----- Fragment matching (-T) -----
-
-    private int GetCsnItem(XmlNode node, string src, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        // CSN item: the parent is the catalogSeqNumberRef/csnref. We list the
-        // item code; full IPD-item matching against the target IPD is not
-        // ported, so we treat the item as unmatched-but-listable using the same
-        // print path as -B for the IPD code.
-        XmlNode? csnref = node is XmlAttribute attr ? attr.OwnerElement : node.ParentNode;
-        if (csnref == null) return 0;
-        string code = GetIpdCode(csnref, opts);
-
-        string id = "Item " +
-            (GetAttr(csnref, "item") ?? "") +
-            (GetAttr(csnref, "itemVariant") ?? "");
-        string? isn = GetAttr(node, "itemSeqNumberValue") ?? GetAttr(node, "refisn");
-        if (isn != null) id += " ISN " + isn;
-
-        string? fname = FindObjectFile(code, opts);
-        if (fname != null)
-        {
-            if (opts.ShowMatched && !opts.TagUnmatched)
-            {
-                PrintMatched(node, src, code, id, fname, opts, stdout);
-            }
-            return 0;
-        }
-
-        if (opts.TagUnmatched)
-        {
-            TagUnmatchedRef(csnref);
-        }
-        else if (opts.ShowUnmatched)
-        {
-            PrintMatched(node, src, code, id, null, opts, stdout);
-        }
-        else if (opts.Verbosity >= Verbosity.Normal)
-        {
-            PrintUnmatched(node, src, code, id, opts, stdout, stderr);
-        }
-        return 1;
-    }
-
-    // ----- Hotspot matching (-H/-j/-J) -----
-
-    // Register a namespace (prefix=uri) for the hotspot XPath (mirrors
-    // addHotspotNs); the value before the first '=' is the prefix, the rest the URI.
-    private static void AddHotspotNs(Options opts, string s)
-    {
-        int eq = s.IndexOf('=');
-        string prefix = eq < 0 ? s : s[..eq];
-        string uri = eq < 0 ? string.Empty : s[(eq + 1)..];
-        opts.HotspotNs.Add((prefix, uri));
-    }
-
-    // Match the hotspots in a graphic against the APS IDs in the referenced ICN
-    // (mirrors getHotspots). Only hotspots with an application-structure ident
-    // are considered (the others use coordinates rather than pointing at an
-    // object). Returns the number of unmatched hotspots.
-    private int GetHotspots(XmlNode graphic, string src, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        var hotspots = graphic.SelectNodes(".//hotspot/@applicationStructureIdent|.//hotspot/@apsid");
-        if (hotspots == null || hotspots.Count == 0)
-        {
-            return 0;
-        }
-
-        // The graphic carries the ICN reference via @infoEntityIdent|@boardno.
-        XmlNode? icn = FirstNode(graphic, "@infoEntityIdent|@boardno");
-        string code = icn != null ? GetIcnAttr(icn, opts) : "";
-
-        string? fname = FindObjectFile(code, opts);
-        XmlDocument? doc = fname != null ? TryReadDoc(fname) : null;
-        if (doc != null && opts.RemDelete)
-        {
-            XmlUtils.RemoveDeleteElements(doc);
-        }
-
-        int err = 0;
-        foreach (XmlNode hotspot in hotspots.Cast<XmlNode>().ToList())
-        {
-            err += MatchHotspot(hotspot, doc, code, doc != null ? fname! : code, src, opts, stdout, stderr);
-        }
-        return err;
-    }
-
-    // Match a single hotspot's APS ID against a node in the ICN document using
-    // the configurable hotspot XPath (mirrors matchHotspot).
-    private int MatchHotspot(XmlNode hotspot, XmlDocument? doc, string code, string fname, string src,
-        Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        string apsid = hotspot.Value ?? hotspot.InnerText;
-        bool err = doc == null;
-
-        if (doc != null)
-        {
-            var ctx = new HotspotXsltContext(new NameTable());
-            foreach (var (prefix, uri) in opts.HotspotNs)
-            {
-                ctx.AddNamespace(prefix, uri);
-            }
-            ctx.SetVariable("id", apsid);
-
-            XmlNode? node = SelectWithContext(doc, opts.HotspotXPath, ctx);
-
-            if (node != null)
-            {
-                if (opts.ShowMatched && !opts.TagUnmatched)
-                {
-                    PrintMatched(hotspot, src, code, apsid, fname, opts, stdout);
-                }
-            }
-            else
-            {
-                err = true;
-            }
-        }
-
-        if (err)
-        {
-            if (opts.TagUnmatched)
-            {
-                TagUnmatchedRef(hotspot is XmlAttribute a ? a.OwnerElement! : hotspot);
-            }
-            else if (opts.ShowUnmatched)
-            {
-                PrintMatched(hotspot, src, code, apsid, doc != null ? fname : null, opts, stdout);
-            }
-            else if (opts.Verbosity >= Verbosity.Normal)
-            {
-                PrintUnmatched(hotspot, src, code, apsid, opts, stdout, stderr);
-            }
-        }
-
-        return err ? 1 : 0;
-    }
-
-    // Evaluate an XPath that may reference variables/namespaces (via the supplied
-    // XsltContext) and return the first matching node.
-    private static XmlNode? SelectWithContext(XmlDocument doc, string xpath, XsltContext ctx)
-    {
-        try
-        {
-            XPathNavigator nav = doc.CreateNavigator()!;
-            XPathExpression expr = nav.Compile(xpath);
-            expr.SetContext(ctx);
-            XPathNodeIterator it = nav.Select(expr);
-            if (it.MoveNext() && it.Current is IHasXmlNode hasNode)
-            {
-                return hasNode.GetNode();
-            }
-        }
-        catch (XPathException)
-        {
-            return null;
-        }
-        return null;
-    }
-
-    // Minimal XsltContext supporting string variables (e.g. $id) and namespace
-    // prefixes for the hotspot XPath.
-    private sealed class HotspotXsltContext : XsltContext
-    {
-        private readonly Dictionary<string, string> _vars = new(StringComparer.Ordinal);
-
-        public HotspotXsltContext(NameTable nt) : base(nt) { }
-
-        public void SetVariable(string name, string value) => _vars[name] = value;
-
-        public override IXsltContextVariable ResolveVariable(string prefix, string name) =>
-            new StringVariable(_vars.TryGetValue(name, out string? v) ? v : string.Empty);
-
-        public override IXsltContextFunction ResolveFunction(string prefix, string name, XPathResultType[] argTypes) =>
-            throw new XPathException($"Unknown function: {name}");
-
-        public override bool Whitespace => true;
-
-        public override bool PreserveWhitespace(XPathNavigator node) => true;
-
-        public override int CompareDocument(string baseUri, string nextbaseUri) => 0;
-
-        private sealed class StringVariable : IXsltContextVariable
-        {
-            private readonly string _value;
-            public StringVariable(string value) => _value = value;
-            public object Evaluate(XsltContext xsltContext) => _value;
-            public bool IsLocal => false;
-            public bool IsParam => false;
-            public XPathResultType VariableType => XPathResultType.String;
-        }
-    }
-
-    // ----- Tag unmatched (-X) -----
-
-    // Insert a <?unmatched?> processing instruction as the first child of the ref
-    // (mirrors tagUnmatchedRef -> add_first_child(ref, xmlNewPI("unmatched"))).
-    private static void TagUnmatchedRef(XmlNode reff)
-    {
-        if (reff is not XmlElement el)
-        {
-            return;
-        }
-        XmlDocument doc = el.OwnerDocument!;
-        XmlProcessingInstruction pi = doc.CreateProcessingInstruction("unmatched", string.Empty);
-        if (el.FirstChild != null)
-        {
-            el.InsertBefore(pi, el.FirstChild);
-        }
-        else
-        {
-            el.AppendChild(pi);
-        }
-    }
-
-    // ----- Update references (-U / -I) -----
-
-    private void UpdateRef(XmlNode reff, string code, string? fname, Options opts, TextWriter stderr)
-    {
-        if (opts.Verbosity >= Verbosity.Debug && fname != null)
-        {
-            stderr.WriteLine($"{Name}: INFO: Updating reference {code} to match {fname}...");
-        }
-
-        switch (reff.Name)
-        {
-            case "dmRef":
-                UpdateDmRef((XmlElement)reff, fname, opts);
-                break;
-            case "pmRef":
-                UpdatePmRef((XmlElement)reff, fname, opts);
-                break;
-            case "refdm":
-                UpdateRefdm((XmlElement)reff, fname, opts);
-                break;
-            case "externalPubRef":
-                UpdateExternalPubRef((XmlElement)reff, code, opts);
-                break;
-            // infoEntityIdent (ICN entity) rewriting is not ported (System.Xml
-            // entity handling differs from libxml2).
-        }
-    }
-
-    private static void UpdateDmRef(XmlElement reff, string? fname, Options opts)
-    {
-        if (fname == null) return;
-        XmlDocument? doc = TryReadDoc(fname);
-        if (doc == null) return;
-
-        XmlDocument owner = reff.OwnerDocument!;
-        XmlElement? dmRefIdent = (XmlElement?)FirstNode(reff, "dmRefIdent");
-
-        if (opts.UpdateRefIdent && dmRefIdent != null)
-        {
-            ReplaceChild(dmRefIdent, "issueInfo", ImportIssueInfo(owner, doc, to30: false));
-            ReplaceChild(dmRefIdent, "language", ImportLanguage(owner, doc, to30: false));
-        }
-
-        // Rebuild dmRefAddressItems.
-        XmlNode? existing = FirstNode(reff, "dmRefAddressItems");
-        if (existing != null)
-        {
-            reff.RemoveChild(existing);
-        }
-        XmlElement addressItems = owner.CreateElement("dmRefAddressItems");
-        reff.AppendChild(addressItems);
-
-        string? techName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
-        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
-        string? infoNameVariant = XmlUtils.XPathFirstValue(doc, null, "//infoNameVariant");
-
-        XmlElement dmTitle = owner.CreateElement("dmTitle");
-        addressItems.AppendChild(dmTitle);
-        AppendTextChild(dmTitle, "techName", techName ?? "");
-        if (infoName != null) AppendTextChild(dmTitle, "infoName", infoName);
-        if (infoNameVariant != null) AppendTextChild(dmTitle, "infoNameVariant", infoNameVariant);
-
-        if (opts.UpdateRefIdent)
-        {
-            XmlElement? issueDate = ImportIssueDate(owner, doc);
-            if (issueDate != null) addressItems.AppendChild(issueDate);
-        }
-    }
-
-    private static void UpdatePmRef(XmlElement reff, string? fname, Options opts)
-    {
-        if (fname == null) return;
-        XmlDocument? doc = TryReadDoc(fname);
-        if (doc == null) return;
-
-        XmlDocument owner = reff.OwnerDocument!;
-        XmlElement? pmRefIdent = (XmlElement?)FirstNode(reff, "pmRefIdent");
-
-        if (opts.UpdateRefIdent && pmRefIdent != null)
-        {
-            ReplaceChild(pmRefIdent, "issueInfo", ImportIssueInfo(owner, doc, to30: false));
-            ReplaceChild(pmRefIdent, "language", ImportLanguage(owner, doc, to30: false));
-        }
-
-        XmlNode? existing = FirstNode(reff, "pmRefAddressItems");
-        if (existing != null)
-        {
-            reff.RemoveChild(existing);
-        }
-        XmlElement addressItems = owner.CreateElement("pmRefAddressItems");
-        reff.AppendChild(addressItems);
-
-        string? pmTitle = XmlUtils.XPathFirstValue(doc, null, "//pmAddressItems/pmTitle|//pmaddres/pmtitle");
-        AppendTextChild(addressItems, "pmTitle", pmTitle ?? "");
-
-        if (opts.UpdateRefIdent)
-        {
-            XmlElement? issueDate = ImportIssueDate(owner, doc);
-            if (issueDate != null) addressItems.AppendChild(issueDate);
-        }
-    }
-
-    // refdm is the 3.0-era data module reference. We update its dmtitle child and
-    // (for -I) its issno/language using the 3.0 element names.
-    private static void UpdateRefdm(XmlElement reff, string? fname, Options opts)
-    {
-        if (fname == null) return;
-        XmlDocument? doc = TryReadDoc(fname);
-        if (doc == null) return;
-
-        XmlDocument owner = reff.OwnerDocument!;
-
-        if (opts.UpdateRefIdent)
-        {
-            XmlElement? newIssno = ImportIssueInfo(owner, doc, to30: true);
-            XmlElement? newLanguage = ImportLanguage(owner, doc, to30: true);
-
-            XmlNode? oldIssno = FirstNode(reff, "issno");
-            if (newIssno != null)
-            {
-                XmlNode? anchor = oldIssno ?? FirstNode(reff, "avee");
-                if (anchor != null)
-                {
-                    InsertAfter(reff, anchor, newIssno);
+                    foreach (var p in CliCommon.ReadListFile("-", io) ?? []) One(p);
                 }
                 else
                 {
-                    reff.AppendChild(newIssno);
+                    foreach (var listFile in o.Operands)
+                    {
+                        var paths = CliCommon.ReadListFile(listFile, io);
+                        if (paths is null)
+                        {
+                            tool.Error(io, $"Could not read list: {listFile}");
+                            continue;
+                        }
+                        foreach (var p in paths) One(p);
+                    }
                 }
             }
-            if (oldIssno != null) reff.RemoveChild(oldIssno);
-
-            XmlNode? oldLanguage = FirstNode(reff, "language");
-            if (newLanguage != null)
+            else if (o.Operands.Count == 0)
             {
-                XmlNode? anchor = oldLanguage ?? newIssno ?? FirstNode(reff, "issno");
-                if (anchor != null)
-                {
-                    InsertAfter(reff, anchor, newLanguage);
-                }
-            }
-            if (oldLanguage != null) reff.RemoveChild(oldLanguage);
-        }
-
-        string? techName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
-        string? infoName = XmlUtils.XPathFirstValue(doc, null, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
-
-        XmlElement newTitle = owner.CreateElement("dmtitle");
-        XmlNode? oldTitle = FirstNode(reff, "dmtitle");
-        XmlNode? anchorTitle = oldTitle ?? FirstNode(reff, "(avee|issno)[last()]");
-        if (anchorTitle != null)
-        {
-            InsertAfter(reff, anchorTitle, newTitle);
-        }
-        else
-        {
-            reff.AppendChild(newTitle);
-        }
-        AppendTextChild(newTitle, "techname", techName ?? "");
-        if (infoName != null) AppendTextChild(newTitle, "infoname", infoName);
-
-        if (oldTitle != null) reff.RemoveChild(oldTitle);
-    }
-
-    // Replace an externalPubRef with the matching definition from .externalpubs.
-    private static void UpdateExternalPubRef(XmlElement reff, string code, Options opts)
-    {
-        if (opts.ExternalPubs == null) return;
-
-        XmlNode? replacement = XmlUtils.XPathFirstNode(opts.ExternalPubs, null,
-            $"//externalPubRef[externalPubRefIdent/externalPubCode={XPathLiteral(code)}]");
-        if (replacement == null) return;
-
-        XmlDocument owner = reff.OwnerDocument!;
-        XmlNode imported = owner.ImportNode(replacement, true);
-        reff.ParentNode?.InsertAfter(imported, reff);
-        reff.ParentNode?.RemoveChild(reff);
-    }
-
-    // Import the latest object's issueInfo (or issno) into the ref's document,
-    // converting between 3.0 (issno) and 4.x (issueInfo) element names as needed.
-    private static XmlElement? ImportIssueInfo(XmlDocument owner, XmlDocument srcDoc, bool to30)
-    {
-        XmlNode? found = XmlUtils.XPathFirstNode(srcDoc, null, "//issueInfo|//issno");
-        if (found == null) return null;
-        var imported = (XmlElement)owner.ImportNode(found, true);
-
-        bool is30 = imported.Name == "issno";
-        if (!to30 && is30)
-        {
-            // 4.x reference -> 3.0 source: convert issno to issueInfo.
-            imported = RenameElement(imported, "issueInfo");
-            RenameAttr(imported, "issno", "issueNumber");
-            if (imported.HasAttribute("inwork"))
-            {
-                RenameAttr(imported, "inwork", "inWork");
+                One("-");
             }
             else
             {
-                imported.SetAttribute("inWork", "00");
+                foreach (var p in o.Operands) One(p);
             }
-            imported.RemoveAttribute("type");
-        }
-        else if (to30 && !is30)
-        {
-            // 3.0 reference -> 4.x source: convert issueInfo to issno.
-            imported = RenameElement(imported, "issno");
-            RenameAttr(imported, "issueNumber", "issno");
-            RenameAttr(imported, "inWork", "inwork");
-        }
-        return imported;
-    }
 
-    private static XmlElement? ImportLanguage(XmlDocument owner, XmlDocument srcDoc, bool to30)
-    {
-        XmlNode? found = XmlUtils.XPathFirstNode(srcDoc, null, "//language");
-        if (found == null) return null;
-        var imported = (XmlElement)owner.ImportNode(found, true);
-
-        // When converting issueInfo names above we also rename the language
-        // attributes. Detect direction from whether 4.x attributes are present.
-        bool is30Lang = imported.HasAttribute("language") || imported.HasAttribute("country");
-        if (!to30 && is30Lang)
-        {
-            RenameAttr(imported, "language", "languageIsoCode");
-            RenameAttr(imported, "country", "countryIsoCode");
-        }
-        else if (to30 && !is30Lang)
-        {
-            RenameAttr(imported, "languageIsoCode", "language");
-            RenameAttr(imported, "countryIsoCode", "country");
-        }
-        return imported;
-    }
-
-    private static XmlElement? ImportIssueDate(XmlDocument owner, XmlDocument srcDoc)
-    {
-        XmlNode? found = XmlUtils.XPathFirstNode(srcDoc, null, "//issueDate|//issdate");
-        if (found == null) return null;
-        var imported = (XmlElement)owner.ImportNode(found, true);
-        if (imported.Name == "issdate")
-        {
-            imported = RenameElement(imported, "issueDate");
-        }
-        return imported;
-    }
-
-    private static XmlElement RenameElement(XmlElement el, string newName)
-    {
-        XmlDocument doc = el.OwnerDocument!;
-        XmlElement replacement = doc.CreateElement(newName);
-        foreach (XmlAttribute attr in el.Attributes)
-        {
-            replacement.SetAttribute(attr.Name, attr.Value);
-        }
-        foreach (XmlNode child in el.ChildNodes.Cast<XmlNode>().ToList())
-        {
-            replacement.AppendChild(child.CloneNode(true));
-        }
-        return replacement;
-    }
-
-    private static void RenameAttr(XmlElement el, string oldName, string newName)
-    {
-        if (!el.HasAttribute(oldName)) return;
-        string value = el.GetAttribute(oldName);
-        el.RemoveAttribute(oldName);
-        el.SetAttribute(newName, value);
-    }
-
-    private static void ReplaceChild(XmlElement parent, string childName, XmlElement? replacement)
-    {
-        XmlNode? existing = FirstNode(parent, childName);
-        if (existing != null)
-        {
-            parent.RemoveChild(existing);
-        }
-        if (replacement != null)
-        {
-            parent.AppendChild(replacement);
-        }
-    }
-
-    private static void InsertAfter(XmlElement parent, XmlNode anchor, XmlNode newNode)
-    {
-        parent.InsertAfter(newNode, anchor);
-    }
-
-    private static void AppendTextChild(XmlElement parent, string name, string text)
-    {
-        XmlElement child = parent.OwnerDocument!.CreateElement(name);
-        child.AppendChild(parent.OwnerDocument!.CreateTextNode(text));
-        parent.AppendChild(child);
-    }
-
-    // Build an XPath string literal that safely quotes arbitrary text.
-    private static string XPathLiteral(string value)
-    {
-        if (!value.Contains('\''))
-        {
-            return "'" + value + "'";
-        }
-        if (!value.Contains('"'))
-        {
-            return "\"" + value + "\"";
-        }
-        // Both quotes present: use concat().
-        var parts = value.Split('\'');
-        var sb = new StringBuilder("concat(");
-        for (int i = 0; i < parts.Length; i++)
-        {
-            if (i > 0) sb.Append(", \"'\", ");
-            sb.Append('\'').Append(parts[i]).Append('\'');
-        }
-        sb.Append(')');
-        return sb.ToString();
-    }
-
-    // ----- Where-used (-w) -----
-
-    private int ListWhereUsed(string path, Show show, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        if (opts.ListRecursively)
-        {
-            if (!opts.ListedFiles.Add(path))
+            if (stdinError)
             {
+                tool.Error(io, "stdin does not contain valid XML.");
+                return ExitBadStdin;
+            }
+
+            if (o.Xml) io.Out.Write("</results>\n");
+            return unmatched > 0 ? ExitUnmatched : 0;
+        }
+
+        // ---- reading ------------------------------------------------------------------
+
+        private XmlDocument? Load(string path)
+        {
+            try
+            {
+                return CliCommon.LoadXml(path, io);
+            }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                return null;
+            }
+        }
+
+        // ---- listing ------------------------------------------------------------------
+
+        private int ListRefs(string path, out bool stdinError)
+        {
+            stdinError = false;
+            if (o.RecursivelyList && !_listed.Add(path)) return 0;
+
+            if (o.IncludeSrc) PrintFound(new Hit(path, null, path, null, path));
+
+            var doc = Load(path);
+            if (doc is null)
+            {
+                if (path == "-" && !o.List) stdinError = true;
                 return 0;
             }
-        }
 
-        if (opts.Verbosity >= Verbosity.Verbose)
-        {
-            stderr.WriteLine($"{Name}: INFO: Searching for references to {path}...");
-        }
+            XmlDocument? pristine = o.OutputValid ? (XmlDocument)doc.CloneNode(true) : null;
+            if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
 
-        string code;
-        string baseName = Path.GetFileName(path);
+            int unmatched = ListDocument(doc, path, null);
 
-        if (Csdb.IsIcn(baseName))
-        {
-            // ICN target: code is the filename up to the first '.'.
-            int dot = baseName.IndexOf('.');
-            code = dot < 0 ? baseName : baseName[..dot];
-        }
-        else
-        {
-            XmlDocument? doc = TryReadDoc(path);
-            if (doc != null)
+            if (o.OutputValid && unmatched == 0 && pristine is not null) WriteStdout(pristine);
+
+            if (o.Update || o.Tag)
             {
-                if (opts.RemDelete)
+                if (o.Overwrite && path != "-") XmlUtils.SaveDoc(doc, path);
+                else WriteStdout(doc);
+            }
+
+            if (o.Verbosity >= 2 && !_inWhereUsed)
+            {
+                if (unmatched > 0) io.Err.WriteLine($"{tool.Prefix}: FAILURE: Unmatched references in {path}");
+                else io.Err.WriteLine($"{tool.Prefix}: SUCCESS: No unmatched references in {path}");
+            }
+
+            return unmatched;
+        }
+
+        private void WriteStdout(XmlDocument doc)
+        {
+            CliCommon.WriteXml(io.Out, doc);
+            io.Out.Write('\n');
+        }
+
+        /// <summary>Lists (or, with a target code, checks) the references of a parsed document.</summary>
+        private int ListDocument(XmlDocument doc, string src, string? target)
+        {
+            XmlNode? context = doc.DocumentElement;
+            if (o.Content)
+                context = doc.SelectSingleNode("(//content|//dmlContent|//dml|//ddnContent|//delivlst)[1]");
+            if (context is null) return 0;
+
+            var nodes = new List<XmlNode>();
+            Collect(context, nodes);
+
+            Kind kinds = target is null
+                ? o.Selected
+                : Kind.Com | Kind.Dm | Kind.Dml | Kind.Pm | Kind.Smc | Kind.Icn | Kind.Src | Kind.Rep | Kind.Ipd | Kind.Epr;
+
+            int unmatched = 0;
+            foreach (var node in nodes)
+                unmatched += HandleNode(node, src, kinds, target);
+            return unmatched;
+        }
+
+        private static void Collect(XmlNode parent, List<XmlNode> acc)
+        {
+            for (var child = parent.FirstChild; child is not null; child = child.NextSibling)
+            {
+                if (child is not XmlElement e) continue;
+                if (KindOfElement(e) != Kind.None) acc.Add(e);
+                foreach (XmlAttribute a in e.Attributes)
+                    if (KindOfAttribute(a) != Kind.None) acc.Add(a);
+                Collect(e, acc);
+            }
+        }
+
+        private static Kind KindOfElement(XmlElement e) => e.Name switch
+        {
+            "dmRef" or "refdm" or "addresdm" => Kind.Dm,
+            "pmRef" or "refpm" => Kind.Pm,
+            "scormContentPackageRef" => Kind.Smc,
+            "infoEntityRef" => Kind.Icn,
+            "commentRef" => Kind.Com,
+            "dmlRef" => Kind.Dml,
+            "externalPubRef" or "reftp" => Kind.Epr,
+            "dispatchFileName" or "ddnfilen" => Kind.Dispatch,
+            "sourceDmIdent" or "sourcePmIdent" => Kind.Src,
+            "repositorySourceDmIdent" => Kind.Rep,
+            "catalogSeqNumberRef" or "csnref" => Kind.Ipd,
+            "graphic" when e.SelectSingleNode("hotspot") is not null => Kind.Hotspot,
+            _ => Kind.None,
+        };
+
+        private static Kind KindOfAttribute(XmlAttribute a)
+        {
+            string owner = a.OwnerElement?.Name ?? "";
+            return a.Name switch
+            {
+                "infoEntityIdent" or "boardno" => Kind.Icn,
+                "referredFragment" when owner == "dmRef" => Kind.Frag,
+                "target" when owner == "refdm" => Kind.Frag,
+                "item" or "catalogSeqNumberValue" when owner == "catalogSeqNumberRef" => Kind.Csn,
+                "refcsn" => Kind.Csn,
+                _ => Kind.None,
+            };
+        }
+
+        private int HandleNode(XmlNode node, string src, Kind kinds, string? target)
+        {
+            Kind kind = node is XmlElement e ? KindOfElement(e) : KindOfAttribute((XmlAttribute)node);
+            if ((kinds & kind) == 0) return 0;
+
+            switch (kind)
+            {
+                case Kind.Hotspot:
+                    return HandleHotspots((XmlElement)node, src);
+                case Kind.Frag:
+                    return 0;
+                case Kind.Csn:
                 {
-                    XmlUtils.RemoveDeleteElements(doc);
+                    var attr = (XmlAttribute)node;
+                    var owner = attr.OwnerElement!;
+                    string code = IpdCode(owner);
+                    string frag = "Item " + owner.GetAttribute("item") + owner.GetAttribute("itemVariant");
+                    return HandleRef(src, node, owner, code, frag, kind, target);
                 }
-                code = CodeFromIdent(doc, opts) ?? "";
             }
-            else
+
+            string? refCode = CodeOf(node, kind);
+            if (refCode is null) return 0;
+            var element = node as XmlElement ?? ((XmlAttribute)node).OwnerElement!;
+            return HandleRef(src, node, element, refCode, null, kind, target);
+        }
+
+        private string? CodeOf(XmlNode node, Kind kind)
+        {
+            switch (kind)
             {
-                // Interpret the path as a literal code.
-                code = path;
+                case Kind.Dm:
+                {
+                    var e = (XmlElement)node;
+                    return DmCode(Child(e, "dmRefIdent") ?? e);
+                }
+                case Kind.Pm:
+                {
+                    var e = (XmlElement)node;
+                    return PmCode(Child(e, "pmRefIdent") ?? e);
+                }
+                case Kind.Smc:
+                {
+                    var e = (XmlElement)node;
+                    return SmcCode(Child(e, "scormContentPackageRefIdent") ?? e);
+                }
+                case Kind.Com:
+                {
+                    var e = (XmlElement)node;
+                    return ComCode(Child(e, "commentRefIdent") ?? e);
+                }
+                case Kind.Dml:
+                {
+                    var e = (XmlElement)node;
+                    return DmlCode(Child(e, "dmlRefIdent") ?? e);
+                }
+                case Kind.Icn:
+                    if (node is XmlElement icnRef) return icnRef.GetAttribute("infoEntityRefIdent");
+                    return IcnAttributeCode(node.Value ?? "");
+                case Kind.Epr:
+                {
+                    var e = (XmlElement)node;
+                    var code = e.SelectSingleNode("externalPubRefIdent/externalPubCode|externalPubRefIdent/externalPubTitle|pubcode");
+                    return code is not null ? code.InnerText : e.InnerText;
+                }
+                case Kind.Dispatch:
+                    return node.InnerText;
+                case Kind.Src:
+                    return node.Name == "sourcePmIdent" ? PmCode((XmlElement)node) : DmCode((XmlElement)node);
+                case Kind.Rep:
+                    return DmCode((XmlElement)node);
+                case Kind.Ipd:
+                    return IpdCode((XmlElement)node);
+                default:
+                    return null;
             }
         }
 
-        if (code.Length == 0)
+        private string IcnAttributeCode(string value)
         {
+            if (!o.IgnoreIssue) return value;
+            int cut = value.LastIndexOf('-') - 3;
+            return cut >= 0 ? value[..cut] : value;
+        }
+
+        private int HandleRef(string src, XmlNode node, XmlElement element, string code, string? frag, Kind kind, string? target)
+        {
+            if (target is not null)
+            {
+                if (!Agrees(code, target)) return 0;
+                code = target;
+            }
+
+            string? file = o.NoMatch ? null : Resolve(code);
+
+            if (file is not null)
+            {
+                if (o.Update && target is null)
+                {
+                    UpdateRef(element, kind, file);
+                }
+                else if (!o.Tag || target is not null)
+                {
+                    if (!o.UnmatchedOnly) PrintFound(new Hit(src, node, code, frag, file));
+                    if (o.RecursivelyList)
+                    {
+                        if (target is not null) WhereUsed(src);
+                        else if (kind != Kind.Icn) ListRefs(file, out _);
+                    }
+                }
+                return 0;
+            }
+
+            if (o.Tag && target is null)
+            {
+                // Attribute references (ICN idents) are not tagged; a CSN item tags its owner.
+                if (node is XmlElement || kind == Kind.Csn)
+                    element.PrependChild(element.OwnerDocument.CreateProcessingInstruction("unmatched", ""));
+            }
+            else if (o.All)
+            {
+                PrintFound(new Hit(src, node, code, frag, null));
+            }
+            else if (o.Verbosity >= 1)
+            {
+                PrintMissing(new Hit(src, node, code, frag, null));
+            }
+
+            if (o.Update && kind == Kind.Epr && target is null) UpdateExternalPub(element, code);
             return 1;
         }
 
-        return FindWhereUsed(opts.Directory, code, show, opts, stdout, stderr);
-    }
-
-    // Determine the reference code for a whole object from its ident section.
-    private static string? CodeFromIdent(XmlDocument doc, Options opts)
-    {
-        XmlNode? ident = XmlUtils.XPathFirstNode(doc, null,
-            "//dmIdent|//pmIdent|//commentIdent|//dmlIdent|//scormContentPackageIdent");
-        if (ident == null)
+        /// <summary>Whether a reference's code agrees with the target code over the reference code's length.</summary>
+        private static bool Agrees(string refCode, string target)
         {
-            return null;
-        }
-
-        // Wrap a copy of the ident in a synthetic ref element and reuse the code
-        // builders (mirrors listWhereUsed's node renaming).
-        var tmp = new XmlDocument();
-        XmlNode importedIdent = tmp.ImportNode(ident, true);
-
-        var tool = new RefsTool();
-        switch (ident.Name)
-        {
-            case "commentIdent":
+            if (target.Length < refCode.Length) return false;
+            for (int i = 0; i < refCode.Length; i++)
             {
-                XmlElement reff = tmp.CreateElement("commentRef");
-                XmlElement refIdent = RenameTo(tmp, importedIdent, "commentRefIdent");
-                reff.AppendChild(refIdent);
-                tmp.AppendChild(reff);
-                return GetComCode(reff);
+                char t = target[i];
+                char r = refCode[i];
+                if (t == '?') continue;
+                if (char.ToLowerInvariant(t) != char.ToLowerInvariant(r)) return false;
             }
-            case "dmIdent":
+            return true;
+        }
+
+        // ---- hotspots -----------------------------------------------------------------
+
+        private int HandleHotspots(XmlElement graphic, string src)
+        {
+            var apsids = graphic.SelectNodes(".//hotspot/@applicationStructureIdent|.//hotspot/@apsid");
+            if (apsids is null || apsids.Count == 0) return 0;
+
+            string icn = IcnAttributeCode(graphic.HasAttribute("infoEntityIdent")
+                ? graphic.GetAttribute("infoEntityIdent")
+                : graphic.GetAttribute("boardno"));
+
+            string? icnFile = o.NoMatch ? null : Resolve(icn);
+            XmlDocument? icnDoc = null;
+            if (icnFile is not null)
             {
-                XmlElement reff = tmp.CreateElement("dmRef");
-                XmlElement refIdent = RenameTo(tmp, importedIdent, "dmRefIdent");
-                reff.AppendChild(refIdent);
-                tmp.AppendChild(reff);
-                return tool.GetDmCode(reff, opts);
+                icnDoc = Load(icnFile);
+                if (icnDoc is not null && o.RemoveDeleted) XmlUtils.RemoveDeleteElements(icnDoc);
             }
-            case "dmlIdent":
+
+            int unmatched = 0;
+            foreach (XmlAttribute apsid in apsids)
             {
-                XmlElement reff = tmp.CreateElement("dmlRef");
-                XmlElement refIdent = RenameTo(tmp, importedIdent, "dmlRefIdent");
-                reff.AppendChild(refIdent);
-                tmp.AppendChild(reff);
-                return GetDmlCode(reff);
-            }
-            case "pmIdent":
-            {
-                XmlElement reff = tmp.CreateElement("pmRef");
-                XmlElement refIdent = RenameTo(tmp, importedIdent, "pmRefIdent");
-                reff.AppendChild(refIdent);
-                tmp.AppendChild(reff);
-                return tool.GetPmCode(reff, opts);
-            }
-            case "scormContentPackageIdent":
-            {
-                XmlElement reff = tmp.CreateElement("scormContentPackageRef");
-                XmlElement refIdent = RenameTo(tmp, importedIdent, "scormContentPackageRefIdent");
-                reff.AppendChild(refIdent);
-                tmp.AppendChild(reff);
-                return tool.GetSmcCode(reff, opts);
-            }
-            default:
-                return null;
-        }
-    }
-
-    private static XmlElement RenameTo(XmlDocument doc, XmlNode node, string name)
-    {
-        XmlElement el = doc.CreateElement(name);
-        if (node.Attributes != null)
-        {
-            foreach (XmlAttribute attr in node.Attributes)
-            {
-                el.SetAttribute(attr.Name, attr.Value);
-            }
-        }
-        foreach (XmlNode child in node.ChildNodes.Cast<XmlNode>().ToList())
-        {
-            el.AppendChild(child.CloneNode(true));
-        }
-        return el;
-    }
-
-    // Search objects in a directory for references to a target object.
-    private int FindWhereUsed(string dir, string code, Show show, Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        if (!Directory.Exists(dir))
-        {
-            return 1;
-        }
-
-        string prefix = dir == "." ? "" : dir.EndsWith('/') ? dir : dir + "/";
-        int unmatched = 0;
-
-        IEnumerable<string> entries;
-        try
-        {
-            entries = Directory.EnumerateFileSystemEntries(dir);
-        }
-        catch (IOException)
-        {
-            return 1;
-        }
-
-        foreach (string entry in entries)
-        {
-            string name = Path.GetFileName(entry);
-            string cpath = prefix + name;
-
-            if (opts.Recursive && Directory.Exists(cpath) && name is not ("." or ".."))
-            {
-                unmatched += FindWhereUsed(cpath, code, show, opts, stdout, stderr);
-            }
-            else if (File.Exists(cpath) && IsUsedTarget(name, show))
-            {
-                unmatched += ListReferences(cpath, Show.WhereUsed, code, show, opts, stdout, stderr);
-            }
-        }
-
-        return unmatched;
-    }
-
-    private static bool IsUsedTarget(string name, Show show) =>
-        (Has(show, Show.Com) && Csdb.IsComment(name)) ||
-        (Has(show, Show.Dmc) && Csdb.IsDataModule(name)) ||
-        (Has(show, Show.Dml) && Csdb.IsDataManagementList(name)) ||
-        (Has(show, Show.Pmc) && Csdb.IsPublicationModule(name)) ||
-        (Has(show, Show.Smc) && Csdb.IsScormContentPackage(name));
-
-    // ----- File matching -----
-
-    private string? FindObjectFile(string code, Options opts)
-    {
-        if (!opts.MatchReferences)
-        {
-            return null;
-        }
-
-        string? best = FindCsdbObject(opts.Directory, code, opts.Recursive);
-        if (best == null)
-        {
-            return null;
-        }
-        if (!opts.LooseMatch && !ExactMatch(best, code))
-        {
-            return null;
-        }
-        return best;
-    }
-
-    // Mirror of find_csdb_object: scan a directory (optionally recursively) for
-    // the highest-sorting file whose base name matches the code (case-insensitive,
-    // '?' wildcard, prefix match).
-    private static string? FindCsdbObject(string dir, string code, bool recursive)
-    {
-        if (!Directory.Exists(dir))
-        {
-            return null;
-        }
-
-        string prefix = dir == "." ? "" : dir.EndsWith('/') ? dir : dir + "/";
-        string? best = null;
-
-        IEnumerable<string> entries;
-        try
-        {
-            entries = Directory.EnumerateFileSystemEntries(dir);
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-
-        foreach (string entry in entries)
-        {
-            string name = Path.GetFileName(entry);
-            string cpath = prefix + name;
-
-            if (recursive && Directory.Exists(cpath) && name is not ("." or ".."))
-            {
-                string? candidate = FindCsdbObject(cpath, code, true);
-                if (candidate != null && (best == null || CodeCmp(candidate, best) > 0))
+                var hotspot = apsid.OwnerElement!;
+                bool matched = false;
+                if (icnDoc is not null)
                 {
-                    best = candidate;
+                    var ctx = new XPathVariables().Set("id", apsid.Value);
+                    foreach (var (prefix, uri) in o.Namespaces) ctx.AddNamespace(prefix, uri);
+                    var found = ctx.Select(icnDoc, o.HotspotXPath);
+                    matched = found is not null && found.Count > 0;
                 }
-            }
-            else if (File.Exists(cpath) && Csdb.StrMatch(code, name))
-            {
-                if (best == null || CodeCmp(cpath, best) > 0)
+
+                if (matched)
                 {
-                    best = cpath;
-                }
-            }
-        }
-
-        return best;
-    }
-
-    // Case-insensitive match of pattern against value, comparing at most n
-    // characters, with '?' as a single-character wildcard (mirrors strnmatch).
-    private static bool StrNMatch(string pattern, string value, int n)
-    {
-        for (int i = 0; i < pattern.Length && i < n; i++)
-        {
-            if (pattern[i] == '?')
-            {
-                continue;
-            }
-            if (i >= value.Length ||
-                char.ToLowerInvariant(pattern[i]) != char.ToLowerInvariant(value[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // Compare two paths by base name, case-insensitively (mirrors codecmp).
-    private static int CodeCmp(string a, string b) =>
-        string.Compare(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase);
-
-    // Mirror of exact_match: the code must run up to the extension dot.
-    private static bool ExactMatch(string path, string code)
-    {
-        string baseName = Path.GetFileName(path);
-        int dot = baseName.LastIndexOf('.');
-        return dot == code.Length;
-    }
-
-    // ----- Output helpers -----
-
-    private void PrintMatched(XmlNode? node, string src, string code, string? frag, string? fname,
-        Options opts, TextWriter stdout)
-    {
-        string display = fname ?? code;
-        switch (opts.Mode)
-        {
-            case OutputMode.Src:
-                stdout.Write(frag != null
-                    ? $"{src}: {display}{FragmentSep}{frag}\n"
-                    : $"{src}: {display}\n");
-                break;
-            case OutputMode.SrcLine:
-                stdout.Write(frag != null
-                    ? $"{src} ({LineNo(node)}): {display}{FragmentSep}{frag}\n"
-                    : $"{src} ({LineNo(node)}): {display}\n");
-                break;
-            case OutputMode.WhereUsed:
-                stdout.Write($"{src}\n");
-                break;
-            case OutputMode.Exec:
-                // Mirrors execMatched -> execfile(execStr, fname). The matched
-                // filename is the argument substituted for {} in the command.
-                LsTool.ExecFile(opts.ExecStr!, fname ?? code);
-                break;
-            case OutputMode.Xml:
-                PrintMatchedXml(node, src, code, frag, fname, "found", stdout);
-                break;
-            case OutputMode.Custom:
-                ProcessFormatStr(stdout, node, src, code, frag, fname, opts.Format!);
-                break;
-            default:
-                stdout.Write(frag != null
-                    ? $"{display}{FragmentSep}{frag}\n"
-                    : $"{display}\n");
-                break;
-        }
-    }
-
-    private void PrintUnmatched(XmlNode? node, string src, string code, string? frag,
-        Options opts, TextWriter stdout, TextWriter stderr)
-    {
-        switch (opts.Mode)
-        {
-            case OutputMode.Src:
-            case OutputMode.WhereUsed:
-                // -w uses printUnmatchedSrc for unmatched refs.
-                stderr.Write(frag != null
-                    ? $"{Name}: ERROR: {src}: Unmatched reference: {code}{FragmentSep}{frag}\n"
-                    : $"{Name}: ERROR: {src}: Unmatched reference: {code}\n");
-                break;
-            case OutputMode.SrcLine:
-                stderr.Write(frag != null
-                    ? $"{Name}: ERROR: {src} ({LineNo(node)}): Unmatched reference: {code}{FragmentSep}{frag}\n"
-                    : $"{Name}: ERROR: {src} ({LineNo(node)}): Unmatched reference: {code}\n");
-                break;
-            case OutputMode.Xml:
-                // The C tool's printUnmatchedXml uses printf -> stdout.
-                PrintMatchedXml(node, src, code, frag, null, "missing", stdout);
-                break;
-            case OutputMode.Custom:
-                stderr.Write($"{Name}: ERROR: Unmatched reference: ");
-                ProcessFormatStr(stderr, node, src, code, frag, null, opts.Format!);
-                break;
-            default:
-                stderr.Write(frag != null
-                    ? $"{Name}: ERROR: Unmatched reference: {code}{FragmentSep}{frag}\n"
-                    : $"{Name}: ERROR: Unmatched reference: {code}\n");
-                break;
-        }
-    }
-
-    private static void PrintMatchedXml(XmlNode? node, string src, string code, string? frag, string? fname,
-        string tag, TextWriter w)
-    {
-        w.Write($"<{tag}>");
-        w.Write("<ref>");
-        if (node != null)
-        {
-            XmlNode outer = node.NodeType == XmlNodeType.Attribute
-                ? ((XmlAttribute)node).OwnerElement ?? node
-                : node;
-            w.Write(outer.OuterXml);
-            w.Write('\n');
-        }
-        w.Write("</ref>");
-        string xpath = node != null ? XmlUtils.XPathOf(node) : "";
-        w.Write($"<source line=\"{LineNo(node)}\" xpath=\"{Esc(xpath)}\">{Esc(src)}</source>");
-        w.Write($"<code>{Esc(code)}</code>");
-        if (frag != null) w.Write($"<fragment>{Esc(frag)}</fragment>");
-        if (fname != null) w.Write($"<filename>{Esc(fname)}</filename>");
-        w.Write($"</{tag}>");
-    }
-
-    private static string Esc(string s) =>
-        s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
-
-    private static long LineNo(XmlNode? node)
-    {
-        // System.Xml does not retain source line numbers by default; the C tool
-        // uses libxml2's xmlGetLineNo. We report 0 (this only affects the -n and
-        // -x output formats).
-        return node is IXmlLineInfo li && li.HasLineInfo() ? li.LineNumber : 0;
-    }
-
-    private static void ProcessFormatStr(TextWriter f, XmlNode? node, string src, string code,
-        string? frag, string? fname, string format)
-    {
-        string display = fname ?? code;
-        for (int i = 0; i < format.Length; i++)
-        {
-            char c = format[i];
-            if (c == '%')
-            {
-                if (i + 1 < format.Length && format[i + 1] == '%')
-                {
-                    f.Write('%');
-                    i++;
+                    if (!o.UnmatchedOnly && !o.Tag && !o.Update)
+                        PrintFound(new Hit(src, apsid, icn, apsid.Value, icnFile));
                     continue;
                 }
-                int end = format.IndexOf('%', i + 1);
-                if (end < 0) break;
-                string key = format.Substring(i + 1, end - i - 1);
-                switch (key)
-                {
-                    case "src": f.Write(src); break;
-                    case "ref": f.Write(frag != null ? $"{display}{FragmentSep}{frag}" : display); break;
-                    case "code": f.Write(code); break;
-                    case "fragment": f.Write(frag ?? ""); break;
-                    case "file": if (fname != null) f.Write(fname); break;
-                    case "line": f.Write(LineNo(node)); break;
-                    case "xpath": f.Write(node != null ? XmlUtils.XPathOf(node) : ""); break;
-                }
-                i = end;
+
+                unmatched++;
+                if (o.Tag)
+                    hotspot.PrependChild(hotspot.OwnerDocument.CreateProcessingInstruction("unmatched", ""));
+                else if (o.All)
+                    PrintFound(new Hit(src, apsid, icn, apsid.Value, icnDoc is not null ? icnFile : null));
+                else if (o.Verbosity >= 1)
+                    PrintMissing(new Hit(src, apsid, icn, apsid.Value, null));
             }
-            else if (c == '\\' && i + 1 < format.Length)
+            return unmatched;
+        }
+
+        // ---- matching -----------------------------------------------------------------
+
+        private List<(string Path, string Name)> DirEntries()
+        {
+            if (_dirEntries is not null) return _dirEntries;
+            _dirEntries = [];
+            if (Directory.Exists(o.Dir)) Scan(o.Dir, o.Dir, _dirEntries);
+            return _dirEntries;
+        }
+
+        private void Scan(string fsDir, string shown, List<(string, string)> acc)
+        {
+            IEnumerable<string> entries;
+            try
             {
-                char n = format[i + 1];
-                switch (n)
+                entries = Directory.EnumerateFileSystemEntries(fsDir).ToList();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return;
+            }
+
+            foreach (var entry in entries)
+            {
+                string name = Path.GetFileName(entry);
+                string path = shown == "." ? name : shown.EndsWith('/') ? shown + name : shown + "/" + name;
+                if (Directory.Exists(entry))
                 {
-                    case 'n': f.Write('\n'); i++; break;
-                    case 't': f.Write('\t'); i++; break;
-                    case '0': f.Write('\0'); i++; break;
-                    default: f.Write(c); break;
+                    if (o.RecursiveDir) Scan(entry, path, acc);
+                    continue;
                 }
+                acc.Add((path, name));
+            }
+        }
+
+        private string? Resolve(string code)
+        {
+            string? best = null, bestName = null;
+            foreach (var (path, name) in DirEntries())
+            {
+                if (!Csdb.StrMatch(code, name)) continue;
+                if (bestName is null || string.Compare(name, bestName, StringComparison.OrdinalIgnoreCase) > 0)
+                {
+                    best = path;
+                    bestName = name;
+                }
+            }
+
+            if (best is not null && o.StrictMatch && bestName!.LastIndexOf('.') != code.Length) return null;
+            return best;
+        }
+
+        // ---- codes --------------------------------------------------------------------
+
+        private static XmlElement? Child(XmlNode parent, string name)
+        {
+            for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
+                if (c is XmlElement e && e.Name == name) return e;
+            return null;
+        }
+
+        private static XmlElement? FirstChild(XmlNode parent, params string[] names)
+        {
+            for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
+                if (c is XmlElement e && Array.IndexOf(names, e.Name) >= 0) return e;
+            return null;
+        }
+
+        private static string Attr(XmlElement? e, string name) => e?.GetAttribute(name) ?? "";
+
+        private static string ChildText(XmlElement? e, string name) => e is null ? "" : Child(e, name)?.InnerText ?? "";
+
+        /// <summary>A value of a 4.x attribute or, for 3.0 markup, a child element.</summary>
+        private static string Part(XmlElement? code, bool attrs, string attr, string element) =>
+            attrs ? Attr(code, attr) : ChildText(code, element);
+
+        private string DmCode(XmlElement ident)
+        {
+            var sb = new StringBuilder();
+            var ext = FirstChild(ident, "identExtension", "dmcextension");
+            if (ext is not null)
+            {
+                bool a = ext.Name == "identExtension";
+                sb.Append("DME-").Append(Part(ext, a, "extensionProducer", "dmeproducer")).Append('-')
+                  .Append(Part(ext, a, "extensionCode", "dmecode")).Append('-');
             }
             else
             {
-                f.Write(c);
+                sb.Append("DMC-");
             }
-        }
-        f.Write('\n');
-    }
 
-    private static bool Has(Show show, Show flag) => (show & flag) == flag;
-
-    // ----- Code construction helpers (mirror getDmCode/getPmCode/etc.) -----
-
-    private static string? GetAttr(XmlNode node, string name) =>
-        node is XmlElement el && el.HasAttribute(name) ? el.GetAttribute(name) : null;
-
-    private static string? FirstValue(XmlNode? context, string xpath)
-    {
-        if (context == null) return null;
-        XmlNode? n = context.SelectSingleNode(xpath);
-        if (n == null) return null;
-        return n.NodeType == XmlNodeType.Attribute ? n.Value : n.InnerText;
-    }
-
-    private static XmlNode? FirstNode(XmlNode? context, string xpath) =>
-        context?.SelectSingleNode(xpath);
-
-    private string GetDmCode(XmlNode dmRef, Options opts)
-    {
-        XmlNode? identExtension = FirstNode(dmRef, "dmRefIdent/identExtension|dmcextension");
-        XmlNode? dmCode = FirstNode(dmRef, "dmRefIdent/dmCode|dmc/avee|avee");
-        XmlNode? issueInfo = opts.IgnoreIss ? null : FirstNode(dmRef, "dmRefIdent/issueInfo|issno");
-        XmlNode? language = FirstNode(dmRef, "dmRefIdent/language|language");
-
-        var sb = new StringBuilder();
-
-        if (identExtension != null)
-        {
-            string ep = FirstValue(identExtension, "@extensionProducer|dmeproducer") ?? "";
-            string ec = FirstValue(identExtension, "@extensionCode|dmecode") ?? "";
-            sb.Append("DME-").Append(ep).Append('-').Append(ec).Append('-');
-        }
-        else
-        {
-            sb.Append("DMC-");
-        }
-
-        string? modelIdentCode = FirstValue(dmCode, "@modelIdentCode|modelic");
-        if (modelIdentCode != null)
-        {
-            sb.Append(modelIdentCode).Append('-');
-            sb.Append(FirstValue(dmCode, "@systemDiffCode|sdc") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@systemCode|chapnum") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@subSystemCode|section") ?? "");
-            sb.Append(FirstValue(dmCode, "@subSubSystemCode|subsect") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@assyCode|subject") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@disassyCode|discode") ?? "");
-            sb.Append(FirstValue(dmCode, "@disassyCodeVariant|discodev") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@infoCode|incode") ?? "");
-            sb.Append(FirstValue(dmCode, "@infoCodeVariant|incodev") ?? "").Append('-');
-            sb.Append(FirstValue(dmCode, "@itemLocationCode|itemloc") ?? "");
-
-            string? learnCode = FirstValue(dmCode, "@learnCode");
-            if (learnCode != null)
+            var code = Child(ident, "dmCode");
+            if (code is null)
             {
-                sb.Append('-').Append(learnCode);
-                sb.Append(FirstValue(dmCode, "@learnEventCode") ?? "");
+                var dmc = Child(ident, "dmc");
+                code = dmc is not null ? Child(dmc, "avee") : Child(ident, "avee");
             }
-        }
 
-        AppendIssueAndLanguage(sb, issueInfo, language, opts, defaultInwork: "00");
-        return sb.ToString();
-    }
-
-    private string GetPmCode(XmlNode pmRef, Options opts)
-    {
-        XmlNode? identExtension = FirstNode(pmRef, "pmRefIdent/identExtension");
-        XmlNode? pmCode = FirstNode(pmRef, "pmRefIdent/pmCode|pmc");
-        XmlNode? issueInfo = opts.IgnoreIss ? null : FirstNode(pmRef, "pmRefIdent/issueInfo|issno");
-        XmlNode? language = FirstNode(pmRef, "pmRefIdent/language|language");
-
-        var sb = new StringBuilder();
-        if (identExtension != null)
-        {
-            string ep = GetAttr(identExtension, "extensionProducer") ?? "";
-            string ec = GetAttr(identExtension, "extensionCode") ?? "";
-            sb.Append("PME-").Append(ep).Append('-').Append(ec).Append('-');
-        }
-        else
-        {
-            sb.Append("PMC-");
-        }
-
-        sb.Append(FirstValue(pmCode, "@modelIdentCode|modelic") ?? "").Append('-');
-        sb.Append(FirstValue(pmCode, "@pmIssuer|pmissuer") ?? "").Append('-');
-        sb.Append(FirstValue(pmCode, "@pmNumber|pmnumber") ?? "").Append('-');
-        sb.Append(FirstValue(pmCode, "@pmVolume|pmvolume") ?? "");
-
-        AppendIssueAndLanguage(sb, issueInfo, language, opts, defaultInwork: null);
-        return sb.ToString();
-    }
-
-    private string GetSmcCode(XmlNode smcRef, Options opts)
-    {
-        XmlNode? identExtension = FirstNode(smcRef, "scormContentPackageRefIdent/identExtension");
-        XmlNode? smcCode = FirstNode(smcRef, "scormContentPackageRefIdent/scormContentPackageCode");
-        XmlNode? issueInfo = opts.IgnoreIss ? null : FirstNode(smcRef, "scormContentPackageRefIdent/issueInfo");
-        XmlNode? language = FirstNode(smcRef, "scormContentPackageRefIdent/language");
-
-        var sb = new StringBuilder();
-        if (identExtension != null)
-        {
-            string? ep = GetAttr(identExtension, "extensionProducer");
-            string? ec = GetAttr(identExtension, "extensionCode");
-            sb.Append("SME-");
-            if (ep != null && ec != null)
+            if (code is not null)
             {
-                sb.Append(ep).Append('-').Append(ec).Append('-');
-            }
-        }
-        else
-        {
-            sb.Append("SMC-");
-        }
-
-        string? mic = GetAttr(smcCode!, "modelIdentCode");
-        string? iss = GetAttr(smcCode!, "scormContentPackageIssuer");
-        string? num = GetAttr(smcCode!, "scormContentPackageNumber");
-        string? vol = GetAttr(smcCode!, "scormContentPackageVolume");
-        if (smcCode != null && mic != null && iss != null && num != null && vol != null)
-        {
-            sb.Append(mic).Append('-').Append(iss).Append('-').Append(num).Append('-').Append(vol);
-        }
-
-        AppendIssueAndLanguage(sb, issueInfo, language, opts, defaultInwork: null, requireBoth: true);
-        return sb.ToString();
-    }
-
-    private void AppendIssueAndLanguage(StringBuilder sb, XmlNode? issueInfo, XmlNode? language,
-        Options opts, string? defaultInwork, bool requireBoth = false)
-    {
-        if (!opts.NoIssue)
-        {
-            if (issueInfo != null)
-            {
-                string? issueNumber = FirstValue(issueInfo, "@issueNumber|@issno");
-                string? inWork = FirstValue(issueInfo, "@inWork|@inwork");
-                if (inWork == null && defaultInwork != null)
+                bool a = code.Name == "dmCode";
+                string mic = Part(code, a, "modelIdentCode", "modelic");
+                bool hasMic = a ? code.HasAttribute("modelIdentCode") : Child(code, "modelic") is not null;
+                if (hasMic)
                 {
-                    inWork = defaultInwork;
-                }
-                if (!requireBoth || (issueNumber != null && inWork != null))
-                {
-                    sb.Append('_').Append(issueNumber ?? "").Append('-').Append(inWork ?? "");
+                    sb.Append(mic).Append('-')
+                      .Append(Part(code, a, "systemDiffCode", "sdc")).Append('-')
+                      .Append(Part(code, a, "systemCode", "chapnum")).Append('-')
+                      .Append(Part(code, a, "subSystemCode", "section"))
+                      .Append(Part(code, a, "subSubSystemCode", "subsect")).Append('-')
+                      .Append(Part(code, a, "assyCode", "subject")).Append('-')
+                      .Append(Part(code, a, "disassyCode", "discode"))
+                      .Append(Part(code, a, "disassyCodeVariant", "discodev")).Append('-')
+                      .Append(Part(code, a, "infoCode", "incode"))
+                      .Append(Part(code, a, "infoCodeVariant", "incodev")).Append('-')
+                      .Append(Part(code, a, "itemLocationCode", "itemloc"));
+                    if (a && code.HasAttribute("learnCode"))
+                        sb.Append('-').Append(code.GetAttribute("learnCode")).Append(code.GetAttribute("learnEventCode"));
                 }
             }
-            else if (language != null)
-            {
-                sb.Append("_???-??");
-            }
-        }
 
-        if (language != null)
-        {
-            string? lang = FirstValue(language, "@languageIsoCode|@language");
-            string? country = FirstValue(language, "@countryIsoCode|@country");
-            if (!requireBoth || (lang != null && country != null))
-            {
-                sb.Append('_').Append((lang ?? "").ToUpperInvariant()).Append('-').Append(country ?? "");
-            }
-        }
-    }
-
-    private string GetSourceIdent(XmlNode sourceIdent, Options opts)
-    {
-        // Wrap the ident in a synthetic dmRef/pmRef and reuse the code builders.
-        var doc = new XmlDocument();
-        XmlNode imported = doc.ImportNode(sourceIdent, true);
-        bool isPm = sourceIdent.Name == "sourcePmIdent";
-
-        XmlElement reff = doc.CreateElement(isPm ? "pmRef" : "dmRef");
-        doc.AppendChild(reff);
-        XmlElement ident = doc.CreateElement(isPm ? "pmRefIdent" : "dmRefIdent");
-
-        // Copy attributes, then a snapshot of the children (cloning so we do not
-        // mutate the collection we are iterating).
-        if (imported.Attributes != null)
-        {
-            foreach (XmlAttribute attr in imported.Attributes)
-            {
-                ident.SetAttribute(attr.Name, attr.Value);
-            }
-        }
-        foreach (XmlNode child in imported.ChildNodes.Cast<XmlNode>().ToList())
-        {
-            ident.AppendChild(child.CloneNode(true));
-        }
-
-        reff.AppendChild(ident);
-        return isPm ? GetPmCode(reff, opts) : GetDmCode(reff, opts);
-    }
-
-    private static string GetIcn(XmlNode reff) => GetAttr(reff, "infoEntityRefIdent") ?? "";
-
-    private string GetIcnAttr(XmlNode reff, Options opts)
-    {
-        // The C code resolves the ICN entity URI; System.Xml entity handling
-        // differs, so we use the literal content (matching the common case where
-        // the ICN code is stored directly).
-        string dst = reff.NodeType == XmlNodeType.Attribute ? reff.Value ?? "" : reff.InnerText;
-
-        if (opts.IgnoreIss)
-        {
-            int e = dst.LastIndexOf('-');
-            int s = e - 3;
-            if (e >= 0 && s >= 0)
-            {
-                dst = dst.Substring(0, s);
-            }
-        }
-        return dst;
-    }
-
-    private static string GetComCode(XmlNode reff)
-    {
-        XmlNode? commentCode = FirstNode(reff, "commentRefIdent/commentCode");
-        XmlNode? language = FirstNode(reff, "commentRefIdent/language");
-
-        var sb = new StringBuilder("COM-");
-        sb.Append(GetAttr(commentCode!, "modelIdentCode") ?? "").Append('-');
-        sb.Append(GetAttr(commentCode!, "senderIdent") ?? "").Append('-');
-        sb.Append(GetAttr(commentCode!, "yearOfDataIssue") ?? "").Append('-');
-        sb.Append(GetAttr(commentCode!, "seqNumber") ?? "").Append('-');
-        sb.Append(GetAttr(commentCode!, "commentType") ?? "");
-
-        if (language != null)
-        {
-            string lang = (GetAttr(language, "languageIsoCode") ?? "").ToUpperInvariant();
-            string country = GetAttr(language, "countryIsoCode") ?? "";
-            sb.Append('_').Append(lang).Append('-').Append(country);
-        }
-        return sb.ToString();
-    }
-
-    private static string GetDmlCode(XmlNode reff)
-    {
-        XmlNode? dmlCode = FirstNode(reff, "dmlRefIdent/dmlCode");
-        XmlNode? issueInfo = FirstNode(reff, "dmlRefIdent/issueInfo");
-
-        var sb = new StringBuilder("DML-");
-        sb.Append(GetAttr(dmlCode!, "modelIdentCode") ?? "").Append('-');
-        sb.Append(GetAttr(dmlCode!, "senderIdent") ?? "").Append('-');
-        sb.Append((GetAttr(dmlCode!, "dmlType") ?? "").ToUpperInvariant()).Append('-');
-        sb.Append(GetAttr(dmlCode!, "yearOfDataIssue") ?? "").Append('-');
-        sb.Append(GetAttr(dmlCode!, "seqNumber") ?? "");
-
-        if (issueInfo != null)
-        {
-            sb.Append('_').Append(GetAttr(issueInfo, "issueNumber") ?? "");
-            sb.Append('-').Append(GetAttr(issueInfo, "inWork") ?? "");
-        }
-        return sb.ToString();
-    }
-
-    private static string GetExternalPubCode(XmlNode reff)
-    {
-        XmlNode? code = FirstNode(reff,
-            "externalPubRefIdent/externalPubCode|externalPubRefIdent/externalPubTitle|pubcode");
-        return code != null ? code.InnerText : reff.InnerText;
-    }
-
-    // Read a non-chapterized IPD SNS code (-b), mirroring readnonChapIpdSns.
-    // "-" means the SNS is also relative to the containing DM. Otherwise the
-    // form is "SYS-SUBSUBSUB-ASSY", e.g. "ZD-00-35", parsed as system "ZD",
-    // subSystem "0", subSubSystem "0", assy "35". Returns false on a bad code.
-    private bool ReadNonChapIpdSns(string s, Options opts, TextWriter stderr)
-    {
-        if (s == "-")
-        {
-            opts.NonChapIpdSystemCode = "-";
-            return true;
-        }
-
-        // sscanf "%3[0-9A-Z]-%1[0-9A-Z]%1[0-9A-Z]-%4[0-9A-Z]": four greedy
-        // alphanumeric fields with widths 3,1,1,4 separated by '-'.
-        if (TryParseNonChapSns(s,
-                out string sys, out string sub, out string subsub, out string assy))
-        {
-            opts.NonChapIpdSystemCode = sys;
-            opts.NonChapIpdSubSystemCode = sub;
-            opts.NonChapIpdSubSubSystemCode = subsub;
-            opts.NonChapIpdAssyCode = assy;
-            return true;
-        }
-
-        stderr.WriteLine($"{Name}: ERROR: Invalid non-chapterized IPD SNS: {s}");
-        return false;
-    }
-
-    // Mirror of the sscanf "%3[0-9A-Z]-%1[0-9A-Z]%1[0-9A-Z]-%4[0-9A-Z]" parse:
-    // all four conversions must succeed (n == 4) for the SNS to be valid.
-    private static bool TryParseNonChapSns(string s,
-        out string sys, out string sub, out string subsub, out string assy)
-    {
-        sys = sub = subsub = assy = "";
-
-        static bool IsField(char c) => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');
-
-        int p = 0;
-        // %3[0-9A-Z]: 1..3 chars.
-        string Scan(int max)
-        {
-            int start = p;
-            while (p < s.Length && p - start < max && IsField(s[p])) p++;
-            return s[start..p];
-        }
-
-        sys = Scan(3);
-        if (sys.Length == 0 || p >= s.Length || s[p] != '-') return false;
-        p++;
-        sub = Scan(1);
-        if (sub.Length == 0) return false;
-        subsub = Scan(1);
-        if (subsub.Length == 0 || p >= s.Length || s[p] != '-') return false;
-        p++;
-        assy = Scan(4);
-        return assy.Length != 0;
-    }
-
-    // IPD / CSN code construction (mirrors getCsnCode/getIpdCode). When a
-    // non-chapterized IPD SNS is supplied (-b), missing SNS components are
-    // filled in (from the given SNS, or from the containing DM when the SNS is
-    // "-"), allowing non-chapterized CSN refs to resolve to an IPD DMC.
-    private string GetIpdCode(XmlNode reff, Options opts)
-    {
-        string? csnValue = FirstValue(reff, "@catalogSeqNumberValue|@refcsn");
-
-        string? mic, sdc, sys, sub, subsub, assy, fig, figvar, ilc;
-
-        if (csnValue != null)
-        {
-            mic = null;
-            sdc = null;
-            ilc = null;
-            ParseCsnValue(csnValue, out sys, out sub, out subsub, out assy, out fig, out figvar, out _, out _);
-        }
-        else
-        {
-            mic = GetAttr(reff, "modelIdentCode");
-            sdc = GetAttr(reff, "systemDiffCode");
-            sys = GetAttr(reff, "systemCode");
-            sub = GetAttr(reff, "subSystemCode");
-            subsub = GetAttr(reff, "subSubSystemCode");
-            assy = GetAttr(reff, "assyCode");
-            fig = GetAttr(reff, "figureNumber");
-            figvar = GetAttr(reff, "figureNumberVariant");
-            ilc = GetAttr(reff, "itemLocationCode");
-        }
-
-        // Apply attributes to non-chapterized or old style CSN refs (these are
-        // always interpreted as relative to the current DM).
-        if (opts.NonChapIpdSns || csnValue != null)
-        {
-            XmlNode? dmCode = FirstNode(reff,
-                "ancestor::dmodule/identAndStatusSection/dmAddress/dmIdent/dmCode|ancestor::dmodule/idstatus/dmaddres/dmc/avee");
-            if (dmCode != null)
-            {
-                mic ??= FirstValue(dmCode, "@modelIdentCode|modelic");
-                sdc ??= FirstValue(dmCode, "@systemDiffCode|sdc");
-                ilc ??= "?";
-
-                // If a non-chapterized IPD SNS is given, apply it.
-                if (opts.NonChapIpdSns)
-                {
-                    if (opts.NonChapIpdSystemCode == "-")
-                    {
-                        // SNS is also relative to the current DM.
-                        sys ??= FirstValue(dmCode, "@systemCode|chapnum");
-                        sub ??= FirstValue(dmCode, "@subSystemCode|section");
-                        subsub ??= FirstValue(dmCode, "@subSubSystemCode|subsect");
-                        assy ??= FirstValue(dmCode, "@assyCode|subject");
-                    }
-                    else
-                    {
-                        // Construct the SNS from the given code.
-                        sys ??= opts.NonChapIpdSystemCode;
-                        sub ??= opts.NonChapIpdSubSystemCode;
-                        subsub ??= opts.NonChapIpdSubSubSystemCode;
-                        assy ??= opts.NonChapIpdAssyCode;
-                    }
-                }
-            }
-        }
-
-        if (mic != null && sdc != null && sys != null && sub != null && subsub != null && assy != null && fig != null)
-        {
-            figvar ??= "0";
-            string dcv = FormatFigNumVar(figvar, opts.FigNumVarFormat ?? "%");
-            ilc ??= "?";
-
-            var sb = new StringBuilder("DMC-");
-            sb.Append(mic).Append('-').Append(sdc).Append('-').Append(sys).Append('-');
-            sb.Append(sub).Append(subsub).Append('-').Append(assy).Append('-');
-            sb.Append(fig).Append(dcv).Append('-').Append("941").Append('A').Append('-').Append(ilc);
+            AppendIssueAndLanguage(sb, ident, "00");
             return sb.ToString();
         }
 
-        // Generic IPD figure name.
-        return "Fig " + (fig ?? "??") + (figvar ?? "");
-    }
-
-    private static string FormatFigNumVar(string figureNumberVariant, string format)
-    {
-        var sb = new StringBuilder();
-        foreach (char c in format)
+        private void AppendIssueAndLanguage(StringBuilder sb, XmlElement ident, string? defaultInWork, bool requireAll = false)
         {
-            sb.Append(c == '%' ? (figureNumberVariant.Length > 0 ? figureNumberVariant[0] : '%') : c);
-        }
-        return sb.ToString();
-    }
+            var issue = FirstChild(ident, "issueInfo", "issno");
+            var lang = Child(ident, "language");
 
-    // Parse an old (< 4.1) style CSN reference value into its components.
-    private static void ParseCsnValue(string csn,
-        out string? systemCode, out string? subSystemCode, out string? subSubSystemCode,
-        out string? assyCode, out string? figureNumber, out string? figureNumberVariant,
-        out string? item, out string? itemVariant)
-    {
-        systemCode = subSystemCode = subSubSystemCode = assyCode = null;
-        figureNumber = figureNumberVariant = item = itemVariant = null;
+            if (requireAll)
+            {
+                if (issue is not null && !(HasEither(issue, "issueNumber", "issno") && HasEither(issue, "inWork", "inwork"))) issue = null;
+                if (lang is not null && !(HasEither(lang, "languageIsoCode", "language") && HasEither(lang, "countryIsoCode", "country"))) lang = null;
+            }
 
-        // Field widths by total length: (system, assy).
-        int sysLen, assyLen;
-        switch (csn.Length)
-        {
-            case 16: sysLen = 3; assyLen = 4; break;
-            case 15: sysLen = 2; assyLen = 4; break;
-            case 14: sysLen = 3; assyLen = 2; break;
-            case 13: sysLen = 2; assyLen = 2; break;
-            default: return;
+            if (!o.OmitIssue)
+            {
+                if (issue is not null && !o.IgnoreIssue)
+                {
+                    string number = Either(issue, "issueNumber", "issno") ?? "";
+                    string inWork = Either(issue, "inWork", "inwork") ?? defaultInWork ?? "";
+                    sb.Append('_').Append(number).Append('-').Append(inWork);
+                }
+                else if (lang is not null)
+                {
+                    sb.Append("_???-??");
+                }
+            }
+
+            if (lang is not null)
+            {
+                sb.Append('_').Append((Either(lang, "languageIsoCode", "language") ?? "").ToUpperInvariant())
+                  .Append('-').Append(Either(lang, "countryIsoCode", "country") ?? "");
+            }
         }
 
-        int p = 0;
-        string Take(int n) { string s = csn.Substring(p, n); p += n; return s; }
-        static string? Blank(string s) => string.IsNullOrWhiteSpace(s) ? null : s;
+        private static string? Either(XmlElement e, string a, string b) =>
+            e.HasAttribute(a) ? e.GetAttribute(a) : e.HasAttribute(b) ? e.GetAttribute(b) : null;
 
-        systemCode = Blank(Take(sysLen));
-        subSystemCode = Blank(Take(1));
-        subSubSystemCode = Blank(Take(1));
-        assyCode = Blank(Take(assyLen));
-        figureNumber = Take(2);          // always kept (matches C: not blanked)
-        figureNumberVariant = Blank(Take(1));
-        item = Take(3);
-        itemVariant = Blank(Take(1));
-    }
+        private static bool HasEither(XmlElement e, string a, string b) => e.HasAttribute(a) || e.HasAttribute(b);
 
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: s1kd-{Name} [-aBCcDEFfGHIiKLlMmNnoPqRrSsTUuvwXxYZ^h?] [-b <SNS>] [-d <dir>] [-t <fmt>] [-k <pattern>] [-3 <file>] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -a, --all              Print unmatched codes.");
-        stdout.WriteLine("  -B, --ipd              List IPD references.");
-        stdout.WriteLine("  -b, --ipd-sns <SNS>    The SNS for non-chapterized IPDs.");
-        stdout.WriteLine("  -C, --com              List comment references.");
-        stdout.WriteLine("  -c, --content          Only show references in content section.");
-        stdout.WriteLine("  -D, --dm               List data module references.");
-        stdout.WriteLine("  -d, --dir <dir>        Directory to search for matches in.");
-        stdout.WriteLine("  -E, --epr              List external pub refs.");
-        stdout.WriteLine("  -e, --exec <cmd>       Execute <cmd> for each CSDB object matched.");
-        stdout.WriteLine("  -F, --overwrite        Overwrite updated (-U) or tagged (-X) objects.");
-        stdout.WriteLine("  -f, --filename         Print the source filename for each reference.");
-        stdout.WriteLine("  -G, --icn              List ICN references.");
-        stdout.WriteLine("  -H, --hotspot          List hotspot matches in ICNs.");
-        stdout.WriteLine("  -I, --update-issue     Update references to the latest matched object (implies -U -i).");
-        stdout.WriteLine("  -i, --ignore-issue     Ignore issue info when matching.");
-        stdout.WriteLine("  -J, --namespace <ns=URL>   Register a namespace for the hotspot XPath.");
-        stdout.WriteLine("  -j, --hotspot-xpath <xpath>  XPath to use for matching hotspots (-H).");
-        stdout.WriteLine("  -K, --csn              List CSN references.");
-        stdout.WriteLine("  -L, --dml              List DML references.");
-        stdout.WriteLine("  -l, --list             Treat input as list of CSDB objects.");
-        stdout.WriteLine("  -M, --no-match         Do not attempt to match references to CSDB objects.");
-        stdout.WriteLine("  -m, --strict-match     Be more strict when matching filenames of objects.");
-        stdout.WriteLine("  -N, --omit-issue       Assume filenames omit issue info.");
-        stdout.WriteLine("  -n, --lineno           Print the source filename and line number for each reference.");
-        stdout.WriteLine("  -o, --output-valid     Output valid CSDB objects to stdout.");
-        stdout.WriteLine("  -P, --pm               List publication module references.");
-        stdout.WriteLine("  -q, --quiet            Quiet mode.");
-        stdout.WriteLine("  -R, --recursively      List references in matched objects recursively.");
-        stdout.WriteLine("  -r, --recursive        Search for matches in directories recursively.");
-        stdout.WriteLine("  -S, --smc              List SCORM content package references.");
-        stdout.WriteLine("  -s, --include-src      Include the source object as a reference.");
-        stdout.WriteLine("  -T, --fragment         List referred fragments in other DMs.");
-        stdout.WriteLine("  -t, --format <fmt>     The format to use when printing references.");
-        stdout.WriteLine("  -U, --update           Update address items in matched references.");
-        stdout.WriteLine("  -u, --unmatched        Show only unmatched references.");
-        stdout.WriteLine("  -v, --verbose          Verbose output.");
-        stdout.WriteLine("  -w, --where-used       List places where an object is referenced.");
-        stdout.WriteLine("  -X, --tag-unmatched    Tag unmatched references.");
-        stdout.WriteLine("  -x, --xml              Output XML report.");
-        stdout.WriteLine("  -Y, --repository       List repository source DMs.");
-        stdout.WriteLine("  -Z, --source           List source DM or PM.");
-        stdout.WriteLine("  -3, --externalpubs <file>  Use custom .externalpubs file.");
-        stdout.WriteLine("  -^, --remove-deleted   List refs with elements marked as \"delete\" removed.");
-        stdout.WriteLine("      --version          Show version information.");
-        stdout.WriteLine("  <object>               CSDB object to list references in.");
+        private string PmCode(XmlElement ident)
+        {
+            var sb = new StringBuilder();
+            var ext = Child(ident, "identExtension");
+            if (ext is not null)
+                sb.Append("PME-").Append(ext.GetAttribute("extensionProducer")).Append('-').Append(ext.GetAttribute("extensionCode")).Append('-');
+            else
+                sb.Append("PMC-");
+
+            var code = FirstChild(ident, "pmCode", "pmc");
+            bool a = code is null || code.Name == "pmCode";
+            sb.Append(Part(code, a, "modelIdentCode", "modelic")).Append('-')
+              .Append(Part(code, a, "pmIssuer", "pmissuer")).Append('-')
+              .Append(Part(code, a, "pmNumber", "pmnumber")).Append('-')
+              .Append(Part(code, a, "pmVolume", "pmvolume"));
+
+            AppendIssueAndLanguage(sb, ident, null);
+            return sb.ToString();
+        }
+
+        private string SmcCode(XmlElement ident)
+        {
+            var sb = new StringBuilder();
+            var ext = Child(ident, "identExtension");
+            if (ext is not null)
+            {
+                sb.Append("SME-");
+                if (ext.HasAttribute("extensionProducer") && ext.HasAttribute("extensionCode"))
+                    sb.Append(ext.GetAttribute("extensionProducer")).Append('-').Append(ext.GetAttribute("extensionCode")).Append('-');
+            }
+            else
+            {
+                sb.Append("SMC-");
+            }
+
+            var code = Child(ident, "scormContentPackageCode");
+            if (code is not null && code.HasAttribute("modelIdentCode") && code.HasAttribute("scormContentPackageIssuer")
+                && code.HasAttribute("scormContentPackageNumber") && code.HasAttribute("scormContentPackageVolume"))
+            {
+                sb.Append(code.GetAttribute("modelIdentCode")).Append('-')
+                  .Append(code.GetAttribute("scormContentPackageIssuer")).Append('-')
+                  .Append(code.GetAttribute("scormContentPackageNumber")).Append('-')
+                  .Append(code.GetAttribute("scormContentPackageVolume"));
+            }
+
+            AppendIssueAndLanguage(sb, ident, null, requireAll: true);
+            return sb.ToString();
+        }
+
+        private static string ComCode(XmlElement ident)
+        {
+            var code = Child(ident, "commentCode");
+            var sb = new StringBuilder("COM-");
+            sb.Append(Attr(code, "modelIdentCode")).Append('-')
+              .Append(Attr(code, "senderIdent")).Append('-')
+              .Append(Attr(code, "yearOfDataIssue")).Append('-')
+              .Append(Attr(code, "seqNumber")).Append('-')
+              .Append(Attr(code, "commentType"));
+            var lang = Child(ident, "language");
+            if (lang is not null)
+                sb.Append('_').Append(lang.GetAttribute("languageIsoCode").ToUpperInvariant()).Append('-').Append(lang.GetAttribute("countryIsoCode"));
+            return sb.ToString();
+        }
+
+        private static string DmlCode(XmlElement ident)
+        {
+            var code = Child(ident, "dmlCode");
+            var sb = new StringBuilder("DML-");
+            sb.Append(Attr(code, "modelIdentCode")).Append('-')
+              .Append(Attr(code, "senderIdent")).Append('-')
+              .Append(Attr(code, "dmlType").ToUpperInvariant()).Append('-')
+              .Append(Attr(code, "yearOfDataIssue")).Append('-')
+              .Append(Attr(code, "seqNumber"));
+            var issue = Child(ident, "issueInfo");
+            if (issue is not null)
+                sb.Append('_').Append(issue.GetAttribute("issueNumber")).Append('-').Append(issue.GetAttribute("inWork"));
+            return sb.ToString();
+        }
+
+        // ---- IPD / CSN ----------------------------------------------------------------
+
+        private sealed class Csn
+        {
+            public string? Mic, Sdc, Sys, Sub, SubSub, Assy, Fig, FigVar, Ilc;
+        }
+
+        private static string? Opt(XmlElement e, string name) => e.HasAttribute(name) ? e.GetAttribute(name) : null;
+
+        private string IpdCode(XmlElement csnRef)
+        {
+            var c = new Csn();
+            string? value = Opt(csnRef, "catalogSeqNumberValue") ?? Opt(csnRef, "refcsn");
+            bool usesValue = value is not null;
+
+            if (usesValue)
+            {
+                ParseCsnValue(value!, c);
+            }
+            else
+            {
+                c.Mic = Opt(csnRef, "modelIdentCode");
+                c.Sdc = Opt(csnRef, "systemDiffCode");
+                c.Sys = Opt(csnRef, "systemCode");
+                c.Sub = Opt(csnRef, "subSystemCode");
+                c.SubSub = Opt(csnRef, "subSubSystemCode");
+                c.Assy = Opt(csnRef, "assyCode");
+                c.Fig = Opt(csnRef, "figureNumber");
+                c.FigVar = Opt(csnRef, "figureNumberVariant");
+                c.Ilc = Opt(csnRef, "itemLocationCode");
+            }
+
+            if (o.IpdSns is not null || usesValue)
+            {
+                var dm = OwnDmCode(csnRef.OwnerDocument);
+                if (dm is not null)
+                {
+                    c.Mic ??= dm.Mic;
+                    c.Sdc ??= dm.Sdc;
+                    if (o.IpdSns == "-")
+                    {
+                        c.Sys ??= dm.Sys;
+                        c.Sub ??= dm.Sub;
+                        c.SubSub ??= dm.SubSub;
+                        c.Assy ??= dm.Assy;
+                    }
+                }
+                c.Ilc ??= "?";
+                if (o.IpdSns is not null && o.IpdSns != "-")
+                {
+                    var (sys, sub, subsub, assy) = ParseSns(o.IpdSns);
+                    c.Sys ??= sys;
+                    c.Sub ??= sub;
+                    c.SubSub ??= subsub;
+                    c.Assy ??= assy;
+                }
+            }
+
+            if (c.Mic is not null && c.Sdc is not null && c.Sys is not null && c.Sub is not null && c.SubSub is not null
+                && c.Assy is not null && c.Fig is not null)
+            {
+                string variant = string.IsNullOrEmpty(c.FigVar) ? "0" : c.FigVar;
+                string dcv = o.Dcv.Replace("%", variant[..1]);
+                return $"DMC-{c.Mic}-{c.Sdc}-{c.Sys}-{c.Sub}{c.SubSub}-{c.Assy}-{c.Fig}{dcv}-941A-{c.Ilc ?? "?"}";
+            }
+
+            return "Fig " + (c.Fig ?? "??") + (c.FigVar ?? "");
+        }
+
+        private static (string, string, string, string) ParseSns(string sns)
+        {
+            int dash1 = sns.IndexOf('-');
+            string sys = sns[..dash1];
+            string sub = sns.Substring(dash1 + 1, 1);
+            string subsub = sns.Substring(dash1 + 2, 1);
+            int start = dash1 + 4;
+            int end = start;
+            while (end < sns.Length && end - start < 4 && IsSnsChar(sns[end])) end++;
+            return (sys, sub, subsub, sns[start..end]);
+        }
+
+        private static void ParseCsnValue(string value, Csn c)
+        {
+            (int sys, int assy) = value.Length switch
+            {
+                16 => (3, 4),
+                15 => (2, 4),
+                14 => (3, 2),
+                13 => (2, 2),
+                _ => (0, 0),
+            };
+            if (sys == 0) return;
+
+            int p = 0;
+            string Take(int n)
+            {
+                string s = value.Substring(p, n);
+                p += n;
+                return s;
+            }
+            static string? Blank(string s) => string.IsNullOrWhiteSpace(s) ? null : s;
+
+            c.Sys = Blank(Take(sys));
+            c.Sub = Blank(Take(1));
+            c.SubSub = Blank(Take(1));
+            c.Assy = Blank(Take(assy));
+            c.Fig = Take(2);
+            c.FigVar = Blank(Take(1));
+        }
+
+        private static Csn? OwnDmCode(XmlDocument doc)
+        {
+            if (doc.SelectSingleNode("/dmodule/identAndStatusSection/dmAddress/dmIdent/dmCode") is XmlElement code)
+            {
+                return new Csn
+                {
+                    Mic = code.GetAttribute("modelIdentCode"),
+                    Sdc = code.GetAttribute("systemDiffCode"),
+                    Sys = code.GetAttribute("systemCode"),
+                    Sub = code.GetAttribute("subSystemCode"),
+                    SubSub = code.GetAttribute("subSubSystemCode"),
+                    Assy = code.GetAttribute("assyCode"),
+                };
+            }
+            if (doc.SelectSingleNode("/dmodule/idstatus/dmaddres/dmc/avee") is XmlElement avee)
+            {
+                return new Csn
+                {
+                    Mic = ChildText(avee, "modelic"),
+                    Sdc = ChildText(avee, "sdc"),
+                    Sys = ChildText(avee, "chapnum"),
+                    Sub = ChildText(avee, "section"),
+                    SubSub = ChildText(avee, "subsect"),
+                    Assy = ChildText(avee, "subject"),
+                };
+            }
+            return null;
+        }
+
+        // ---- where used ---------------------------------------------------------------
+
+        private int WhereUsed(string path)
+        {
+            if (o.RecursivelyList && !_searched.Add(path)) return 0;
+
+            if (o.Verbosity >= 2) io.Err.WriteLine($"{tool.Prefix}: INFO: Searching for references to {path}...");
+
+            string? code;
+            string baseName = Path.GetFileName(path);
+            if (baseName.StartsWith("ICN-", StringComparison.Ordinal))
+            {
+                int dot = baseName.IndexOf('.');
+                code = dot < 0 ? baseName : baseName[..dot];
+            }
+            else
+            {
+                // stdin is never read here: "-" is taken as a literal code, like any missing file.
+                var doc = File.Exists(path) ? Load(path) : null;
+                if (doc is not null)
+                {
+                    if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
+                    var ident = doc.SelectSingleNode("(//dmIdent|//pmIdent|//commentIdent|//dmlIdent|//scormContentPackageIdent)[1]") as XmlElement;
+                    if (ident is null) return 1;
+                    code = ident.Name switch
+                    {
+                        "dmIdent" => DmCode(ident),
+                        "pmIdent" => PmCode(ident),
+                        "commentIdent" => ComCode(ident),
+                        "dmlIdent" => DmlCode(ident),
+                        _ => SmcCode(ident),
+                    };
+                }
+                else
+                {
+                    code = path;
+                }
+            }
+
+            Kind types = o.Selected & (Kind.Com | Kind.Dm | Kind.Dml | Kind.Pm | Kind.Smc);
+            int unmatched = 0;
+            bool saved = _inWhereUsed;
+            _inWhereUsed = true;
+
+            foreach (var (candidate, name) in DirEntries())
+            {
+                bool wanted =
+                    ((types & Kind.Com) != 0 && Csdb.IsComment(name)) ||
+                    ((types & Kind.Dm) != 0 && Csdb.IsDataModule(name)) ||
+                    ((types & Kind.Dml) != 0 && Csdb.IsDataManagementList(name)) ||
+                    ((types & Kind.Pm) != 0 && Csdb.IsPublicationModule(name)) ||
+                    ((types & Kind.Smc) != 0 && Csdb.IsScormContentPackage(name));
+                if (!wanted) continue;
+
+                var doc = Load(candidate);
+                if (doc is null) continue;
+                if (o.RemoveDeleted) XmlUtils.RemoveDeleteElements(doc);
+                unmatched += ListDocument(doc, candidate, code);
+            }
+
+            _inWhereUsed = saved;
+            return unmatched;
+        }
+
+        // ---- printing -----------------------------------------------------------------
+
+        private static string Display(Hit h) => (h.File ?? h.Code) + (h.Fragment is not null ? "#" + h.Fragment : "");
+
+        private void PrintFound(Hit h)
+        {
+            if (o.Exec is not null)
+            {
+                CliCommon.Shell(o.Exec.Replace("{}", h.File ?? h.Code), io);
+                return;
+            }
+
+            switch (PrintMode)
+            {
+                case Mode.Plain: io.Out.Write(Display(h) + "\n"); break;
+                case Mode.FileName: io.Out.Write($"{h.Src}: {Display(h)}\n"); break;
+                case Mode.LineNo: io.Out.Write($"{h.Src} (0): {Display(h)}\n"); break;
+                case Mode.WhereUsed: io.Out.Write(h.Src + "\n"); break;
+                case Mode.Xml: io.Out.Write(XmlRecord("found", h)); break;
+                case Mode.Custom: io.Out.Write(Expand(o.Format!, h) + "\n"); break;
+            }
+        }
+
+        private void PrintMissing(Hit h)
+        {
+            string p = tool.Prefix;
+            string shown = h.Code + (h.Fragment is not null ? "#" + h.Fragment : "");
+            switch (PrintMode)
+            {
+                case Mode.Plain: io.Err.Write($"{p}: ERROR: Unmatched reference: {shown}\n"); break;
+                case Mode.FileName:
+                case Mode.WhereUsed:
+                    io.Err.Write($"{p}: ERROR: {h.Src}: Unmatched reference: {shown}\n"); break;
+                case Mode.LineNo: io.Err.Write($"{p}: ERROR: {h.Src} (0): Unmatched reference: {shown}\n"); break;
+                case Mode.Xml: io.Out.Write(XmlRecord("missing", h)); break;
+                case Mode.Custom: io.Err.Write($"{p}: ERROR: Unmatched reference: {Expand(o.Format!, h)}\n"); break;
+            }
+        }
+
+        private static string Escape(string s) =>
+            s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
+
+        private static string XmlRecord(string tag, Hit h)
+        {
+            var sb = new StringBuilder();
+            sb.Append('<').Append(tag).Append("><ref>");
+            if (h.Node is not null)
+            {
+                var element = h.Node as XmlElement ?? ((XmlAttribute)h.Node).OwnerElement!;
+                sb.Append(element.OuterXml).Append('\n');
+            }
+            sb.Append("</ref><source line=\"0\" xpath=\"").Append(Escape(h.Node is null ? "" : XmlUtils.XPathOf(h.Node)))
+              .Append("\">").Append(Escape(h.Src)).Append("</source><code>").Append(Escape(h.Code)).Append("</code>");
+            if (h.Fragment is not null) sb.Append("<fragment>").Append(Escape(h.Fragment)).Append("</fragment>");
+            if (h.File is not null) sb.Append("<filename>").Append(Escape(h.File)).Append("</filename>");
+            sb.Append("</").Append(tag).Append('>');
+            return sb.ToString();
+        }
+
+        private static string Expand(string format, Hit h)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < format.Length; i++)
+            {
+                char c = format[i];
+                if (c == '%')
+                {
+                    int end = format.IndexOf('%', i + 1);
+                    if (end < 0) break;
+                    string name = format[(i + 1)..end];
+                    sb.Append(name switch
+                    {
+                        "" => "%",
+                        "src" => h.Src,
+                        "ref" => Display(h),
+                        "code" => h.Code,
+                        "fragment" => h.Fragment ?? "",
+                        "file" => h.File ?? "",
+                        "line" => "0",
+                        "xpath" => h.Node is null ? "" : XmlUtils.XPathOf(h.Node),
+                        _ => "",
+                    });
+                    i = end;
+                }
+                else if (c == '\\' && i + 1 < format.Length && format[i + 1] is 'n' or 't' or '0')
+                {
+                    sb.Append(format[i + 1] switch { 'n' => '\n', 't' => '\t', _ => '\0' });
+                    i++;
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.ToString();
+        }
+
+        // ---- updating -----------------------------------------------------------------
+
+        private void UpdateRef(XmlElement element, Kind kind, string file)
+        {
+            if (kind == Kind.Epr)
+            {
+                UpdateExternalPub(element, CodeOf(element, kind) ?? "");
+                return;
+            }
+            if (element.Name is not ("dmRef" or "pmRef" or "refdm")) return;
+
+            var target = Load(file);
+            if (target is null) return;
+
+            switch (element.Name)
+            {
+                case "dmRef": UpdateDmRef(element, target); break;
+                case "pmRef": UpdatePmRef(element, target); break;
+                case "refdm": UpdateRefdm(element, target); break;
+            }
+        }
+
+        private static XmlElement? First(XmlDocument doc, string xpath) => doc.SelectSingleNode("(" + xpath + ")[1]") as XmlElement;
+
+        private void UpdateDmRef(XmlElement dmRef, XmlDocument target)
+        {
+            var doc = dmRef.OwnerDocument;
+            foreach (var old in dmRef.SelectNodes("dmRefAddressItems")!.Cast<XmlNode>().ToList()) dmRef.RemoveChild(old);
+
+            var items = doc.CreateElement("dmRefAddressItems");
+            var title = doc.CreateElement("dmTitle");
+            items.AppendChild(title);
+
+            var techName = First(target, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
+            var infoName = First(target, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
+            var infoNameVariant = First(target, "//infoNameVariant");
+
+            AppendText(title, "techName", techName?.InnerText ?? "");
+            if (infoName is not null) AppendText(title, "infoName", infoName.InnerText);
+            if (infoNameVariant is not null) AppendText(title, "infoNameVariant", infoNameVariant.InnerText);
+
+            if (o.UpdateIssue)
+            {
+                if (Child(dmRef, "dmRefIdent") is { } ident) UpdateIdentIssue(ident, target);
+                if (First(target, "//issueDate|//issdate") is { } date) items.AppendChild(Renamed(doc, date, "issueDate"));
+            }
+
+            dmRef.AppendChild(items);
+        }
+
+        private void UpdatePmRef(XmlElement pmRef, XmlDocument target)
+        {
+            var doc = pmRef.OwnerDocument;
+            foreach (var old in pmRef.SelectNodes("pmRefAddressItems")!.Cast<XmlNode>().ToList()) pmRef.RemoveChild(old);
+
+            var items = doc.CreateElement("pmRefAddressItems");
+            var title = First(target, "//pmAddressItems/pmTitle|//pmaddres/pmtitle");
+            AppendText(items, "pmTitle", title?.InnerText ?? "");
+
+            if (o.UpdateIssue)
+            {
+                if (Child(pmRef, "pmRefIdent") is { } ident) UpdateIdentIssue(ident, target);
+                if (First(target, "//issueDate|//issdate") is { } date) items.AppendChild(Renamed(doc, date, "issueDate"));
+            }
+
+            pmRef.AppendChild(items);
+        }
+
+        private static void UpdateIdentIssue(XmlElement ident, XmlDocument target)
+        {
+            var doc = ident.OwnerDocument;
+            if (First(target, "//issueInfo|//issno") is { } issue)
+            {
+                foreach (var old in ident.SelectNodes("issueInfo")!.Cast<XmlNode>().ToList()) ident.RemoveChild(old);
+                ident.AppendChild(ToIssueInfo(doc, issue));
+            }
+            if (First(target, "//language") is { } lang)
+            {
+                foreach (var old in ident.SelectNodes("language")!.Cast<XmlNode>().ToList()) ident.RemoveChild(old);
+                ident.AppendChild(ToLanguage4(doc, lang));
+            }
+        }
+
+        private void UpdateRefdm(XmlElement refdm, XmlDocument target)
+        {
+            var doc = refdm.OwnerDocument;
+            var title = doc.CreateElement("dmtitle");
+            var techName = First(target, "//dmAddressItems/dmTitle/techName|//dmaddres/dmtitle/techname");
+            var infoName = First(target, "//dmAddressItems/dmTitle/infoName|//dmaddres/dmtitle/infoname");
+            AppendText(title, "techname", techName?.InnerText ?? "");
+            if (infoName is not null) AppendText(title, "infoname", infoName.InnerText);
+
+            if (Child(refdm, "dmtitle") is { } oldTitle)
+            {
+                refdm.ReplaceChild(title, oldTitle);
+            }
+            else
+            {
+                var after = LastChild(refdm, "avee", "issno");
+                if (after is not null) refdm.InsertAfter(title, after);
+                else refdm.AppendChild(title);
+            }
+
+            if (!o.UpdateIssue) return;
+
+            if (First(target, "//issueInfo|//issno") is { } issue)
+            {
+                var issno = ToIssno(doc, issue);
+                if (Child(refdm, "issno") is { } old)
+                {
+                    refdm.InsertAfter(issno, old);
+                    refdm.RemoveChild(old);
+                }
+                else if (Child(refdm, "avee") is { } avee)
+                {
+                    refdm.InsertAfter(issno, avee);
+                }
+                else
+                {
+                    refdm.AppendChild(issno);
+                }
+            }
+
+            if (First(target, "//language") is { } lang)
+            {
+                var language = ToLanguage3(doc, lang);
+                if (Child(refdm, "language") is { } old) refdm.ReplaceChild(language, old);
+                else refdm.AppendChild(language);
+            }
+        }
+
+        private static XmlElement? LastChild(XmlElement parent, params string[] names)
+        {
+            XmlElement? last = null;
+            for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
+                if (c is XmlElement e && Array.IndexOf(names, e.Name) >= 0) last = e;
+            return last;
+        }
+
+        private static void AppendText(XmlElement parent, string name, string text)
+        {
+            var e = parent.OwnerDocument.CreateElement(name);
+            e.InnerText = text;
+            parent.AppendChild(e);
+        }
+
+        private static XmlElement Renamed(XmlDocument doc, XmlElement source, string name)
+        {
+            var e = doc.CreateElement(name);
+            foreach (XmlAttribute a in source.Attributes) e.SetAttribute(a.Name, a.Value);
+            foreach (XmlNode c in source.ChildNodes) e.AppendChild(doc.ImportNode(c, true));
+            return e;
+        }
+
+        private static XmlElement ToIssueInfo(XmlDocument doc, XmlElement issue)
+        {
+            if (issue.Name == "issueInfo") return (XmlElement)doc.ImportNode(issue, true);
+            var e = doc.CreateElement("issueInfo");
+            e.SetAttribute("issueNumber", issue.GetAttribute("issno"));
+            e.SetAttribute("inWork", issue.HasAttribute("inwork") ? issue.GetAttribute("inwork") : "00");
+            return e;
+        }
+
+        private static XmlElement ToIssno(XmlDocument doc, XmlElement issue)
+        {
+            if (issue.Name == "issno") return (XmlElement)doc.ImportNode(issue, true);
+            var e = doc.CreateElement("issno");
+            e.SetAttribute("issno", issue.GetAttribute("issueNumber"));
+            if (issue.HasAttribute("inWork")) e.SetAttribute("inwork", issue.GetAttribute("inWork"));
+            return e;
+        }
+
+        private static XmlElement ToLanguage4(XmlDocument doc, XmlElement lang)
+        {
+            if (lang.HasAttribute("languageIsoCode") || !lang.HasAttribute("language")) return (XmlElement)doc.ImportNode(lang, true);
+            var e = doc.CreateElement("language");
+            e.SetAttribute("languageIsoCode", lang.GetAttribute("language"));
+            e.SetAttribute("countryIsoCode", lang.GetAttribute("country"));
+            return e;
+        }
+
+        private static XmlElement ToLanguage3(XmlDocument doc, XmlElement lang)
+        {
+            if (!lang.HasAttribute("languageIsoCode")) return (XmlElement)doc.ImportNode(lang, true);
+            var e = doc.CreateElement("language");
+            e.SetAttribute("language", lang.GetAttribute("languageIsoCode"));
+            e.SetAttribute("country", lang.GetAttribute("countryIsoCode"));
+            return e;
+        }
+
+        private void UpdateExternalPub(XmlElement element, string code)
+        {
+            if (element.Name != "externalPubRef") return;
+            var pubs = ExternalPubs();
+            if (pubs is null) return;
+
+            foreach (XmlElement candidate in pubs.SelectNodes("//externalPubRef")!)
+            {
+                if (candidate.SelectSingleNode("externalPubRefIdent/externalPubCode")?.InnerText != code) continue;
+                var copy = element.OwnerDocument.ImportNode(candidate, true);
+                element.ParentNode!.ReplaceChild(copy, element);
+                return;
+            }
+        }
+
+        private XmlDocument? ExternalPubs()
+        {
+            if (_externalPubsLoaded) return _externalPubs;
+            _externalPubsLoaded = true;
+            string? path = o.ExternalPubs;
+            if (path is null && Csdb.FindConfig(Csdb.ExternalPubsFileName, out var found)) path = found;
+            if (path is not null)
+            {
+                try { _externalPubs = XmlUtils.ReadDoc(path); }
+                catch (Exception e) when (CliCommon.IsReadError(e)) { _externalPubs = null; }
+            }
+            return _externalPubs;
+        }
     }
 }

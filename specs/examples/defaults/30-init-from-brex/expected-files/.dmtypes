@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="022A-D" infoName="Business rules exchange" />
+  <type infoCode="040A-D" infoName="Description" />
+  <type infoCode="520A-A" infoName="Remove procedure" />
+</dmtypes>

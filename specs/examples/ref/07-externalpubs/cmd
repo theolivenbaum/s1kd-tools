@@ -1,0 +1,1 @@
+s1kd ref ABC-12345; s1kd ref ABC-999; s1kd ref -t "ABC Manual"; s1kd ref -3 /dev/null ABC

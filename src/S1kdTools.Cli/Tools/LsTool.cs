@@ -1,514 +1,328 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
+// SPDX-License-Identifier: MIT
+
 using System.Text;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-ls</c>: list CSDB objects in a directory tree. Supports type
-/// selection, official/inwork and latest/old filtering, recursion, list input,
-/// writable/read-only filtering and null-delimited output, the
-/// <c>-e/--exec</c> option (run a command for each listed object) and the
-/// <c>-N/--omit-issue</c> file-content inwork lookup.
-/// </summary>
-public sealed class LsTool : ITool
+/// <summary><c>s1kd-ls</c>: list CSDB objects in a directory.</summary>
+public sealed class LsTool : Tool
 {
-    public string Name => "ls";
-    public string Description => "List CSDB objects in a directory.";
-    public string Version => "1.16.0";
+    public override string Name => "ls";
+    public override string Description => "List CSDB objects in a directory.";
+    public override string VersionLine => "s1kd-ls (s1kd-tools) 1.16.0";
 
-    [Flags]
-    private enum Show
+    private const string Usage = """
+        Usage: s1kd-ls [-0CDGIiLlMNnoPRrSUwX7] [<object>|<dir> ...]
+
+        Options:
+          -0, --null        Output null-delimited list.
+          -C, --com         List comments.
+          -D, --dm          List data modules.
+          -e, --exec <cmd>  Execute <cmd> for each CSDB object.
+          -G, --icn         List ICN files.
+          -I, --inwork      Show only inwork issues.
+          -i, --official    Show only official issues.
+          -L, --dml         List DMLs.
+          -l, --latest      Show only latest official/inwork issue.
+          -M, --imf         List ICN metadata files.
+          -N, --omit-issue  Assume issue/inwork numbers are omitted.
+          -n, --other       List non-S1000D files.
+          -o, --old         Show only old official/inwork issues.
+          -P, --pm          List publication modules.
+          -R, --read-only   Show only non-writable object files.
+          -r, --recursive   Recursively search directories.
+          -S, --smc         List SCORM content packages.
+          -U, --upf         List data update files.
+          -w, --writable    Show only writable object files.
+          -X, --ddn         List DDNs.
+          -7, --list        Treat input as list of CSDB objects.
+              --version     Show version information.
+
+        """;
+
+    /// <summary>The object types, in printing order.</summary>
+    private enum Kind { Com, Ddn, Dm, Dml, Icn, Imf, Pm, Smc, Upf, Other, None }
+
+    private static readonly OptionSpec Spec = new OptionSpec()
+        .Flag('0', "--null").Flag('C', "--com").Flag('D', "--dm").Arg('e', "--exec").Flag('G', "--icn")
+        .Flag('I', "--inwork").Flag('i', "--official").Flag('L', "--dml").Flag('l', "--latest")
+        .Flag('M', "--imf").Flag('N', "--omit-issue").Flag('n', "--other").Flag('o', "--old")
+        .Flag('P', "--pm").Flag('R', "--read-only").Flag('r', "--recursive").Flag('S', "--smc")
+        .Flag('U', "--upf").Flag('w', "--writable").Flag('X', "--ddn").Flag('7', "--list")
+        .Flag('h', "-?", "--help").Long("--version", false, "--version");
+
+    private sealed class State
     {
-        None = 0,
-        Dm = 0x001, Pm = 0x002, Com = 0x004, Imf = 0x008, Ddn = 0x010,
-        Dml = 0x020, Icn = 0x040, Smc = 0x080, Upf = 0x100, Non = 0x200,
+        public readonly HashSet<Kind> Selected = [];
+        public readonly List<string>[] Groups = Enumerable.Range(0, (int)Kind.None).Select(_ => new List<string>()).ToArray();
+        public bool Recursive, OnlyWritable, OnlyReadOnly, OmitIssue;
     }
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        var show = Show.None;
-        bool onlyLatest = false, onlyOld = false, onlyOfficial = false, onlyInwork = false;
-        bool onlyWritable = false, onlyReadonly = false, recursive = false, listInput = false;
-        bool noIssue = false;
-        string? execStr = null;
-        char sep = '\n';
-        var inputs = new List<string>();
+        var st = new State();
+        bool nul = false, inwork = false, official = false, latest = false, old = false, list = false;
+        string? exec = null;
+        var operands = new List<string>();
 
-        for (int i = 0; i < args.Count; i++)
+        foreach (var p in Spec.ParseLiteral(args))
         {
-            string a = args[i];
-            switch (a)
+            switch (p.Kind)
             {
-                case "-h" or "-?" or "--help": ShowHelp(stdout); return 0;
-                case "--version": stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}"); return 0;
-                case "-0" or "--null": sep = '\0'; break;
-                case "-N" or "--omit-issue": noIssue = true; break;
-                case "-e" or "--exec":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -e requires an argument"); return 2; }
-                    execStr = args[i];
-                    break;
-                case "-C" or "--com": show |= Show.Com; break;
-                case "-D" or "--dm": show |= Show.Dm; break;
-                case "-G" or "--icn": show |= Show.Icn; break;
-                case "-L" or "--dml": show |= Show.Dml; break;
-                case "-M" or "--imf": show |= Show.Imf; break;
-                case "-P" or "--pm": show |= Show.Pm; break;
-                case "-S" or "--smc": show |= Show.Smc; break;
-                case "-U" or "--upf": show |= Show.Upf; break;
-                case "-X" or "--ddn": show |= Show.Ddn; break;
-                case "-n" or "--other": show |= Show.Non; break;
-                case "-i" or "--official": onlyOfficial = true; break;
-                case "-I" or "--inwork": onlyInwork = true; break;
-                case "-l" or "--latest": onlyLatest = true; break;
-                case "-o" or "--old": onlyOld = true; break;
-                case "-w" or "--writable": onlyWritable = true; break;
-                case "-R" or "--read-only": onlyReadonly = true; break;
-                case "-r" or "--recursive": recursive = true; break;
-                case "-7" or "--list": listInput = true; break;
-                default:
-                    if (a.StartsWith('-') && a.Length > 1)
-                    {
-                        stderr.WriteLine($"{Name}: ERROR: Unknown option: {a}");
-                        return 2;
-                    }
-                    inputs.Add(a);
-                    break;
+                case ParsedKind.Unknown:
+                    Error(io, $"Unknown option: {p.Name}");
+                    return 2;
+                case ParsedKind.MissingArgument:
+                    Error(io, $"{p.Name} requires an argument");
+                    return 2;
+                case ParsedKind.Operand:
+                    operands.Add(p.Name);
+                    continue;
+            }
+            switch (p.Name)
+            {
+                case "-0": nul = true; break;
+                case "-C": st.Selected.Add(Kind.Com); break;
+                case "-D": st.Selected.Add(Kind.Dm); break;
+                case "-e": exec = p.Value; break;
+                case "-G": st.Selected.Add(Kind.Icn); break;
+                case "-I": inwork = true; break;
+                case "-i": official = true; break;
+                case "-L": st.Selected.Add(Kind.Dml); break;
+                case "-l": latest = true; break;
+                case "-M": st.Selected.Add(Kind.Imf); break;
+                case "-N": st.OmitIssue = true; break;
+                case "-n": st.Selected.Add(Kind.Other); break;
+                case "-o": old = true; break;
+                case "-P": st.Selected.Add(Kind.Pm); break;
+                case "-R": st.OnlyReadOnly = true; break;
+                case "-r": st.Recursive = true; break;
+                case "-S": st.Selected.Add(Kind.Smc); break;
+                case "-U": st.Selected.Add(Kind.Upf); break;
+                case "-w": st.OnlyWritable = true; break;
+                case "-X": st.Selected.Add(Kind.Ddn); break;
+                case "-7": list = true; break;
+                case "-h": io.Out.Write(Usage); return 0;
+                case "--version": io.Out.WriteLine(VersionLine); return 0;
             }
         }
 
-        if (show == Show.None)
+        if (!st.Selected.Any(k => k != Kind.Other))
         {
-            show = Show.Dm | Show.Pm | Show.Com | Show.Icn | Show.Imf |
-                   Show.Ddn | Show.Dml | Show.Smc | Show.Upf;
+            bool other = st.Selected.Contains(Kind.Other);
+            if (!other)
+                for (var k = Kind.Com; k < Kind.Other; k++) st.Selected.Add(k);
         }
 
-        var buckets = new Dictionary<Show, List<string>>();
-        foreach (Show t in new[] { Show.Dm, Show.Pm, Show.Com, Show.Imf, Show.Ddn, Show.Dml, Show.Icn, Show.Smc, Show.Upf, Show.Non })
+        if (list)
         {
-            if (show.HasFlag(t))
+            var lists = operands.Count == 0 ? ["-"] : operands;
+            foreach (var l in lists)
             {
-                buckets[t] = new List<string>();
-            }
-        }
-
-        // Collect inputs.
-        if (inputs.Count > 0)
-        {
-            foreach (string input in inputs)
-            {
-                if (listInput)
+                var entries = CliCommon.ReadListFile(l, io);
+                if (entries is null)
                 {
-                    ReadList(input, buckets, onlyWritable, onlyReadonly, recursive);
+                    Error(io, $"Could not read list file '{l}'.");
+                    return 1;
                 }
-                else
-                {
-                    ListPath(input, buckets, onlyWritable, onlyReadonly, recursive);
-                }
+                foreach (var e in entries) AddOperand(st, e);
             }
         }
-        else if (listInput)
+        else if (operands.Count == 0)
         {
-            ReadList(null, buckets, onlyWritable, onlyReadonly, recursive);
+            ListDir(st, ".", "");
         }
         else
         {
-            ListDir(".", buckets, onlyWritable, onlyReadonly, recursive);
+            foreach (var o in operands) AddOperand(st, o);
         }
 
-        // Sort.
-        foreach (var (type, list) in buckets)
+        var output = new List<string>();
+        for (var k = Kind.Com; k < Kind.None; k++)
         {
-            list.Sort(type == Show.Icn ? CompareIcn : Csdb.CompareBaseName);
+            var g = st.Groups[(int)k];
+            if (g.Count == 0) continue;
+            if (k == Kind.Icn) g.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(IcnSortKey(a), IcnSortKey(b)));
+            else g.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(Path.GetFileName(a), Path.GetFileName(b)));
+            output.AddRange(Filter(st, k, g, official, inwork, latest, old));
         }
 
-        // Print in the canonical order, applying filters per type.
-        var printOrder = new[] { Show.Com, Show.Ddn, Show.Dm, Show.Dml, Show.Icn, Show.Imf, Show.Pm, Show.Smc, Show.Upf, Show.Non };
-
-        foreach (Show type in printOrder)
+        if (exec is not null)
         {
-            if (!buckets.TryGetValue(type, out var list))
-            {
-                continue;
-            }
-
-            // Comments and DDNs have no issue/inwork; they are omitted with -o.
-            if (type is Show.Com or Show.Ddn or Show.Non)
-            {
-                if (type != Show.Non && onlyOld)
-                {
-                    continue;
-                }
-                Print(list, stdout, sep, execStr);
-                continue;
-            }
-
-            // ICNs cannot be filtered by official/inwork.
-            if (type == Show.Icn)
-            {
-                if (onlyInwork)
-                {
-                    continue; // ICNs have no inwork notion in the C tool's output
-                }
-                var icns = ApplyLatestOld(list, onlyLatest, onlyOld, isIcn: true);
-                Print(icns, stdout, sep, execStr);
-                continue;
-            }
-
-            IEnumerable<string> result = list;
-            if (onlyOfficial)
-            {
-                result = result.Where(f => IsOfficialIssue(f, noIssue));
-            }
-            else if (onlyInwork)
-            {
-                result = result.Where(f => !IsOfficialIssue(f, noIssue));
-            }
-
-            var filtered = ApplyLatestOld(result.ToList(), onlyLatest, onlyOld, isIcn: false);
-            Print(filtered, stdout, sep, execStr);
+            foreach (var path in output) CliCommon.Shell(exec.Replace("{}", path), io);
         }
-
+        else
+        {
+            var sb = new StringBuilder();
+            foreach (var path in output) sb.Append(path).Append(nul ? '\0' : '\n');
+            io.Out.Write(sb.ToString());
+        }
         return 0;
     }
 
-    /// <summary>
-    /// Mirrors <c>is_official_issue</c>: in the default case the inwork number is
-    /// parsed from the filename (<c>%*[^_]_%*3s-%2s</c>); with <c>-N</c> the
-    /// filename omits issue info, so the inwork state is read from the object's
-    /// XML (<c>//@inWork|//@inwork</c>, official when absent or <c>00</c>).
-    /// </summary>
-    private static bool IsOfficialIssue(string path, bool noIssue)
+    private static string IcnSortKey(string path)
     {
-        if (!noIssue)
-        {
-            return Csdb.IsOfficialIssue(path);
-        }
-
-        try
-        {
-            XmlDocument doc = XmlUtils.ReadDoc(path);
-            string? inwork = XmlUtils.XPathFirstValue(doc, null, "//@inWork|//@inwork");
-            return inwork == null || inwork == "00";
-        }
-        catch
-        {
-            // C: read_xml_doc failure -> treated as official (returns 1).
-            return true;
-        }
+        string name = Path.GetFileName(path);
+        int dot = name.IndexOf('.');
+        return dot < 0 ? name : name[dot..] + name[..dot];
     }
 
-    private static List<string> ApplyLatestOld(List<string> list, bool latest, bool old, bool isIcn)
+    private static Kind Classify(string name)
     {
-        if (latest)
-        {
-            return isIcn ? ExtractLatestIcns(list) : Csdb.ExtractLatestObjects(list);
-        }
-        if (old)
-        {
-            return isIcn ? RemoveLatestIcns(list) : Csdb.RemoveLatestObjects(list);
-        }
-        return list;
-    }
-
-    private static void Print(IEnumerable<string> files, TextWriter stdout, char sep, string? execStr)
-    {
-        if (execStr != null)
-        {
-            foreach (string f in files)
-            {
-                ExecFile(execStr, f);
-            }
-            return;
-        }
-
-        foreach (string f in files)
-        {
-            stdout.Write(f);
-            stdout.Write(sep);
-        }
-    }
-
-    /// <summary>
-    /// Mirrors <c>execfile</c> from the shared C library: expand <c>{}</c> in the
-    /// command string to the object path and run it through the system shell
-    /// (libxml2's tools use <c>system()</c>, which on POSIX is <c>/bin/sh -c</c>).
-    /// </summary>
-    public static int ExecFile(string execStr, string path)
-    {
-        string cmd = BuildExecCommand(execStr, path);
-
-        string shell, flag;
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-        {
-            shell = "cmd.exe";
-            flag = "/c";
-        }
-        else
-        {
-            shell = "/bin/sh";
-            flag = "-c";
-        }
-
-        try
-        {
-            var psi = new ProcessStartInfo(shell) { UseShellExecute = false };
-            psi.ArgumentList.Add(flag);
-            psi.ArgumentList.Add(cmd);
-            using Process? p = Process.Start(psi);
-            if (p == null)
-            {
-                return 127;
-            }
-            p.WaitForExit();
-            return p.ExitCode;
-        }
-        catch
-        {
-            return 127;
-        }
-    }
-
-    /// <summary>
-    /// Substitute the object path for each <c>{}</c> placeholder in the command
-    /// string (mirrors the format building in <c>execfile</c>). The C code maps
-    /// <c>{}</c> to a printf <c>%1$s</c> argument; here we substitute the path
-    /// directly for each occurrence.
-    /// </summary>
-    public static string BuildExecCommand(string execStr, string path)
-    {
-        var sb = new StringBuilder(execStr.Length + path.Length);
-        for (int i = 0; i < execStr.Length; i++)
-        {
-            char c = execStr[i];
-            if (c == '{' && i + 1 < execStr.Length && execStr[i + 1] == '}')
-            {
-                sb.Append(path);
-                i++;
-            }
-            else
-            {
-                sb.Append(c);
-            }
-        }
-        return sb.ToString();
-    }
-
-    private static bool IsNon(string baseName) =>
-        !(baseName.StartsWith('.') || Csdb.IsComment(baseName) || Csdb.IsDataDispatchNote(baseName) ||
-          Csdb.IsDataModule(baseName) || Csdb.IsDataManagementList(baseName) || Csdb.IsIcn(baseName) ||
-          Csdb.IsIcnMetadataFile(baseName) || Csdb.IsPublicationModule(baseName) ||
-          Csdb.IsScormContentPackage(baseName) || Csdb.IsDataUpdateFile(baseName));
-
-    private static Show? Classify(string baseName) => baseName switch
-    {
-        _ when Csdb.IsDataModule(baseName) => Show.Dm,
-        _ when Csdb.IsPublicationModule(baseName) => Show.Pm,
-        _ when Csdb.IsComment(baseName) => Show.Com,
-        _ when Csdb.IsIcnMetadataFile(baseName) => Show.Imf,
-        _ when Csdb.IsIcn(baseName) => Show.Icn,
-        _ when Csdb.IsDataDispatchNote(baseName) => Show.Ddn,
-        _ when Csdb.IsDataManagementList(baseName) => Show.Dml,
-        _ when Csdb.IsScormContentPackage(baseName) => Show.Smc,
-        _ when Csdb.IsDataUpdateFile(baseName) => Show.Upf,
-        _ => null,
-    };
-
-    private static bool PassesAccess(string path, bool onlyWritable, bool onlyReadonly)
-    {
-        bool writable = IsWritable(path);
-        if (onlyWritable && !writable) return false;
-        if (onlyReadonly && writable) return false;
-        return true;
+        bool xml = name.EndsWith(".XML", StringComparison.OrdinalIgnoreCase);
+        bool S(string p) => name.StartsWith(p, StringComparison.Ordinal);
+        if (S("DMC-") && xml) return Kind.Dm;
+        if (S("PMC-") && xml) return Kind.Pm;
+        if (S("COM-") && xml) return Kind.Com;
+        if (S("IMF-") && xml) return Kind.Imf;
+        if (S("ICN-")) return Kind.Icn;
+        if (S("DDN-") && xml) return Kind.Ddn;
+        if (S("DML-") && xml) return Kind.Dml;
+        if ((S("SMC-") || S("SME-")) && xml) return Kind.Smc;
+        if ((S("UPF-") || S("UPE-")) && xml) return Kind.Upf;
+        if (name.StartsWith('.')) return Kind.None;
+        return Kind.Other;
     }
 
     private static bool IsWritable(string path)
     {
-        try
+        try { return !File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    private static bool PassesWritability(State st, string path)
+    {
+        if (!st.OnlyWritable && !st.OnlyReadOnly) return true;
+        bool w = IsWritable(path);
+        if (st.OnlyWritable && !w) return false;
+        if (st.OnlyReadOnly && w) return false;
+        return true;
+    }
+
+    private static void AddOperand(State st, string operand)
+    {
+        if (Directory.Exists(operand))
         {
-            var attr = File.GetAttributes(path);
-            return (attr & FileAttributes.ReadOnly) == 0;
+            string prefix = operand == "." ? "" : operand.EndsWith('/') ? operand : operand + "/";
+            ListDir(st, operand, prefix);
         }
-        catch
+        else if (File.Exists(operand))
         {
-            return false;
+            var k = Classify(Path.GetFileName(operand));
+            if (k != Kind.None && st.Selected.Contains(k) && PassesWritability(st, operand))
+                st.Groups[(int)k].Add(operand);
         }
     }
 
-    private void ListDir(string path, Dictionary<Show, List<string>> buckets,
-        bool onlyWritable, bool onlyReadonly, bool recursive)
+    private static void ListDir(State st, string dir, string prefix)
     {
-        string prefix = path == "." ? "" : path.EndsWith('/') ? path : path + "/";
-
         IEnumerable<string> entries;
-        try
-        {
-            entries = Directory.EnumerateFileSystemEntries(path);
-        }
-        catch
-        {
-            return;
-        }
+        try { entries = Directory.EnumerateFileSystemEntries(dir).Select(e => Path.GetFileName(e)).ToList(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
 
-        foreach (string entry in entries)
+        foreach (var name in entries)
         {
-            string name = Path.GetFileName(entry);
-            string cpath = prefix + name;
-
-            if (!PassesAccess(cpath, onlyWritable, onlyReadonly))
-            {
-                continue;
-            }
-
-            Show? type = Classify(name);
-            if (type.HasValue && buckets.TryGetValue(type.Value, out var list))
-            {
-                list.Add(cpath);
-            }
-            else if (recursive && Directory.Exists(cpath) && name is not ("." or ".."))
-            {
-                ListDir(cpath, buckets, onlyWritable, onlyReadonly, recursive);
-            }
-            else if (buckets.TryGetValue(Show.Non, out var nons) && IsNon(name))
-            {
-                nons.Add(cpath);
-            }
+            string path = prefix + name;
+            string fsPath = prefix.Length == 0 ? name : path;
+            if (!PassesWritability(st, fsPath)) continue;
+            var k = Classify(name);
+            if (k != Kind.Other && k != Kind.None && st.Selected.Contains(k))
+                st.Groups[(int)k].Add(path);
+            else if (st.Recursive && Directory.Exists(fsPath))
+                ListDir(st, fsPath, path + "/");
+            else if (k == Kind.Other && st.Selected.Contains(Kind.Other))
+                st.Groups[(int)k].Add(path);
         }
     }
 
-    private static void ListPath(string path, Dictionary<Show, List<string>> buckets,
-        bool onlyWritable, bool onlyReadonly, bool recursive)
+    private static bool IsOfficial(State st, string path)
     {
-        if (Directory.Exists(path))
+        if (st.OmitIssue)
         {
-            new LsTool().ListDir(path, buckets, onlyWritable, onlyReadonly, recursive);
-            return;
-        }
-        if (!File.Exists(path) || !PassesAccess(path, onlyWritable, onlyReadonly))
-        {
-            return;
-        }
-        string baseName = Path.GetFileName(path);
-        Show? type = Classify(baseName);
-        if (type.HasValue && buckets.TryGetValue(type.Value, out var list))
-        {
-            list.Add(path);
-        }
-        else if (buckets.TryGetValue(Show.Non, out var nons) && IsNon(baseName))
-        {
-            nons.Add(path);
-        }
-    }
-
-    private static void ReadList(string? path, Dictionary<Show, List<string>> buckets,
-        bool onlyWritable, bool onlyReadonly, bool recursive)
-    {
-        using TextReader reader = path == null ? Console.In : new StreamReader(path);
-        string? line;
-        while ((line = reader.ReadLine()) != null)
-        {
-            string trimmed = line.Split('\t')[0].TrimEnd('\r', '\n');
-            if (trimmed.Length > 0)
+            try
             {
-                ListPath(trimmed, buckets, onlyWritable, onlyReadonly, recursive);
+                var doc = XmlUtils.ReadDoc(path);
+                var a = doc.SelectSingleNode("(//@inWork|//@inwork)[1]");
+                return a is null || a.Value == "00";
+            }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                return true;
             }
         }
+        string name = Path.GetFileName(path);
+        int u = name.IndexOf('_');
+        if (u < 0 || name.Length - (u + 1) < 6 || name[u + 4] != '-') return true;
+        return name.Substring(u + 5, 2) == "00";
     }
 
-    // ----- ICN-specific helpers (grouped by file extension) -----
-
-    private static string IcnSortKey(string path)
+    /// <summary>Whether <paramref name="other"/> agrees with <paramref name="name"/> on the characters before <paramref name="name"/>'s first <c>_</c>.</summary>
+    private static bool SameObject(string name, string other)
     {
-        string b = Path.GetFileName(path);
-        int dot = b.IndexOf('.');
-        return dot < 0 ? b : b[dot..] + b[..dot];
+        int u = name.IndexOf('_');
+        if (u < 0) return name == other;
+        return other.Length >= u && string.CompareOrdinal(name, 0, other, 0, u) == 0;
     }
 
-    private static int CompareIcn(string a, string b) =>
-        string.Compare(IcnSortKey(a), IcnSortKey(b), StringComparison.OrdinalIgnoreCase);
-
-    // Group ICNs by code (basename up to the issue field) and extension.
-    private static (string code, string ext) IcnParts(string path)
+    private static (string, string) IcnIdentity(string path)
     {
-        string b = Path.GetFileName(path);
-        int dash = b.LastIndexOf('-');
-        if (dash < 0)
+        string name = Path.GetFileName(path);
+        int dash = name.LastIndexOf('-');
+        if (dash < 0) return (name, "");
+        return (name[..Math.Max(0, dash - 3)], name[dash..]);
+    }
+
+    private static List<string> Filter(State st, Kind k, List<string> g, bool official, bool inwork, bool latest, bool old)
+    {
+        switch (k)
         {
-            return (b, "");
+            case Kind.Com:
+            case Kind.Ddn:
+                return old ? [] : g;
+            case Kind.Other:
+                return g;
+            case Kind.Icn:
+                if (inwork) return [];
+                if (latest || old)
+                {
+                    var r = new List<string>();
+                    for (int i = 0; i < g.Count; i++)
+                    {
+                        bool nextSame = i + 1 < g.Count && IcnIdentity(g[i + 1]) == IcnIdentity(g[i]);
+                        if (latest ? !nextSame : nextSame) r.Add(g[i]);
+                    }
+                    return r;
+                }
+                return g;
         }
-        // The C compares strncmp(base, base, n-3) for the code (dropping the
-        // 2-digit issue + separator) and the suffix from the last '-' on.
-        string code = dash - 3 >= 0 ? b[..(dash - 3)] : b[..dash];
-        string ext = b[dash..];
-        return (code, ext);
-    }
 
-    private static List<string> ExtractLatestIcns(List<string> files)
-    {
-        var latest = new List<string>();
-        for (int i = 0; i < files.Count; i++)
+        IEnumerable<string> items = g;
+        if (official) items = items.Where(p => IsOfficial(st, p));
+        else if (inwork) items = items.Where(p => !IsOfficial(st, p));
+        var list = items.ToList();
+
+        if (latest)
         {
-            if (i == 0)
+            var r = new List<string>();
+            for (int i = 0; i < list.Count; i++)
             {
-                latest.Add(files[i]);
-                continue;
+                if (i + 1 < list.Count && SameObject(Path.GetFileName(list[i + 1]), Path.GetFileName(list[i]))) continue;
+                r.Add(list[i]);
             }
-            var (c1, e1) = IcnParts(files[i]);
-            var (c0, e0) = IcnParts(files[i - 1]);
-            if (c1 != c0 || e1 != e0)
-            {
-                latest.Add(files[i]);
-            }
-            else
-            {
-                latest[^1] = files[i];
-            }
+            return r;
         }
-        return latest;
-    }
-
-    private static List<string> RemoveLatestIcns(List<string> files)
-    {
-        var old = new List<string>();
-        for (int i = 0; i < files.Count - 1; i++)
+        if (old)
         {
-            var (c1, e1) = IcnParts(files[i]);
-            var (c3, e3) = IcnParts(files[i + 1]);
-            if (c1 == c3 && e1 == e3)
+            var r = new List<string>();
+            for (int i = 0; i < list.Count; i++)
             {
-                old.Add(files[i]);
+                string name = Path.GetFileName(list[i]);
+                if (name.Count(c => c == '_') >= 2 && i + 1 < list.Count && SameObject(name, Path.GetFileName(list[i + 1])))
+                    r.Add(list[i]);
             }
+            return r;
         }
-        return old;
-    }
-
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: s1kd-{Name} [-0CDGIiLlMNnoPRrSUwX7] [<object>|<dir> ...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -0, --null        Output null-delimited list.");
-        stdout.WriteLine("  -C, --com         List comments.");
-        stdout.WriteLine("  -D, --dm          List data modules.");
-        stdout.WriteLine("  -e, --exec <cmd>  Execute <cmd> for each CSDB object.");
-        stdout.WriteLine("  -G, --icn         List ICN files.");
-        stdout.WriteLine("  -I, --inwork      Show only inwork issues.");
-        stdout.WriteLine("  -i, --official    Show only official issues.");
-        stdout.WriteLine("  -L, --dml         List DMLs.");
-        stdout.WriteLine("  -l, --latest      Show only latest official/inwork issue.");
-        stdout.WriteLine("  -M, --imf         List ICN metadata files.");
-        stdout.WriteLine("  -N, --omit-issue  Assume issue/inwork numbers are omitted.");
-        stdout.WriteLine("  -n, --other       List non-S1000D files.");
-        stdout.WriteLine("  -o, --old         Show only old official/inwork issues.");
-        stdout.WriteLine("  -P, --pm          List publication modules.");
-        stdout.WriteLine("  -R, --read-only   Show only non-writable object files.");
-        stdout.WriteLine("  -r, --recursive   Recursively search directories.");
-        stdout.WriteLine("  -S, --smc         List SCORM content packages.");
-        stdout.WriteLine("  -U, --upf         List data update files.");
-        stdout.WriteLine("  -w, --writable    Show only writable object files.");
-        stdout.WriteLine("  -X, --ddn         List DDNs.");
-        stdout.WriteLine("  -7, --list        Treat input as list of CSDB objects.");
-        stdout.WriteLine("      --version     Show version information.");
+        return list;
     }
 }

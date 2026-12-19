@@ -1,1 +1,1 @@
-descendant-or-self::scoEntryItem/text()
+scoEntryItem

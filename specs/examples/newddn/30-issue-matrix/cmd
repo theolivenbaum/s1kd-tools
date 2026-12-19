@@ -1,0 +1,11 @@
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 7 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-7.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 6 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-6.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 5.0 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-5.0.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 4.2 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-4.2.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 4.1 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-4.1.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 4.0 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-4.0.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 3.0 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-3.0.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 2.3 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-2.3.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 2.2 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-2.2.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 2.1 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-2.1.xml F1.XML F2.XML
+s1kd newddn -# EX-12345-54321-2024-00001 -$ 2.0 -I 2024-01-02 -o Sender -r Receiver -a Auth -m Remark -@ ddn-2.0.xml F1.XML F2.XML

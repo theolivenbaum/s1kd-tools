@@ -1,0 +1,1 @@
+s1kd aspp -t comment pres.xml; s1kd aspp -t pi pres.xml > pi.xml; s1kd aspp -t remove pi.xml

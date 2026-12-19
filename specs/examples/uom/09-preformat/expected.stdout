@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0,5 in.</para>
+<para>B 212 °F.</para>
+<para>C from 1 234 567,891 kg to 2 000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc in</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0,5 in.</para>
+<para>B 212 °F.</para>
+<para>C from 1.234.567,891 kg to 2.000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc in</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0.5 in.</para>
+<para>B 212 °F.</para>
+<para>C from 1,234,567.891 kg to 2,000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc in</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0.5 in.</para>
+<para>B 212 °F.</para>
+<para>C from 1,234,567.891 kg to 2,000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc in</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 30.48 cm ± 1.27 cm.</para>
+<para>B 212 °F.</para>
+<para>C from 1,234,567.891 kg to 2,000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc cm</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0,5 in<s1kd-uom_DUPLICATE> (30,48 cm ± 1,27 cm)</s1kd-uom_DUPLICATE>.</para>
+<para>B 212 °F.</para>
+<para>C from 1 234 567,891 kg to 2 000 kg.</para>
+<para>D 100 USD and a minimum of 3 m<superScript>2</superScript></para>
+<para>E abc in</para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0_5 in.</para>
+<para>B 212 degF.</para>
+<para>C 1~234~567_891 KILO<b>g</b>2~000 KILO<b>g</b>.</para>
+<para>D 100 USD and min:3 m2</para>
+<para>E abc in</para>
+</description></content></dmodule>
+

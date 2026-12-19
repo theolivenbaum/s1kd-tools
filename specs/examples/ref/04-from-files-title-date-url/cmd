@@ -1,0 +1,1 @@
+s1kd ref -t -d -i -l -u DMC-EX-A-00-00-01-00A-040A-D_003-00_EN-CA.XML; s1kd ref -tdilu PMC-EX-12345-00001-00_004-00_EN-CA.XML; s1kd ref -t -d DMC-EX-A-00-00-00-00A-040A-D; s1kd ref -t nofile.xml

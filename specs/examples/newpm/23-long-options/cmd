@@ -1,0 +1,1 @@
+s1kd newpm --code EX-12345-00001-00 --date 2024-01-02 --language en --country US --title "Long" --short-title S --issno 001 --inwork 00 --security 03 --rpcname R --rpccode 11111 --remarks M --issue-type new --verbose

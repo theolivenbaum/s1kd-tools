@@ -1,0 +1,40 @@
+<dmodule>
+  <content>
+    <brex>
+      <contextRules>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="0">//para[matches(., 'x')]</objectPath>
+          <objectUse>xp2</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="1">count(//para) &gt; 0</objectPath>
+          <objectUse>bool</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="0">//@xlink:href</objectPath>
+          <objectUse>ns</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="0">//para[str:tokenize(.)]</objectPath>
+          <objectUse>exslt</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="0">//para[</objectPath>
+          <objectUse>syntax</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath>//para</objectPath>
+          <objectUse>noflag</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="1">//nothere</objectPath>
+          <objectUse>must exist</objectUse>
+        </structureObjectRule>
+        <structureObjectRule>
+          <objectPath allowedObjectFlag="0">//para/text()|//comment()</objectPath>
+          <objectUse>text nodes</objectUse>
+        </structureObjectRule>
+      </contextRules>
+    </brex>
+  </content>
+</dmodule>

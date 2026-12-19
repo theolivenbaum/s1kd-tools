@@ -1,0 +1,1 @@
+s1kd instance -R '*' -d cirs DMC-TEST-A-00-00-00-00A-100A-D_000-01_EN-US.XML | grep -c '<repositorySourceDmIdent>'; s1kd instance -R '*' -d cirs DMC-TEST-A-00-00-00-00A-100A-D_000-01_EN-US.XML | sed -n '/<content>/,$p'

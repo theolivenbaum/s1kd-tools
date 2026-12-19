@@ -1,85 +1,78 @@
+// SPDX-License-Identifier: MIT
+
 using System.Reflection;
 using System.Xml;
 
 namespace S1kdTools;
 
-/// <summary>
-/// Loads files embedded under the project's <c>Resources/</c> directory. The C
-/// tools embed their templates, XSLT and data files into each executable with
-/// <c>xxd -i</c>; in the .NET port those files live under
-/// <c>src/S1kdTools.Core/Resources/&lt;tool&gt;/…</c> and are embedded via a
-/// wildcard in the csproj.
-///
-/// Resources are addressed by their path relative to <c>Resources/</c>, using
-/// forward slashes, e.g. <c>"newdm/descript.xml"</c>. Lookups match by manifest
-/// suffix so they are independent of the assembly's root namespace.
-/// </summary>
+/// <summary>The library's own data files, addressed by their path under <c>Resources/</c>.</summary>
 public static class EmbeddedResources
 {
-    private static readonly Assembly Asm = typeof(EmbeddedResources).Assembly;
+    private const string Prefix = "S1kdTools.Resources/";
+    private static readonly Assembly Assembly = typeof(EmbeddedResources).Assembly;
 
-    private static string Suffix(string relativePath) =>
-        ".Resources." + relativePath.Replace('\\', '/').Replace('/', '.');
+    private static string Normalize(string relativePath) =>
+        relativePath.Replace('\\', '/').TrimStart('/');
 
-    /// <summary>Open an embedded resource stream, or null if not found.</summary>
-    public static Stream? Open(string relativePath)
+    /// <summary>Opens a resource, or null if there is none of that name.</summary>
+    public static Stream? Open(string relativePath) =>
+        Assembly.GetManifestResourceStream(Prefix + Normalize(relativePath));
+
+    /// <summary>Whether the resource exists.</summary>
+    public static bool Exists(string relativePath)
     {
-        string suffix = Suffix(relativePath);
-        string? name = Asm.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith(suffix, StringComparison.Ordinal));
-        return name == null ? null : Asm.GetManifestResourceStream(name);
+        using var s = Open(relativePath);
+        return s is not null;
     }
 
-    /// <summary>Whether an embedded resource exists.</summary>
-    public static bool Exists(string relativePath) => Open(relativePath) != null;
-
-    /// <summary>Read an embedded resource as text (UTF-8), or throw if missing.</summary>
+    /// <summary>The resource as UTF-8 text.</summary>
     public static string ReadText(string relativePath)
     {
-        using Stream stream = Open(relativePath)
-            ?? throw new FileNotFoundException($"Embedded resource not found: {relativePath}");
-        using var reader = new StreamReader(stream);
+        using var s = Open(relativePath) ?? throw new FileNotFoundException($"No embedded resource '{relativePath}'.", relativePath);
+        using var reader = new StreamReader(s, new System.Text.UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
         return reader.ReadToEnd();
     }
 
-    /// <summary>Read an embedded resource as bytes, or throw if missing.</summary>
+    /// <summary>The resource's bytes.</summary>
     public static byte[] ReadBytes(string relativePath)
     {
-        using Stream stream = Open(relativePath)
-            ?? throw new FileNotFoundException($"Embedded resource not found: {relativePath}");
+        using var s = Open(relativePath) ?? throw new FileNotFoundException($"No embedded resource '{relativePath}'.", relativePath);
         using var ms = new MemoryStream();
-        stream.CopyTo(ms);
+        s.CopyTo(ms);
         return ms.ToArray();
     }
 
-    /// <summary>Load an embedded XML resource into a document.</summary>
+    /// <summary>The resource parsed as XML.</summary>
     public static XmlDocument LoadXml(string relativePath)
     {
-        using Stream stream = Open(relativePath)
-            ?? throw new FileNotFoundException($"Embedded resource not found: {relativePath}");
-        return XmlUtils.ReadStream(stream);
+        using var s = Open(relativePath) ?? throw new FileNotFoundException($"No embedded resource '{relativePath}'.", relativePath);
+        return XmlUtils.ReadStream(s);
     }
 
     /// <summary>
-    /// List the relative paths (under <c>Resources/</c>) of embedded resources
-    /// whose path begins with <paramref name="prefix"/> (e.g. a tool name).
+    /// The names of the resources starting with <paramref name="prefix"/>, dot-separated
+    /// (<c>newdm.templates.descript.xml</c>).
     /// </summary>
     public static IEnumerable<string> List(string prefix)
     {
-        const string marker = ".Resources.";
-        string normalized = prefix.Replace('\\', '/').Replace('/', '.');
-        foreach (string n in Asm.GetManifestResourceNames())
+        string p = Normalize(prefix);
+        foreach (var name in Assembly.GetManifestResourceNames())
         {
-            int idx = n.IndexOf(marker, StringComparison.Ordinal);
-            if (idx < 0)
-            {
-                continue;
-            }
-            string rel = n[(idx + marker.Length)..];
-            if (rel.StartsWith(normalized, StringComparison.Ordinal))
-            {
-                yield return rel;
-            }
+            if (!name.StartsWith(Prefix, StringComparison.Ordinal)) continue;
+            string rel = name[Prefix.Length..];
+            if (rel.StartsWith(p, StringComparison.Ordinal)) yield return rel.Replace('/', '.');
+        }
+    }
+
+    /// <summary>The names of the resources under <paramref name="prefix"/>, slash-separated.</summary>
+    internal static IEnumerable<string> ListPaths(string prefix)
+    {
+        string p = Normalize(prefix);
+        foreach (var name in Assembly.GetManifestResourceNames())
+        {
+            if (!name.StartsWith(Prefix, StringComparison.Ordinal)) continue;
+            string rel = name[Prefix.Length..];
+            if (rel.StartsWith(p, StringComparison.Ordinal)) yield return rel;
         }
     }
 }

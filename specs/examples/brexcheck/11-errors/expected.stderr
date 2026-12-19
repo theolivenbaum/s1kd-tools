@@ -1,0 +1,9 @@
+brexcheck: ERROR: Unknown option: -Bx
+brexcheck: ERROR: Could not read file "nonexist.xml".
+brexcheck: ERROR: Could not read file "junk.xml".
+brexcheck: ERROR: stdin does not contain valid XML.
+brexcheck: ERROR: Could not find BREX data module: nob.xml
+brexcheck: WARNING: bad.xml does not reference a BREX data module.
+brexcheck: ERROR: Unsupported XPath version: 2.0
+brexcheck: ERROR: -b requires an argument
+brexcheck: ERROR: Unknown option: --brex=brex.xml

@@ -1,0 +1,1 @@
+s1kd uom -u in -t furlong -e '$value div 7920' -F '0.#####' Q.XML; s1kd uom -u in -t cm -e '$value * $pi + $nope - -1 mod 3' Q.XML; s1kd uom -u in -t furlong Q.XML; s1kd uom -u xx Q.XML; s1kd uom -q -u xx O.XML

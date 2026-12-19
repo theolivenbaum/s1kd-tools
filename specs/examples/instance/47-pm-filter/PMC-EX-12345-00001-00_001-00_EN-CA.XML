@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent>
+        <pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="001" inWork="00"/>
+      </pmIdent>
+      <pmAddressItems>
+        <issueDate year="2026" month="01" day="01"/>
+        <pmTitle>Example publication</pmTitle>
+      </pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="new">
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="12345"/>
+      <originator enterpriseCode="12345"/>
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <qualityAssurance>
+        <unverified/>
+      </qualityAssurance>
+    </pmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A">
+        <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A"/>
+      </applic>
+      <applic id="app-B">
+        <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B"/>
+      </applic>
+    </referencedApplicGroup>
+    <pmEntry>
+      <pmEntryTitle>Common</pmEntryTitle>
+      <dmRef>
+        <dmRefIdent>
+          <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        </dmRefIdent>
+      </dmRef>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Version B only</pmEntryTitle>
+      <dmRef applicRefId="app-B">
+        <dmRefIdent>
+          <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="B" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        </dmRefIdent>
+      </dmRef>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Empty</pmEntryTitle>
+    </pmEntry>
+  </content>
+</pm>

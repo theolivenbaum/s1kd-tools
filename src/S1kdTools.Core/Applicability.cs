@@ -1,408 +1,319 @@
+// SPDX-License-Identifier: MIT
+
 using System.Xml;
 
 namespace S1kdTools;
 
-/// <summary>
-/// A set of user-supplied applicability definitions plus the evaluation of
-/// S1000D <c>&lt;assert&gt;</c> / <c>&lt;evaluate&gt;</c> statements against
-/// them. Ported from the applicability functions in
-/// <c>tools/common/s1kd_tools.c</c> (and the public <c>s1kdApplicability</c> API
-/// from <c>libs1kd</c>).
-/// </summary>
+/// <summary>Evaluation of S1000D applicability annotations against defined property values.</summary>
 public sealed class Applicability
 {
     private readonly XmlDocument _doc;
-    private readonly XmlElement _defs;
 
-    /// <summary>Create an empty set of applicability definitions.</summary>
     public Applicability()
     {
         _doc = XmlUtils.NewDocument();
-        _defs = _doc.CreateElement("assigns");
-        _doc.AppendChild(_defs);
+        Definitions = _doc.CreateElement("assigns");
+        _doc.AppendChild(Definitions);
     }
 
-    /// <summary>The underlying definitions element (one &lt;assign&gt; per value).</summary>
-    public XmlElement Definitions => _defs;
+    /// <summary>The definitions element: one child per defined property.</summary>
+    public XmlElement Definitions { get; }
 
-    /// <summary>
-    /// Assign a value to an applicability property (mirrors <c>s1kdAssign</c>).
-    /// </summary>
-    /// <param name="ident">The property identifier.</param>
-    /// <param name="type">The property type (<c>prodattr</c> or <c>condition</c>).</param>
-    /// <param name="value">The assigned value.</param>
+    /// <summary>Defines a single-valued property.</summary>
     public void Assign(string ident, string type, string value)
     {
         var assign = _doc.CreateElement("assign");
         assign.SetAttribute("applicPropertyIdent", ident);
         assign.SetAttribute("applicPropertyType", type);
         assign.SetAttribute("applicPropertyValues", value);
-        _defs.AppendChild(assign);
+        Definitions.AppendChild(assign);
     }
 
-    /// <summary>
-    /// Evaluate any <c>&lt;assert&gt;</c> or <c>&lt;evaluate&gt;</c> node against
-    /// these definitions. Mirrors <c>eval_applic</c>.
-    /// </summary>
-    /// <param name="node">The assertion or evaluation node.</param>
-    /// <param name="assume">
-    /// When true, properties not defined by the user are assumed applicable
-    /// (used to find content that may be removed); when false, an undefined
-    /// property makes the statement evaluate as not applicable (used to find
-    /// statements that are unambiguously true).
-    /// </param>
-    public bool Eval(XmlNode node, bool assume) => EvalApplic(_defs, node, assume);
+    /// <summary>Evaluates an assert or evaluate element against <see cref="Definitions"/>.</summary>
+    public bool Eval(XmlNode node, bool assume) => EvalApplic(Definitions, node, assume);
 
-    /// <summary>
-    /// Test whether <paramref name="ident"/>:<paramref name="type"/> =
-    /// <paramref name="value"/> is satisfied by the definitions. Mirrors
-    /// <c>is_applic</c>.
-    /// </summary>
+    private static XmlElement? FindDefinition(XmlNode defs, string ident, string type)
+    {
+        foreach (XmlNode child in defs.ChildNodes)
+        {
+            if (child is not XmlElement e) continue;
+            if (e.GetAttributeNode("applicPropertyIdent")?.Value == ident &&
+                e.GetAttributeNode("applicPropertyType")?.Value == type)
+                return e;
+        }
+        return null;
+    }
+
+    /// <summary>Whether the asserted <paramref name="value"/> set holds for the defined property.</summary>
     public static bool IsApplic(XmlNode defs, string? ident, string? type, string? value, bool assume)
     {
-        bool result = assume;
+        if (ident is null || type is null || value is null) return assume;
 
-        if (ident == null || type == null || value == null)
-        {
-            return assume;
-        }
+        var def = FindDefinition(defs, ident, type);
+        if (def is null) return assume;
 
-        for (XmlNode? cur = defs.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur is not XmlElement el)
-            {
-                continue;
-            }
+        string? dataType = DataTypeOf(def);
+        // Chap 7.8 §2.2.1.2: an asserted value that does not conform to the property's data type
+        // makes the test true (the content cannot be shown to be inappropriate).
+        if (dataType is not null && !AllOfType(value, dataType)) return true;
+        var single = def.GetAttributeNode("applicPropertyValues");
+        if (single is not null) return Csdb.IsInSet(single.Value, value, dataType);
 
-            string curIdent = el.GetAttribute("applicPropertyIdent");
-            string curType = el.GetAttribute("applicPropertyType");
-            bool hasValue = el.HasAttribute("applicPropertyValues");
-            string curValue = el.GetAttribute("applicPropertyValues");
+        if (!assume) return false;
 
-            bool match = curIdent == ident && curType == type;
-            if (match)
-            {
-                if (hasValue)
-                {
-                    result = Csdb.IsInSet(curValue, value);
-                }
-                else if (assume)
-                {
-                    result = EvalMulti(el, value);
-                }
-                break;
-            }
-        }
+        foreach (XmlNode child in def.ChildNodes)
+            if (Csdb.IsInSet(child.InnerText, value, dataType)) return true;
 
-        return result;
-    }
-
-    /// <summary>Evaluate multiple child values for a property (mirrors <c>eval_multi</c>).</summary>
-    private static bool EvalMulti(XmlNode multi, string value)
-    {
-        for (XmlNode? cur = multi.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (Csdb.IsInSet(cur.InnerText, value))
-            {
-                return true;
-            }
-        }
         return false;
     }
 
-    /// <summary>Evaluate an &lt;assert&gt; element (mirrors <c>eval_assert</c>).</summary>
-    public static bool EvalAssert(XmlNode defs, XmlNode assert, bool assume)
+    /// <summary>Whether every value and range end of <paramref name="values"/> is valid for the data type.</summary>
+    public static bool AllOfType(string values, string? dataType)
     {
-        string? ident = FirstAttr(assert, "applicPropertyIdent", "actidref");
-        string? type = FirstAttr(assert, "applicPropertyType", "actreftype");
-        string? values = FirstAttr(assert, "applicPropertyValues", "actvalues");
-        return IsApplic(defs, ident, type, values, assume);
+        if (dataType is null or "string") return true;
+        foreach (var piece in values.Split('|', '~'))
+            if (!Csdb.IsValidOfType(piece, dataType)) return false;
+        return true;
     }
 
-    private static string? FirstAttr(XmlNode node, string a, string b)
+    /// <summary>The name of the definition attribute that holds a property's declared data type.</summary>
+    public const string DataTypeAttribute = "valueDataType";
+
+    /// <summary>The data type recorded on a definition by <see cref="ApplyDataTypes(XmlNode, XmlDocument?, XmlDocument?)"/>, or null.</summary>
+    public static string? DataTypeOf(XmlElement def) => def.GetAttributeNode(DataTypeAttribute)?.Value;
+
+    /// <summary>
+    /// The declared <c>valueDataType</c> of a property: for <c>prodattr</c> the ACT's
+    /// <c>productAttribute</c>; for <c>condition</c> the CCT's <c>condType</c> named by the
+    /// <c>cond</c> (or <c>externalCond</c>), else the cond itself. Absent means <c>string</c> (the
+    /// schema default); null when the property or the table is not known.
+    /// </summary>
+    public static string? DeclaredDataType(XmlDocument? act, XmlDocument? cct, string ident, string type)
     {
-        if (node.Attributes == null)
+        XmlElement? decl;
+        if (type == "prodattr" && act is not null)
         {
-            return null;
+            decl = FindById(act, ident, "productAttribute");
         }
-        return node.Attributes[a]?.Value ?? node.Attributes[b]?.Value;
+        else if (type == "condition" && cct is not null)
+        {
+            var cond = FindById(cct, ident, "cond", "externalCond");
+            string? typeRef = cond?.GetAttributeNode("condTypeRefId")?.Value;
+            decl = typeRef is null ? cond : FindById(cct, typeRef, "condType");
+        }
+        else return null;
+        if (decl is null) return null;
+        return decl.GetAttributeNode("valueDataType")?.Value ?? "string";
     }
 
-    /// <summary>Evaluate an &lt;evaluate&gt; element (mirrors <c>eval_evaluate</c>).</summary>
+    private static XmlElement? FindById(XmlDocument doc, string id, params string[] names)
+    {
+        foreach (XmlElement e in doc.GetElementsByTagName("*"))
+            if (Array.IndexOf(names, e.LocalName) >= 0 && e.GetAttribute("id") == id) return e;
+        return null;
+    }
+
+    /// <summary>
+    /// Records on each definition in <paramref name="defs"/> the data type its property is declared
+    /// with in the ACT/CCT (removing a stale one), so that evaluation compares values by type.
+    /// </summary>
+    public static void ApplyDataTypes(XmlNode defs, XmlDocument? act, XmlDocument? cct)
+    {
+        foreach (XmlNode n in defs.ChildNodes)
+        {
+            if (n is not XmlElement d) continue;
+            string? ident = d.GetAttributeNode("applicPropertyIdent")?.Value;
+            string? type = d.GetAttributeNode("applicPropertyType")?.Value;
+            string? dt = ident is null || type is null ? null : DeclaredDataType(act, cct, ident, type);
+            if (dt is null) d.RemoveAttribute(DataTypeAttribute);
+            else d.SetAttribute(DataTypeAttribute, dt);
+        }
+    }
+
+    /// <summary>Records the declared data types on these definitions.</summary>
+    public void ApplyDataTypes(XmlDocument? act, XmlDocument? cct) => ApplyDataTypes(Definitions, act, cct);
+
+    private static string? Attr(XmlNode node, string name, string legacy)
+    {
+        if (node is not XmlElement e) return null;
+        return e.GetAttributeNode(name)?.Value ?? e.GetAttributeNode(legacy)?.Value;
+    }
+
+    /// <summary>Evaluates one <c>assert</c>.</summary>
+    public static bool EvalAssert(XmlNode defs, XmlNode assert, bool assume) =>
+        IsApplic(defs,
+            Attr(assert, "applicPropertyIdent", "actidref"),
+            Attr(assert, "applicPropertyType", "actreftype"),
+            Attr(assert, "applicPropertyValues", "actvalues"),
+            assume);
+
+    /// <summary>Evaluates one <c>evaluate</c>.</summary>
     public static bool EvalEvaluate(XmlNode defs, XmlNode evaluate, bool assume)
     {
-        string? andOr = FirstAttr(evaluate, "andOr", "operator");
-        if (andOr == null)
+        string? op = Attr(evaluate, "andOr", "operator");
+        if (op is null) return false;
+        bool and = op == "and";
+
+        bool result = assume;
+        foreach (XmlNode child in evaluate.ChildNodes)
         {
-            return false;
+            if (child.NodeType != XmlNodeType.Element) continue;
+            if (child.LocalName != "assert" && child.LocalName != "evaluate") continue;
+            result = EvalApplic(defs, child, assume);
+            if (and && !result) break;
+            if (!and && result) break;
         }
-
-        bool isAnd = andOr == "and";
-        bool ret = assume;
-
-        for (XmlNode? cur = evaluate.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur.LocalName is "assert" or "evaluate")
-            {
-                ret = EvalApplic(defs, cur, assume);
-                if ((isAnd && !ret) || (!isAnd && ret))
-                {
-                    break;
-                }
-            }
-        }
-
-        return ret;
+        return result;
     }
 
-    /// <summary>Generic dispatch for &lt;assert&gt; or &lt;evaluate&gt; (mirrors <c>eval_applic</c>).</summary>
-    public static bool EvalApplic(XmlNode defs, XmlNode node, bool assume)
+    /// <summary>Evaluates an <c>assert</c> or <c>evaluate</c>; anything else is false.</summary>
+    public static bool EvalApplic(XmlNode defs, XmlNode node, bool assume) => node.LocalName switch
     {
-        return node.LocalName switch
-        {
-            "assert" => EvalAssert(defs, node, assume),
-            "evaluate" => EvalEvaluate(defs, node, assume),
-            _ => false,
-        };
-    }
+        "assert" when node.NodeType == XmlNodeType.Element => EvalAssert(defs, node, assume),
+        "evaluate" when node.NodeType == XmlNodeType.Element => EvalEvaluate(defs, node, assume),
+        _ => false,
+    };
 
-    /// <summary>
-    /// Determine whether two applicability annotations are structurally the
-    /// same. Mirrors <c>same_annotation</c> (which compares C14N output);
-    /// here we compare canonicalised XML.
-    /// </summary>
-    public static bool SameAnnotation(XmlNode a, XmlNode b) =>
-        Canonicalize(a) == Canonicalize(b);
+    /// <summary>Whether two annotations are the same structure, ignoring whitespace-only text.</summary>
+    public static bool SameAnnotation(XmlNode a, XmlNode b) => Normalized(a) == Normalized(b);
 
-    private static string Canonicalize(XmlNode node)
+    /// <summary>The node re-parsed without whitespace-only text, as markup (its own markup if it does not parse).</summary>
+    internal static string Normalized(XmlNode node)
     {
-        // Normalise by reloading without insignificant whitespace, then emit
-        // outer XML. This is sufficient to detect duplicate annotations.
         var doc = new XmlDocument { PreserveWhitespace = false };
-        doc.LoadXml(node.OuterXml);
-        return doc.DocumentElement?.OuterXml ?? string.Empty;
-    }
-
-    // ----------------------------------------------------------------------
-    // CCT dependency injection (mirrors add_cct_depends and friends from
-    // tools/common/s1kd_tools.c).
-    // ----------------------------------------------------------------------
-
-    /// <summary>
-    /// Inject Conditions Cross-reference Table (CCT) dependency information into
-    /// the applicability annotations of <paramref name="doc"/>. For every
-    /// condition (<c>cond</c>) in the CCT that declares a dependency, any
-    /// assertion in the document that uses one of the dependant condition values
-    /// is rewritten so that the dependency test is ANDed onto it. Mirrors
-    /// <c>add_cct_depends</c>.
-    /// </summary>
-    /// <param name="doc">The document whose annotations are mutated in place.</param>
-    /// <param name="cct">The Conditions Cross-reference Table document.</param>
-    /// <param name="id">
-    /// When null, all conditions are processed. When non-null, only the
-    /// dependencies of the condition with that <c>id</c> are processed (used
-    /// when resolving sub-dependencies).
-    /// </param>
-    public static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id)
-    {
-        if (doc.DocumentElement == null || cct.DocumentElement == null)
+        try
         {
-            return;
+            doc.LoadXml(node.OuterXml);
+            return doc.DocumentElement?.OuterXml ?? "";
         }
-
-        string xpath = id != null
-            ? $"//cond[@id='{id}']/dependency"
-            : "//cond/dependency";
-
-        XmlNodeList? deps = cct.SelectNodes(xpath);
-        if (deps == null)
+        catch (XmlException)
         {
-            return;
-        }
-
-        // Snapshot the dependency list; processing recurses and mutates doc but
-        // not the cct node-set.
-        var list = new List<XmlNode>();
-        foreach (XmlNode dep in deps)
-        {
-            list.Add(dep);
-        }
-
-        foreach (XmlNode dep in list)
-        {
-            AddCctDepend(doc, dep);
+            return node.OuterXml;
         }
     }
 
-    /// <summary>Add a single dependency from the CCT (mirrors <c>add_cct_depend</c>).</summary>
-    private static void AddCctDepend(XmlDocument doc, XmlNode dep)
+    /// <summary>ANDs each CCT dependency test onto the assertions in <paramref name="doc"/> that use a dependant value.</summary>
+    public static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id) =>
+        AddCctDepends(doc, cct, id, new HashSet<string>(StringComparer.Ordinal));
+
+    // A dependency test may (directly or through other conditions) assert the condition it belongs
+    // to (the Issue 6/7 Bike CCT: SB-S001 depends on A-1, which asserts SB-S001). A condition whose
+    // dependencies are already being expanded further up the recursion is not expanded again, so
+    // such a cycle ends; acyclic dependencies are expanded as before.
+    private static void AddCctDepends(XmlDocument doc, XmlDocument cct, string? id, HashSet<string> expanding)
     {
-        if (dep is not XmlElement depEl || depEl.ParentNode is not XmlElement cond)
+        if (doc.DocumentElement is null || cct.DocumentElement is null) return;
+        if (id is not null && expanding.Contains(id)) return;
+
+        var deps = new List<XmlElement>();
+        foreach (XmlElement dep in cct.GetElementsByTagName("dependency"))
         {
-            return;
+            if (dep.ParentNode is not XmlElement cond || cond.LocalName != "cond") continue;
+            if (id is not null && cond.GetAttribute("id") != id) continue;
+            deps.Add(dep);
         }
 
-        string condId = cond.GetAttribute("id");
-        string test = depEl.GetAttribute("dependencyTest");
-        string vals = depEl.GetAttribute("forCondValues");
-
-        // Find the annotation in the CCT for the dependency test.
-        XmlNode? applic = depEl.OwnerDocument?.SelectSingleNode($"//applic[@id='{test}']");
-        if (applic == null)
+        foreach (var dep in deps)
         {
-            return;
-        }
+            var cond = (XmlElement)dep.ParentNode!;
+            string condId = cond.GetAttribute("id");
+            string test = dep.GetAttribute("dependencyTest");
+            string vals = dep.GetAttribute("forCondValues");
 
-        // Add dependency tests to assertions in doc that use the dependant
-        // values. The assertion query is re-run for each value because each
-        // match may replace the assertion node.
-        foreach (string v in vals.Split('|', StringSplitOptions.RemoveEmptyEntries))
-        {
-            XmlNodeList? asserts = doc.SelectNodes(
-                $"//assert[@applicPropertyIdent='{condId}' and @applicPropertyType='condition']");
-            if (asserts == null)
+            XmlElement? testApplic = null;
+            foreach (XmlElement a in cct.GetElementsByTagName("applic"))
             {
-                continue;
+                if (a.GetAttribute("id") == test) { testApplic = a; break; }
             }
+            if (testApplic is null) continue;
 
-            var snapshot = new List<XmlNode>();
-            foreach (XmlNode a in asserts)
+            foreach (var v in vals.Split('|'))
             {
-                snapshot.Add(a);
-            }
-
-            foreach (XmlNode assert in snapshot)
-            {
-                AddCctDependToAssert(assert, condId, v, applic);
-            }
-        }
-
-        // Handle subdependencies: dependant values which themselves have
-        // dependencies. Each condition referenced inside the dependency-test
-        // annotation is resolved recursively.
-        XmlNodeList? subAsserts = applic.SelectNodes(
-            ".//assert[@applicPropertyIdent and @applicPropertyType='condition']");
-        if (subAsserts != null)
-        {
-            var snapshot = new List<XmlNode>();
-            foreach (XmlNode a in subAsserts)
-            {
-                snapshot.Add(a);
-            }
-
-            XmlDocument cctDoc = (XmlDocument)applic.OwnerDocument!;
-            foreach (XmlNode subAssert in snapshot)
-            {
-                string ident = ((XmlElement)subAssert).GetAttribute("applicPropertyIdent");
-                AddCctDepends(doc, cctDoc, ident);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Add a dependency test to an assertion if it contains any of the dependent
-    /// values. If the assertion uses a set (<c>|</c>), the values are split so
-    /// the dependency is only added to the appropriate values. Mirrors
-    /// <c>add_cct_depend_to_assert</c>.
-    /// </summary>
-    private static void AddCctDependToAssert(XmlNode assert, string id, string forval, XmlNode applic)
-    {
-        XmlDocument owner = assert.OwnerDocument!;
-        string vals = (assert as XmlElement)?.GetAttribute("applicPropertyValues") ?? string.Empty;
-
-        bool match = false;
-        XmlElement eval = owner.CreateElement("evaluate");
-        eval.SetAttribute("andOr", "or");
-
-        // Split any sets (|); strtok skips empty tokens, so empties are dropped.
-        foreach (string v in vals.Split('|', StringSplitOptions.RemoveEmptyEntries))
-        {
-            XmlElement a = owner.CreateElement("assert");
-            a.SetAttribute("applicPropertyIdent", id);
-            a.SetAttribute("applicPropertyType", "condition");
-            a.SetAttribute("applicPropertyValues", v);
-
-            if (v == forval)
-            {
-                // This value has a dependency; AND the dependency test onto it.
-                match = true;
-
-                XmlElement e = owner.CreateElement("evaluate");
-                e.SetAttribute("andOr", "and");
-                eval.AppendChild(e);
-
-                for (XmlNode? cur = applic.FirstChild; cur != null; cur = cur.NextSibling)
+                if (v.Length == 0) continue;
+                var asserts = new List<XmlElement>();
+                foreach (XmlElement a in doc.GetElementsByTagName("assert"))
                 {
-                    if (cur.LocalName is "assert" or "evaluate")
-                    {
-                        e.AppendChild(owner.ImportNode(cur, true));
-                    }
+                    if (a.GetAttribute("applicPropertyIdent") == condId && a.GetAttribute("applicPropertyType") == "condition")
+                        asserts.Add(a);
                 }
+                foreach (var a in asserts) AddDependency(doc, a, testApplic, condId, v);
+            }
 
-                e.AppendChild(a);
+            var subs = new List<string>();
+            foreach (XmlElement a in testApplic.GetElementsByTagName("assert"))
+            {
+                if (a.HasAttribute("applicPropertyIdent") && a.GetAttribute("applicPropertyType") == "condition")
+                    subs.Add(a.GetAttribute("applicPropertyIdent"));
+            }
+            bool added = expanding.Add(condId);
+            foreach (var sub in subs) AddCctDepends(doc, cct, sub, expanding);
+            if (added) expanding.Remove(condId);
+        }
+    }
+
+    private static XmlElement NewAssert(XmlDocument doc, string ident, string value)
+    {
+        var a = doc.CreateElement("assert");
+        a.SetAttribute("applicPropertyIdent", ident);
+        a.SetAttribute("applicPropertyType", "condition");
+        a.SetAttribute("applicPropertyValues", value);
+        return a;
+    }
+
+    private static void AddDependency(XmlDocument doc, XmlElement assert, XmlElement testApplic, string condId, string forval)
+    {
+        if (assert.ParentNode is not { } parent) return;
+
+        var e = doc.CreateElement("evaluate");
+        e.SetAttribute("andOr", "or");
+        bool matched = false;
+
+        foreach (var p in assert.GetAttribute("applicPropertyValues").Split('|'))
+        {
+            if (p.Length == 0) continue;
+            if (p == forval)
+            {
+                matched = true;
+                var and = doc.CreateElement("evaluate");
+                and.SetAttribute("andOr", "and");
+                foreach (XmlNode child in testApplic.ChildNodes)
+                {
+                    if (child is XmlElement ce && (ce.LocalName == "assert" || ce.LocalName == "evaluate"))
+                        and.AppendChild(doc.ImportNode(ce, true));
+                }
+                and.AppendChild(NewAssert(doc, condId, p));
+                e.AppendChild(and);
             }
             else
             {
-                eval.AppendChild(a);
+                e.AppendChild(NewAssert(doc, condId, p));
             }
         }
 
-        if (!match)
-        {
-            return;
-        }
+        if (!matched) return;
 
-        XmlNode? assertParent = assert.ParentNode;
-        if (assertParent == null)
-        {
-            return;
-        }
+        string op = (parent as XmlElement)?.GetAttribute("andOr") ?? "";
 
-        string? op = (assertParent as XmlElement)?.GetAttribute("andOr");
-        // GetAttribute returns "" when absent; treat that as null to match the C
-        // (which uses xmlGetProp -> NULL).
-        if (string.IsNullOrEmpty(op))
+        if (e.ChildNodes.Count == 1 || op == "or")
         {
-            op = null;
-        }
-
-        // If the dependency test is being added to an OR evaluate, or the new
-        // evaluate has a single child, simplify by combining the new OR with the
-        // existing OR (insert the new OR's contents as siblings of the assert).
-        bool singleChild = eval.FirstChild != null && eval.FirstChild.NextSibling == null;
-        if (singleChild || op == "or")
-        {
-            XmlNode? last = assert;
-            for (XmlNode? cur = eval.FirstChild; cur != null; cur = cur.NextSibling)
+            foreach (var child in e.ChildNodes.Cast<XmlNode>().ToList())
             {
-                string? o = (cur as XmlElement)?.GetAttribute("andOr");
-                if (string.IsNullOrEmpty(o))
+                if (op.Length > 0 && child is XmlElement ce && ce.LocalName == "evaluate" && ce.GetAttribute("andOr") == op)
                 {
-                    o = null;
-                }
-
-                if (o != null && o == op)
-                {
-                    // Combine evaluates with the same operation.
-                    for (XmlNode? c = cur.FirstChild; c != null; c = c.NextSibling)
-                    {
-                        XmlNode imported = owner.ImportNode(c, true);
-                        last = assertParent.InsertAfter(imported, last);
-                    }
+                    foreach (var gc in ce.ChildNodes.Cast<XmlNode>().ToList())
+                        parent.InsertBefore(gc, assert);
                 }
                 else
                 {
-                    XmlNode imported = owner.ImportNode(cur, true);
-                    last = assertParent.InsertAfter(imported, last);
+                    parent.InsertBefore(child, assert);
                 }
             }
         }
         else
         {
-            // Otherwise, just add the new OR after the assert.
-            assertParent.InsertAfter(eval, assert);
+            parent.InsertBefore(e, assert);
         }
 
-        assertParent.RemoveChild(assert);
+        parent.RemoveChild(assert);
     }
 }

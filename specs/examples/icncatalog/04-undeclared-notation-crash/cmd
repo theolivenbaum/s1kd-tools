@@ -1,0 +1,1 @@
+sed -i 's|uri="pat/\\1-\\2.TIF"|uri="pat/\\1-\\2.TIF" notation="tif"|' .icncatalog; grep pattern .icncatalog; s1kd icncatalog NODTD.XML 2>/dev/null; echo "[exit $?]"

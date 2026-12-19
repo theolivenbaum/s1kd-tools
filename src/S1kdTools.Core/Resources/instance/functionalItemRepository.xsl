@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Resolves functionalItemRef against a functional item repository. -->
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:key name="ident" match="functionalItemIdent" use="@functionalItemNumber"/>
 
   <xsl:template match="@*|node()">
     <xsl:copy>
@@ -8,50 +12,42 @@
   </xsl:template>
 
   <xsl:template match="functionalItemRef">
-    <xsl:variable name="functionalItemNumber" select="@functionalItemNumber"/>
-    <xsl:variable name="functionalItemType" select="@functionalItemType"/>
-    <xsl:variable name="installationIdent" select="@installationIdent"/>
-    <xsl:variable name="contextIdent" select="@contextIdent"/>
-    <xsl:variable name="manufacturerCodeValue" select="@manufacturerCodeValue"/>
-    <xsl:variable name="itemOriginator" select="@itemOriginator"/>
-    <xsl:variable name="functionalItemIdent" select="
-      (//functionalItemIdent[
-        $functionalItemNumber = @functionalItemNumber and
-        (not($functionalItemType) or $functionalItemType = @functionalItemType) and
-        (not($installationIdent) or $installationIdent = @installationIdent) and
-        (not($contextIdent) or $contextIdent = @contextIdent) and
-        (not($manufacturerCodeValue) or $manufacturerCodeValue = @manufacturerCodeValue) and
-        (not($itemOriginator) or $itemOriginator = @itemOriginator)
-      ])[1]"/>
-    <xsl:variable name="functionalItemSpec" select="$functionalItemIdent/parent::functionalItemSpec"/>
-    <xsl:variable name="functionalItem" select="$functionalItemSpec/functionalItemAlts/functionalItem[1]"/>
+    <xsl:variable name="ref" select="."/>
+    <xsl:variable name="ident" select="key('ident', @functionalItemNumber)[parent::functionalItemSpec]
+      [not($ref/@functionalItemType) or @functionalItemType = $ref/@functionalItemType]
+      [not($ref/@installationIdent) or @installationIdent = $ref/@installationIdent]
+      [not($ref/@contextIdent) or @contextIdent = $ref/@contextIdent]
+      [not($ref/@manufacturerCodeValue) or @manufacturerCodeValue = $ref/@manufacturerCodeValue]
+      [not($ref/@itemOriginator) or @itemOriginator = $ref/@itemOriginator][1]"/>
+    <xsl:variable name="spec" select="$ident/parent::functionalItemSpec"/>
+    <xsl:variable name="item" select="$spec/functionalItemAlts/functionalItem[1]"/>
     <functionalItemRef>
       <xsl:choose>
-        <xsl:when test="$functionalItemSpec">
+        <xsl:when test="$spec">
           <xsl:apply-templates select="@id"/>
-          <xsl:apply-templates select="$functionalItemIdent/@functionalItemNumber"/>
-          <xsl:apply-templates select="$functionalItemIdent/@functionalItemType"/>
-          <xsl:apply-templates select="$functionalItemIdent/@installationIdent"/>
-          <xsl:apply-templates select="$functionalItemIdent/@contextIdent"/>
-          <xsl:apply-templates select="$functionalItemIdent/@manufacturerCodeValue"/>
-          <xsl:apply-templates select="$functionalItemIdent/@itemOriginator"/>
+          <xsl:apply-templates select="$ident/@functionalItemNumber"/>
+          <xsl:apply-templates select="$ident/@functionalItemType"/>
+          <xsl:apply-templates select="$ident/@installationIdent"/>
+          <xsl:apply-templates select="$ident/@contextIdent"/>
+          <xsl:apply-templates select="$ident/@manufacturerCodeValue"/>
+          <xsl:apply-templates select="$ident/@itemOriginator"/>
           <xsl:choose>
-            <xsl:when test="$functionalItem/name">
-              <xsl:apply-templates select="$functionalItem/name"/>
+            <xsl:when test="$item/name">
+              <xsl:apply-templates select="$item/name"/>
             </xsl:when>
             <xsl:otherwise>
-              <xsl:apply-templates select="$functionalItemSpec/name"/>
+              <xsl:apply-templates select="$spec/name"/>
             </xsl:otherwise>
           </xsl:choose>
           <xsl:choose>
-            <xsl:when test="$functionalItem/shortName">
-              <xsl:apply-templates select="$functionalItem/shortName"/>
+            <xsl:when test="$item/shortName">
+              <xsl:apply-templates select="$item/shortName"/>
             </xsl:when>
             <xsl:otherwise>
-              <xsl:apply-templates select="$functionalItemSpec/shortName"/>
+              <xsl:apply-templates select="$spec/shortName"/>
             </xsl:otherwise>
           </xsl:choose>
-          <xsl:apply-templates select="$functionalItemSpec/refs"/>
+          <xsl:apply-templates select="$spec/refs"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:apply-templates select="@*|node()"/>

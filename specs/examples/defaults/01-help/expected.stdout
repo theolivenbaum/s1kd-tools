@@ -1,0 +1,18 @@
+Usage: s1kd-defaults [-Ddfisth?] [-b <BREX>] [-j <map>] [-n <name> -v <value> ...] [-o <dir>] [<file>...]
+
+Options:
+  -b, --brex <BREX>    Create from a BREX DM.
+  -D, --dmtypes        Convert a .dmtypes file.
+  -d, --defaults       Convert a .defaults file.
+  -F, --fmtypes        Convert a .fmtypes file.
+  -f, --overwrite      Overwrite an existing file.
+  -h, -?, --help       Show usage message.
+  -i, --init           Initialize a new CSDB.
+  -J, --dump-brexmap   Dump default .brexmap file.
+  -j, --brexmap <map>  Use a custom .brexmap file.
+  -n, --name <name>    Default to set a value for with -v.
+  -o, --dir <dir>      Use <dir> instead of current directory.
+  -s, --sort           Sort entries.
+  -t, --text           Output in the simple text format.
+  -v, --value <value>  Value for default specified with -n.
+  --version  Show version information.

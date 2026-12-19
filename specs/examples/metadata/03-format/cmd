@@ -1,0 +1,1 @@
+s1kd metadata -F '%code%_%issueNumber%-%inWork% %path% %format% 100%% \t|\x|' small.XML; s1kd metadata -F '%bogus%,%skillLevelCode%,%techName' small.XML; s1kd metadata -F '%code%' small.XML small.XML

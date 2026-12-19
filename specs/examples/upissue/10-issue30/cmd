@@ -1,0 +1,1 @@
+s1kd upissue -5 -I 2026-01-01 -c New -i DMC-OLD_003-01.XML; cat DMC-OLD_004-00.XML; echo; s1kd upissue -5 -I 2026-01-01 DMC-OLD_004-00.XML; cat DMC-OLD_004-01.XML; echo; s1kd upissue -5 -I 2026-01-01 -f -z changed -4 DMC-OLD_004-00.XML; cat DMC-OLD_004-01.XML

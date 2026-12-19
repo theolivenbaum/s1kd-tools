@@ -1,0 +1,1 @@
+s1kd newupf SRC.XML TGT.XML; s1kd newupf -q SRC.XML TGT.XML; echo "quiet=$?"; s1kd newupf -f -v SRC.XML TGT.XML

@@ -1,0 +1,1 @@
+Instance.Filter(XmlUtils.ReadDoc("test.xml"), new Applicability() /* empty */, FilterMode.Reduce) -> an unmodified copy

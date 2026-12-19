@@ -1,0 +1,16 @@
+Usage: s1kd-syncrefs [-dflqvh?] [-o <out>] [<dms>]
+
+Options:
+  -d, --delete     Delete the references table.
+  -f, --overwrite  Overwrite the data modules automatically.
+  -h, -?, --help   Show help/usage message.
+  -l, --list       Treat input as list of CSDB objects.
+  -o, --out <out>  Output to <out> instead of stdout.
+  -q, --quiet      Quiet mode.
+  -v, --verbose    Verbose output.
+      --version    Show version information.
+  <dms>            Any number of data modules. Otherwise, read from stdin.
+s1kd-syncrefs (s1kd-tools) 1.9.0
+[exit 2]
+[exit 2]
+[exit 0]

@@ -1,0 +1,11 @@
+s1kd-fmgen: ERROR: No FM type specified.
+s1kd-fmgen: ERROR: Unknown front matter type: NOPE
+s1kd-fmgen: ERROR: Error reading PM nofile
+s1kd-fmgen: ERROR: Unknown front matter type: NOPE
+s1kd-fmgen: ERROR: Unknown option: -Z
+s1kd-fmgen: ERROR: -t requires an argument
+s1kd-fmgen: ERROR: Failed to update DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML: no <notThere> element to merge on.
+s1kd-fmgen: ERROR: Failed to parse stylesheet nofile.xsl
+s1kd-fmgen: ERROR: Failed to update DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML: Transformation using nofile.xsl failed.
+s1kd-fmgen: ERROR: Failed to update DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML: Transformation using bad.xsl failed.
+s1kd-fmgen: ERROR: Could not read list: nolist

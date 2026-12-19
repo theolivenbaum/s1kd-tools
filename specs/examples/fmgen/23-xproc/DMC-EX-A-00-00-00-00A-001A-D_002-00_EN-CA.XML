@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="001" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="002" inWork="00"/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="02" day="03"/>
+        <dmTitle>
+          <techName>Title page</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="changed">
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="12345"/>
+      <originator enterpriseCode="12345"/>
+      <applic><displayText><simplePara>All</simplePara></displayText></applic>
+      <qualityAssurance><unverified/></qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <frontMatter><frontMatterTitlePage><productIntroName>Intro name</productIntroName><pmTitle>Old</pmTitle><issueInfo issueNumber="001" inWork="00"/><issueDate year="2020" month="01" day="01"/><externalPubCode>EXT-1</externalPubCode><productAndModel><productName>Prod</productName></productAndModel><security securityClassification="01"/><productIllustration><graphic infoEntityIdent="ICN-1"/></productIllustration><responsiblePartnerCompany enterpriseCode="12345"/><barCode><barCodeSymbol/></barCode><frontMatterInfo><title>Info</title></frontMatterInfo></frontMatterTitlePage></frontMatter>
+  </content>
+</dmodule>

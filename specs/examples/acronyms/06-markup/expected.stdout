@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule xsi:noNamespaceSchemaLocation="x.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<content><description>
+<para>A <acronym acronymType="at01"><acronymTerm>DM</acronymTerm><acronymDefinition id="acr-0001">Data Module</acronymDefinition></acronym> is stored in the <acronym acronymType="at01"><acronymTerm>CSDB</acronymTerm><acronymDefinition id="acr-csdb">Common Source Database</acronymDefinition></acronym>. Each <acronymTerm internalRefId="acr-0001">DM</acronymTerm>, (<acronymTerm internalRefId="acr-0001">DM</acronymTerm>) "<acronymTerm internalRefId="acr-0001">DM</acronymTerm>" DMs xDM <acronymTerm internalRefId="acr-0001">DM</acronymTerm>/<acronym><acronymTerm>PM</acronymTerm><acronymDefinition id="acr-0003">Publication Module</acronymDefinition></acronym>.</para>
+<para>An <acronym><acronymTerm>S1000D DM</acronymTerm><acronymDefinition id="acr-0004">An S1000D data module</acronymDefinition></acronym> here. <acronymTerm internalRefId="acr-csdb">CSDB</acronymTerm> again.</para>
+<title><acronymTerm internalRefId="acr-0001">DM</acronymTerm> title</title>
+<para><emphasis><acronymTerm internalRefId="acr-0001">DM</acronymTerm></emphasis> and <acronym><acronymTerm>XX</acronymTerm><acronymDefinition id="acr-0005">Pre existing</acronymDefinition></acronym> and <acronymTerm internalRefId="acr-0005">XX</acronymTerm></para>
+<note><notePara><acronymTerm internalRefId="acr-0003">PM</acronymTerm></notePara></note>
+<para>Sentence ending <acronymTerm internalRefId="acr-0001">DM</acronymTerm></para>
+</description></content></dmodule>
+

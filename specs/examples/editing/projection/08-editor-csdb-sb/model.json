@@ -1,0 +1,3825 @@
+{
+  "root": "dmodule",
+  "schema": "sb",
+  "objectType": "Service bulletin",
+  "code": "DMC-AE100-A-27-81-00-00A-00SA-D",
+  "title": "Flight controls \u2014 slat actuation \u2014 Service bulletin AE100-27-1042",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Flight controls \u2014 slat actuation",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Flight controls \u2014 slat actuation"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Service bulletin AE100-27-1042",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Service bulletin AE100-27-1042"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoNameVariant[1]",
+          "element": "infoNameVariant",
+          "kind": "metaField",
+          "label": "Information name variant",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Replacement of the slat feedback position pick-off units",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Replacement of the slat feedback position pick-off units"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "002",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "04",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "27",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "revised",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "02",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Customer Services",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Customer Services"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900, MSN 0021 to 0184; AE100-1000, MSN 0201 to 0233",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900, MSN 0021 to 0184; AE100-1000, MSN 0201 to 0233"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/sb[1]",
+          "element": "sb",
+          "kind": "group",
+          "label": "",
+          "heading": "Sb",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbManagementInfo[1]",
+              "element": "sbManagementInfo",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb management info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbManagementInfo[1]/sbNumber[1]",
+                  "element": "sbNumber",
+                  "kind": "field",
+                  "label": "Sb number",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "AE100-27-1042",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "AE100-27-1042"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbManagementInfo[1]/sbAta[1]",
+                  "element": "sbAta",
+                  "kind": "field",
+                  "label": "Sb ata",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "27-81-00",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "27-81-00"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbManagementInfo[1]/sbOriginalIssueDate[1]",
+                  "element": "sbOriginalIssueDate",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb original issue date",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbRevisionInfo[1]",
+              "element": "sbRevisionInfo",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb revision info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbRevisionInfo[1]/sbRevisionSummary[1]",
+                  "element": "sbRevisionSummary",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb revision summary",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbRevisionInfo[1]/sbRevisionSummary[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Revision 2 adds the AE100-1000 aircraft to the effectivity and corrects the man-hour estimate of the accomplishment instructions from 6.0 to 7.5 man-hours. The material information is unchanged.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Revision 2 adds the AE100-1000 aircraft to the effectivity and corrects the man-hour estimate of the accomplishment instructions from 6.0 to 7.5 man-hours. The material information is unchanged."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbSummary[1]",
+              "element": "sbSummary",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb summary",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbSummary[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "This service bulletin gives the instructions to replace the two feedback position pick-off units (FPPU) of the slat actuation power control unit with an improved standard. The improved units have a sealed bearing housing that prevents the ingress of moisture which, on the units in service, has caused an increased drift of the position signal and the fault message ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "SLAT SYS 1 FAULT",
+                      "style": "code",
+                      "atomic": false,
+                      "element": "verbatimText",
+                      "refKind": "",
+                      "target": "",
+                      "src": 1
+                    },
+                    {
+                      "text": " in service.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "This service bulletin gives the instructions to replace the two feedback position pick-off units (FPPU) of the slat actuation power control unit with an improved standard. The improved units have a sealed bearing housing that prevents the ingress of moisture which, on the units in service, has caused an increased drift of the position signal and the fault message SLAT SYS 1 FAULT in service."
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]",
+              "element": "sbPlanningInfo",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb planning info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]",
+                  "element": "sbEffectivity",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb effectivity",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "This service bulletin applies to the aircraft listed below that do not have modification 27-8117 embodied in production.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "This service bulletin applies to the aircraft listed below that do not have modification 27-8117 embodied in production."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[1]",
+                      "element": "sbAircraftEffectivity",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Sb aircraft effectivity",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[1]/sbAircraftModel[1]",
+                          "element": "sbAircraftModel",
+                          "kind": "field",
+                          "label": "Sb aircraft model",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "AE100-900",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "AE100-900"
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[1]/sbSerialNumbers[1]",
+                          "element": "sbSerialNumbers",
+                          "kind": "field",
+                          "label": "Sb serial numbers",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "0021 to 0184, except 0102, 0117 and 0140",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "0021 to 0184, except 0102, 0117 and 0140"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "sbAircraftEffectivity",
+                          "label": "Sb aircraft effectivity",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[2]",
+                      "element": "sbAircraftEffectivity",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Sb aircraft effectivity",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[2]/sbAircraftModel[1]",
+                          "element": "sbAircraftModel",
+                          "kind": "field",
+                          "label": "Sb aircraft model",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "AE100-1000",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "AE100-1000"
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbEffectivity[1]/sbAircraftEffectivity[2]/sbSerialNumbers[1]",
+                          "element": "sbSerialNumbers",
+                          "kind": "field",
+                          "label": "Sb serial numbers",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "0201 to 0233",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "0201 to 0233"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "sbAircraftEffectivity",
+                          "label": "Sb aircraft effectivity",
+                          "kind": "unknown"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbReason[1]",
+                  "element": "sbReason",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb reason",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbReason[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Nineteen occurrences of slat position signal drift have been reported in service between January 2024 and September 2025. In each case the moisture that entered the bearing housing of the feedback position pick-off unit caused a slow degradation of the resolver output. The condition is detected by the monitoring function before it affects the surface position, but it causes an unscheduled removal and, in seven of the reported cases, a departure delay.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Nineteen occurrences of slat position signal drift have been reported in service between January 2024 and September 2025. In each case the moisture that entered the bearing housing of the feedback position pick-off unit caused a slow degradation of the resolver output. The condition is detected by the monitoring function before it affects the surface position, but it causes an unscheduled removal and, in seven of the reported cases, a departure delay."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbDescription[1]",
+                  "element": "sbDescription",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb description",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbDescription[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [
+                        {
+                          "text": "The two feedback position pick-off units are removed from the power control unit and replaced by units of part number 27DA1310000000. The new units are dimensionally and electrically interchangeable with the units they replace. The wiring, the software standard of the slat flap control computers and the rigging of the transmission are not affected.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Para",
+                          "kind": "para"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "The two feedback position pick-off units are removed from the power control unit and replaced by units of part number 27DA1310000000. The new units are dimensionally and electrically interchangeable with the units they replace. The wiring, the software standard of the slat flap control computers and the rigging of the transmission are not affected."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbDescription[1]/para[2]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [
+                        {
+                          "text": "The accomplishment of this service bulletin embodies modification 27-8117 on the aircraft.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Para",
+                          "kind": "para"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "The accomplishment of this service bulletin embodies modification 27-8117 on the aircraft."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbCompliance[1]",
+                  "element": "sbCompliance",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb compliance",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbCompliance[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Recommended. Aeralis recommends that this service bulletin is accomplished at the next scheduled maintenance check that gives access to the belly fairing, and in any case within 24 months of the date of this revision.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Recommended. Aeralis recommends that this service bulletin is accomplished at the next scheduled maintenance check that gives access to the belly fairing, and in any case within 24 months of the date of this revision."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbApproval[1]",
+                  "element": "sbApproval",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb approval",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbApproval[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The technical content of this service bulletin is approved under the authority of EASA design organization approval EASA.21J.0000.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The technical content of this service bulletin is approved under the authority of EASA design organization approval EASA.21J.0000."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbManpower[1]",
+                  "element": "sbManpower",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb manpower",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbManpower[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The estimated man-hours are 7.5 man-hours for one aircraft, which does not include the time to gain access to and close the belly fairing. The estimate is based on two technicians working at the same time.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The estimated man-hours are 7.5 man-hours for one aircraft, which does not include the time to gain access to and close the belly fairing. The estimate is based on two technicians working at the same time."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbWeightBalance[1]",
+                  "element": "sbWeightBalance",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb weight balance",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbWeightBalance[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The change of mass is negligible. The moment change is inside the tolerance of the weight and balance manual and no revision of the aircraft weighing record is required.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The change of mass is negligible. The moment change is inside the tolerance of the weight and balance manual and no revision of the aircraft weighing record is required."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbElectricalLoad[1]",
+                  "element": "sbElectricalLoad",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb electrical load",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbElectricalLoad[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Not affected.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Not affected."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbInterchangeability[1]",
+                  "element": "sbInterchangeability",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb interchangeability",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbInterchangeability[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The units are two-way interchangeable at aircraft level. A power control unit that has one unit of each standard installed is not permitted.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The units are two-way interchangeable at aircraft level. A power control unit that has one unit of each standard installed is not permitted."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbPublicationsAffected[1]",
+                  "element": "sbPublicationsAffected",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb publications affected",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbPlanningInfo[1]/sbPublicationsAffected[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The aircraft maintenance manual, the illustrated parts catalogue and the trouble shooting manual are revised at the next scheduled revision.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The aircraft maintenance manual, the illustrated parts catalogue and the trouble shooting manual are revised at the next scheduled revision."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]",
+              "element": "sbMaterialInfo",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb material info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialPrice[1]",
+                  "element": "sbMaterialPrice",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb material price",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialPrice[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The material is supplied as kit 27-1042-01 at no charge for the aircraft in the effectivity of this service bulletin, on receipt of an order placed before 31 December 2026.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The material is supplied as kit 27-1042-01 at no charge for the aircraft in the effectivity of this service bulletin, on receipt of an order placed before 31 December 2026."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]",
+                  "element": "sbMaterialKit",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb material kit",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]",
+                      "element": "table",
+                      "kind": "table",
+                      "label": "Table 1",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/title[1]",
+                          "element": "title",
+                          "kind": "title",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Title",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Kit 27-1042-01 contents, one kit per aircraft",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Kit 27-1042-01 contents, one kit per aircraft"
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]",
+                          "element": "tgroup",
+                          "kind": "tableBody",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]",
+                              "element": "thead",
+                              "kind": "tableHead",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]/row[1]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Part number",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Part number"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Designation",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Designation"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Qty",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Qty"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Replaces",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Replaces"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]",
+                              "element": "tbody",
+                              "kind": "tableBody",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[1]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "27DA1310000000",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "27DA1310000000"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Pick-off unit, feedback position, sealed",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Pick-off unit, feedback position, sealed"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "2",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "2"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "27DA1300000000",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "27DA1300000000"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[2]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "NSA8102-118",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "NSA8102-118"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Packing, preformed",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Packing, preformed"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "4",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "4"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u2014",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u2014"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[3]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "NSA935403-08",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "NSA935403-08"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Lockwire, 0.8 mm, 1 m coil",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Lockwire, 0.8 mm, 1 m coil"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "1",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "1"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialKit[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u2014",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u2014"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialAvailability[1]",
+                  "element": "sbMaterialAvailability",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb material availability",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbMaterialInfo[1]/sbMaterialAvailability[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The kit is available from the Aeralis spares centre with a lead time of six weeks. The units that are removed are to be returned within 60 days.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The kit is available from the Aeralis spares centre with a lead time of six weeks. The units that are removed are to be returned within 60 days."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]",
+              "element": "sbAccomplishmentInstructions",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb accomplishment instructions",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbGeneral[1]",
+                  "element": "sbGeneral",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb general",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbGeneral[1]/warning[1]",
+                      "element": "warning",
+                      "kind": "warning",
+                      "label": "",
+                      "heading": "WARNING",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbGeneral[1]/warning[1]/warningAndCautionPara[1]",
+                          "element": "warningAndCautionPara",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Make sure that the green and the yellow hydraulic systems are depressurized and that the slat travel area is clear before you start this procedure.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Make sure that the green and the yellow hydraulic systems are depressurized and that the slat travel area is clear before you start this procedure."
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbGeneral[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Do the removal and installation with the power control unit installed on the aircraft. It is not necessary to remove the power control unit.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "Do the removal and installation with the power control unit installed on the aircraft. It is not necessary to remove the power control unit."
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]",
+                  "element": "sbProcedure",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Sb procedure",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[1]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "1.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Open, safety and tag the circuit breakers 4027GA and 4027GB on panel 121VU.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Open, safety and tag the circuit breakers 4027GA and 4027GB on panel 121VU."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[2]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "2.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[2]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Open the fwd belly fairing access panel 196AB.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Open the fwd belly fairing access panel 196AB."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[3]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "3.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[3]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Disconnect the electrical connector of the first feedback position pick-off unit, remove the four attachment screws and remove the unit.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Disconnect the electrical connector of the first feedback position pick-off unit, remove the four attachment screws and remove the unit."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[4]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "4.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[4]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Install a new packing and the new unit 27DA1310000000. Tighten the four screws to 6 Nm to 8 Nm and install the lockwire.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Install a new packing and the new unit 27DA1310000000. Tighten the four screws to 6 Nm to 8 Nm and install the lockwire."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[5]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "5.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[5]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Do steps 3 and 4 again for the second unit.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Do steps 3 and 4 again for the second unit."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[6]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "6.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[6]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Remove the safety tags, close the circuit breakers and do the slat system operational test.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Remove the safety tags, close the circuit breakers and do the slat system operational test."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[7]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "7.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/sb[1]/sbAccomplishmentInstructions[1]/sbProcedure[1]/proceduralStep[7]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Record the embodiment of modification 27-8117 in the aircraft technical log and in the modification status record.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Record the embodiment of modification 27-8117 in the aircraft technical log and in the modification status record."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "proceduralStep",
+                          "label": "Procedural step",
+                          "kind": "step"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/sb[1]/sbAdditionalInfo[1]",
+              "element": "sbAdditionalInfo",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Sb additional info",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/sb[1]/sbAdditionalInfo[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Report the accomplishment of this service bulletin through the customer services portal within 30 days. Quote the aircraft serial number, the date of accomplishment and the serial numbers of the units that were removed.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Report the accomplishment of this service bulletin through the customer services portal within 30 days. Quote the aircraft serial number, the date of accomplishment and the serial numbers of the units that were removed."
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="furlong">0.00152</quantityValue><quantityTolerance quantityUnitOfMeasure="furlong" quantityToleranceType="plusminus">0.00006</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="furlong">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="cm">38.7</quantityValue><quantityTolerance quantityUnitOfMeasure="cm" quantityToleranceType="plusminus">2.57</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="cm">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">12</quantityValue><quantityTolerance quantityUnitOfMeasure="in" quantityToleranceType="plusminus">0.5</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">12</quantityValue><quantityTolerance quantityUnitOfMeasure="in" quantityToleranceType="plusminus">0.5</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><qty><qtygrp qtyuom="in"><qtyvalue>10</qtyvalue><qtytolerance qtyuom="in">1</qtytolerance></qtygrp></qty> <quantity quantityUnitOfMeasure="in">2</quantity> <quantity quantityTypeSpecifics="in">3</quantity></para></content></dmodule>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_2-3/xml_schema_flat/proced.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <idstatus>
+    <dmaddres>
+      <dmc><avee><modelic /><sdc /><chapnum /><section /><subsect /><subject /><discode /><discodev /><incode /><incodev /><itemloc /></avee></dmc><dmtitle><techname>Title</techname><infoname>Description, Variant</infoname></dmtitle><issno issno="" inwork="" type="" /><issdate year="2024" month="01" day="02" /><language language="" country="" />
+      
+    </dmaddres>
+    <status>
+      <security class="" />
+      <rpc rpcname="RPC" />
+      <orig origname="ORIG" />
+      
+      <applic />
+      <brexref>
+        <refdm><avee><modelic /><sdc /><chapnum /><section /><subsect /><subject /><discode /><discodev /><incode /><incodev /><itemloc /></avee></refdm>
+      </brexref>
+      <qa>
+        <unverif />
+      </qa>
+      <skill skill="" />
+      <remarks><p>Remark</p></remarks>
+    </status>
+  </idstatus>
+  <content>
+    <proced>
+      <prelreqs>
+        <reqconds>
+          <noconds />
+        </reqconds>
+        <supequip>
+          <nosupeq />
+        </supequip>
+        <supplies>
+          <nosupply />
+        </supplies>
+        <spares>
+          <nospares />
+        </spares>
+        <safety>
+          <nosafety />
+        </safety>
+      </prelreqs>
+      <mainfunc>
+        <step1>
+          <para />
+        </step1>
+      </mainfunc>
+      <closereqs>
+        <reqconds>
+          <noconds />
+        </reqconds>
+      </closereqs>
+    </proced>
+  </content>
+</dmodule>

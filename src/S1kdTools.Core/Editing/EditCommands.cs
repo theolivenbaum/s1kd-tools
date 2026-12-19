@@ -1,317 +1,251 @@
+// SPDX-License-Identifier: MIT
+
 using System.Xml;
+using System.Xml.XPath;
 
 namespace S1kdTools.Editing;
 
-/// <summary>
-/// Applies an <see cref="EditCommand"/> to the document it addresses.
-///
-/// This is the half of the editor that must not be clever. The projection can
-/// afford to simplify — it is a view, and a view that shows a little less than
-/// the object holds costs nothing. Writing cannot: an edit that silently drops an
-/// attribute, or rebuilds a reference the author never touched, loses data that
-/// nothing downstream can recover.
-///
-/// So the write path is built around one rule: <b>an element the author did not
-/// retype is put back, not recreated.</b> <see cref="EditRun.Src"/> carries each
-/// run's position among the block's original child elements, and
-/// <see cref="SetText"/> moves those very nodes back into place. A <c>dmRef</c>
-/// survives an edit to the sentence around it with its address items, its
-/// applicability and any attribute this port has never heard of intact, because
-/// it is the same node — it was never serialized and re-parsed.
-/// </summary>
+/// <summary>Applying edit commands to XML, addressed by a block's path.</summary>
 public static class EditCommands
 {
-    /// <summary>Apply one command, mutating <paramref name="doc"/> in place.</summary>
-    /// <exception cref="EditCommandException">
-    /// The path does not resolve, or the command is not one the engine knows.
-    /// </exception>
-    public static void Apply(XmlDocument doc, EditCommand command, EditProfile? profile = null)
+    public static void Apply(XmlDocument doc, EditCommand command, EditProfile? profile = null) =>
+        Apply(doc, command, profile, reproduceB1: false);
+
+    /// <summary>
+    /// For differential testing only: <paramref name="reproduceB1"/> makes setText strip attributes
+    /// as the reference implementation did (spec bug B1), so the rest of its behaviour can be compared.
+    /// </summary>
+    internal static void Apply(XmlDocument doc, EditCommand command, EditProfile? profile, bool reproduceB1)
     {
-        EditTemplateCatalogue templates = (profile ?? EditProfile.Default).Templates;
+        ArgumentNullException.ThrowIfNull(doc);
+        ArgumentNullException.ThrowIfNull(command);
 
         switch (command.Op)
         {
             case EditOps.SetText:
-                SetText(doc, command);
+                SetText(Resolve(doc, command.Path), command.Runs ?? [], reproduceB1);
                 break;
             case EditOps.SetAttr:
-                SetAttr(doc, command);
+                SetAttr(Resolve(doc, command.Path), command.Name, command.Value);
                 break;
             case EditOps.Insert:
-                Insert(doc, command, templates);
+                Insert(doc, Resolve(doc, command.Path), command, (profile ?? EditProfile.Default).Templates);
                 break;
             case EditOps.Delete:
-                Delete(doc, command);
+                Delete(Resolve(doc, command.Path));
                 break;
             case EditOps.Move:
-                Move(doc, command);
+                Move(Resolve(doc, command.Path), command.Direction);
                 break;
             default:
                 throw new EditCommandException($"Unknown edit operation '{command.Op}'.");
         }
     }
 
-    /// <summary>Apply a batch, in order. Either all of them land or none do:
-    /// the caller works on a copy and swaps it in, because a half-applied batch
-    /// is a document nobody asked for.</summary>
-    public static void ApplyAll(XmlDocument doc, IEnumerable<EditCommand> commands,
-        EditProfile? profile = null)
+    /// <summary>Applies in order, in place, stopping at the first failure (not atomic by itself).</summary>
+    public static void ApplyAll(XmlDocument doc, IEnumerable<EditCommand> commands, EditProfile? profile = null)
     {
-        foreach (EditCommand command in commands)
-        {
-            Apply(doc, command, profile);
-        }
+        ArgumentNullException.ThrowIfNull(commands);
+        foreach (var command in commands) Apply(doc, command, profile);
     }
 
-    /// <summary>Resolve a block path to the element it names.</summary>
-    /// <exception cref="EditCommandException">Nothing is at that path.</exception>
     public static XmlElement Resolve(XmlDocument doc, string path)
     {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            throw new EditCommandException("The command carries no path.");
-        }
+        ArgumentNullException.ThrowIfNull(doc);
+        if (string.IsNullOrWhiteSpace(path)) throw new EditCommandException("The command carries no path.");
 
         XmlNode? node;
         try
         {
             node = doc.SelectSingleNode(path);
         }
-        catch (System.Xml.XPath.XPathException)
+        catch (XPathException)
         {
-            // A path from anywhere but the projection - a hand-written command, a
-            // stale client - reads as a bad request rather than a server fault.
+            throw new EditCommandException($"'{path}' is not a usable path.");
+        }
+        catch (ArgumentException)
+        {
             throw new EditCommandException($"'{path}' is not a usable path.");
         }
 
         return node as XmlElement
-            ?? throw new EditCommandException(
-                $"Nothing is at '{path}'. The document has changed since it was projected.");
+            ?? throw new EditCommandException($"Nothing is at '{path}'. The document has changed since it was projected.");
     }
 
-    // ------------------------------------------------------------------------
-    // setText
-    // ------------------------------------------------------------------------
+    // ----- setText -----
 
-    private static void SetText(XmlDocument doc, EditCommand command)
+    private static void SetText(XmlElement target, IReadOnlyList<EditRun> runs, bool reproduceB1)
     {
-        XmlElement element = Resolve(doc, command.Path);
-
-        // The block's child elements, by the 1-based position the projection
-        // numbered them with. Taken before anything is removed, and each one used
-        // at most once: a run claiming an index a previous run already took gets a
-        // copy, so a front-end bug duplicates a reference rather than losing it.
-        List<XmlElement> originals = [.. element.ChildNodes.OfType<XmlElement>()];
+        var doc = target.OwnerDocument;
+        var originals = target.ChildNodes.OfType<XmlElement>().ToList();
         var claimed = new HashSet<int>();
 
-        element.RemoveAll();
+        while (target.FirstChild is not null) target.RemoveChild(target.FirstChild);
+        if (reproduceB1) target.RemoveAllAttributes();
+        // Spec bug B1 is fixed here: the element keeps its attributes, and so does each styled
+        // element that is reused below (the reference implementation removed them all).
 
-        foreach (EditRun run in command.Runs)
+        foreach (var run in runs)
         {
-            XmlNode? node = BuildRun(doc, run, originals, claimed);
-            if (node != null)
+            if (run is null) continue;
+            XmlElement? original = run.Src >= 1 && run.Src <= originals.Count ? originals[run.Src - 1] : null;
+
+            if (run.Atomic)
             {
-                element.AppendChild(node);
+                if (original is null) continue;
+                target.AppendChild(claimed.Add(run.Src) ? original : original.CloneNode(true));
+                continue;
             }
+
+            string? wanted = run.Style switch
+            {
+                "bold" or "italic" or "underline" => "emphasis",
+                "subscript" => "subScript",
+                "superscript" => "superScript",
+                "code" => "verbatimText",
+                _ => null,
+            };
+            string text = run.Text ?? "";
+
+            if (wanted is null)
+            {
+                if (text.Length > 0) target.AppendChild(doc.CreateTextNode(text));
+                continue;
+            }
+
+            XmlElement styled;
+            if (original is not null && original.Name == wanted && !claimed.Contains(run.Src))
+            {
+                claimed.Add(run.Src);
+                styled = original;
+                while (styled.FirstChild is not null) styled.RemoveChild(styled.FirstChild);
+                if (reproduceB1) styled.RemoveAllAttributes();
+            }
+            else
+            {
+                styled = doc.CreateElement(wanted);
+            }
+
+            if (text.Length > 0) styled.AppendChild(doc.CreateTextNode(text));
+            if (wanted == "emphasis")
+            {
+                switch (run.Style)
+                {
+                    case "italic": styled.SetAttribute("emphasisType", "em02"); break;
+                    case "underline": styled.SetAttribute("emphasisType", "em03"); break;
+                    default: styled.RemoveAttribute("emphasisType"); break;
+                }
+            }
+            target.AppendChild(styled);
         }
     }
 
-    private static XmlNode? BuildRun(XmlDocument doc, EditRun run,
-        List<XmlElement> originals, HashSet<int> claimed)
+    // ----- setAttr -----
+
+    private static void SetAttr(XmlElement target, string? name, string? value)
     {
-        XmlElement? original = run.Src >= 1 && run.Src <= originals.Count
-            ? originals[run.Src - 1]
-            : null;
-
-        if (run.Atomic)
+        if (string.IsNullOrEmpty(name)) throw new EditCommandException("An attribute edit carries no attribute name.");
+        if (string.IsNullOrEmpty(value))
         {
-            // A chip. The author cannot have changed it, so nothing about it is
-            // rebuilt — the original node goes back exactly as it came out.
-            if (original == null)
-            {
-                return null;
-            }
-            return claimed.Add(run.Src) ? original : original.CloneNode(true);
-        }
-
-        string wanted = ElementForStyle(run.Style);
-
-        if (wanted.Length == 0)
-        {
-            return run.Text.Length == 0 ? null : doc.CreateTextNode(run.Text);
-        }
-
-        // Styled text. Reusing the original element keeps whatever it carried that
-        // this model does not describe; it is only abandoned when the author
-        // changed the style to something a different element expresses.
-        if (original != null && original.Name == wanted && claimed.Add(run.Src))
-        {
-            original.RemoveAll();
-            if (run.Text.Length > 0)
-            {
-                original.AppendChild(doc.CreateTextNode(run.Text));
-            }
-            ApplyEmphasisType(original, run.Style);
-            return original;
-        }
-
-        XmlElement created = doc.CreateElement(wanted);
-        if (run.Text.Length > 0)
-        {
-            created.AppendChild(doc.CreateTextNode(run.Text));
-        }
-        ApplyEmphasisType(created, run.Style);
-        return created;
-    }
-
-    /// <summary>The S1000D element a run's style is carried by, or empty for plain text.</summary>
-    private static string ElementForStyle(string style) => style switch
-    {
-        "bold" or "italic" or "underline" => "emphasis",
-        "subscript" => "subScript",
-        "superscript" => "superScript",
-        "code" => "verbatimText",
-        _ => "",
-    };
-
-    /// <summary>
-    /// S1000D spells the three emphases as values of <c>emphasisType</c> on one
-    /// element: <c>em01</c> bold, <c>em02</c> italic, <c>em03</c> underline. Bold
-    /// is the schema default, so it is written by removing the attribute rather
-    /// than by asserting it — which is also what keeps a document that never used
-    /// the attribute from acquiring it on its first edit.
-    /// </summary>
-    private static void ApplyEmphasisType(XmlElement element, string style)
-    {
-        if (element.Name != "emphasis")
-        {
+            target.RemoveAttribute(name);
             return;
         }
-
-        switch (style)
+        // Spec bug B5 fixed: the DOM accepts an attribute name that cannot be written (the failure
+        // used to surface later as an unwrapped ArgumentException), so the name is checked here.
+        CheckName(name);
+        try
         {
-            case "italic":
-                element.SetAttribute("emphasisType", "em02");
-                break;
-            case "underline":
-                element.SetAttribute("emphasisType", "em03");
-                break;
-            default:
-                element.RemoveAttribute("emphasisType");
-                break;
+            target.SetAttribute(name, value);
+        }
+        catch (ArgumentException e)
+        {
+            throw new EditCommandException(e.Message);
         }
     }
 
-    // ------------------------------------------------------------------------
-    // setAttr
-    // ------------------------------------------------------------------------
-
-    private static void SetAttr(XmlDocument doc, EditCommand command)
+    private static void CheckName(string name)
     {
-        XmlElement element = Resolve(doc, command.Path);
-
-        if (string.IsNullOrEmpty(command.Name))
+        foreach (string part in name.Split(':'))
         {
-            throw new EditCommandException("An attribute edit carries no attribute name.");
-        }
-
-        if (command.Value.Length == 0)
-        {
-            element.RemoveAttribute(command.Name);
-        }
-        else
-        {
-            element.SetAttribute(command.Name, command.Value);
+            for (int i = 0; i < part.Length; i++)
+            {
+                char c = part[i];
+                if (char.IsSurrogate(c)) continue;
+                bool ok = i == 0 ? XmlConvert.IsStartNCNameChar(c) : XmlConvert.IsNCNameChar(c);
+                if (!ok)
+                    throw new EditCommandException(
+                        $"Invalid name character in '{name}'. The '{c}' character, hexadecimal value 0x{(int)c:X2}, cannot be included in a name.");
+            }
+            if (part.Length == 0)
+                throw new EditCommandException($"'{name}' is not a valid attribute name.");
         }
     }
 
-    // ------------------------------------------------------------------------
-    // insert / delete / move
-    // ------------------------------------------------------------------------
+    // ----- insert -----
 
-    private static void Insert(XmlDocument doc, EditCommand command, EditTemplateCatalogue templates)
+    private static void Insert(XmlDocument doc, XmlElement anchor, EditCommand command, EditTemplateCatalogue templates)
     {
-        XmlElement anchor = Resolve(doc, command.Path);
-        XmlElement created = templates.Create(doc, command.Element, command.Text);
+        XmlElement created;
+        try
+        {
+            created = templates.Create(doc, command.Element, command.Text ?? "");
+        }
+        catch (XmlException e)
+        {
+            // B5: an invalid element name.
+            throw new EditCommandException(e.Message);
+        }
 
         switch (command.Position)
         {
-            case EditPositions.Before:
-                RequireParent(anchor).InsertBefore(created, anchor);
-                break;
             case EditPositions.FirstChild:
                 anchor.PrependChild(created);
-                break;
+                return;
             case EditPositions.LastChild:
                 anchor.AppendChild(created);
-                break;
-            default:
-                RequireParent(anchor).InsertAfter(created, anchor);
-                break;
+                return;
+        }
+
+        var parent = anchor.ParentNode
+            ?? throw new EditCommandException("The root element cannot be inserted beside, moved or removed.");
+        try
+        {
+            if (command.Position == EditPositions.Before) parent.InsertBefore(created, anchor);
+            else parent.InsertAfter(created, anchor);
+        }
+        catch (InvalidOperationException e)
+        {
+            // B5: beside the document element.
+            throw new EditCommandException(e.Message);
         }
     }
 
-    private static void Delete(XmlDocument doc, EditCommand command)
+    // ----- delete -----
+
+    private static void Delete(XmlElement target)
     {
-        XmlElement element = Resolve(doc, command.Path);
-        RequireParent(element).RemoveChild(element);
+        var parent = target.ParentNode
+            ?? throw new EditCommandException("The root element cannot be inserted beside, moved or removed.");
+        parent.RemoveChild(target);
     }
 
-    private static void Move(XmlDocument doc, EditCommand command)
+    // ----- move -----
+
+    private static void Move(XmlElement target, string? direction)
     {
-        XmlElement element = Resolve(doc, command.Path);
-        XmlNode parent = RequireParent(element);
+        bool up = direction == "up";
+        var parent = target.ParentNode
+            ?? throw new EditCommandException("The root element cannot be inserted beside, moved or removed.");
 
-        // Among elements, not among nodes: the whitespace between two steps is
-        // formatting, and stepping over it would make "move up" a no-op on a
-        // pretty-printed file.
-        XmlElement? target = command.Direction == "up"
-            ? PreviousElement(element)
-            : NextElement(element);
+        XmlNode? other = up ? target.PreviousSibling : target.NextSibling;
+        while (other is not null && other is not XmlElement)
+            other = up ? other.PreviousSibling : other.NextSibling;
 
-        if (target == null)
-        {
-            throw new EditCommandException(
-                $"There is nothing to move {(command.Direction == "up" ? "above" : "below")}.");
-        }
+        if (other is null)
+            throw new EditCommandException(up ? "There is nothing to move above." : "There is nothing to move below.");
 
-        parent.RemoveChild(element);
-
-        if (command.Direction == "up")
-        {
-            parent.InsertBefore(element, target);
-        }
-        else
-        {
-            parent.InsertAfter(element, target);
-        }
+        parent.RemoveChild(target);
+        if (up) parent.InsertBefore(target, other);
+        else parent.InsertAfter(target, other);
     }
-
-    private static XmlElement? PreviousElement(XmlNode node)
-    {
-        for (XmlNode? n = node.PreviousSibling; n != null; n = n.PreviousSibling)
-        {
-            if (n is XmlElement e)
-            {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    private static XmlElement? NextElement(XmlNode node)
-    {
-        for (XmlNode? n = node.NextSibling; n != null; n = n.NextSibling)
-        {
-            if (n is XmlElement e)
-            {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    private static XmlNode RequireParent(XmlNode node) =>
-        node.ParentNode
-        ?? throw new EditCommandException("The root element cannot be inserted beside, moved or removed.");
 }

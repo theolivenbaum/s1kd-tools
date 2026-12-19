@@ -1,0 +1,1 @@
+s1kd appcheck -Z; echo exit=$?; s1kd appcheck --bogus; echo exit=$?; s1kd appcheck -A; echo exit=$?; s1kd appcheck nofile.xml; echo exit=$?; s1kd appcheck -l nolist; echo exit=$?

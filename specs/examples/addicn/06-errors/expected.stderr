@@ -1,0 +1,4 @@
+s1kd-addicn: ERROR: Could not read nofile.xml: Could not find file '<cwd>/nofile.xml'.
+s1kd-addicn: ERROR: Unknown option: -fx
+s1kd-addicn: ERROR: -s requires an argument.
+s1kd-addicn: ERROR: -o requires an argument.

@@ -1,0 +1,1 @@
+s1kd metadata -e 'echo got {}' small.XML; s1kd metadata -e false small.XML; echo "exit=$?"; s1kd metadata -l -n code l.txt; s1kd metadata -l -n code < l.txt; s1kd metadata -l -n code nol.txt; echo "exit=$?"

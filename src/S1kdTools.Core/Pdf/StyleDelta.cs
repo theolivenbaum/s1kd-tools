@@ -1,297 +1,209 @@
+// SPDX-License-Identifier: MIT
+
+using System.Globalization;
+
 namespace S1kdTools.Pdf;
 
-/// <summary>How much a style finding is likely to matter.</summary>
-public enum StyleSeverity
-{
-    /// <summary>Everything downstream depends on it: paper size, margins, body font.</summary>
-    Structural,
+/// <summary>How much a style finding matters.</summary>
+public enum StyleSeverity { Structural, Significant, Minor }
 
-    /// <summary>Visible and specific: a missing rule, a heading set at the wrong size.</summary>
-    Significant,
-
-    /// <summary>Worth knowing, unlikely to be the thing you are chasing.</summary>
-    Minor,
-}
-
-/// <summary>
-/// One measured difference between two documents' styling, stated as the property a
-/// stylesheet sets rather than as a pixel observation.
-/// </summary>
+/// <summary>A document-wide property that differs, stated as what a stylesheet sets.</summary>
 public sealed class StyleFinding
 {
-    /// <summary>What was measured, e.g. <c>page.margin-left</c> or <c>body.font-size</c>.</summary>
     public required string Property { get; init; }
-
     public required string Actual { get; init; }
-
     public required string Reference { get; init; }
-
-    /// <summary>Ours minus reference, phrased for the property. Empty when not numeric.</summary>
     public string Delta { get; init; } = "";
-
-    /// <summary>Where in an XSL-FO stylesheet this property is set.</summary>
     public required string FoHint { get; init; }
-
     public required StyleSeverity Severity { get; init; }
-
-    public override string ToString() => $"{Property}: {Actual} vs {Reference}";
 }
 
-/// <summary>
-/// Compares two documents' measured styling and reports the properties that differ.
-///
-/// <para>
-/// This is the layer that makes the report actionable. A region diff can say "the top of
-/// every page is wrong"; this says "your top margin is 56.7pt and the reference's is
-/// 28.3pt, set <c>margin-top</c> on the <c>simple-page-master</c>" — which is a change
-/// someone can make, and which usually removes a hundred region findings at once.
-/// </para>
-/// </summary>
+/// <summary>Compares two documents' layout facts.</summary>
 public static class StyleDelta
 {
-    /// <summary>Margins differing by less than this are the same margin.</summary>
-    private const double MarginTolerancePt = 1.0;
+    private static string Inv(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
 
-    public static IReadOnlyList<StyleFinding> Compare(
-        DocumentStyleFacts actual, DocumentStyleFacts reference)
+    public static IReadOnlyList<StyleFinding> Compare(DocumentStyleFacts actual, DocumentStyleFacts reference)
     {
         var findings = new List<StyleFinding>();
 
-        if (actual.PaperName != reference.PaperName)
+        void AddLength(string property, double a, double r, double tolerance, bool mm, string hint, StyleSeverity severity)
         {
+            double delta = a - r;
+            if (Math.Abs(delta) <= tolerance) return;
+            string Len(double v) => mm ? Inv($"{v:F1}pt ({StyleAnalyser.ToMillimetres(v):F1}mm)") : Inv($"{v:F1}pt");
+            string d = mm
+                ? delta.ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "pt (" +
+                  StyleAnalyser.ToMillimetres(delta).ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "mm)"
+                : delta.ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "pt";
+            findings.Add(new StyleFinding { Property = property, Actual = Len(a), Reference = Len(r), Delta = d, FoHint = hint, Severity = severity });
+        }
+
+        void AddCount(string property, int a, int r, string hint)
+        {
+            if (a == r) return;
             findings.Add(new StyleFinding
             {
-                Property = "page.size",
-                Actual = $"{actual.PaperName} ({actual.Width:F1}x{actual.Height:F1}pt)",
-                Reference = $"{reference.PaperName} ({reference.Width:F1}x{reference.Height:F1}pt)",
-                FoHint = "fo:simple-page-master/@page-width, @page-height",
-                Severity = StyleSeverity.Structural,
+                Property = property,
+                Actual = a.ToString(CultureInfo.InvariantCulture),
+                Reference = r.ToString(CultureInfo.InvariantCulture),
+                Delta = (a - r).ToString("+0;-0", CultureInfo.InvariantCulture),
+                FoHint = hint,
+                Severity = StyleSeverity.Significant,
             });
         }
 
-        AddLength(findings, "page.margin-left", actual.MarginLeft, reference.MarginLeft,
-            "fo:simple-page-master/@margin-left", StyleSeverity.Structural);
-        AddLength(findings, "page.margin-right", actual.MarginRight, reference.MarginRight,
-            "fo:simple-page-master/@margin-right", StyleSeverity.Structural);
-        AddLength(findings, "page.margin-top", actual.MarginTop, reference.MarginTop,
-            "fo:simple-page-master/@margin-top (or region-before/@extent)", StyleSeverity.Structural);
-        AddLength(findings, "page.margin-bottom", actual.MarginBottom, reference.MarginBottom,
-            "fo:simple-page-master/@margin-bottom (or region-after/@extent)", StyleSeverity.Structural);
+        if (!string.Equals(actual.PaperName, reference.PaperName, StringComparison.Ordinal))
+            findings.Add(new StyleFinding
+            {
+                Property = "page.size",
+                Actual = Inv($"{actual.PaperName} ({actual.Width:F1}x{actual.Height:F1}pt)"),
+                Reference = Inv($"{reference.PaperName} ({reference.Width:F1}x{reference.Height:F1}pt)"),
+                FoHint = "fo:simple-page-master/@page-width, @page-height",
+                Severity = StyleSeverity.Structural,
+            });
+
+        AddLength("page.margin-left", actual.MarginLeft, reference.MarginLeft, 1.0, true, "fo:simple-page-master/@margin-left", StyleSeverity.Structural);
+        AddLength("page.margin-right", actual.MarginRight, reference.MarginRight, 1.0, true, "fo:simple-page-master/@margin-right", StyleSeverity.Structural);
+        AddLength("page.margin-top", actual.MarginTop, reference.MarginTop, 1.0, true, "fo:simple-page-master/@margin-top (or region-before/@extent)", StyleSeverity.Structural);
+        AddLength("page.margin-bottom", actual.MarginBottom, reference.MarginBottom, 1.0, true, "fo:simple-page-master/@margin-bottom (or region-after/@extent)", StyleSeverity.Structural);
 
         if (actual.Body is { } ab && reference.Body is { } rb)
         {
             if (!string.Equals(ab.Font, rb.Font, StringComparison.Ordinal))
-            {
                 findings.Add(new StyleFinding
                 {
-                    Property = "body.font-family",
-                    Actual = ab.Font,
-                    Reference = rb.Font,
-                    FoHint = "fo:flow or the root fo:block/@font-family",
-                    Severity = StyleSeverity.Structural,
+                    Property = "body.font-family", Actual = ab.Font, Reference = rb.Font,
+                    FoHint = "fo:flow or the root fo:block/@font-family", Severity = StyleSeverity.Structural,
                 });
-            }
-            AddLength(findings, "body.font-size", ab.Size, rb.Size,
-                "fo:block/@font-size", StyleSeverity.Structural, tolerance: 0.05, showMillimetres: false);
+            AddLength("body.font-size", ab.Size, rb.Size, 0.05, false, "fo:block/@font-size", StyleSeverity.Structural);
         }
         else if (actual.Body is null != (reference.Body is null))
         {
             findings.Add(new StyleFinding
             {
                 Property = "body.text",
-                Actual = actual.Body is null ? "no text at all" : actual.Body.Key,
-                Reference = reference.Body is null ? "no text at all" : reference.Body.Key,
+                Actual = actual.Body?.Key ?? "no text at all",
+                Reference = reference.Body?.Key ?? "no text at all",
                 FoHint = "fo:flow content",
                 Severity = StyleSeverity.Structural,
             });
         }
 
-        AddLength(findings, "body.line-height", actual.Leading, reference.Leading,
-            "fo:block/@line-height", StyleSeverity.Significant, tolerance: 0.2, showMillimetres: false);
-
-        if (actual.LineHeightRatio > 0 && reference.LineHeightRatio > 0
-            && Math.Abs(actual.LineHeightRatio - reference.LineHeightRatio) > 0.03)
-        {
+        AddLength("body.line-height", actual.Leading, reference.Leading, 0.2, false, "fo:block/@line-height", StyleSeverity.Significant);
+        if (actual.LineHeightRatio > 0 && reference.LineHeightRatio > 0 && Math.Abs(actual.LineHeightRatio - reference.LineHeightRatio) > 0.03)
             findings.Add(new StyleFinding
             {
                 Property = "body.line-height (relative)",
-                Actual = $"{actual.LineHeightRatio:F2}× font size",
-                Reference = $"{reference.LineHeightRatio:F2}× font size",
-                Delta = $"{actual.LineHeightRatio - reference.LineHeightRatio:+0.00;-0.00}×",
+                Actual = Inv($"{actual.LineHeightRatio:F2}\u00d7 font size"),
+                Reference = Inv($"{reference.LineHeightRatio:F2}\u00d7 font size"),
+                Delta = (actual.LineHeightRatio - reference.LineHeightRatio).ToString("+0.00;-0.00", CultureInfo.InvariantCulture) + "\u00d7",
                 FoHint = "fo:block/@line-height as a multiplier",
                 Severity = StyleSeverity.Significant,
             });
-        }
 
-        AddFontRoles(findings, actual, reference);
-        AddRunningText(findings, "page.running-header", actual.RunningHeader, reference.RunningHeader,
-            "fo:static-content flow-name=\"xsl-region-before\"");
-        AddRunningText(findings, "page.running-footer", actual.RunningFooter, reference.RunningFooter,
-            "fo:static-content flow-name=\"xsl-region-after\"");
+        FontRoles(actual, reference, findings);
 
-        AddCount(findings, "graphics.rules", actual.RuleCount, reference.RuleCount,
-            "fo:block/@border-*, fo:leader, or table borders");
-        AddCount(findings, "graphics.fills", actual.FillCount, reference.FillCount,
-            "@background-color on fo:block / fo:table-cell");
-        AddCount(findings, "graphics.images", actual.ImageCount, reference.ImageCount,
-            "fo:external-graphic");
+        RunningText("page.running-header", actual.RunningHeader, reference.RunningHeader, "fo:static-content flow-name=\"xsl-region-before\"", findings);
+        RunningText("page.running-footer", actual.RunningFooter, reference.RunningFooter, "fo:static-content flow-name=\"xsl-region-after\"", findings);
 
-        AddIndents(findings, actual, reference);
+        AddCount("graphics.rules", actual.RuleCount, reference.RuleCount, "fo:block/@border-*, fo:leader, or table borders");
+        AddCount("graphics.fills", actual.FillCount, reference.FillCount, "@background-color on fo:block / fo:table-cell");
+        AddCount("graphics.images", actual.ImageCount, reference.ImageCount, "fo:external-graphic");
 
-        return findings
-            .OrderBy(f => (int)f.Severity)
-            .ThenBy(f => f.Property, StringComparer.Ordinal)
-            .ToArray();
+        IndentStops(actual, reference, findings);
+
+        return findings.OrderBy(f => f.Severity).ThenBy(f => f.Property, StringComparer.Ordinal).ToList();
     }
 
-    private static void AddLength(
-        List<StyleFinding> findings, string property, double actual, double reference,
-        string hint, StyleSeverity severity,
-        double tolerance = MarginTolerancePt, bool showMillimetres = true)
+    private static void RunningText(string property, IReadOnlyList<string> a, IReadOnlyList<string> r, string hint, List<StyleFinding> findings)
     {
-        double delta = actual - reference;
-        if (Math.Abs(delta) <= tolerance)
-        {
-            return;
-        }
-        string mm = showMillimetres
-            ? $" ({StyleAnalyser.ToMillimetres(delta):+0.0;-0.0}mm)"
-            : "";
+        string ja = a.Count == 0 ? "(none)" : string.Join(" \u23d0 ", a);
+        string jr = r.Count == 0 ? "(none)" : string.Join(" \u23d0 ", r);
+        if (ja == jr) return;
         findings.Add(new StyleFinding
         {
-            Property = property,
-            Actual = $"{actual:F1}pt" + (showMillimetres ? $" ({StyleAnalyser.ToMillimetres(actual):F1}mm)" : ""),
-            Reference = $"{reference:F1}pt" + (showMillimetres ? $" ({StyleAnalyser.ToMillimetres(reference):F1}mm)" : ""),
-            Delta = $"{delta:+0.0;-0.0}pt{mm}",
-            FoHint = hint,
-            Severity = severity,
+            Property = property, Actual = ja, Reference = jr, FoHint = hint,
+            Severity = r.Count > 0 && a.Count == 0 ? StyleSeverity.Structural : StyleSeverity.Significant,
         });
     }
 
-    private static void AddCount(
-        List<StyleFinding> findings, string property, int actual, int reference, string hint)
+    private static List<FontUsage> Roles(DocumentStyleFacts facts)
     {
-        if (actual == reference)
+        int total = Math.Max(1, facts.Fonts.Sum(f => f.Glyphs));
+        var kept = facts.Fonts.Where(f => f.Glyphs >= 0.005 * total);
+        var groups = new List<(double Size, FontUsage Best)>();
+        foreach (var f in kept)
         {
-            return;
+            double size = Math.Round(f.Size, 1);
+            int i = groups.FindIndex(g => g.Size == size);
+            if (i < 0) groups.Add((size, f));
+            else if (f.Glyphs > groups[i].Best.Glyphs) groups[i] = (size, f);
         }
-        findings.Add(new StyleFinding
-        {
-            Property = property,
-            Actual = actual.ToString(),
-            Reference = reference.ToString(),
-            Delta = $"{actual - reference:+0;-0}",
-            FoHint = hint,
-            Severity = StyleSeverity.Significant,
-        });
+        return groups.Select(g => g.Best).OrderByDescending(f => f.Size).Take(6).ToList();
     }
 
-    /// <summary>
-    /// Text styles are matched by <i>role</i> — largest, second largest and so on — rather
-    /// than by name, because that is how a stylesheet is organised: there is a body size,
-    /// a heading size and a caption size, and it is the sizes that need to line up even
-    /// when the two toolchains never had the same fonts installed.
-    /// </summary>
-    private static void AddFontRoles(
-        List<StyleFinding> findings, DocumentStyleFacts actual, DocumentStyleFacts reference)
+    private static void FontRoles(DocumentStyleFacts actual, DocumentStyleFacts reference, List<StyleFinding> findings)
     {
-        var actualRoles = Roles(actual);
-        var referenceRoles = Roles(reference);
-
-        for (int i = 0; i < Math.Max(actualRoles.Count, referenceRoles.Count); i++)
+        var ra = Roles(actual);
+        var rr = Roles(reference);
+        for (int i = 0; i < Math.Max(ra.Count, rr.Count); i++)
         {
-            FontUsage? a = i < actualRoles.Count ? actualRoles[i] : null;
-            FontUsage? r = i < referenceRoles.Count ? referenceRoles[i] : null;
             string role = i == 0 ? "text.largest" : $"text.size-rank-{i + 1}";
-
-            if (a is null || r is null)
+            if (i >= ra.Count)
             {
                 findings.Add(new StyleFinding
                 {
-                    Property = role,
-                    Actual = a?.Key ?? "(absent)",
-                    Reference = r?.Key ?? "(absent)",
-                    FoHint = a is null
-                        ? "a text style the reference uses and this rendering never produces"
-                        : "a text style this rendering produces and the reference does not",
-                    Severity = StyleSeverity.Significant,
+                    Property = role, Actual = "(absent)", Reference = rr[i].Key,
+                    FoHint = "a text style the reference uses and this rendering never produces", Severity = StyleSeverity.Significant,
                 });
                 continue;
             }
-
-            if (Math.Abs(a.Size - r.Size) > 0.05 || a.Bold != r.Bold || a.Color != r.Color)
+            if (i >= rr.Count)
             {
                 findings.Add(new StyleFinding
                 {
-                    Property = role,
-                    Actual = $"{a.Key} — e.g. \"{a.Sample}\"",
-                    Reference = $"{r.Key} — e.g. \"{r.Sample}\"",
-                    Delta = Math.Abs(a.Size - r.Size) > 0.05 ? $"{a.Size - r.Size:+0.0;-0.0}pt" : "",
-                    FoHint = "fo:block/@font-size, @font-weight, @color for this role",
-                    Severity = StyleSeverity.Significant,
+                    Property = role, Actual = ra[i].Key, Reference = "(absent)",
+                    FoHint = "a text style this rendering produces and the reference does not", Severity = StyleSeverity.Significant,
                 });
+                continue;
             }
+            var a = ra[i];
+            var r = rr[i];
+            bool sizeDiffers = Math.Abs(a.Size - r.Size) > 0.05;
+            if (!sizeDiffers && a.Bold == r.Bold && a.Color == r.Color) continue;
+            findings.Add(new StyleFinding
+            {
+                Property = role,
+                Actual = $"{a.Key} \u2014 e.g. \"{a.Sample}\"",
+                Reference = $"{r.Key} \u2014 e.g. \"{r.Sample}\"",
+                Delta = sizeDiffers ? (a.Size - r.Size).ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "pt" : "",
+                FoHint = "fo:block/@font-size, @font-weight, @color for this role",
+                Severity = StyleSeverity.Significant,
+            });
         }
     }
 
-    /// <summary>Distinct text sizes, largest first, ignoring styles used for only a few glyphs.</summary>
-    private static IReadOnlyList<FontUsage> Roles(DocumentStyleFacts facts)
+    private static void IndentStops(DocumentStyleFacts actual, DocumentStyleFacts reference, List<StyleFinding> findings)
     {
-        int total = Math.Max(1, facts.Fonts.Sum(f => f.Glyphs));
-        return facts.Fonts
-            .Where(f => f.Glyphs >= total * 0.005)
-            .GroupBy(f => Math.Round(f.Size, 1))
-            .Select(g => g.OrderByDescending(f => f.Glyphs).First())
-            .OrderByDescending(f => f.Size)
-            .Take(6)
-            .ToArray();
-    }
-
-    private static void AddRunningText(
-        List<StyleFinding> findings, string property,
-        IReadOnlyList<string> actual, IReadOnlyList<string> reference, string hint)
-    {
-        string a = actual.Count == 0 ? "(none)" : string.Join(" ⏐ ", actual);
-        string r = reference.Count == 0 ? "(none)" : string.Join(" ⏐ ", reference);
-        if (string.Equals(a, r, StringComparison.Ordinal))
+        static SortedSet<double> Stops(DocumentStyleFacts f) => new(f.IndentStops.Where(s => s.Lines >= 3).Select(s => Math.Round(s.X, 0)));
+        var a = Stops(actual);
+        var r = Stops(reference);
+        var missing = r.Where(x => !a.Contains(x)).ToList();
+        var extra = a.Where(x => !r.Contains(x)).ToList();
+        if (missing.Count == 0 && extra.Count == 0) return;
+        static string List(IEnumerable<double> xs)
         {
-            return;
+            var l = xs.Select(x => x.ToString("F0", CultureInfo.InvariantCulture) + "pt").ToList();
+            return l.Count == 0 ? "(none)" : string.Join(", ", l);
         }
+        string delta = (missing.Count > 0 ? "absent here: " + List(missing) : "") +
+                       (missing.Count > 0 && extra.Count > 0 ? "; " : "") +
+                       (extra.Count > 0 ? "only here: " + List(extra) : "");
         findings.Add(new StyleFinding
         {
-            Property = property,
-            Actual = a,
-            Reference = r,
-            FoHint = hint,
-            Severity = reference.Count > 0 && actual.Count == 0
-                ? StyleSeverity.Structural
-                : StyleSeverity.Significant,
-        });
-    }
-
-    private static void AddIndents(
-        List<StyleFinding> findings, DocumentStyleFacts actual, DocumentStyleFacts reference)
-    {
-        // Only stops the reference actually relies on are worth chasing; a stop used by
-        // two lines in a three-page document is noise.
-        var a = actual.IndentStops.Where(s => s.Lines >= 3).Select(s => Math.Round(s.X)).ToHashSet();
-        var r = reference.IndentStops.Where(s => s.Lines >= 3).Select(s => Math.Round(s.X)).ToHashSet();
-        var missing = r.Except(a).OrderBy(x => x).ToArray();
-        var extra = a.Except(r).OrderBy(x => x).ToArray();
-        if (missing.Length == 0 && extra.Length == 0)
-        {
-            return;
-        }
-        findings.Add(new StyleFinding
-        {
-            Property = "text.indent-stops",
-            Actual = a.Count == 0 ? "(none)" : string.Join(", ", a.OrderBy(x => x).Select(x => $"{x:F0}pt")),
-            Reference = r.Count == 0 ? "(none)" : string.Join(", ", r.OrderBy(x => x).Select(x => $"{x:F0}pt")),
-            Delta = (missing.Length > 0 ? $"absent here: {string.Join(", ", missing.Select(x => $"{x:F0}pt"))}" : "")
-                    + (missing.Length > 0 && extra.Length > 0 ? "; " : "")
-                    + (extra.Length > 0 ? $"only here: {string.Join(", ", extra.Select(x => $"{x:F0}pt"))}" : ""),
-            FoHint = "fo:block/@start-indent, @text-indent, or list-block label separation",
-            Severity = StyleSeverity.Minor,
+            Property = "text.indent-stops", Actual = List(a), Reference = List(r), Delta = delta,
+            FoHint = "fo:block/@start-indent, @text-indent, or list-block label separation", Severity = StyleSeverity.Minor,
         });
     }
 }

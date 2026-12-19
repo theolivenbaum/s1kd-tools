@@ -1,0 +1,1 @@
+s1kd instance -s version:prodattr=A -e S1KDI-VERA -W -O inst -5 DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; s1kd instance -@ -v -f -5 inst/DME-S1KDI-VERA-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

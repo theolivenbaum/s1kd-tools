@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><dml xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_6/xml_schema_flat/dml.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <dmlAddress>
+      <dmlIdent>
+        <dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="p" yearOfDataIssue="2024" seqNumber="00001" />
+        <issueInfo inWork="01" issueNumber="000" />
+      </dmlIdent>
+      <dmlAddressItems>
+        <issueDate day="02" month="01" year="2024" />
+      </dmlAddressItems>
+    </dmlAddress>
+    <dmlStatus issueType="new">
+      <security securityClassification="01" />
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <remarks><simplePara>Remark</simplePara></remarks>
+    </dmlStatus>
+  </identAndStatusSection>
+  <dmlContent><dmlEntry><infoEntityRef infoEntityRefIdent="ICN-EX-1-01" /><security securityClassification="01" /><responsiblePartnerCompany enterpriseCode="99999" /></dmlEntry><dmlEntry><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><language languageIsoCode="en" countryIsoCode="US" /></dmRefIdent><dmRefAddressItems><dmTitle>
+          <techName>Example</techName>
+          <infoName>Custom info</infoName>
+          <infoNameVariant>Variant</infoNameVariant>
+        </dmTitle></dmRefAddressItems></dmRef><security securityClassification="02" /><responsiblePartnerCompany enterpriseCode="12345"><enterpriseName>RPC Name</enterpriseName></responsiblePartnerCompany></dmlEntry></dmlContent>
+</dml>

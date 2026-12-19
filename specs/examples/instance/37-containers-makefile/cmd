@@ -1,0 +1,1 @@
+s1kd instance -Q -w -O customerA -5 -s config:prodattr=A DMC-AJ-A-35-13-51-00A-040A-A_000-01_EN-CA.XML DMC-AJ-A-35-13-51-00B-520A-A_000-01_EN-CA.XML DMC-AJ-A-35-13-51-00C-520A-A_000-01_EN-CA.XML

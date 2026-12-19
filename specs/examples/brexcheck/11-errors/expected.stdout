@@ -1,0 +1,39 @@
+exit=2
+exit=2
+exit=2
+exit=2
+exit=1
+exit=2
+exit=0
+exit=4
+exit=4
+exit=2
+exit=2
+Usage: s1kd-brexcheck [-b <brex>] [-d <dir>] [-I <path>] [-X <version>] [-F|-f] [-BceLNnqrSvx^h?] [<object>...]
+
+Options:
+  -B, --default-brex     Use the default BREX.
+  -b, --brex <brex>      Use <brex> as the BREX data module.
+  -c, --values           Check object values.
+  -d, --dir <dir>        Directory to start search for BREX in.
+  -e, --ignore-empty     Ignore empty/non-XML files.
+  -F, --valid-filenames  Print the filenames of valid objects.
+  -f, --filenames        Print the filenames of invalid objects.
+  -I, --include <path>   Add <path> to BREX search path.
+  -L, --list             Input is a list of data module filenames.
+  -l, --layered          Check BREX referenced by other BREX.
+  -n, --notations        Check notation rules.
+  -q, --quiet            Quiet mode. Do not print errors.
+  -S, --sns              Check SNS rules.
+  -t, --strict           Strict SNS checking.
+  -u, --unstrict         Unstrict SNS checking.
+  -v, --verbose          Verbose mode.
+  -w, --severity-levels <file>  Use <file> as the severity levels list.
+  -X, --xpath-version    Force XPath version (only 1.0 supported).
+  -x, --xml              XML output.
+  -^, --remove-deleted   Check with "delete" elements removed.
+      --version          Show version information.
+  <object>               CSDB object(s) to check.
+exit=0
+brexcheck (s1kd-tools) 6.0.0
+exit=0

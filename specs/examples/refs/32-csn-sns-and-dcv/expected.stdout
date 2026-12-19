@@ -1,0 +1,13 @@
+DMC-EX-A-00-00-0001-01XAAY-941A-?
+DMC-EX-A-000-00-00-10X11Y-941A-?
+DMC-EX-A-ZD-00-3501-01XAAY-941A-?
+FILE.ZIP
+OTHER.ZIP
+---
+<?xml version="1.0"?>
+<results><found><ref><csnref refcsn="0000000101A0010" refisn="00" />
+</ref><source line="0" xpath="/dmodule[1]/content[1]/descript[1]/para0[1]/para[5]/csnref[1]/@refcsn">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-00-00-0001-01A-941A-?</code><fragment>Item </fragment></found><found><ref><csnref refcsn="00000001010010" />
+</ref><source line="0" xpath="/dmodule[1]/content[1]/descript[1]/para0[1]/para[5]/csnref[2]/@refcsn">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-000-00-00-101-941A-?</code><fragment>Item </fragment></found><found><ref><catalogSeqNumberRef catalogSeqNumberValue="ZD00350101A004A" itemSeqNumberValue="001" />
+</ref><source line="0" xpath="/dmodule[1]/content[1]/descript[1]/para0[1]/para[6]/catalogSeqNumberRef[1]/@catalogSeqNumberValue">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-ZD-00-3501-01A-941A-?</code><fragment>Item </fragment></found><found><ref><ddnfilen>FILE.ZIP</ddnfilen>
+</ref><source line="0" xpath="/dmodule[1]/content[1]/descript[1]/para0[1]/para[7]/ddnfilen[1]">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>FILE.ZIP</code></found><found><ref><dispatchFileName>OTHER.ZIP</dispatchFileName>
+</ref><source line="0" xpath="/dmodule[1]/content[1]/descript[1]/para0[1]/para[7]/dispatchFileName[1]">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>OTHER.ZIP</code></found></results>

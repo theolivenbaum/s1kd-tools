@@ -1,538 +1,270 @@
+// SPDX-License-Identifier: MIT
+
+using System.Text;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-sns</c>: organize the data modules of a CSDB into a directory
-/// hierarchy based on the SNS (Standard Numbering System) structure described in
-/// a BREX data module's <c>snsRules</c>, or simply print that structure.
-///
-/// <para>The original C tool drives everything with <c>chdir</c>/<c>mkdir</c>
-/// relative to the process working directory. This port keeps the same
-/// semantics but tracks the directory it is building explicitly (rather than
-/// mutating the process cwd) so the logic stays testable and side-effect free
-/// outside the target tree. The directory naming, link/copy/move placement and
-/// SNS walk all mirror the C.</para>
-/// </summary>
-public sealed class SnsTool : ITool
+/// <summary><c>s1kd-sns</c>: organise data modules into a directory tree following the SNS of a BREX.</summary>
+public sealed class SnsTool : Tool
 {
-    public string Name => "sns";
-    public string Description => "Organize a CSDB into a directory structure based on an SNS.";
-    public string Version => "1.8.0";
+    public override string Name => "sns";
+    public override string Description => "Organize a CSDB into a directory structure based on an SNS.";
+    public override string VersionLine => "s1kd-sns (s1kd-tools) 1.8.0";
 
-    /* Exit codes (mirror the EXIT_* defines). */
-    private const int ExitEncodingError = 1;
-    private const int ExitOsError = 2;
-    private const int ExitNoBrex = 3;
+    private const int ExitError = 2;
+    private const int ExitBadBrex = 3;
 
-    private const string DefaultSnsDName = "SNS";
-    private const string ErrPrefix = "s1kd-sns: ERROR: ";
+    private const string Usage = """
+        Usage: s1kd-sns [-D <dir>] [-d <dir>] [-cmnpsh?] [<BREX> ...]
 
-    /// <summary>How a data module file is associated with its SNS directory.</summary>
-    private enum LinkMode
+        Options:
+          -c, --copy          Copy files instead of linking.
+          -D, --srcdir <dir>  Directory where DMs are stored. Default is current directory.
+          -d, --outdir <dir>  Directory to organize DMs in to. Default is "SNS"
+          -h, -?, --help      Show usage message.
+          -m, --move          Move files instead of linking.
+          -n, --only-code     Only use the SNS code to name directories.
+          -p, --print         Print SNS instead of organizing.
+          -s, --symlink       Use symbolic links.
+          --version           Show version information.
+          <BREX>              BREX data module to read SNS structure from.
+
+        """;
+
+    private enum Placement { HardLink, Copy, Move, Symlink }
+
+    private sealed class SnsError(string message) : Exception(message);
+
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        /// <summary>Hard link (the C default).</summary>
-        Hard,
-        /// <summary>Symbolic link (-s).</summary>
-        Symbolic,
-        /// <summary>Copy the file (-c).</summary>
-        Copy,
-        /// <summary>Move/rename the file (-m).</summary>
-        Move,
-    }
+        var placement = Placement.HardLink;
+        bool onlyCode = false, print = false;
+        string srcDir = Directory.GetCurrentDirectory();
+        string outDir = "SNS";
+        var operands = new List<string>();
 
-    /* Per-run option state. */
-    private LinkMode _linkMode = LinkMode.Hard;
-    private bool _onlyNumb;       // -n: name directories with the SNS code only.
-    private bool _printSns;       // -p: print the SNS instead of organizing.
-
-    /// <summary>Thrown internally to mirror the C tool's <c>exit()</c> calls.</summary>
-    private sealed class ExitException(int code) : Exception
-    {
-        public int Code { get; } = code;
-    }
-
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
-    {
-        string srcdname = Directory.GetCurrentDirectory();
-        string? snsdname = null;
-        var brexFiles = new List<string>();
-
-        try
+        for (int i = 0; i < args.Count; i++)
         {
-            for (int i = 0; i < args.Count; i++)
+            string arg = args[i];
+            switch (arg)
             {
-                string a = args[i];
-                switch (a)
+                case "-c": case "--copy": placement = Placement.Copy; break;
+                case "-m": case "--move": placement = Placement.Move; break;
+                case "-s": case "--symlink": placement = Placement.Symlink; break;
+                case "-n": case "--only-code": onlyCode = true; break;
+                case "-p": case "--print": print = true; break;
+                case "-D":
+                case "--srcdir":
+                case "-d":
+                case "--outdir":
                 {
-                    case "-h" or "-?" or "--help":
-                        ShowHelp(stdout);
-                        return 0;
-                    case "--version":
-                        ShowVersion(stdout);
-                        return 0;
-                    case "-c" or "--copy":
-                        _linkMode = LinkMode.Copy;
-                        break;
-                    case "-D" or "--srcdir":
-                        // real_path(): resolve to an absolute path.
-                        srcdname = Path.GetFullPath(NextArg(args, ref i, "-D", stderr));
-                        break;
-                    case "-d" or "--outdir":
-                        snsdname = NextArg(args, ref i, "-d", stderr);
-                        break;
-                    case "-m" or "--move":
-                        _linkMode = LinkMode.Move;
-                        break;
-                    case "-n" or "--only-code":
-                        _onlyNumb = true;
-                        break;
-                    case "-p" or "--print":
-                        _printSns = true;
-                        break;
-                    case "-s" or "--symlink":
-                        _linkMode = LinkMode.Symbolic;
-                        break;
-                    default:
-                        if (a.Length > 1 && a[0] == '-' && a != "-")
-                        {
-                            stderr.WriteLine($"{ErrPrefix}Unknown option: {a}");
-                            return 2;
-                        }
-                        brexFiles.Add(a);
-                        break;
+                    string letter = arg is "-D" or "--srcdir" ? "-D" : "-d";
+                    if (i + 1 >= args.Count)
+                    {
+                        Error(io, $"{letter} requires an argument");
+                        return ExitError;
+                    }
+                    string value = args[++i];
+                    if (letter == "-D") srcDir = Path.GetFullPath(value);
+                    else outDir = value;
+                    break;
                 }
-            }
-
-            snsdname ??= DefaultSnsDName;
-
-            if (brexFiles.Count > 0)
-            {
-                foreach (string brex in brexFiles)
-                {
-                    PrintOrSetupSns(brex, snsdname, srcdname, stdout, stderr);
-                }
-            }
-            else
-            {
-                PrintOrSetupSns("-", snsdname, srcdname, stdout, stderr);
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitError;
+                    }
+                    operands.Add(arg);
+                    break;
             }
         }
-        catch (ExitException ex)
+
+        if (operands.Count == 0) operands.Add("-");
+
+        foreach (var path in operands)
         {
-            return ex.Code;
+            XmlDocument brex;
+            try
+            {
+                brex = CliCommon.LoadXml(path, io);
+            }
+            catch (Exception e) when (CliCommon.IsReadError(e))
+            {
+                Error(io, $"Could not read BREX data module: {path}");
+                return ExitBadBrex;
+            }
+
+            if (brex.SelectSingleNode("//snsRules/snsDescr") is not XmlElement descr) continue;
+
+            if (print)
+            {
+                var sb = new StringBuilder();
+                Print(descr, -1, sb);
+                io.Out.Write(sb.ToString());
+                continue;
+            }
+
+            try
+            {
+                if (!Directory.Exists(outDir))
+                {
+                    MakeDir(outDir);
+                    Build(descr, outDir, onlyCode);
+                }
+                Place(srcDir, outDir, placement);
+            }
+            catch (SnsError e)
+            {
+                Error(io, e.Message);
+                return ExitError;
+            }
         }
 
         return 0;
     }
 
-    private static string NextArg(IReadOnlyList<string> args, ref int i, string opt, TextWriter stderr)
+    private static void Print(XmlElement element, int level, StringBuilder sb)
     {
-        if (++i >= args.Count)
+        for (var c = element.FirstChild; c is not null; c = c.NextSibling)
         {
-            stderr.WriteLine($"{ErrPrefix}{opt} requires an argument");
-            throw new ExitException(2);
-        }
-        return args[i];
-    }
-
-    /* ----- SNS reading / dispatch (print_or_setup_sns) ----- */
-
-    private void PrintOrSetupSns(string brexFname, string snsdname, string srcdname,
-        TextWriter stdout, TextWriter stderr)
-    {
-        XmlDocument brex;
-        try
-        {
-            brex = brexFname == "-"
-                ? XmlUtils.ReadStream(Console.OpenStandardInput())
-                : XmlUtils.ReadDoc(brexFname);
-        }
-        catch (Exception ex) when (ex is IOException or XmlException or UnauthorizedAccessException)
-        {
-            stderr.WriteLine($"{ErrPrefix}Could not read BREX data module: {brexFname}");
-            throw new ExitException(ExitNoBrex);
-        }
-
-        // //snsRules/snsDescr — the root of the SNS structure.
-        if (brex.SelectSingleNode("//snsRules/snsDescr") is not XmlElement snsDescr)
-        {
-            // No SNS rules present: nothing to do (matches the C, which only
-            // acts when the node set is non-empty).
-            return;
-        }
-
-        if (_printSns)
-        {
-            PrintSns(snsDescr, -1, stdout);
-            return;
-        }
-
-        if (!Directory.Exists(snsdname))
-        {
-            MakeDir(snsdname, stderr);
-            SetupSns(snsDescr, snsdname, stderr);
-        }
-
-        SortSns(snsdname, srcdname, stderr);
-    }
-
-    /* ----- printing (indent / print_sns) ----- */
-
-    private static void PrintSns(XmlNode node, int level, TextWriter stdout)
-    {
-        for (XmlNode? cur = node.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur.LocalName == "snsCode")
+            if (c is not XmlElement e) continue;
+            switch (e.Name)
             {
-                Indent(level, stdout);
-                stdout.Write(cur.InnerText);
-            }
-            else if (cur.LocalName == "snsTitle")
-            {
-                stdout.Write($" - {cur.InnerText}\n");
-            }
-            else if (cur.NodeType == XmlNodeType.Element)
-            {
-                PrintSns(cur, level + 1, stdout);
-            }
-        }
-    }
-
-    private static void Indent(int level, TextWriter stdout)
-    {
-        for (int i = 0; i < level * 4; ++i)
-        {
-            stdout.Write(' ');
-        }
-    }
-
-    /* ----- directory structure creation (setup_sns) ----- */
-
-    /// <summary>
-    /// Recreate the C <c>setup_sns</c> walk. <paramref name="dir"/> is the
-    /// directory the C tool would currently be "in"; rather than using
-    /// <c>chdir</c> we thread the current directory through the recursion.
-    /// </summary>
-    private void SetupSns(XmlNode node, string dir, TextWriter stderr)
-    {
-        // The directory created for the most recent snsCode at this level, and
-        // the snsCode itself (used when renaming on snsTitle).
-        string code = string.Empty;
-        string cur = dir;
-
-        for (XmlNode? child = node.FirstChild; child != null; child = child.NextSibling)
-        {
-            if (child.LocalName == "snsCode")
-            {
-                code = child.InnerText;
-                cur = Path.Combine(dir, code);
-                MakeDir(cur, stderr);
-            }
-            else if (child.LocalName == "snsTitle")
-            {
-                if (_onlyNumb)
-                {
-                    continue;
-                }
-
-                string title = CleanStr(child.InnerText);
-                string oldname = Path.Combine(dir, code);
-                string newname = Path.Combine(dir, $"{code} - {title}");
-
-                RenameDir(oldname, newname, stderr);
-                cur = newname;
-            }
-            else if (child.NodeType == XmlNodeType.Element)
-            {
-                // Recurse into the nested SNS container, building beneath the
-                // directory established by the preceding snsCode/snsTitle.
-                SetupSns(child, cur, stderr);
-            }
-        }
-    }
-
-    /* ----- DM placement (sort_sns / placedm / sns_exists) ----- */
-
-    private void SortSns(string snsdname, string srcdname, TextWriter stderr)
-    {
-        if (!Directory.Exists(srcdname))
-        {
-            return;
-        }
-
-        foreach (string path in Directory.EnumerateFiles(srcdname))
-        {
-            string fname = Path.GetFileName(path);
-            if (!IsDModule(fname))
-            {
-                continue;
-            }
-            if (TryParseDmCode(fname, out DmCode dm))
-            {
-                PlaceDm(fname, dm, snsdname, srcdname, stderr);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Descend into the SNS directory hierarchy following the DM's system /
-    /// subsystem / subsubsystem / assembly codes, then place a link/copy/move of
-    /// the source file there. Mirrors <c>placedm</c>.
-    /// </summary>
-    private void PlaceDm(string fname, DmCode code, string snsdname, string srcdname, TextWriter stderr)
-    {
-        string srcPath = Path.Combine(srcdname, fname);
-
-        // Walk down as far as a matching directory exists at each level.
-        string dest = snsdname;
-        if (SnsExists(dest, code.SystemCode, out string lvl1))
-        {
-            dest = lvl1;
-            if (SnsExists(dest, code.SubSystemCode, out string lvl2))
-            {
-                dest = lvl2;
-                if (SnsExists(dest, code.SubSubSystemCode, out string lvl3))
-                {
-                    dest = lvl3;
-                    if (SnsExists(dest, code.AssyCode, out string lvl4))
-                    {
-                        dest = lvl4;
-                    }
-                }
-            }
-        }
-
-        string destPath = Path.Combine(dest, fname);
-
-        // If a file with this name already exists at the destination: when it is
-        // the source file itself (placement back in the flat dir) don't relink,
-        // otherwise remove it so the link/copy can be (re)created.
-        bool act = true;
-        if (File.Exists(destPath))
-        {
-            if (!SamePath(dest, srcdname))
-            {
-                TryDelete(destPath);
-            }
-            else
-            {
-                act = false;
-            }
-        }
-
-        if (!act)
-        {
-            return;
-        }
-
-        try
-        {
-            switch (_linkMode)
-            {
-                case LinkMode.Symbolic:
-                    File.CreateSymbolicLink(destPath, srcPath);
+                case "snsCode":
+                    sb.Append(' ', 4 * Math.Max(level, 0)).Append(e.InnerText);
                     break;
-                case LinkMode.Copy:
-                    File.Copy(srcPath, destPath, overwrite: false);
+                case "snsTitle":
+                    sb.Append(" - ").Append(e.InnerText).Append('\n');
                     break;
-                case LinkMode.Move:
-                    File.Move(srcPath, destPath);
-                    break;
-                case LinkMode.Hard:
                 default:
-                    CreateHardLink(srcPath, destPath);
+                    Print(e, level + 1, sb);
                     break;
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            stderr.WriteLine($"{ErrPrefix}{ex.Message}: {srcPath} => {destPath}");
-            throw new ExitException(ExitOsError);
-        }
     }
 
-    /// <summary>
-    /// Test whether a sub-directory of <paramref name="dir"/> begins with the
-    /// given SNS <paramref name="code"/>; return its full path. Mirrors
-    /// <c>sns_exists</c>, which matches the first directory entry whose name
-    /// starts with the code.
-    /// </summary>
-    private static bool SnsExists(string dir, string code, out string match)
+    private static void MakeDir(string path)
     {
-        match = dir;
-        if (!Directory.Exists(dir))
-        {
-            return false;
-        }
-        foreach (string entry in Directory.EnumerateDirectories(dir))
-        {
-            string name = Path.GetFileName(entry);
-            if (name.StartsWith(code, StringComparison.Ordinal))
-            {
-                match = entry;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* ----- DM code parsing (is_dmodule / parse_dmcode) ----- */
-
-    private static bool IsDModule(string fname)
-    {
-        bool prefixed = fname.StartsWith("DMC-", StringComparison.Ordinal) ||
-                        fname.StartsWith("DME-", StringComparison.Ordinal);
-        bool xml = fname.Length >= 4 &&
-                   fname.AsSpan(fname.Length - 4).Equals(".XML", StringComparison.OrdinalIgnoreCase);
-        return prefixed && xml;
-    }
-
-    /// <summary>The DM code fields used for SNS placement.</summary>
-    private readonly record struct DmCode(
-        string SystemCode,
-        string SubSystemCode,
-        string SubSubSystemCode,
-        string AssyCode);
-
-    /// <summary>
-    /// Parse a data module code filename into its SNS components. Mirrors the
-    /// <c>parse_dmcode</c> sscanf, which splits on '-' after the prefix:
-    /// <c>PREFIX-MIC-SDC-SYS-SUBSYS+SUBSUBSYS-ASSY-...</c>. The C scan requires
-    /// either 11 or 13 of its fields to be filled to succeed.
-    /// </summary>
-    private static bool TryParseDmCode(string fname, out DmCode code)
-    {
-        code = default;
-
-        // Drop the prefix up to and including the first '-' (the "%*[^-]-").
-        int firstDash = fname.IndexOf('-');
-        if (firstDash < 0)
-        {
-            return false;
-        }
-
-        string[] parts = fname[(firstDash + 1)..].Split('-');
-        // parts: [0]=modelIdentCode [1]=systemDiffCode [2]=systemCode
-        //        [3]=subSystem+subSubSystem [4]=assyCode ...
-        if (parts.Length < 5)
-        {
-            return false;
-        }
-
-        string systemCode = parts[2];
-        string subField = parts[3];        // "%1s%1s": first char = subSystem, second = subSubSystem
-        string assyCode = parts[4];
-
-        if (systemCode.Length == 0 || subField.Length < 2 || assyCode.Length == 0)
-        {
-            return false;
-        }
-
-        code = new DmCode(
-            SystemCode: systemCode,
-            SubSystemCode: subField[..1],
-            SubSubSystemCode: subField.Substring(1, 1),
-            AssyCode: assyCode);
-        return true;
-    }
-
-    /* ----- filesystem helpers (makedir / rename_dir / cleanstr / copy) ----- */
-
-    /// <summary>Replace characters that cannot be used in directory names.</summary>
-    private static string CleanStr(string s)
-    {
-        char[] chars = s.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            switch (chars[i])
-            {
-                case '/':
-                case '<':
-                case '>':
-                case ':':
-                case '"':
-                case '\\':
-                case '|':
-                case '?':
-                case '*':
-                    chars[i] = ' ';
-                    break;
-            }
-        }
-        return new string(chars);
-    }
-
-    private static void MakeDir(string path, TextWriter stderr)
-    {
-        if (Directory.Exists(path))
-        {
-            return;
-        }
+        if (Directory.Exists(path)) return;
         try
         {
             Directory.CreateDirectory(path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            stderr.WriteLine($"{ErrPrefix}Cannot create directory {path}: {ex.Message}");
-            throw new ExitException(ExitOsError);
+            throw new SnsError($"Cannot create directory {path}: {e.Message}");
         }
     }
 
-    private static void RenameDir(string oldName, string newName, TextWriter stderr)
+    private static string CleanTitle(string title)
     {
-        if (string.Equals(oldName, newName, StringComparison.Ordinal))
+        var sb = new StringBuilder(title.Length);
+        foreach (char c in title) sb.Append(c is '/' or '<' or '>' or ':' or '"' or '\\' or '|' or '?' or '*' ? ' ' : c);
+        return sb.ToString();
+    }
+
+    private static void Build(XmlElement container, string dir, bool onlyCode)
+    {
+        string current = dir;
+        string? code = null;
+
+        for (var c = container.FirstChild; c is not null; c = c.NextSibling)
         {
-            return;
+            if (c is not XmlElement e) continue;
+            switch (e.Name)
+            {
+                case "snsCode":
+                    code = e.InnerText;
+                    current = dir + "/" + code;
+                    MakeDir(current);
+                    break;
+                case "snsTitle":
+                    if (onlyCode || code is null) break;
+                    string renamed = dir + "/" + code + " - " + CleanTitle(e.InnerText);
+                    if (renamed != current)
+                    {
+                        try
+                        {
+                            Directory.Move(current, renamed);
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+                        {
+                            throw new SnsError($"Cannot rename directory {current} to {renamed}: {ex.Message}");
+                        }
+                    }
+                    current = renamed;
+                    break;
+                default:
+                    Build(e, current, onlyCode);
+                    break;
+            }
         }
-        try
+    }
+
+    private static string? FindPrefixed(string dir, string prefix)
+    {
+        foreach (var sub in Directory.EnumerateDirectories(dir))
+            if (Path.GetFileName(sub).StartsWith(prefix, StringComparison.Ordinal)) return sub;
+        return null;
+    }
+
+    private static void Place(string srcDir, string outDir, Placement placement)
+    {
+        if (!Directory.Exists(srcDir)) return;
+
+        foreach (var file in Directory.EnumerateFiles(srcDir).ToList())
         {
-            Directory.Move(oldName, newName);
+            string name = Path.GetFileName(file);
+            if (!(name.StartsWith("DMC-", StringComparison.Ordinal) || name.StartsWith("DME-", StringComparison.Ordinal)) ||
+                !name.EndsWith(".XML", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            string[] fields = name[(name.IndexOf('-') + 1)..].Split('-');
+            if (fields.Length < 5) continue;
+            string sys = fields[2], sub = fields[3], assy = fields[4];
+            if (sys.Length == 0 || assy.Length == 0 || sub.Length < 2) continue;
+
+            string dest = outDir;
+            foreach (var code in new[] { sys, sub[..1], sub.Substring(1, 1), assy })
+            {
+                var next = FindPrefixed(dest, code);
+                if (next is null) break;
+                dest = next;
+            }
+
+            string destFile = Path.Combine(dest, name);
+            if (Path.GetFullPath(dest).TrimEnd('/') == Path.GetFullPath(srcDir).TrimEnd('/')) continue;
+
+            try
+            {
+                if (File.Exists(destFile) || new FileInfo(destFile).LinkTarget is not null) File.Delete(destFile);
+                switch (placement)
+                {
+                    case Placement.Move:
+                        File.Move(file, destFile);
+                        break;
+                    case Placement.Symlink:
+                        File.CreateSymbolicLink(destFile, Path.Combine(srcDir, name));
+                        break;
+                    default:
+                        File.Copy(file, destFile);
+                        break;
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw new SnsError($"{e.Message}: {file} => {destFile}");
+            }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            stderr.WriteLine($"{ErrPrefix}Cannot rename directory {oldName} to {newName}: {ex.Message}");
-            throw new ExitException(ExitOsError);
-        }
-    }
-
-    private static void CreateHardLink(string source, string dest)
-    {
-        // .NET has no portable hard-link API; fall back to copying, which keeps
-        // the SNS tree usable on every platform. (The C uses link(2)/CreateHardLink.)
-        File.Copy(source, dest, overwrite: false);
-    }
-
-    private static bool SamePath(string a, string b) =>
-        string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.Ordinal);
-
-    private static void TryDelete(string path)
-    {
-        try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-    }
-
-    /* ----- help / version ----- */
-
-    private void ShowVersion(TextWriter stdout)
-    {
-        stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}");
-    }
-
-    private static void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine("Usage: s1kd-sns [-D <dir>] [-d <dir>] [-cmnpsh?] [<BREX> ...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -c, --copy          Copy files instead of linking.");
-        stdout.WriteLine("  -D, --srcdir <dir>  Directory where DMs are stored. Default is current directory.");
-        stdout.WriteLine("  -d, --outdir <dir>  Directory to organize DMs in to. Default is \"" + DefaultSnsDName + "\"");
-        stdout.WriteLine("  -h, -?, --help      Show usage message.");
-        stdout.WriteLine("  -m, --move          Move files instead of linking.");
-        stdout.WriteLine("  -n, --only-code     Only use the SNS code to name directories.");
-        stdout.WriteLine("  -p, --print         Print SNS instead of organizing.");
-        stdout.WriteLine("  -s, --symlink       Use symbolic links.");
-        stdout.WriteLine("  --version           Show version information.");
-        stdout.WriteLine("  <BREX>              BREX data module to read SNS structure from.");
     }
 }

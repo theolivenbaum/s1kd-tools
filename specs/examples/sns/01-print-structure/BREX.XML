@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<dmodule><content><brex><snsRules><snsDescr>
+<snsSystem><snsCode>00</snsCode><snsTitle>General</snsTitle>
+  <snsSubSystem><snsCode>0</snsCode><snsTitle>Gen/Sub</snsTitle>
+    <snsSubSubSystem><snsCode>0</snsCode><snsTitle>A:B*C</snsTitle>
+      <snsAssy><snsCode>00</snsCode><snsTitle>Assy 00</snsTitle></snsAssy>
+      <snsAssy><snsCode>01</snsCode><snsTitle>Assy 01</snsTitle></snsAssy>
+    </snsSubSubSystem>
+  </snsSubSystem>
+  <snsSubSystem><snsCode>1</snsCode></snsSubSystem>
+</snsSystem>
+<snsSystem><snsCode>21</snsCode><snsTitle>Air conditioning</snsTitle></snsSystem>
+</snsDescr></snsRules></brex></content></dmodule>

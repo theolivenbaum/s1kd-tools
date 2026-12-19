@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<icnMetadataFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/icnmetadata.xsd">
+  <imfIdentAndStatusSection>
+    <imfAddress>
+      <imfIdent>
+        <imfCode imfIdentIcn="B-2" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </imfIdent>
+      <imfAddressItems>
+        <icnTitle></icnTitle>
+        <issueDate year="2024" month="01" day="02" />
+      </imfAddressItems>
+    </imfAddress>
+    <imfStatus>
+      <security securityClassification="01" />
+      <responsiblePartnerCompany />
+      <originator />
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+      
+    </imfStatus>
+  </imfIdentAndStatusSection>
+</icnMetadataFile>

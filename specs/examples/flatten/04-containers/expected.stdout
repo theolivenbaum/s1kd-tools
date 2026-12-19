@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /><language languageIsoCode="en" countryIsoCode="CA" /><issueInfo issueNumber="001" inWork="00" /></pmIdent>
+      <pmAddressItems><issueDate year="2026" month="01" day="01" /><pmTitle>Main publication</pmTitle></pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="new"><security securityClassification="01" /></pmStatus>
+  </identAndStatusSection>
+  <content>
+    <pmEntry>
+      <pmEntryTitle>Latest issue (no issueInfo in ref)</pmEntryTitle>
+      <dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd" applicRefId="app-1">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Example</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applicCrossRefTableRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00W" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </applicCrossRefTableRef>
+      <applic>
+        <displayText>
+          <simplePara>Versions A and B</simplePara>
+        </displayText>
+        <evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+        </evaluate>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A">
+        <displayText>
+          <simplePara>Version A</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <applic id="app-B-cold">
+        <displayText>
+          <simplePara>Version B in cold climates</simplePara>
+        </displayText>
+        <evaluate andOr="and">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+          <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="cold" />
+        </evaluate>
+      </applic>
+    </referencedApplicGroup>
+    <description>
+      <levelledPara>
+        <title>General</title>
+        <para>Always present.</para>
+        <para applicRefId="app-A">Only for version A.</para>
+      </levelledPara>
+      <levelledPara id="par-0001" applicRefId="app-B-cold">
+        <title>Version B in the cold</title>
+        <para>Only for version B in cold climates.</para>
+      </levelledPara>
+      <levelledPara>
+        <title>More information</title>
+        <para>Refer to <internalRef internalRefId="par-0001" />.</para>
+      </levelledPara>
+    </description>
+  </content>
+</dmodule>
+      <dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Example</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applicCrossRefTableRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00W" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </applicCrossRefTableRef>
+      <applic>
+        <displayText>
+          <simplePara>Versions A and B</simplePara>
+        </displayText>
+        <evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+        </evaluate>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A">
+        <displayText>
+          <simplePara>Version A</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <applic id="app-B-cold">
+        <displayText>
+          <simplePara>Version B in cold climates</simplePara>
+        </displayText>
+        <evaluate andOr="and">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+          <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="cold" />
+        </evaluate>
+      </applic>
+    </referencedApplicGroup>
+    <description>
+      <levelledPara>
+        <title>General</title>
+        <para>Always present.</para>
+        <para applicRefId="app-A">Only for version A.</para>
+      </levelledPara>
+      <levelledPara id="par-0001" applicRefId="app-B-cold">
+        <title>Version B in the cold</title>
+        <para>Only for version B in cold climates.</para>
+      </levelledPara>
+      <levelledPara>
+        <title>More information</title>
+        <para>Refer to <internalRef internalRefId="par-0001" />.</para>
+      </levelledPara>
+    </description>
+  </content>
+</dmodule>
+      <dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <dmTitle>
+          <techName>Example</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applicCrossRefTableRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00W" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </applicCrossRefTableRef>
+      <applic>
+        <displayText>
+          <simplePara>Versions A and B</simplePara>
+        </displayText>
+        <evaluate andOr="or">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+        </evaluate>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A">
+        <displayText>
+          <simplePara>Version A</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <applic id="app-B-cold">
+        <displayText>
+          <simplePara>Version B in cold climates</simplePara>
+        </displayText>
+        <evaluate andOr="and">
+          <assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" />
+          <assert applicPropertyIdent="climate" applicPropertyType="condition" applicPropertyValues="cold" />
+        </evaluate>
+      </applic>
+    </referencedApplicGroup>
+    <description>
+      <levelledPara>
+        <title>General</title>
+        <para>Always present.</para>
+        <para applicRefId="app-A">Only for version A.</para>
+      </levelledPara>
+      <levelledPara id="par-0001" applicRefId="app-B-cold">
+        <title>Version B in the cold</title>
+        <para>Only for version B in cold climates.</para>
+      </levelledPara>
+      <levelledPara>
+        <title>More information</title>
+        <para>Refer to <internalRef internalRefId="par-0001" />.</para>
+      </levelledPara>
+    </description>
+  </content>
+</dmodule>
+      <pmEntry>
+        <pmEntryTitle>Nested</pmEntryTitle>
+        <dmodule xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_4-2/xml_schema_flat/container.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2019" month="08" day="09" />
+        <dmTitle>
+          <techName>Pump ABC</techName>
+          <infoName>Removal procedure</infoName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany>
+        <enterpriseName>khzae.net</enterpriseName>
+      </responsiblePartnerCompany>
+      <originator>
+        <enterpriseName>khzae.net</enterpriseName>
+      </originator>
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="F" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <container>
+      <refs>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="B" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+          </dmRefIdent>
+          <dmRefAddressItems>
+            <dmTitle>
+              <techName>Pump ABC-100</techName>
+              <infoName>Removal procedure</infoName>
+            </dmTitle>
+          </dmRefAddressItems>
+        </dmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="C" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+          </dmRefIdent>
+          <dmRefAddressItems>
+            <dmTitle>
+              <techName>Pump ABC-200</techName>
+              <infoName>Removal procedure</infoName>
+            </dmTitle>
+          </dmRefAddressItems>
+        </dmRef>
+      </refs>
+    </container>
+  </content>
+</dmodule><dmodule xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_4-2/xml_schema_flat/proced.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="B" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2019" month="08" day="09" />
+        <dmTitle>
+          <techName>Pump ABC-100</techName>
+          <infoName>Removal procedure</infoName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany>
+        <enterpriseName>khzae.net</enterpriseName>
+      </responsiblePartnerCompany>
+      <originator>
+        <enterpriseName>khzae.net</enterpriseName>
+      </originator>
+      <applic>
+        <displayText>
+          <simplePara>Configuration: A</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="config" applicPropertyType="prodattr" applicPropertyValues="A" />
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="F" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <procedure>
+      <preliminaryRqmts>
+        <reqCondGroup>
+          <noConds />
+        </reqCondGroup>
+        <reqSupportEquips>
+          <noSupportEquips />
+        </reqSupportEquips>
+        <reqSupplies>
+          <noSupplies />
+        </reqSupplies>
+        <reqSpares>
+          <noSpares />
+        </reqSpares>
+        <reqSafety>
+          <noSafety />
+        </reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        <proceduralStep>
+          <para />
+        </proceduralStep>
+      </mainProcedure>
+      <closeRqmts>
+        <reqCondGroup>
+          <noConds />
+        </reqCondGroup>
+      </closeRqmts>
+    </procedure>
+  </content>
+</dmodule><dmodule xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_4-2/xml_schema_flat/proced.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="AJ" systemDiffCode="A" systemCode="35" subSystemCode="1" subSubSystemCode="3" assyCode="51" disassyCode="00" disassyCodeVariant="C" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2019" month="08" day="09" />
+        <dmTitle>
+          <techName>Pump ABC-200</techName>
+          <infoName>Removal procedure</infoName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany>
+        <enterpriseName>khzae.net</enterpriseName>
+      </responsiblePartnerCompany>
+      <originator>
+        <enterpriseName>khzae.net</enterpriseName>
+      </originator>
+      <applic>
+        <displayText>
+          <simplePara>Configuration: B</simplePara>
+        </displayText>
+        <assert applicPropertyIdent="config" applicPropertyType="prodattr" applicPropertyValues="B" />
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="F" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <procedure>
+      <preliminaryRqmts>
+        <reqCondGroup>
+          <noConds />
+        </reqCondGroup>
+        <reqSupportEquips>
+          <noSupportEquips />
+        </reqSupportEquips>
+        <reqSupplies>
+          <noSupplies />
+        </reqSupplies>
+        <reqSpares>
+          <noSpares />
+        </reqSpares>
+        <reqSafety>
+          <noSafety />
+        </reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        <proceduralStep>
+          <para />
+        </proceduralStep>
+      </mainProcedure>
+      <closeRqmts>
+        <reqCondGroup>
+          <noConds />
+        </reqCondGroup>
+      </closeRqmts>
+    </procedure>
+  </content>
+</dmodule>
+      </pmEntry>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Unresolved</pmEntryTitle>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="ZZ" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+    </pmEntry>
+    <pmEntry>
+      <pmEntryTitle>Sub PM</pmEntryTitle>
+      <pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00002" pmVolume="00" /><language languageIsoCode="en" countryIsoCode="CA" /><issueInfo issueNumber="001" inWork="00" /></pmIdent>
+      <pmAddressItems><issueDate year="2026" month="01" day="01" /><pmTitle>Sub publication</pmTitle></pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="new"><security securityClassification="01" /></pmStatus>
+  </identAndStatusSection>
+  <content>
+    <pmEntry>
+      <pmEntryTitle>Sub entry</pmEntryTitle>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+    </pmEntry>
+  </content>
+</pm>
+    </pmEntry>
+    
+  </content>
+</pm>
+

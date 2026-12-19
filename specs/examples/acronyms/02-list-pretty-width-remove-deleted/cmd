@@ -1,0 +1,1 @@
+s1kd acronyms -p DM1.XML DM2.XML; s1kd acronyms -p -n 4 -^ DM1.XML; s1kd acronyms -n abc -p DM2.XML

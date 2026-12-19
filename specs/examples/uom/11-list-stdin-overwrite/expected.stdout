@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><qty><qtygrp qtyuom="mm"><qtyvalue>254</qtyvalue><qtytolerance qtyuom="mm">25.4</qtytolerance></qtygrp></qty> <quantity quantityUnitOfMeasure="mm">50.8</quantity> <quantity quantityTypeSpecifics="mm">76.2</quantity></para></content></dmodule>
+[exit 0]
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><qty><qtygrp qtyuom="mm"><qtyvalue>254</qtyvalue><qtytolerance qtyuom="mm">25.4</qtytolerance></qtygrp></qty> <quantity quantityUnitOfMeasure="mm">50.8</quantity> <quantity quantityTypeSpecifics="mm">76.2</quantity></para></content></dmodule>

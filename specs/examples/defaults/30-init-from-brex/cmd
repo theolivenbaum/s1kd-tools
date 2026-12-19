@@ -1,0 +1,1 @@
+s1kd defaults -i -b brex.XML && cat .defaults .dmtypes && head -3 .fmtypes

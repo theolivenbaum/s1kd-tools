@@ -1,0 +1,38 @@
+Usage: s1kd-ref [-cdfgiLlqRrStuvh?] [-$ <issue>] [-s <src>] [-T <opts>] [-o <dst>] [-x <xpath>] [-3 <file>] [<code>|<file> ...]
+
+Options:
+  -$, --issue <issue>        Output XML for the specified issue of S1000D.
+  -c, --content              Only transform textual references in the content section.
+  -d, --include-date         Include issue date (target must be file).
+  -f, --overwrite            Overwrite source data module instead of writing to stdout.
+  -h, -?, --help             Show this help message.
+  -i, --include-issue        Include issue info.
+  -L, --list                 Treat input as a list of CSDB objects.
+  -l, --include-lang         Include language.
+  -o, --out <dst>            Output to <dst> instead of stdout.
+  -g, --guess-prefix         Accept references without a prefix.
+  -q, --quiet                Quiet mode. Do not print errors.
+  -R, --repository-id        Generate a <repositorySourceDmIdent>.
+  -r, --add                  Add reference to data module's <refs> table.
+  -S, --source-id            Generate a <sourceDmIdent> or <sourcePmIdent>.
+  -s, --source <src>         Source data module to add references to.
+  -T, --transform <opts>     Transform textual references to XML in objects.
+  -t, --include-title        Include title (target must be file)
+  -u, --include-url          Include xlink:href to the full URL/filename.
+  -v, --verbose              Verbose output.
+  -x, --xpath <xpath>        Transform textual references using <xpath>.
+  -3, --externalpubs <file>  Use a custom .externalpubs file.
+  --version                  Show version information.
+  <code>                     The code of the reference (must include prefix DMC/PMC/etc.).
+  <file>                     A file to reference, or transform references in (-T).
+ref (3.8.1)
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 3]
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 2]

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="serif">
+  <fo:layout-master-set>
+    <fo:simple-page-master master-name="p" page-width="8.5in" page-height="11in" margin="20mm"><fo:region-body/></fo:simple-page-master>
+  </fo:layout-master-set>
+  <fo:page-sequence master-reference="p"><fo:flow flow-name="xsl-region-body">
+    <fo:block font-size="10pt">Heading (page 1)</fo:block>
+    <fo:block font-size="10pt" space-before="0pt"  >Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa.</fo:block>
+  </fo:flow></fo:page-sequence>
+</fo:root>

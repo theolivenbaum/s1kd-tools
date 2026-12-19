@@ -1,0 +1,1 @@
+s1kd acronyms -m M.XML > marked.xml; s1kd acronyms -D marked.xml; s1kd acronyms -P -v marked.xml; s1kd acronyms -P DM2.XML

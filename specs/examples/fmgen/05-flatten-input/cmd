@@ -1,0 +1,1 @@
+s1kd flatten -q PMC-EX-12345-00003-00_003-01_EN-CA.XML > FLAT2.XML; cmp FLAT.XML FLAT2.XML && echo identical

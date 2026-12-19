@@ -1,0 +1,17 @@
+Usage: s1kd-dmrl [options] <DML>...
+
+Options:
+  -$, --issue <iss>      Which issue of the spec to use.
+  -@, --out <dir>        Output to specified directory.
+  -%, --templates <dir>  Custom XML template directory.
+  -D, --dmtypes <path>   Specify .dmtypes file name.
+  -d, --defaults <path>  Specify .defaults file name.
+  -F, --fail             Fail on first error from s1kd-new* commands.
+  -f, --overwrite        Overwrite existing CSDB objects.
+  -h, -?, --help         Show usage message.
+  -m, --use-remarks      Use the remarks for entries in the objects.
+  -N, --omit-issue       Omit issue/inwork numbers.
+  -q, --quiet            Don't report errors if objects exist.
+  -s, --commands         Output s1kd-new* commands only.
+  -v, --verbose          Print the names of newly created objects.
+      --version          Show version information.

@@ -1,0 +1,1 @@
+s1kd brexcheck -b brex.xml -v -L list.txt; s1kd brexcheck -b brex.xml -x -v < bad.xml; s1kd brexcheck -b brex.xml -L nolist.txt; echo "exit=$?"

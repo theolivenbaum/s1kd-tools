@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION PNG SYSTEM "PNG">
+<!NOTATION CGM SYSTEM "CGM">
+<!NOTATION tar.gz SYSTEM "tar.gz">
+<!ENTITY ICN-A SYSTEM "ICN-A.PNG" NDATA PNG>
+<!ENTITY ICN-B SYSTEM "ICN-B.CGM" NDATA CGM>
+<!ENTITY ICN-C SYSTEM "ICN-C">
+<!ENTITY ICN-D SYSTEM "ICN-D.tar.gz" NDATA tar.gz>
+]>
+<dmodule>
+  <content />
+</dmodule>

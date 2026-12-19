@@ -1,0 +1,18 @@
+Usage: s1kd-pdfdump [options] <file.pdf>
+
+Describe what is on a PDF's pages: every text line with its position, font,
+size, weight and colour, every rule, fill and image, and the layout the
+stylesheet behind it must have set — paper, margins, body font, leading,
+indent stops and running heads.
+
+Positions are in points from the top-left of the page; for text lines, `y`
+is the baseline.
+
+Options:
+  -s, --style             Layout measurements only; no per-page marks.
+  -x, --text              Plain text of each page and nothing else.
+  -p, --pages <spec>      Pages to dump: "3", "2-5", "1,4-6".
+  -J, --json              Emit JSON instead of the readable dump.
+  -o, --out <file>        Write here instead of to stdout.
+  -h, -?, --help          Show usage message.
+      --version           Show version information.

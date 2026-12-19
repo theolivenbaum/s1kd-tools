@@ -1,0 +1,1 @@
+s1kd dmrl DML.XML; echo "first=$?"; s1kd dmrl DML.XML; echo "second=$?"; s1kd dmrl -q DML.XML; echo "quiet=$?"

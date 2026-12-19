@@ -1,0 +1,6 @@
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: para on line 0 is applicable when prodattr version = C, which is not a subset of the applicability of the parent levelledPara on line 0
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: para on line 0 is applicable when prodattr version = C, which is not a subset of the applicability of the whole object.
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: para on line 0 is applicable when prodattr version = C, which is not a subset of the applicability of the parent levelledPara on line 0
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: para on line 0 is applicable when prodattr version = C, which is not a subset of the applicability of the whole object.
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: levelledPara on line 0 is applicable when prodattr version = Z, which is not a subset of the applicability of the whole object.
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: para on line 0 is applicable when prodattr version = A, which is not a subset of the applicability of the parent levelledPara on line 0

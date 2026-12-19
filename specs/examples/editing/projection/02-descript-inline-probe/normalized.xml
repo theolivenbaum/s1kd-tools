@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+<identAndStatusSection><dmAddress><dmIdent><dmCode modelIdentCode="M" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="001" inWork="01" /></dmIdent><dmAddressItems><issueDate year="2020" month="01" day="02" /><dmTitle><techName>  Tech
+ name </techName><infoName>Info</infoName><infoNameVariant>Var</infoNameVariant></dmTitle></dmAddressItems></dmAddress>
+<dmStatus issueType="new"><security securityClassification="01" /><responsiblePartnerCompany enterpriseCode="X"><enterpriseName>RPC</enterpriseName></responsiblePartnerCompany><originator><enterpriseName>Orig</enterpriseName></originator><applic><displayText><simplePara>All</simplePara></displayText></applic><reasonForUpdate id="r1"><simplePara>Why</simplePara></reasonForUpdate></dmStatus></identAndStatusSection>
+<content>
+<referencedApplicGroup><applic id="app1"><displayText><simplePara>Model A</simplePara></displayText><assert /></applic></referencedApplicGroup>
+<refs><dmRef><dmRefIdent><dmCode modelIdentCode="M" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="041" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef><externalPubRef><externalPubRefIdent><externalPubCode>EXT-1</externalPubCode></externalPubRefIdent></externalPubRef></refs>
+<description>
+<levelledPara id="lp1"><title>One</title><para>  lead<!-- c -->ing   <acronym><acronymTerm>ABC</acronymTerm><acronymDefinition>A B C</acronymDefinition></acronym> <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="mm">12</quantityValue></quantityGroup></quantity>
+ <internalRef internalRefId="fig1" /> <internalRef internalRefId="none">txt</internalRef> <internalRef internalRefId="zz" /> <warningRef refId="w1" /> <footnote><para>fn</para></footnote> <pmRef><pmRefIdent /></pmRef> <dmRef><dmRefIdent><dmCode modelIdentCode="M" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="041" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef> <indexFlag /><verbatimText>code</verbatimText><emphasis emphasisType="em03">u</emphasis><emphasis emphasisType="em01"> b </emphasis> trail </para>
+<levelledPara><title>One.One</title><para>x</para><levelledPara><title>Deep</title></levelledPara></levelledPara></levelledPara>
+<levelledPara><title>Two</title>
+<figure id="fig1"><title>Fig title</title><graphic infoEntityIdent="ICN-1" reproductionWidth="80mm" /><graphic infoEntityIdent="ICN-2" /></figure>
+<table><title>T</title><tgroup cols="2"><colspec colname="c1" /><thead><row><entry>H1</entry><entry>H2</entry></row></thead><tbody><row><entry><para>p</para></entry><entry /></row></tbody></tgroup></table>
+<sequentialList><listItem><para>s1</para></listItem><listItem><para>s2</para></listItem></sequentialList>
+<randomList><listItem><para>r1</para></listItem></randomList>
+<definitionList><definitionListItem><listItemTerm>T</listItemTerm><listItemDefinition><para>D</para></listItemDefinition></definitionListItem></definitionList>
+<note><notePara>n</notePara></note><warning id="w1"><warningAndCautionPara>w</warningAndCautionPara></warning>
+<houseThing /><houseText>words</houseText><houseWrap><para>in</para></houseWrap>
+<multimediaObject infoEntityIdent="ICN-3" /><figure><title>F2</title></figure><table><title>T2</title></table>
+</levelledPara>
+</description></content></dmodule>

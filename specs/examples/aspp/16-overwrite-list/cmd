@@ -1,0 +1,1 @@
+printf 'n2.xml\n\n' > l.txt; s1kd aspp -g -f -v -l l.txt

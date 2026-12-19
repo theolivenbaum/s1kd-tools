@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dml>
+  <dmentry>
+    <addresdm>
+      <dmc><avee><modelic>EX</modelic><sdc>A</sdc><chapnum>00</chapnum><section>0</section><subsect>0</subsect><subject>00</subject><discode>00</discode><discodev>A</discodev><incode>040</incode><incodev>A</incodev><itemloc>D</itemloc></avee></dmc>
+      <dmtitle><techname>Old style</techname><infoname>Description</infoname></dmtitle>
+      <issno issno="003" inwork="01"/>
+      <issdate year="2001" month="02" day="03"/>
+      <language language="en" country="GB"/>
+    </addresdm>
+    <security class="01"/>
+    <rpc rpcname="Old RPC">K0001</rpc>
+  </dmentry>
+</dml>

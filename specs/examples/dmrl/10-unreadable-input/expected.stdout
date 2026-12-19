@@ -1,0 +1,3 @@
+s1kd-newdm -# EX-A-00-00-00-00A-040A-D -n 001 -w 00 -L en -C CA -t Example -i Description -I 2026-06-25 -c 01 -R ABCDE -r "Example Company"
+s1kd-newpm -# EX-12345-00001-00 -t "Example Publication"
+exit=0

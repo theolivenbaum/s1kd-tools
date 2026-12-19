@@ -1,0 +1,1 @@
+s1kd neutralize -o out.xml DM.XML; cp PM.XML P2.XML; s1kd neutralize -fn P2.XML; echo "<a><dmRef/></a>" | s1kd neutralize -f

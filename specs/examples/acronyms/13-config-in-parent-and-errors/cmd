@@ -1,0 +1,1 @@
+mkdir e; mv T.XML e/; cd e; s1kd acronyms -m T.XML; cd ..; rm .acronyms; s1kd acronyms -m e/T.XML; echo "[exit $?]"; s1kd acronyms -M nolist.xml e/T.XML; echo "[exit $?]"; s1kd acronyms -T; echo "[exit $?]"; s1kd acronyms -Z --bogus missing.xml; echo "[exit $?]"; s1kd acronyms -h; s1kd acronyms --version

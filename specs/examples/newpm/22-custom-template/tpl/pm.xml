@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode/><language/><issueInfo/></pmIdent>
+      <pmAddressItems><issueDate/><pmTitle/></pmAddressItems>
+    </pmAddress>
+    <pmStatus>
+      <security/>
+      <responsiblePartnerCompany/>
+      <brexDmRef><dmRef><dmRefIdent><dmCode/></dmRefIdent></dmRef></brexDmRef>
+    </pmStatus>
+  </identAndStatusSection>
+  <content><pmEntry><pmEntryTitle>Custom</pmEntryTitle></pmEntry></content>
+</pm>

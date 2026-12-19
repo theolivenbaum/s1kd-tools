@@ -1,0 +1,100 @@
+{
+  "schema": "s1kd-pdfdiff/1",
+  "actual": {
+    "path": "rendered.pdf",
+    "pages": 1,
+    "words": 0,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "bodyStyle": null,
+    "leadingPt": 0,
+    "lineHeightRatio": 0,
+    "fonts": [],
+    "runningHeader": [],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "reference": {
+    "path": "reference.pdf",
+    "pages": 1,
+    "words": 0,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "bodyStyle": null,
+    "leadingPt": 0,
+    "lineHeightRatio": 0,
+    "fonts": [],
+    "runningHeader": [],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "score": {
+    "parity": 100,
+    "pageCountAgreement": 1,
+    "textAgreement": 1,
+    "pageTextAgreement": 1,
+    "inkAmountAgreement": 1,
+    "inkPlacementAgreement": 1
+  },
+  "firstDivergentPage": null,
+  "identical": true,
+  "progressLine": "parity=100.0 pages=1/1 words=0/0 text=1.000 pagetext=1.000 ink=1.000 place=1.000 firstdiff=none",
+  "styleFindings": [],
+  "pages": [
+    {
+      "number": 1,
+      "inActual": true,
+      "inReference": true,
+      "actualWords": 0,
+      "referenceWords": 0,
+      "score": 1,
+      "hasDifference": false,
+      "detailed": false,
+      "verdict": "MATCH \u2014 the same ink in the same places, set the same way.",
+      "ink": {
+        "geometryMatches": true,
+        "actualCoverage": 0,
+        "referenceCoverage": 0,
+        "ratio": 1,
+        "iou": 1,
+        "differingFraction": 0,
+        "meanAbsError": 0,
+        "verticalShiftPt": 40,
+        "totalRegions": 0,
+        "regions": []
+      },
+      "structure": {
+        "pageShiftPt": 0,
+        "pageShiftXPt": 0,
+        "textSimilarity": 1,
+        "rewrapped": true,
+        "counts": {
+          "same": 0,
+          "moved": 0,
+          "restyled": 0,
+          "retexted": 0,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    }
+  ]
+}

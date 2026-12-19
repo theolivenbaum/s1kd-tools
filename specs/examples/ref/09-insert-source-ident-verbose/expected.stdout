@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress />
+    <dmStatus>
+      
+      <sourceDmIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><language languageIsoCode="en" countryIsoCode="CA" /><issueInfo issueNumber="001" inWork="00" /></sourceDmIdent><security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description><para>X</para></description>
+  </content>
+</dmodule>
+

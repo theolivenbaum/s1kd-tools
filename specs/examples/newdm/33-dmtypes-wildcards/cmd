@@ -1,0 +1,1 @@
+s1kd newdm -D wild.dmtypes -# EX-A-00-00-00-00A-040B-C -I 2024-01-02 -L en -C US -t A -v && s1kd newdm -D wild.dmtypes -# EX-A-00-00-00-00A-040A-D -I 2024-01-02 -L en -C US -t B -v

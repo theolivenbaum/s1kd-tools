@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="040" schema="descript" infoName="Description" />
+</dmtypes>
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="&lt;dmty" schema="pes&gt;&lt;type" infoName="infoCode=&quot;520&quot; schema=&quot;proced&quot;/&gt;&lt;/dmtypes&gt;" />
+</dmtypes>

@@ -1,0 +1,1 @@
+s1kd validate -v -x -s ../../../s1000d/schemas/S1000D_4-2/xml_schema_flat/descript.xsd DMC-FOSSIG-A-01-01-0000-00A-040A-A_000-01_EN-CA.XML

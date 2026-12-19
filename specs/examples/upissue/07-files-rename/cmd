@@ -1,0 +1,9 @@
+s1kd upissue -d -5 -v DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; ls
+s1kd upissue -5 -s DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; s1kd upissue -s DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; echo "exit=$?"
+s1kd upissue -5 -s -f -e DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; ls
+s1kd upissue -5 -s -w -i -f DMC-EX-A-00-00-00-00A-040A-D_001-02_EN-CA.XML; ls -l DMC* | cut -c1-10
+s1kd upissue -5 -s -N DMC-EX-A-00-00-00-00A-040A-D_EN-CA.XML; grep -o '<issueInfo[^>]*>' DMC-EX-A-00-00-00-00A-040A-D_EN-CA.XML
+printf 'DMC-EX-A-00-00-00-00A-040A-D_002-00_EN-CA.XML\tjunk\n\n' > list; s1kd upissue -l -5 -d list; s1kd upissue -l nolist; echo "exit=$?"
+s1kd upissue --print --dry-run --official DMC-EX-A-00-00-00-00A-040A-D_002-00_EN-CA.XML
+s1kd upissue -5ds DMC-EX-A-00-00-00-00A-040A-D_002-00_EN-CA.XML; s1kd upissue -5dcReasonText DMC-EX-A-00-00-00-00A-040A-D_002-00_EN-CA.XML
+chmod 644 DMC*

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<icnCatalog />
+
+<?xml version="1.0" encoding="utf-8"?>
+<icnCatalog><icn infoEntityIdent="ICN-1" uri="ICN-1.PNG" notation="png" /><icn infoEntityIdent="ICN-(.*)" type="pattern" uri="\1.SVG" /></icnCatalog>
+
+<?xml version="1.0" encoding="utf-8"?>
+<icnCatalog><icn infoEntityIdent="B" /></icnCatalog>
+

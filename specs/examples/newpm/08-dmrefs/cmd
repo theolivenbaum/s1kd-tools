@@ -1,0 +1,1 @@
+s1kd newpm -# EX-12345-00001-00 -I 2024-01-02 -L en -C US -t Refs DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-US.XML missing.xml && s1kd newpm -# EX-12345-00002-00 -I 2024-01-02 -L en -C US -t Refs -i -l -T -D DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-US.XML

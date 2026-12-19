@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /><language languageIsoCode="en" countryIsoCode="US" /><issueInfo issueNumber="000" inWork="01" /></pmIdent>
+      <pmAddressItems><issueDate year="2024" month="01" day="02" /><pmTitle>T</pmTitle></pmAddressItems>
+    </pmAddress>
+    <pmStatus>
+      <security securityClassification="01" />
+      <responsiblePartnerCompany />
+      <brexDmRef><dmRef><dmRefIdent><dmCode /></dmRefIdent></dmRef></brexDmRef>
+    </pmStatus>
+  </identAndStatusSection>
+  <content><pmEntry><pmEntryTitle>Custom</pmEntryTitle></pmEntry></content>
+</pm>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><content><description><table pgwide="1"><tgroup cols="2"><colspec colname="c1" /><colspec colname="c2" /><thead><row><entry><para>Data module</para></entry><entry><para>Title</para></entry></row></thead><tbody><row><entry><para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="002" inWork="00" /><language languageIsoCode="en" countryIsoCode="CA" /></dmRefIdent><dmRefAddressItems><dmTitle>
+          <techName>Engine</techName>
+          <infoName>Description</infoName>
+          <infoNameVariant>Overview</infoNameVariant>
+        </dmTitle><issueDate year="2026" month="02" day="03" /></dmRefAddressItems></dmRef></para></entry><entry><para>Engine data</para></entry></row><row><entry><para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="002" inWork="00" /><language languageIsoCode="en" countryIsoCode="CA" /></dmRefIdent><dmRefAddressItems><dmTitle>
+          <techName>Pump</techName>
+        </dmTitle><issueDate year="2026" month="02" day="03" /></dmRefAddressItems></dmRef></para></entry><entry><para>Pump data</para></entry></row></tbody></tgroup></table></description></content>

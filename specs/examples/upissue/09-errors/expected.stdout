@@ -1,0 +1,15 @@
+exit=6
+exit=6
+exit=6
+exit=6
+exit=6
+exit=1
+exit=2
+exit=2
+exit=2
+exit=2
+exit=6
+Usage: s1kd-upissue [-045defHilmNQqRrsuvw^] [-1 <type>] [-2 <type>] [-c <reason>] [-I <date>] [-t <urt>] [-z <type>] [<file>...]
+
+Options:
+s1kd-upissue (s1kd-tools) 5.0.1

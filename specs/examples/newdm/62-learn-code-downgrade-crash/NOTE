@@ -1,0 +1,8 @@
+The oracle aborts with an unhandled .NET exception (stack trace on stderr, exit 134 =
+SIGABRT) and writes no file. Only "non-zero exit, no file written" is meaningful; the
+stderr text and the exact exit code are runtime artefacts. See new-common.md §10.7.
+
+The oracle crashes here with an unhandled exception (exit 134). Its stack trace is
+omitted on purpose (it names internals); stderr is not compared. The first line was:
+
+    Unhandled exception. System.Xml.Xsl.XslTransformException: Attribute and namespace nodes cannot be added to the parent element after a text, comment, pi, or sub-element node has already been added.

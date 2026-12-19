@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<brSeverityLevels>
+<brSeverityLevel value="brsl01" fail="yes">Error</brSeverityLevel>
+<brSeverityLevel value="brsl02" fail="no">Warning</brSeverityLevel>
+</brSeverityLevels>

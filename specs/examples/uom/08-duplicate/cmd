@@ -1,0 +1,1 @@
+s1kd uom -s SI -d Q.XML; s1kd uom -u in -t mm -D "\\t[%s]\\n" O.XML; s1kd uom -d -D "<%s>" -D ignored -u in -t mm O.XML

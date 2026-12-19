@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><comment xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_3-0/xml_schema_flat/comment.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <cstatus>
+    <ccode><modelic /><sendid /><diyear /><seqnum /><ctype type="q" /></ccode><issdate year="2024" month="01" day="02" /><language language="" country="" /><corig>
+          <dispaddr>
+            <enterprise>
+              <ent-name>Orig</ent-name>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispaddr>
+        </corig>
+    <security class="" /><priority cprio="" /><response rsptype="" /><crefs>
+        <cnorefs />
+      </crefs>
+  </cstatus>
+  <ccontent>
+    <p />
+  </ccontent>
+</comment>

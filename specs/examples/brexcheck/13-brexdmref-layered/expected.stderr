@@ -1,0 +1,3 @@
+brexcheck: SUCCESS: obj.XML validated successfully against BREX ./DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML.
+brexcheck: FAILED: obj.XML failed to validate against BREX ./DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML.
+brexcheck: SUCCESS: DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML validated successfully against BREX ./DMC-LAYER-A-00-00-00-00A-022A-D_001-00_EN-US.XML.

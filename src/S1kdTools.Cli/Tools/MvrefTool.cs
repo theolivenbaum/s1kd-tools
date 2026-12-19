@@ -1,699 +1,380 @@
+// SPDX-License-Identifier: MIT
+
 using System.Text;
 using System.Xml;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// Port of <c>s1kd-mvref</c>: change all references to one CSDB object (the
-/// source) into references to another object (the target) within a set of
-/// objects. References are matched by data-module / pub-module code and the
-/// matching <c>dmRef</c>/<c>pmRef</c> idents are recoded to the target.
-/// </summary>
-public sealed class MvrefTool : ITool
+/// <summary><c>s1kd-mvref</c>: change references to one object into references to another.</summary>
+public sealed class MvrefTool : Tool
 {
-    public string Name => "mvref";
-    public string Description => "Change one reference into another in S1000D CSDB objects.";
-    public string Version => "2.6.0";
+    public override string Name => "mvref";
+    public override string Description => "Change one reference into another in S1000D CSDB objects.";
+    public override string VersionLine => "s1kd-mvref (s1kd-tools) 2.6.0";
 
-    private const int ExitEncodingError = 1;
-    private const int ExitNoFile = 2;
+    private const int ExitError = 2;
 
-    private const string AddrPath = "//dmAddress|//dmaddres|//pmAddress|//pmaddres";
-    private const string RefsPathContent =
-        "//content//dmRef|//content//refdm[*]|//content//pmRef|//content/refpm";
-    private const string RefsPath = "//dmRef|//pmRef|//refdm[*]|//refpm";
+    private const string Usage = """
+        Usage: s1kd-mvref [-d <dir>] [-s <source>] [-t <target>] [-cflqvh?] [<object>...]
 
-    private enum Verbosity { Quiet = 0, Normal = 1, Verbose = 2 }
+        Options:
+          -c, --content          Only move references in content section of targets.
+          -d, --dir <dir>        Update data modules in directory <dir>.
+          -f, --overwrite        Overwrite input objects.
+          -h, -?, --help         Show help/usage message.
+          -l, --list             Input is a list of data module filenames.
+          -q, --quiet            Quiet mode.
+          -s, --source <source>  Source object.
+          -t, --target <target>  Change refs to <source> into refs to <target>.
+          -v, --verbose          Verbose output.
+              --version          Show version information.
+          <object>...            Objects to change refs in.
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+        """;
+
+    private static readonly string[] S1000DPrefixes =
+        ["DMC-", "DME-", "PMC-", "PME-", "COM-", "IMF-", "DDN-", "DML-", "UPF-", "UPE-", "SMC-", "SME-"];
+
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        bool contentOnly = false;
-        string? source = null;
-        string? directory = null;
-        bool isList = false;
-        string? recode = null;
-        bool overwrite = false;
-        var verbosity = Verbosity.Normal;
-        var files = new List<string>();
+        bool content = false, overwrite = false, list = false;
+        int verbosity = 1;
+        string? dir = null, source = null, target = null;
+        var operands = new List<string>();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+            switch (arg)
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
+                case "-c": case "--content": content = true; break;
+                case "-f": case "--overwrite": overwrite = true; break;
+                case "-l": case "--list": list = true; break;
+                case "-q": case "--quiet": verbosity--; break;
+                case "-v": case "--verbose": verbosity++; break;
+                case "-h":
+                case "-?":
+                case "--help":
+                    io.Out.Write(Usage);
                     return 0;
                 case "--version":
-                    stdout.WriteLine($"s1kd-{Name} (s1kd-tools) {Version}");
+                    io.Out.WriteLine(VersionLine);
                     return 0;
-                case "-c" or "--content":
-                    contentOnly = true;
-                    break;
-                case "-f" or "--overwrite":
-                    overwrite = true;
-                    break;
-                case "-q" or "--quiet":
-                    if (verbosity > Verbosity.Quiet) verbosity--;
-                    break;
-                case "-v" or "--verbose":
-                    if (verbosity < Verbosity.Verbose) verbosity++;
-                    break;
-                case "-l" or "--list":
-                    isList = true;
-                    break;
-                case "-s" or "--source":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -s requires an argument"); return ExitNoFile; }
-                    source ??= args[i];
-                    break;
-                case "-d" or "--dir":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -d requires an argument"); return ExitNoFile; }
-                    directory ??= args[i];
-                    break;
-                case "-t" or "--target":
-                    if (++i >= args.Count) { stderr.WriteLine($"{Name}: ERROR: -t requires an argument"); return ExitNoFile; }
-                    recode ??= args[i];
-                    break;
-                default:
-                    if (a.StartsWith('-') && a.Length > 1 && a != "-")
+                case "-d": case "--dir":
+                case "-s": case "--source":
+                case "-t": case "--target":
+                {
+                    string letter = arg.Length == 2 ? arg : "-" + arg[2];
+                    if (i + 1 >= args.Count)
                     {
-                        stderr.WriteLine($"{Name}: ERROR: Unknown option: {a}");
-                        return ExitNoFile;
+                        Error(io, $"{letter} requires an argument");
+                        return ExitError;
                     }
-                    files.Add(a);
+                    string value = args[++i];
+                    switch (letter)
+                    {
+                        case "-d": dir ??= value; break;
+                        case "-s": source ??= value; break;
+                        default: target ??= value; break;
+                    }
+                    break;
+                }
+                default:
+                    if (arg.Length > 1 && arg[0] == '-')
+                    {
+                        Error(io, $"Unknown option: {arg}");
+                        return ExitError;
+                    }
+                    operands.Add(arg);
                     break;
             }
         }
 
-        if (recode != null && source == null)
+        if (target is not null && source is null)
         {
-            if (verbosity >= Verbosity.Normal)
+            if (verbosity >= 1) Error(io, "Source object must be specified with -s to be moved with -m.");
+            return ExitError;
+        }
+
+        var registered = new List<XmlElement>();
+
+        void Register(string path)
+        {
+            var doc = Load(path, io);
+            if (doc is null) return;
+            if (verbosity >= 2) io.Err.WriteLine($"Registering {path}...");
+            if (doc.SelectSingleNode("(//dmAddress|//dmaddres|//pmAddress|//pmaddres)[1]") is XmlElement address)
+                registered.Add(address);
+        }
+
+        List<string> dirFiles = [];
+        if (dir is not null)
+        {
+            if (!Directory.Exists(dir))
             {
-                stderr.WriteLine($"{Name}: ERROR: Source object must be specified with -s to be moved with -m.");
+                if (verbosity >= 1) Error(io, $"Directory {dir} does not exist.");
+                return ExitError;
             }
-            return ExitNoFile;
-        }
-
-        var doc = XmlUtils.NewDocument();
-        var addresses = doc.CreateElement("addresses");
-        var paths = new List<string>();
-
-        if (directory != null)
-        {
-            int r = AddDirectory(directory, addresses, verbosity, stderr);
-            if (r != 0) return r;
-        }
-
-        if (source != null)
-        {
-            AddAddress(source, addresses, verbosity, stderr);
-        }
-        else if (files.Count > 0)
-        {
-            foreach (string file in files)
+            foreach (var entry in Directory.EnumerateFiles(dir))
             {
-                if (isList)
+                string name = Path.GetFileName(entry);
+                if (S1000DPrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal)) &&
+                    name.EndsWith(".XML", StringComparison.OrdinalIgnoreCase))
+                    dirFiles.Add(dir + "/" + name);
+            }
+            foreach (var f in dirFiles) Register(f);
+        }
+
+        var objects = new List<string>();
+        if (source is not null)
+        {
+            Register(source);
+            if (!list) objects.AddRange(operands);
+        }
+        else
+        {
+            if (list)
+            {
+                foreach (var listFile in operands.Count == 0 ? ["-"] : operands)
                 {
-                    AddAddressList(file, addresses, paths, verbosity, stderr);
+                    var paths = CliCommon.ReadListFile(listFile, io);
+                    if (paths is null)
+                    {
+                        if (verbosity >= 1) Error(io, $"Could not read list: {listFile}");
+                        continue;
+                    }
+                    objects.AddRange(paths);
                 }
-                else
-                {
-                    AddAddress(file, addresses, verbosity, stderr);
-                }
-            }
-        }
-        else if (isList)
-        {
-            AddAddressList(null, addresses, paths, verbosity, stderr);
-        }
-
-        // Pre-load the target (recode) ident once; it is identical for every file.
-        XmlNode? recodeIdent = null;
-        if (recode != null)
-        {
-            try
-            {
-                var recodeDoc = XmlUtils.ReadDoc(recode);
-                recodeIdent = recodeDoc.SelectSingleNode(AddrPath);
-            }
-            catch (Exception ex) when (ex is IOException or XmlException)
-            {
-                // Mirror C: read_xml_doc failure leaves recodeIdent NULL.
-                recodeIdent = null;
-            }
-        }
-
-        if (directory != null)
-        {
-            UpdateRefsDirectory(directory, addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
-        }
-        else if (files.Count > 0)
-        {
-            if (isList)
-            {
-                UpdateRefsList(paths, addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
             }
             else
             {
-                foreach (string file in files)
-                {
-                    UpdateRefsFile(file, addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
-                }
+                objects.AddRange(operands);
             }
+            foreach (var p in objects) Register(p);
         }
-        else if (isList)
+
+        if (dir is not null) objects = dirFiles;
+
+        XmlElement? recode = null;
+        if (target is not null)
+            recode = Load(target, io)?.SelectSingleNode("(//dmAddress|//dmaddres|//pmAddress|//pmaddres)[1]") as XmlElement;
+
+        foreach (var path in objects)
         {
-            UpdateRefsList(paths, addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
+            var doc = Load(path, io);
+            if (doc is null) continue;
+            if (verbosity >= 2) io.Err.WriteLine($"Checking refs in {path}...");
+
+            string xpath = content
+                ? "//content//dmRef|//content//refdm[*]|//content//pmRef|//content/refpm"
+                : "//dmRef|//pmRef|//refdm[*]|//refpm";
+            foreach (XmlElement reference in doc.SelectNodes(xpath)!.Cast<XmlElement>().ToList())
+                Update(reference, registered, recode, verbosity, io);
+
+            if (overwrite)
+            {
+                XmlUtils.SaveDoc(doc, path);
+            }
+            else
+            {
+                CliCommon.WriteXml(io.Out, doc);
+                io.Out.Write('\n');
+            }
         }
 
         return 0;
     }
 
-    // ----- Address registration -----
-
-    private static bool IsS1000D(string fname)
+    private static XmlDocument? Load(string path, ToolIO io)
     {
-        string[] prefixes = { "DMC-", "DME-", "PMC-", "PME-", "COM-", "IMF-",
-            "DDN-", "DML-", "UPF-", "UPE-", "SMC-", "SME-" };
-        foreach (string p in prefixes)
-        {
-            if (fname.StartsWith(p, StringComparison.Ordinal))
-            {
-                return fname.Length >= 4 &&
-                    fname.AsSpan(fname.Length - 4).Equals(".XML", StringComparison.OrdinalIgnoreCase);
-            }
-        }
-        return false;
-    }
-
-    private static void AddAddress(string fname, XmlElement addresses, Verbosity verbosity, TextWriter stderr)
-    {
-        XmlDocument doc;
+        if (path == "-") return null;
         try
         {
-            doc = XmlUtils.ReadDoc(fname);
+            return XmlUtils.ReadDoc(path);
         }
-        catch (Exception ex) when (ex is IOException or XmlException)
+        catch (Exception e) when (CliCommon.IsReadError(e))
         {
-            return; // mirror C: read failure is silently skipped
-        }
-
-        if (verbosity >= Verbosity.Verbose)
-        {
-            stderr.WriteLine($"Registering {fname}...");
-        }
-
-        XmlNode? address = doc.SelectSingleNode(AddrPath);
-        if (address != null)
-        {
-            var imported = addresses.OwnerDocument!.ImportNode(address, true);
-            addresses.AppendChild(imported);
+            return null;
         }
     }
 
-    private static int AddDirectory(string path, XmlElement addresses, Verbosity verbosity, TextWriter stderr)
+    private static bool IsDm(XmlElement e) => e.Name is "dmRef" or "refdm" or "dmAddress" or "dmaddres";
+
+    private static XmlElement? First(XmlNode context, string xpath) => context.SelectSingleNode(xpath) as XmlElement;
+
+    private static XmlElement? Child(XmlNode parent, params string[] names)
     {
-        string[] entries;
-        try
-        {
-            entries = Directory.GetFiles(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DirectoryNotFoundException)
-        {
-            if (verbosity >= Verbosity.Normal)
-            {
-                stderr.WriteLine($"mvref: ERROR: Directory {path} does not exist.");
-            }
-            return ExitNoFile;
-        }
-
-        foreach (string entry in entries)
-        {
-            string name = Path.GetFileName(entry);
-            if (IsS1000D(name))
-            {
-                AddAddress(Path.Combine(path, name), addresses, verbosity, stderr);
-            }
-        }
-        return 0;
-    }
-
-    private static void AddAddressList(string? fname, XmlElement addresses, List<string> paths,
-        Verbosity verbosity, TextWriter stderr)
-    {
-        TextReader reader;
-        if (fname != null)
-        {
-            try
-            {
-                reader = new StreamReader(fname);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"mvref: ERROR: Could not read list: {fname}");
-                }
-                return;
-            }
-        }
-        else
-        {
-            reader = Console.In;
-        }
-
-        try
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                string p = line.Split('\t', '\r', '\n')[0];
-                if (p.Length == 0) continue;
-                AddAddress(p, addresses, verbosity, stderr);
-                paths.Add(p);
-            }
-        }
-        finally
-        {
-            if (fname != null) reader.Dispose();
-        }
-    }
-
-    // ----- Reference updating -----
-
-    private void UpdateRefsFile(string fname, XmlElement addresses, bool contentOnly,
-        XmlNode? recodeIdent, bool overwrite, Verbosity verbosity, TextWriter stdout, TextWriter stderr)
-    {
-        XmlDocument doc;
-        try
-        {
-            doc = XmlUtils.ReadDoc(fname);
-        }
-        catch (Exception ex) when (ex is IOException or XmlException)
-        {
-            return;
-        }
-
-        if (verbosity >= Verbosity.Verbose)
-        {
-            stderr.WriteLine($"Checking refs in {fname}...");
-        }
-
-        var refs = doc.SelectNodes(contentOnly ? RefsPathContent : RefsPath);
-        if (refs != null)
-        {
-            // Snapshot, since updateRef replaces nodes during iteration.
-            var refList = new List<XmlNode>(refs.Count);
-            foreach (XmlNode r in refs) refList.Add(r);
-            foreach (XmlNode r in refList)
-            {
-                UpdateRef(r, addresses, recodeIdent, verbosity, stderr);
-            }
-        }
-
-        if (overwrite)
-        {
-            XmlUtils.SaveDoc(doc, fname);
-        }
-        else
-        {
-            stdout.Write(XmlUtils.ToXmlString(doc));
-            stdout.Write('\n');
-        }
-    }
-
-    private void UpdateRefsDirectory(string path, XmlElement addresses, bool contentOnly,
-        XmlNode? recodeIdent, bool overwrite, Verbosity verbosity, TextWriter stdout, TextWriter stderr)
-    {
-        string[] entries;
-        try
-        {
-            entries = Directory.GetFiles(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DirectoryNotFoundException)
-        {
-            return;
-        }
-
-        foreach (string entry in entries)
-        {
-            string name = Path.GetFileName(entry);
-            if (IsS1000D(name))
-            {
-                UpdateRefsFile(Path.Combine(path, name), addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
-            }
-        }
-    }
-
-    private void UpdateRefsList(List<string> paths, XmlElement addresses, bool contentOnly,
-        XmlNode? recodeIdent, bool overwrite, Verbosity verbosity, TextWriter stdout, TextWriter stderr)
-    {
-        foreach (string p in paths)
-        {
-            UpdateRefsFile(p, addresses, contentOnly, recodeIdent, overwrite, verbosity, stdout, stderr);
-        }
-    }
-
-    private void UpdateRef(XmlNode reference, XmlElement addresses, XmlNode? recode,
-        Verbosity verbosity, TextWriter stderr)
-    {
-        for (XmlNode? cur = addresses.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (SameDm(reference, cur, verbosity, stderr))
-            {
-                RecodeDm(reference, recode, verbosity, stderr);
-                return;
-            }
-            if (SamePm(reference, cur, verbosity, stderr))
-            {
-                RecodePm(reference, recode, verbosity, stderr);
-                return;
-            }
-        }
-    }
-
-    private void RecodeDm(XmlNode reference, XmlNode? recode, Verbosity verbosity, TextWriter stderr)
-    {
-        XmlNode? dmIdent = First(recode, "dmIdent|self::dmaddres");
-        XmlNode? dmCode = First(dmIdent, "dmCode|.//avee");
-        XmlNode? issueInfo = First(dmIdent, "issueInfo|issno");
-        XmlNode? language = FindChild(dmIdent, "language");
-
-        XmlNode? dmRefIdent = First(reference, "dmRefIdent|self::refdm");
-        XmlNode? dmRefCode = First(dmRefIdent, "dmCode|.//avee");
-        XmlNode? refIssueInfo = First(dmRefIdent, "issueInfo|issno");
-        XmlNode? refLanguage = FindChild(dmRefIdent, "language");
-
-        if (verbosity >= Verbosity.Verbose && dmIdent != null)
-        {
-            var code = new StringBuilder();
-            GetDmCode(code, dmIdent, refIssueInfo != null, refLanguage != null);
-            stderr.WriteLine($"      Recoding to {code}...");
-        }
-
-        if (dmRefCode != null) ReplaceNode(dmRefCode, dmCode);
-        if (refIssueInfo != null) ReplaceNode(refIssueInfo, issueInfo);
-        if (refLanguage != null) ReplaceNode(refLanguage, language);
-
-        XmlNode? dmAddressItems = First(recode, "dmAddressItems|self::dmaddres");
-        XmlNode? issueDate = FindChild(dmAddressItems, "issueDate");
-        XmlNode? dmTitle = First(dmAddressItems, "dmTitle|dmtitle");
-
-        XmlNode? dmRefAddressItems = First(reference, "dmRefAddressItems|self::refdm");
-        XmlNode? dmRefIssueDate = FindChild(dmRefAddressItems, "issueDate");
-        XmlNode? dmRefTitle = First(dmRefAddressItems, "dmTitle|dmtitle");
-
-        if (dmRefIssueDate != null) ReplaceNode(dmRefIssueDate, issueDate);
-        if (dmRefTitle != null) ReplaceNode(dmRefTitle, dmTitle);
-    }
-
-    private void RecodePm(XmlNode reference, XmlNode? recode, Verbosity verbosity, TextWriter stderr)
-    {
-        XmlNode? pmIdent = First(recode, "pmIdent|self::pmaddres");
-        XmlNode? pmCode = First(pmIdent, "pmCode|pmc");
-        XmlNode? issueInfo = First(pmIdent, "issueInfo|issno");
-        XmlNode? language = FindChild(pmIdent, "language");
-
-        XmlNode? pmRefIdent = First(reference, "pmRefIdent|self::refpm");
-        XmlNode? pmRefCode = First(pmRefIdent, "pmCode|pmc");
-        XmlNode? refIssueInfo = First(pmRefIdent, "issueInfo|issno");
-        XmlNode? refLanguage = FindChild(pmRefIdent, "language");
-
-        if (verbosity >= Verbosity.Verbose && pmIdent != null)
-        {
-            var code = new StringBuilder();
-            GetPmCode(code, pmIdent, refIssueInfo != null, refLanguage != null);
-            stderr.WriteLine($"      Recoding to {code}...");
-        }
-
-        if (pmRefCode != null) ReplaceNode(pmRefCode, pmCode);
-        if (refIssueInfo != null) ReplaceNode(refIssueInfo, issueInfo);
-        if (refLanguage != null) ReplaceNode(refLanguage, language);
-
-        XmlNode? pmAddressItems = First(recode, "pmAddressItems|self::pmaddres");
-        XmlNode? issueDate = First(pmAddressItems, "issueDate|issdate");
-        XmlNode? pmTitle = First(pmAddressItems, "pmTitle|pmtitle");
-
-        XmlNode? pmRefAddressItems = First(reference, "pmRefAddressItems|self::refpm");
-        XmlNode? pmRefIssueDate = First(pmRefAddressItems, "issueDate|issdate");
-        XmlNode? pmRefTitle = First(pmRefAddressItems, "pmTitle|pmtitle");
-
-        if (pmRefIssueDate != null) ReplaceNode(pmRefIssueDate, issueDate);
-        if (pmRefTitle != null) ReplaceNode(pmRefTitle, pmTitle);
-    }
-
-    // ----- Matching -----
-
-    private static bool IsDmRef(XmlNode r) => r.LocalName is "dmRef" or "refdm";
-    private static bool IsDmAddress(XmlNode a) => a.LocalName is "dmAddress" or "dmaddres";
-    private static bool IsPmRef(XmlNode r) => r.LocalName is "pmRef" or "refpm";
-    private static bool IsPmAddress(XmlNode a) => a.LocalName is "pmAddress" or "pmaddres";
-
-    private bool SameDm(XmlNode reference, XmlNode address, Verbosity verbosity, TextWriter stderr)
-    {
-        if (!IsDmRef(reference) || !IsDmAddress(address))
-        {
-            return false;
-        }
-
-        XmlNode? refIdent = First(reference, "dmRefIdent|self::refdm");
-        XmlNode? addIdent = First(address, "dmIdent|self::dmaddres");
-
-        bool withIssue = First(reference, ".//issueInfo|.//issno") != null;
-        bool withLang = First(reference, ".//language") != null;
-
-        var refcode = new StringBuilder();
-        var addcode = new StringBuilder();
-        GetDmCode(refcode, refIdent, withIssue, withLang);
-        GetDmCode(addcode, addIdent, withIssue, withLang);
-
-        bool match = refcode.ToString() == addcode.ToString();
-        if (verbosity >= Verbosity.Verbose && match)
-        {
-            stderr.WriteLine($"    Updating reference to data module {addcode}...");
-        }
-        return match;
-    }
-
-    private bool SamePm(XmlNode reference, XmlNode address, Verbosity verbosity, TextWriter stderr)
-    {
-        if (!IsPmRef(reference) || !IsPmAddress(address))
-        {
-            return false;
-        }
-
-        XmlNode? refIdent = First(reference, "pmRefIdent|self::refpm");
-        XmlNode? addIdent = First(address, "pmIdent|self::pmaddres");
-
-        bool withIssue = First(refIdent, "issueInfo|issno") != null;
-        bool withLang = FindChild(refIdent, "language") != null;
-
-        var refcode = new StringBuilder();
-        var addcode = new StringBuilder();
-        GetPmCode(refcode, refIdent, withIssue, withLang);
-        GetPmCode(addcode, addIdent, withIssue, withLang);
-
-        bool match = refcode.ToString() == addcode.ToString();
-        if (verbosity >= Verbosity.Verbose && match)
-        {
-            stderr.WriteLine($"    Updating reference to pub module {addcode}...");
-        }
-        return match;
-    }
-
-    // ----- Code string construction (mirrors getDmCode / getPmCode) -----
-
-    private static void GetDmCode(StringBuilder dst, XmlNode? ident, bool withIssue, bool withLang)
-    {
-        dst.Clear();
-        if (ident == null) return;
-
-        XmlNode? identExtension = First(ident, "identExtension|dmcextension");
-        XmlNode? dmCode = First(ident, "dmCode|.//avee");
-        XmlNode? issueInfo = First(ident, "issueInfo|issno");
-        XmlNode? language = FindChild(ident, "language");
-
-        if (identExtension != null)
-        {
-            string extensionProducer = Str(identExtension, "@extensionProducer|dmeproducer");
-            string extensionCode = Str(identExtension, "@extensionCode|dmecode");
-            dst.Append($"{extensionProducer}-{extensionCode}-");
-        }
-
-        string modelIdentCode = Str(dmCode, "@modelIdentCode|modelic");
-        string systemDiffCode = Str(dmCode, "@systemDiffCode|sdc");
-        string systemCode = Str(dmCode, "@systemCode|chapnum");
-        string subSystemCode = Str(dmCode, "@subSystemCode|section");
-        string subSubSystemCode = Str(dmCode, "@subSubSystemCode|subsect");
-        string assyCode = Str(dmCode, "@assyCode|subject");
-        string disassyCode = Str(dmCode, "@disassyCode|discode");
-        string disassyCodeVariant = Str(dmCode, "@disassyCodeVariant|discodev");
-        string infoCode = Str(dmCode, "@infoCode|incode");
-        string infoCodeVariant = Str(dmCode, "@infoCodeVariant|incodev");
-        string itemLocationCode = Str(dmCode, "@itemLocationCode|itemloc");
-        string? learnCode = StrOrNull(dmCode, "@learnCode");
-        string? learnEventCode = StrOrNull(dmCode, "@learnEventCode");
-
-        dst.Append($"{modelIdentCode}-{systemDiffCode}-{systemCode}-{subSystemCode}{subSubSystemCode}-{assyCode}-{disassyCode}{disassyCodeVariant}-{infoCode}{infoCodeVariant}-{itemLocationCode}");
-
-        if (learnCode != null && learnEventCode != null)
-        {
-            dst.Append($"-{learnCode}{learnEventCode}");
-        }
-
-        if (withIssue && issueInfo != null)
-        {
-            string issueNumber = Str(issueInfo, "@issueNumber|@issno");
-            string? inWork = StrOrNull(issueInfo, "@inWork|@inwork");
-            dst.Append($"_{issueNumber}-{inWork ?? "00"}");
-        }
-
-        if (withLang && language != null)
-        {
-            string languageIsoCode = Str(language, "@languageIsoCode|@language");
-            string countryIsoCode = Str(language, "@countryIsoCode|@country");
-            dst.Append($"_{languageIsoCode}-{countryIsoCode}");
-        }
-    }
-
-    private static void GetPmCode(StringBuilder dst, XmlNode? ident, bool withIssue, bool withLang)
-    {
-        dst.Clear();
-        if (ident == null) return;
-
-        XmlNode? identExtension = FindChild(ident, "identExtension");
-        XmlNode? pmCode = First(ident, "pmCode|pmc");
-        XmlNode? issueInfo = First(ident, "issueInfo|issno");
-        XmlNode? language = FindChild(ident, "language");
-
-        if (identExtension != null)
-        {
-            string extensionProducer = Attr(identExtension, "extensionProducer");
-            string extensionCode = Attr(identExtension, "extensionCode");
-            dst.Append($"{extensionProducer}-{extensionCode}-");
-        }
-
-        string modelIdentCode = Str(pmCode, "@modelIdentCode|modelic");
-        string pmIssuer = Str(pmCode, "@pmIssuer|pmissuer");
-        string pmNumber = Str(pmCode, "@pmNumber|pmnumber");
-        string pmVolume = Str(pmCode, "@pmVolume|pmvolume");
-
-        dst.Append($"{modelIdentCode}-{pmIssuer}-{pmNumber}-{pmVolume}");
-
-        if (withIssue && issueInfo != null)
-        {
-            string issueNumber = Str(issueInfo, "@issueNumber|@issno");
-            string? inWork = StrOrNull(issueInfo, "@inWork|@inwork");
-            dst.Append($"_{issueNumber}-{inWork ?? "00"}");
-        }
-
-        if (withLang && language != null)
-        {
-            string languageIsoCode = Str(language, "@languageIsoCode|@language");
-            string countryIsoCode = Str(language, "@countryIsoCode|@country");
-            dst.Append($"_{languageIsoCode}-{countryIsoCode}");
-        }
-    }
-
-    // ----- Node helpers (mirror firstXPathNode/findChild/replaceNode) -----
-
-    private static XmlNode? First(XmlNode? context, string xpath) =>
-        context?.SelectSingleNode(xpath);
-
-    private static XmlNode? FindChild(XmlNode? parent, string name)
-    {
-        if (parent == null) return null;
-        for (XmlNode? cur = parent.FirstChild; cur != null; cur = cur.NextSibling)
-        {
-            if (cur.LocalName == name)
-            {
-                return cur;
-            }
-        }
+        for (var c = parent.FirstChild; c is not null; c = c.NextSibling)
+            if (c is XmlElement e && Array.IndexOf(names, e.Name) >= 0) return e;
         return null;
     }
 
-    /// <summary>String content of the first XPath match, or "" (mirrors firstXPathString,
-    /// where xmlNodeGetContent(NULL) yields an empty string).</summary>
-    private static string Str(XmlNode? context, string xpath)
-    {
-        XmlNode? n = context?.SelectSingleNode(xpath);
-        if (n == null) return string.Empty;
-        return n.NodeType == XmlNodeType.Attribute ? n.Value ?? string.Empty : n.InnerText;
-    }
+    /// <summary>The ident of a reference or address: the 4.x ident child, or the 3.0 element itself.</summary>
+    private static XmlElement IdentOf(XmlElement e) =>
+        Child(e, "dmRefIdent", "dmIdent", "pmRefIdent", "pmIdent") ?? e;
 
-    private static string? StrOrNull(XmlNode? context, string xpath)
-    {
-        XmlNode? n = context?.SelectSingleNode(xpath);
-        if (n == null) return null;
-        return n.NodeType == XmlNodeType.Attribute ? n.Value ?? string.Empty : n.InnerText;
-    }
+    private static string ChildText(XmlElement? e, string name) => e is null ? "" : Child(e, name)?.InnerText ?? "";
 
-    private static string Attr(XmlNode node, string name)
+    private static string Code(XmlElement ident, bool dm, bool withIssue, bool withLanguage)
     {
-        return (node as XmlElement)?.GetAttribute(name) ?? string.Empty;
-    }
+        var sb = new StringBuilder();
 
-    /// <summary>
-    /// Replace node <paramref name="a"/> with a deep copy of <paramref name="b"/>,
-    /// renamed to <paramref name="a"/>'s name (mirrors replaceNode). When
-    /// <paramref name="b"/> is null nothing is copied and <paramref name="a"/> is
-    /// removed (matches xmlCopyNode(NULL) producing an empty/no-op replacement).
-    /// </summary>
-    private static void ReplaceNode(XmlNode a, XmlNode? b)
-    {
-        XmlNode? parent = a.ParentNode;
-        if (parent == null) return;
+        if (First(ident, ".//identExtension") is { } ext)
+            sb.Append(ext.GetAttribute("extensionProducer")).Append('-').Append(ext.GetAttribute("extensionCode")).Append('-');
+        else if (First(ident, ".//dmcextension") is { } ext3)
+            sb.Append(ChildText(ext3, "dmeproducer")).Append('-').Append(ChildText(ext3, "dmecode")).Append('-');
 
-        if (b == null)
+        if (dm)
         {
-            parent.RemoveChild(a);
+            if (First(ident, ".//dmCode") is { } c)
+            {
+                sb.Append(c.GetAttribute("modelIdentCode")).Append('-')
+                  .Append(c.GetAttribute("systemDiffCode")).Append('-')
+                  .Append(c.GetAttribute("systemCode")).Append('-')
+                  .Append(c.GetAttribute("subSystemCode")).Append(c.GetAttribute("subSubSystemCode")).Append('-')
+                  .Append(c.GetAttribute("assyCode")).Append('-')
+                  .Append(c.GetAttribute("disassyCode")).Append(c.GetAttribute("disassyCodeVariant")).Append('-')
+                  .Append(c.GetAttribute("infoCode")).Append(c.GetAttribute("infoCodeVariant")).Append('-')
+                  .Append(c.GetAttribute("itemLocationCode"));
+                if (c.HasAttribute("learnCode") && c.HasAttribute("learnEventCode"))
+                    sb.Append('-').Append(c.GetAttribute("learnCode")).Append(c.GetAttribute("learnEventCode"));
+            }
+            else if (First(ident, ".//avee") is { } a)
+            {
+                sb.Append(ChildText(a, "modelic")).Append('-')
+                  .Append(ChildText(a, "sdc")).Append('-')
+                  .Append(ChildText(a, "chapnum")).Append('-')
+                  .Append(ChildText(a, "section")).Append(ChildText(a, "subsect")).Append('-')
+                  .Append(ChildText(a, "subject")).Append('-')
+                  .Append(ChildText(a, "discode")).Append(ChildText(a, "discodev")).Append('-')
+                  .Append(ChildText(a, "incode")).Append(ChildText(a, "incodev")).Append('-')
+                  .Append(ChildText(a, "itemloc"));
+            }
+        }
+        else
+        {
+            if (First(ident, ".//pmCode") is { } c)
+            {
+                sb.Append(c.GetAttribute("modelIdentCode")).Append('-')
+                  .Append(c.GetAttribute("pmIssuer")).Append('-')
+                  .Append(c.GetAttribute("pmNumber")).Append('-')
+                  .Append(c.GetAttribute("pmVolume"));
+            }
+            else if (First(ident, ".//pmc") is { } p)
+            {
+                sb.Append(ChildText(p, "modelic")).Append('-')
+                  .Append(ChildText(p, "pmissuer")).Append('-')
+                  .Append(ChildText(p, "pmnumber")).Append('-')
+                  .Append(ChildText(p, "pmvolume"));
+            }
+        }
+
+        if (withIssue && First(ident, ".//issueInfo|.//issno") is { } issue)
+        {
+            string number = issue.HasAttribute("issueNumber") ? issue.GetAttribute("issueNumber") : issue.GetAttribute("issno");
+            string inWork = issue.HasAttribute("inWork") ? issue.GetAttribute("inWork") :
+                issue.HasAttribute("inwork") ? issue.GetAttribute("inwork") : "00";
+            sb.Append('_').Append(number).Append('-').Append(inWork);
+        }
+
+        if (withLanguage && First(ident, ".//language") is { } lang)
+        {
+            string language = lang.HasAttribute("languageIsoCode") ? lang.GetAttribute("languageIsoCode") : lang.GetAttribute("language");
+            string country = lang.HasAttribute("countryIsoCode") ? lang.GetAttribute("countryIsoCode") : lang.GetAttribute("country");
+            sb.Append('_').Append(language).Append('-').Append(country);
+        }
+
+        return sb.ToString();
+    }
+
+    private static void Update(XmlElement reference, List<XmlElement> registered, XmlElement? recode, int verbosity, ToolIO io)
+    {
+        bool dm = IsDm(reference);
+        var ident = IdentOf(reference);
+
+        bool withIssue, withLanguage;
+        if (dm)
+        {
+            withIssue = First(reference, ".//issueInfo|.//issno") is not null;
+            withLanguage = First(reference, ".//language") is not null;
+        }
+        else
+        {
+            withIssue = Child(ident, "issueInfo", "issno") is not null;
+            withLanguage = Child(ident, "language") is not null;
+        }
+
+        string refCode = Code(ident, dm, withIssue, withLanguage);
+
+        XmlElement? match = null;
+        string matchCode = "";
+        foreach (var address in registered)
+        {
+            if (IsDm(address) != dm) continue;
+            string code = Code(IdentOf(address), dm, withIssue, withLanguage);
+            if (code == refCode)
+            {
+                match = address;
+                matchCode = code;
+                break;
+            }
+        }
+        if (match is null) return;
+
+        // A target of the other kind (a DM target for a PM reference) counts as no target.
+        if (recode is not null && IsDm(recode) != dm) recode = null;
+
+        if (verbosity >= 2)
+        {
+            io.Err.WriteLine($"    Updating reference to {(dm ? "data module" : "pub module")} {matchCode}...");
+            if (recode is not null)
+                io.Err.WriteLine($"      Recoding to {Code(IdentOf(recode), IsDm(recode), withIssue, withLanguage)}...");
+        }
+
+        var items = Child(reference, dm ? "dmRefAddressItems" : "pmRefAddressItems") ?? reference;
+
+        if (dm)
+        {
+            Replace(First(ident, ".//dmCode|.//avee"), recode, ".//dmCode|.//avee");
+            Replace(Child(ident, "issueInfo", "issno"), recode, ".//issueInfo|.//issno");
+            Replace(Child(ident, "language"), recode, ".//language");
+            Replace(Child(items, "issueDate", "issdate"), recode, ".//issueDate|.//issdate");
+            Replace(Child(items, "dmTitle", "dmtitle"), recode, ".//dmTitle|.//dmtitle");
+        }
+        else
+        {
+            Replace(First(ident, ".//pmCode|.//pmc"), recode, ".//pmCode|.//pmc");
+            Replace(Child(ident, "issueInfo", "issno"), recode, ".//issueInfo|.//issno");
+            Replace(Child(ident, "language"), recode, ".//language");
+            Replace(Child(items, "issueDate", "issdate"), recode, ".//issueDate|.//issdate");
+            Replace(Child(items, "pmTitle", "pmtitle"), recode, ".//pmTitle|.//pmtitle");
+        }
+    }
+
+    /// <summary>Replaces a part of a reference by the target's (renamed to the part's name), or removes it.</summary>
+    private static void Replace(XmlElement? part, XmlElement? recode, string xpath)
+    {
+        if (part is null) return;
+        var parent = part.ParentNode!;
+        var source = recode is null ? null : First(recode, xpath);
+        if (source is null)
+        {
+            parent.RemoveChild(part);
             return;
         }
 
-        XmlDocument owner = a.OwnerDocument!;
-        XmlNode copy = owner.ImportNode(b, true);
-
-        // Rename the copy to a's name, preserving namespace, by recreating the element.
-        XmlNode renamed = RenameNode(copy, a, owner);
-        parent.ReplaceChild(renamed, a);
-    }
-
-    private static XmlNode RenameNode(XmlNode copy, XmlNode a, XmlDocument owner)
-    {
-        if (copy.NodeType != XmlNodeType.Element || copy.Name == a.Name)
+        var doc = part.OwnerDocument;
+        XmlElement copy;
+        if (source.Name == part.Name)
         {
-            return copy;
+            copy = (XmlElement)doc.ImportNode(source, true);
         }
-
-        XmlElement el = owner.CreateElement(a.Prefix, a.LocalName, a.NamespaceURI);
-        var src = (XmlElement)copy;
-        foreach (XmlAttribute attr in src.Attributes)
+        else
         {
-            el.SetAttributeNode((XmlAttribute)attr.CloneNode(true));
+            copy = doc.CreateElement(part.Name);
+            foreach (XmlAttribute a in source.Attributes) copy.SetAttributeNode((XmlAttribute)doc.ImportNode(a, true));
+            foreach (XmlNode c in source.ChildNodes) copy.AppendChild(doc.ImportNode(c, true));
         }
-        for (XmlNode? child = src.FirstChild; child != null; child = child.NextSibling)
-        {
-            el.AppendChild(child.CloneNode(true));
-        }
-        return el;
-    }
-
-    private void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: s1kd-{Name} [-d <dir>] [-s <source>] [-t <target>] [-cflqvh?] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -c, --content          Only move references in content section of targets.");
-        stdout.WriteLine("  -d, --dir <dir>        Update data modules in directory <dir>.");
-        stdout.WriteLine("  -f, --overwrite        Overwrite input objects.");
-        stdout.WriteLine("  -h, -?, --help         Show help/usage message.");
-        stdout.WriteLine("  -l, --list             Input is a list of data module filenames.");
-        stdout.WriteLine("  -q, --quiet            Quiet mode.");
-        stdout.WriteLine("  -s, --source <source>  Source object.");
-        stdout.WriteLine("  -t, --target <target>  Change refs to <source> into refs to <target>.");
-        stdout.WriteLine("  -v, --verbose          Verbose output.");
-        stdout.WriteLine("      --version          Show version information.");
-        stdout.WriteLine("  <object>...            Objects to change refs in.");
+        parent.ReplaceChild(copy, part);
     }
 }

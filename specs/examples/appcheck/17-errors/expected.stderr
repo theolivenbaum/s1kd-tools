@@ -1,0 +1,5 @@
+s1kd-appcheck: ERROR: Unknown option: -Z
+s1kd-appcheck: ERROR: Unknown option: --bogus
+s1kd-appcheck: ERROR: -A requires an argument
+s1kd-appcheck: ERROR: Could not read object: nofile.xml
+s1kd-appcheck: ERROR: Could not read list: nolist

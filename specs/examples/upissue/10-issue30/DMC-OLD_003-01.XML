@@ -1,0 +1,1 @@
+<dmodule><identAndStatusSection><dmAddress><dmIdent><issno issno="003" inwork="01" type="new"/></dmIdent><dmaddres><issdate year="2000" month="01" day="01"/></dmaddres></dmAddress><status><qa><firstver type="tabtop"/></qa><rfu>Old</rfu></status></identAndStatusSection><content><para change="modify" mark="1" rfc="x" level="1">a <change>b</change></para></content></dmodule>

@@ -1,327 +1,215 @@
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using S1kdTools.Pdf;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// <c>s1kd-pdfdiff</c>: compare a rendered PDF against a reference PDF and report the
-/// differences in the terms a presentation stylesheet is written in.
-///
-/// <para>
-/// It has no counterpart in the upstream C s1kd-tools, and exists for one job: reverse
-/// engineering a stylesheet. You have a PDF from some other toolchain, the S1000D source
-/// it was built from, and a stylesheet of your own that does not yet produce the same
-/// thing. This tool measures the gap — page count, words per page, ink per page, and
-/// <i>where</i> on the page the ink differs — and takes the first divergent page apart in
-/// enough detail to say what to change.
-/// </para>
-///
-/// <para>
-/// The metrics are built to be tracked across iterations rather than merely looked at
-/// once: a single parity score out of 100, and the five agreements it is made of.
-/// </para>
-/// </summary>
-public sealed class PdfDiffTool : ITool
+/// <summary><c>s1kd-pdfdiff</c>: compare a rendered PDF against a reference and report what differs.</summary>
+public sealed class PdfDiffTool : Tool
 {
-    public string Name => "pdfdiff";
+    public override string Name => "pdfdiff";
+    public override string Description => "Compare two PDFs and report the differences (for stylesheet work).";
+    public override string VersionLine => "s1kd-pdfdiff (s1kd-tools) 1.0.0";
 
-    public string Description => "Compare two PDFs and report the differences (for stylesheet work).";
+    private const int ExitMatch = 0, ExitDiffers = 1, ExitError = 2;
 
-    // No upstream C tool to track; versioned independently within the suite.
-    public string Version => "1.0.0";
+    public const string HelpText =
+        "Usage: s1kd-pdfdiff [options] <rendered.pdf> <reference.pdf>\n" +
+        "\n" +
+        "Compare a PDF you produced against a reference PDF from another toolchain, and\n" +
+        "report the differences as stylesheet properties: page count, words per page, ink\n" +
+        "per page, where on the page the ink differs, and what changed line by line.\n" +
+        "\n" +
+        "Metrics always cover the whole document. Detailed findings stop at the FIRST\n" +
+        "divergent page, because differences cascade and later pages usually restate the\n" +
+        "same cause. Use -a to detail every divergent page.\n" +
+        "\n" +
+        "Options:\n" +
+        "  -o, --out <file>        Write the report here instead of to stdout.\n" +
+        "  -f, --format <fmt>      md (default), json, or summary (the progress line).\n" +
+        "  -j, --json <file>       Also write the JSON report here.\n" +
+        "  -I, --images <dir>      Write per-page PNGs: rendered, reference, and the\n" +
+        "                          reference with differing regions boxed in red.\n" +
+        "  -a, --all-pages         Detail every divergent page, not just the first.\n" +
+        "  -p, --detail-pages <n>  Detail the first <n> divergent pages. Default 1.\n" +
+        "  -l, --max-lines <n>     Line-level entries per detailed page. Default 80.\n" +
+        "  -d, --dpi <n>           Ink raster resolution. Default 144 (2 cells per point).\n" +
+        "  -t, --threshold <n>     Ink levels (0-255) closer than this are equal. Default 20.\n" +
+        "  -D, --dilate <pt>       Join differing pixels this far apart. Default 1.5pt.\n" +
+        "  -m, --min-region <f>    Ignore regions smaller than this share of the page.\n" +
+        "                          Default 0.0004.\n" +
+        "  -T, --tolerance <pt>    Displacement below this is not a move. Default 0.75pt.\n" +
+        "  -F, --fail-under <n>    Exit 1 when the parity score is below <n>, rather than\n" +
+        "                          on any difference at all. Use this as a build gate.\n" +
+        "  -q, --quiet             Print only the one-line progress summary.\n" +
+        "  -h, -?, --help          Show usage message.\n" +
+        "      --version           Show version information.\n" +
+        "\n" +
+        "Exit status: 0 when the renderings agree (or the score clears --fail-under),\n" +
+        "1 when they differ, 2 on a usage or input error.\n";
 
-    private const int ExitMatch = 0;
-    private const int ExitDiffers = 1;
-    private const int ExitError = 2;
+    private enum Format { Markdown, Json, Summary }
 
-    private const string ToolPrefix = "s1kd-pdfdiff";
-    private const string ErrPrefix = ToolPrefix + ": ERROR: ";
-
-    /// <summary>What the report is written as.</summary>
-    public enum ReportFormat
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        /// <summary>A Markdown report meant to be read (the default).</summary>
-        Markdown,
-
-        /// <summary>The same comparison as JSON, for tooling.</summary>
-        Json,
-
-        /// <summary>The one-line progress summary and nothing else.</summary>
-        Summary,
-    }
-
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
-    {
-        string? outFile = null;
-        string? jsonFile = null;
-        string? imageDir = null;
-        var format = ReportFormat.Markdown;
-        bool allPages = false;
-        bool quiet = false;
-        int detailPages = 1;
-        int maxLines = 80;
-        double dpi = 144;
-        int threshold = new InkDiffOptions().Threshold;
-        double dilate = 1.5;
-        double minRegion = 0.0004;
-        double tolerance = StructureDiff.DefaultToleranceP;
+        var options = new PdfCompareOptions();
+        var format = Format.Markdown;
+        string? output = null, jsonOut = null;
         double? failUnder = null;
+        bool quiet = false, allPages = false;
+        int detailPages = 1;
         var files = new List<string>();
 
         for (int i = 0; i < args.Count; i++)
         {
-            string a = args[i];
-            switch (a)
+            string arg = args[i];
+            string? Value()
             {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitMatch;
-                case "--version":
-                    stdout.WriteLine($"{ToolPrefix} (s1kd-tools) {Version}");
-                    return ExitMatch;
+                if (i + 1 < args.Count) return args[++i];
+                Error(io, $"{arg} requires an argument.");
+                return null;
+            }
+            int? Int()
+            {
+                if (Value() is not { } v) return null;
+                if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) return n;
+                Error(io, $"{arg} expects a whole number, got: {v}");
+                return null;
+            }
+            double? Number()
+            {
+                if (Value() is not { } v) return null;
+                if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double n)) return n;
+                Error(io, $"{arg} expects a number, got: {v}");
+                return null;
+            }
+
+            switch (arg)
+            {
+                case "-o" or "--out":
+                    if (Value() is not { } o) return ExitError;
+                    output = o;
+                    break;
+                case "-f" or "--format":
+                    {
+                        if (Value() is not { } f) return ExitError;
+                        Format? parsed = f.ToLowerInvariant() switch
+                        {
+                            "md" or "markdown" => Format.Markdown,
+                            "json" => Format.Json,
+                            "summary" or "line" => Format.Summary,
+                            _ => null,
+                        };
+                        if (parsed is null)
+                        {
+                            Error(io, $"Unknown format: {f}");
+                            return ExitError;
+                        }
+                        format = parsed.Value;
+                        break;
+                    }
+                case "-j" or "--json":
+                    if (Value() is not { } j) return ExitError;
+                    jsonOut = j;
+                    break;
+                case "-I" or "--images":
+                    if (Value() is not { } dir) return ExitError;
+                    options.ImageDirectory = dir;
+                    break;
                 case "-a" or "--all-pages":
                     allPages = true;
+                    break;
+                case "-p" or "--detail-pages":
+                    if (Int() is not { } p) return ExitError;
+                    detailPages = p;
+                    break;
+                case "-l" or "--max-lines":
+                    if (Int() is not { } l) return ExitError;
+                    options.MaxLineEntries = l;
+                    break;
+                case "-d" or "--dpi":
+                    if (Number() is not { } d) return ExitError;
+                    options.Ink.Dpi = d;
+                    break;
+                case "-t" or "--threshold":
+                    if (Int() is not { } t) return ExitError;
+                    options.Ink.Threshold = t;
+                    break;
+                case "-D" or "--dilate":
+                    if (Number() is not { } dil) return ExitError;
+                    options.Ink.DilatePt = dil;
+                    break;
+                case "-m" or "--min-region":
+                    if (Number() is not { } m) return ExitError;
+                    options.Ink.MinRegionFraction = m;
+                    break;
+                case "-T" or "--tolerance":
+                    if (Number() is not { } tol) return ExitError;
+                    options.MovementTolerancePt = tol;
+                    break;
+                case "-F" or "--fail-under":
+                    if (Number() is not { } fu) return ExitError;
+                    failUnder = fu;
                     break;
                 case "-q" or "--quiet":
                     quiet = true;
                     break;
-                case "-o" or "--out":
-                    if (!Next(args, ref i, out outFile)) { return MissingArg(a, stderr); }
-                    break;
-                case "-j" or "--json":
-                    if (!Next(args, ref i, out jsonFile)) { return MissingArg(a, stderr); }
-                    break;
-                case "-I" or "--images":
-                    if (!Next(args, ref i, out imageDir)) { return MissingArg(a, stderr); }
-                    break;
-                case "-f" or "--format":
-                    if (!Next(args, ref i, out string? fmt)) { return MissingArg(a, stderr); }
-                    if (!TryParseFormat(fmt!, out format))
-                    {
-                        stderr.WriteLine($"{ErrPrefix}Unknown format: {fmt}");
-                        return ExitError;
-                    }
-                    break;
-                case "-p" or "--detail-pages":
-                    if (!NextInt(args, ref i, a, stderr, out detailPages)) { return ExitError; }
-                    break;
-                case "-l" or "--max-lines":
-                    if (!NextInt(args, ref i, a, stderr, out maxLines)) { return ExitError; }
-                    break;
-                case "-d" or "--dpi":
-                    if (!NextDouble(args, ref i, a, stderr, out dpi)) { return ExitError; }
-                    break;
-                case "-t" or "--threshold":
-                    if (!NextInt(args, ref i, a, stderr, out threshold)) { return ExitError; }
-                    break;
-                case "-D" or "--dilate":
-                    if (!NextDouble(args, ref i, a, stderr, out dilate)) { return ExitError; }
-                    break;
-                case "-m" or "--min-region":
-                    if (!NextDouble(args, ref i, a, stderr, out minRegion)) { return ExitError; }
-                    break;
-                case "-T" or "--tolerance":
-                    if (!NextDouble(args, ref i, a, stderr, out tolerance)) { return ExitError; }
-                    break;
-                case "-F" or "--fail-under":
-                    if (!NextDouble(args, ref i, a, stderr, out double under)) { return ExitError; }
-                    failUnder = under;
-                    break;
+                case "-h" or "-?" or "--help":
+                    io.Out.Write(HelpText);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
                 default:
-                    if (a.Length > 1 && a[0] == '-' && a != "-")
+                    if (arg.Length > 1 && arg[0] == '-')
                     {
-                        stderr.WriteLine($"{ErrPrefix}Unknown option: {a}");
+                        Error(io, $"Unknown option: {arg}");
                         return ExitError;
                     }
-                    files.Add(a);
+                    files.Add(arg);
                     break;
             }
         }
+        options.DetailPages = allPages ? 0 : detailPages;
 
         if (files.Count != 2)
         {
-            stderr.WriteLine($"{ErrPrefix}Expected exactly two PDFs: <rendered.pdf> <reference.pdf>.");
-            stderr.WriteLine($"Run '{ToolPrefix} --help' for usage.");
+            Error(io, "Expected exactly two PDFs: <rendered.pdf> <reference.pdf>.");
+            io.Err.WriteLine("Run 's1kd-pdfdiff --help' for usage.");
             return ExitError;
         }
-
-        foreach (string file in files)
+        foreach (var f in files)
         {
-            if (!File.Exists(file))
+            if (!File.Exists(f))
             {
-                stderr.WriteLine($"{ErrPrefix}No such file: {file}");
+                Error(io, $"No such file: {f}");
                 return ExitError;
             }
         }
 
-        var options = new PdfCompareOptions
-        {
-            // 0 means "every divergent page"; --all-pages is the readable spelling of it.
-            DetailPages = allPages ? 0 : detailPages,
-            MaxLineEntries = maxLines,
-            MovementTolerancePt = tolerance,
-            ImageDirectory = imageDir,
-            Ink = new InkDiffOptions
-            {
-                Dpi = dpi,
-                Threshold = threshold,
-                DilatePt = dilate,
-                MinRegionFraction = minRegion,
-            },
-        };
-
-        PdfComparison comparison;
         try
         {
-            comparison = PdfComparer.Compare(files[0], files[1], options);
+            var comparison = PdfComparer.Compare(files[0], files[1], options);
+            string report = format switch
+            {
+                Format.Json => JsonReport.Write(comparison),
+                Format.Summary => comparison.ProgressLine,
+                _ => MarkdownReport.Write(comparison, options),
+            };
+
+            if (output is not null) PdfToolSupport.WriteFile(output, report);
+            else if (!quiet) PdfToolSupport.Emit(report, null, io);
+            if (jsonOut is not null && format != Format.Json) PdfToolSupport.WriteFile(jsonOut, JsonReport.Write(comparison));
+            if (quiet && format != Format.Summary) io.Out.WriteLine(comparison.ProgressLine);
+
+            if (failUnder is { } gate) return comparison.ParityScore >= gate ? ExitMatch : ExitDiffers;
+            return comparison.Identical ? ExitMatch : ExitDiffers;
         }
-        catch (Exception e) when (e is IOException or InvalidOperationException or NotSupportedException)
+        catch (Exception e) when (PdfToolSupport.IsLoadError(e))
         {
-            stderr.WriteLine($"{ErrPrefix}{e.Message}");
+            Error(io, e.Message);
             return ExitError;
         }
-
-        string report = format switch
-        {
-            ReportFormat.Json => JsonReport.Write(comparison),
-            ReportFormat.Summary => comparison.ProgressLine,
-            _ => MarkdownReport.Write(comparison, options),
-        };
-
-        if (outFile is not null)
-        {
-            WriteTo(outFile, report);
-        }
-        else if (!quiet)
-        {
-            stdout.WriteLine(report);
-        }
-
-        // --json alongside a Markdown report is the common case: a human reads one and a
-        // pipeline consumes the other from the same run, with no risk of them disagreeing.
-        if (jsonFile is not null && format != ReportFormat.Json)
-        {
-            WriteTo(jsonFile, JsonReport.Write(comparison));
-        }
-
-        if (quiet && format != ReportFormat.Summary)
-        {
-            stdout.WriteLine(comparison.ProgressLine);
-        }
-
-        if (failUnder is { } floor)
-        {
-            return comparison.ParityScore < floor ? ExitDiffers : ExitMatch;
-        }
-        return comparison.Identical ? ExitMatch : ExitDiffers;
-    }
-
-    private static void WriteTo(string path, string content)
-    {
-        string? dir = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir))
-        {
-            Directory.CreateDirectory(dir);
-        }
-        File.WriteAllText(path, content);
-    }
-
-    private static bool TryParseFormat(string text, out ReportFormat format)
-    {
-        switch (text.ToLowerInvariant())
-        {
-            case "md" or "markdown": format = ReportFormat.Markdown; return true;
-            case "json": format = ReportFormat.Json; return true;
-            case "summary" or "line": format = ReportFormat.Summary; return true;
-            default: format = ReportFormat.Markdown; return false;
-        }
-    }
-
-    private static bool Next(IReadOnlyList<string> args, ref int i, out string? value)
-    {
-        if (i + 1 < args.Count)
-        {
-            value = args[++i];
-            return true;
-        }
-        value = null;
-        return false;
-    }
-
-    private static bool NextInt(
-        IReadOnlyList<string> args, ref int i, string option, TextWriter stderr, out int value)
-    {
-        value = 0;
-        if (!Next(args, ref i, out string? text))
-        {
-            MissingArg(option, stderr);
-            return false;
-        }
-        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
-        {
-            stderr.WriteLine($"{ErrPrefix}{option} expects a whole number, got: {text}");
-            return false;
-        }
-        return true;
-    }
-
-    private static bool NextDouble(
-        IReadOnlyList<string> args, ref int i, string option, TextWriter stderr, out double value)
-    {
-        value = 0;
-        if (!Next(args, ref i, out string? text))
-        {
-            MissingArg(option, stderr);
-            return false;
-        }
-        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
-        {
-            stderr.WriteLine($"{ErrPrefix}{option} expects a number, got: {text}");
-            return false;
-        }
-        return true;
-    }
-
-    private static int MissingArg(string option, TextWriter stderr)
-    {
-        stderr.WriteLine($"{ErrPrefix}{option} requires an argument.");
-        return ExitError;
-    }
-
-    private static void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: {ToolPrefix} [options] <rendered.pdf> <reference.pdf>");
-        stdout.WriteLine();
-        stdout.WriteLine("Compare a PDF you produced against a reference PDF from another toolchain, and");
-        stdout.WriteLine("report the differences as stylesheet properties: page count, words per page, ink");
-        stdout.WriteLine("per page, where on the page the ink differs, and what changed line by line.");
-        stdout.WriteLine();
-        stdout.WriteLine("Metrics always cover the whole document. Detailed findings stop at the FIRST");
-        stdout.WriteLine("divergent page, because differences cascade and later pages usually restate the");
-        stdout.WriteLine("same cause. Use -a to detail every divergent page.");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -o, --out <file>        Write the report here instead of to stdout.");
-        stdout.WriteLine("  -f, --format <fmt>      md (default), json, or summary (the progress line).");
-        stdout.WriteLine("  -j, --json <file>       Also write the JSON report here.");
-        stdout.WriteLine("  -I, --images <dir>      Write per-page PNGs: rendered, reference, and the");
-        stdout.WriteLine("                          reference with differing regions boxed in red.");
-        stdout.WriteLine("  -a, --all-pages         Detail every divergent page, not just the first.");
-        stdout.WriteLine("  -p, --detail-pages <n>  Detail the first <n> divergent pages. Default 1.");
-        stdout.WriteLine("  -l, --max-lines <n>     Line-level entries per detailed page. Default 80.");
-        stdout.WriteLine("  -d, --dpi <n>           Ink raster resolution. Default 144 (2 cells per point).");
-        stdout.WriteLine("  -t, --threshold <n>     Ink levels (0-255) closer than this are equal. Default 20.");
-        stdout.WriteLine("  -D, --dilate <pt>       Join differing pixels this far apart. Default 1.5pt.");
-        stdout.WriteLine("  -m, --min-region <f>    Ignore regions smaller than this share of the page.");
-        stdout.WriteLine("                          Default 0.0004.");
-        stdout.WriteLine("  -T, --tolerance <pt>    Displacement below this is not a move. Default 0.75pt.");
-        stdout.WriteLine("  -F, --fail-under <n>    Exit 1 when the parity score is below <n>, rather than");
-        stdout.WriteLine("                          on any difference at all. Use this as a build gate.");
-        stdout.WriteLine("  -q, --quiet             Print only the one-line progress summary.");
-        stdout.WriteLine("  -h, -?, --help          Show usage message.");
-        stdout.WriteLine("      --version           Show version information.");
-        stdout.WriteLine();
-        stdout.WriteLine("Exit status: 0 when the renderings agree (or the score clears --fail-under),");
-        stdout.WriteLine("1 when they differ, 2 on a usage or input error.");
     }
 }

@@ -1,369 +1,88 @@
-using System.Text;
+// SPDX-License-Identifier: MIT
+
 using System.Xml;
 using System.Xml.Xsl;
-using Fop.Render.Pdf;
-using Fop.Render.Text;
-
-using S1kdTools;
 
 namespace S1kdTools.Tools;
 
-/// <summary>
-/// <c>s1kd-render</c>: render S1000D CSDB objects to a presentation format using
-/// the <a href="https://www.nuget.org/packages/FOP.Sharp">FOP.Sharp</a> engine
-/// (the C# port of Apache FOP).
-///
-/// <para>
-/// This tool has no direct counterpart in the upstream C s1kd-tools — the C
-/// project leaves rendering to an external XSL-FO processor (Apache FOP, run as
-/// a separate Java process). FOP.Sharp brings that processor in-process, so the
-/// .NET port can produce the output targets FOP supports directly: <b>PDF</b>,
-/// plain <b>text</b>, <b>Markdown</b> and <b>HTML</b>.
-/// </para>
-///
-/// <para>
-/// S1000D objects are not themselves XSL-FO, so a <i>presentation stylesheet</i>
-/// (<c>-s</c>) transforms the data/publication module into XSL-FO first; the FO
-/// is then laid out and rendered. When the input is already XSL-FO (e.g. the
-/// output of an earlier transform), pass <c>-F</c> to skip the transform step.
-/// </para>
-/// </summary>
-public sealed class RenderTool : ITool
+/// <summary><c>s1kd-render</c>: CSDB objects (through a presentation stylesheet) or XSL-FO to PDF, text, Markdown or HTML.</summary>
+public sealed class RenderTool : Tool
 {
-    public string Name => "render";
+    public override string Name => "render";
+    public override string Description => "Render CSDB objects to PDF, text, Markdown or HTML (via FOP.Sharp).";
+    public override string VersionLine => "s1kd-render (s1kd-tools) 1.0.0";
 
-    public string Description => "Render CSDB objects to PDF, text, Markdown or HTML (via FOP.Sharp).";
-
-    // No upstream C tool to track; versioned independently within the suite.
-    public string Version => "1.0.0";
-
-    private const int ExitSuccess = 0;
     private const int ExitError = 1;
     private const int ExitBadArgs = 2;
 
-    private const string ToolPrefix = "s1kd-render";
-    private const string ErrPrefix = ToolPrefix + ": ERROR: ";
-    private const string InfPrefix = ToolPrefix + ": INFO: ";
+    public const string HelpText =
+        "Usage: s1kd-render (-s <stylesheet> | -F) [-t <format>] [-o <file>] [options] [<object>...]\n" +
+        "\n" +
+        "Render S1000D CSDB objects to a presentation format using FOP.Sharp.\n" +
+        "A presentation stylesheet (-s) transforms each object into XSL-FO, which is\n" +
+        "then rendered. Use -F when the input is already XSL-FO.\n" +
+        "\n" +
+        "With several inputs and an explicit -o, the objects are merged into a single\n" +
+        "rendered document (e.g. one combined PDF). Without -o, each input renders to\n" +
+        "its own file (named after the input); a lone stdin object renders to stdout.\n" +
+        "\n" +
+        "Options:\n" +
+        "  -s, --stylesheet <xsl>  XSLT stylesheet that produces XSL-FO from the object.\n" +
+        "  -F, --fo                Input is already XSL-FO; skip the transform.\n" +
+        "  -t, --format <fmt>      Output format: pdf (default), text, md or html.\n" +
+        "  -o, --out <file>        Output file. With multiple inputs they are merged\n" +
+        "                          into this one file. Default: derived from each input\n" +
+        "                          name, or stdout when reading stdin.\n" +
+        "  -p, --param <n=v>       Pass a parameter to the stylesheet (repeatable).\n" +
+        "  -d, --fontdir <dir>     Register TTF/OTF fonts from <dir> (repeatable, PDF).\n" +
+        "  -n, --native            Use the native (PdfSharp-free) PDF renderer.\n" +
+        "  -q, --quiet             Quiet mode.\n" +
+        "  -v, --verbose           Verbose output.\n" +
+        "  -h, -?, --help          Show usage message.\n" +
+        "      --version           Show version information.\n" +
+        "\n" +
+        "If -t is omitted, the format is inferred from the output extension, else PDF.\n";
 
     private enum Verbosity { Quiet, Normal, Verbose }
 
-    public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
+    private sealed class State
     {
-        string? stylesheet = null;
-        string? outfile = null;
-        RenderFormat? format = null;
-        bool foInput = false;
-        bool native = false;
-        var verbosity = Verbosity.Normal;
-        var fontDirs = new List<string>();
-        var xsltParams = new Dictionary<string, string>(StringComparer.Ordinal);
-        var files = new List<string>();
+        public Verbosity Verbosity = Verbosity.Normal;
+        public required ToolIO IO;
+        public required string Prefix;
 
-        for (int i = 0; i < args.Count; i++)
+        public void Error(string text)
         {
-            string a = args[i];
-            switch (a)
-            {
-                case "-h" or "-?" or "--help":
-                    ShowHelp(stdout);
-                    return ExitSuccess;
-                case "--version":
-                    stdout.WriteLine($"{ToolPrefix} (s1kd-tools) {Version}");
-                    return ExitSuccess;
-                case "-F" or "--fo":
-                    foInput = true;
-                    break;
-                case "-n" or "--native":
-                    native = true;
-                    break;
-                case "-q" or "--quiet":
-                    verbosity = Verbosity.Quiet;
-                    break;
-                case "-v" or "--verbose":
-                    verbosity = Verbosity.Verbose;
-                    break;
-                case "-s" or "--stylesheet":
-                    if (!Next(args, ref i, out stylesheet))
-                    {
-                        return MissingArg(a, verbosity, stderr);
-                    }
-                    break;
-                case "-o" or "--out":
-                    if (!Next(args, ref i, out outfile))
-                    {
-                        return MissingArg(a, verbosity, stderr);
-                    }
-                    break;
-                case "-t" or "--format":
-                    if (!Next(args, ref i, out string? fmt))
-                    {
-                        return MissingArg(a, verbosity, stderr);
-                    }
-                    if (!TryParseFormat(fmt!, out RenderFormat parsed))
-                    {
-                        if (verbosity >= Verbosity.Normal)
-                        {
-                            stderr.WriteLine($"{ErrPrefix}Unknown format: {fmt}");
-                        }
-                        return ExitBadArgs;
-                    }
-                    format = parsed;
-                    break;
-                case "-d" or "--fontdir":
-                    if (!Next(args, ref i, out string? dir))
-                    {
-                        return MissingArg(a, verbosity, stderr);
-                    }
-                    fontDirs.Add(dir!);
-                    break;
-                case "-p" or "--param":
-                    if (!Next(args, ref i, out string? param))
-                    {
-                        return MissingArg(a, verbosity, stderr);
-                    }
-                    int eq = param!.IndexOf('=');
-                    if (eq < 1)
-                    {
-                        if (verbosity >= Verbosity.Normal)
-                        {
-                            stderr.WriteLine($"{ErrPrefix}Invalid parameter (expected name=value): {param}");
-                        }
-                        return ExitBadArgs;
-                    }
-                    xsltParams[param[..eq]] = param[(eq + 1)..];
-                    break;
-                default:
-                    // Clustered short flags (boolean only), e.g. "-Fn", like getopt.
-                    if (a.Length > 2 && a[0] == '-' && a[1] != '-')
-                    {
-                        bool consumed = true;
-                        for (int c = 1; c < a.Length && consumed; c++)
-                        {
-                            switch (a[c])
-                            {
-                                case 'F': foInput = true; break;
-                                case 'n': native = true; break;
-                                case 'q': verbosity = Verbosity.Quiet; break;
-                                case 'v': verbosity = Verbosity.Verbose; break;
-                                case 'h' or '?': ShowHelp(stdout); return ExitSuccess;
-                                default: consumed = false; break;
-                            }
-                        }
-                        if (consumed)
-                        {
-                            break;
-                        }
-                    }
-
-                    if (a.Length > 1 && a[0] == '-' && a != "-")
-                    {
-                        if (verbosity >= Verbosity.Normal)
-                        {
-                            stderr.WriteLine($"{ErrPrefix}Unknown option: {a}");
-                        }
-                        return ExitBadArgs;
-                    }
-                    files.Add(a);
-                    break;
-            }
+            if (Verbosity != Verbosity.Quiet) IO.Err.WriteLine($"{Prefix}: ERROR: {text}");
         }
 
-        if (!foInput && stylesheet == null)
+        public void Info(string text)
         {
-            if (verbosity >= Verbosity.Normal)
-            {
-                stderr.WriteLine($"{ErrPrefix}A presentation stylesheet is required (-s), or pass -F for XSL-FO input.");
-            }
-            return ExitBadArgs;
-        }
-
-        // No files: render a single object read from stdin.
-        if (files.Count == 0)
-        {
-            files.Add("-");
-        }
-
-        XslCompiledTransform? style = null;
-        if (!foInput)
-        {
-            try
-            {
-                style = LoadStylesheet(stylesheet!);
-            }
-            catch (Exception ex) when (ex is IOException or XmlException or XsltException or UnauthorizedAccessException)
-            {
-                if (verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{ErrPrefix}Could not load stylesheet {stylesheet}: {ex.Message}");
-                }
-                return ExitError;
-            }
-        }
-
-        // Output strategy:
-        //  * an explicit -o collects ALL inputs into a single rendered document
-        //    (their XSL-FO is merged, then rendered once — a single PDF, etc.);
-        //  * with no -o, each input renders to its own file (auto-named from the
-        //    input), and a lone stdin object renders to stdout.
-        if (outfile != null)
-        {
-            RenderFormat fmt = format ?? FormatFromExtension(outfile);
-            return RenderToTarget(files, style, xsltParams, outfile, fmt, fontDirs, native, verbosity, stderr)
-                ? ExitSuccess
-                : ExitError;
-        }
-
-        RenderFormat perFileFmt = format ?? RenderFormat.Pdf;
-        int exit = ExitSuccess;
-        foreach (string file in files)
-        {
-            string? target = file == "-" ? null : DeriveOutputPath(file, perFileFmt);
-            if (!RenderToTarget(new[] { file }, style, xsltParams, target, perFileFmt, fontDirs, native, verbosity, stderr))
-            {
-                exit = ExitError;
-            }
-        }
-
-        return exit;
-    }
-
-    /// <summary>
-    /// Produce the XSL-FO for each input, merge it into a single FO document, and
-    /// render that to <paramref name="target"/> (or stdout when <paramref name="target"/>
-    /// is null). Returns false on any failure (already reported).
-    /// </summary>
-    private bool RenderToTarget(IReadOnlyList<string> files, XslCompiledTransform? style,
-        IReadOnlyDictionary<string, string> xsltParams, string? target, RenderFormat fmt,
-        IReadOnlyList<string> fontDirs, bool native, Verbosity verbosity, TextWriter stderr)
-    {
-        var foDocs = new List<XmlDocument>(files.Count);
-        foreach (string file in files)
-        {
-            try
-            {
-                foDocs.Add(ProduceFo(file, style, xsltParams));
-            }
-            catch (Exception ex) when (ex is IOException or XmlException or XsltException or UnauthorizedAccessException)
-            {
-                if (verbosity >= Verbosity.Normal)
-                {
-                    stderr.WriteLine($"{ErrPrefix}Could not process {InputLabel(file)}: {ex.Message}");
-                }
-                return false;
-            }
-        }
-
-        XmlDocument fo = FoRenderer.MergeFo(foDocs);
-
-        try
-        {
-            using Stream output = target != null
-                ? File.Create(target)
-                : Console.OpenStandardOutput();
-            using (Stream foStream = FoRenderer.SerializeFo(fo))
-            {
-                FoRenderer.Render(foStream, output, fmt, fontDirs, native);
-            }
-        }
-        catch (Exception ex)
-        {
-            if (verbosity >= Verbosity.Normal)
-            {
-                stderr.WriteLine($"{ErrPrefix}Failed to render to {target ?? "stdout"}: {ex.Message}");
-            }
-            return false;
-        }
-
-        if (verbosity >= Verbosity.Verbose)
-        {
-            string sources = files.Count == 1 ? InputLabel(files[0]) : $"{files.Count} objects";
-            stderr.WriteLine($"{InfPrefix}Rendered {sources} to {(target ?? "stdout")} ({fmt}).");
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Produce the XSL-FO document for an input object: transform it through the
-    /// presentation <paramref name="style"/> (passing <paramref name="xsltParams"/>),
-    /// or, when <paramref name="style"/> is null, take the input verbatim as FO.
-    /// </summary>
-    private static XmlDocument ProduceFo(string file, XslCompiledTransform? style,
-        IReadOnlyDictionary<string, string> xsltParams)
-    {
-        XmlDocument doc = file == "-"
-            ? XmlUtils.ReadStream(Console.OpenStandardInput())
-            : XmlUtils.ReadDoc(file);
-
-        if (style == null)
-        {
-            return doc;
-        }
-
-        var argList = new XsltArgumentList();
-        foreach (KeyValuePair<string, string> p in xsltParams)
-        {
-            argList.AddParam(p.Key, string.Empty, p.Value);
-        }
-
-        var result = new XmlDocument { PreserveWhitespace = true };
-        using var buffer = new MemoryStream();
-        using (XmlWriter writer = XmlWriter.Create(buffer, new XmlWriterSettings { CloseOutput = false }))
-        {
-            style.Transform(doc, argList, writer);
-        }
-        buffer.Position = 0;
-        result.Load(buffer);
-        return result;
-    }
-
-    private static XslCompiledTransform LoadStylesheet(string path)
-    {
-        var xslt = new XslCompiledTransform();
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Ignore,
-            XmlResolver = null,
-        };
-        using XmlReader reader = XmlReader.Create(path, settings);
-        // Allow the stylesheet to resolve xsl:include/xsl:import relative to its
-        // own location, matching libxslt's default document resolution.
-        xslt.Load(reader, XsltSettings.TrustedXslt, new XmlUrlResolver());
-        return xslt;
-    }
-
-    private static bool TryParseFormat(string s, out RenderFormat format)
-    {
-        switch (s.ToLowerInvariant())
-        {
-            case "pdf":
-                format = RenderFormat.Pdf;
-                return true;
-            case "txt" or "text":
-                format = RenderFormat.Text;
-                return true;
-            case "md" or "markdown":
-                format = RenderFormat.Markdown;
-                return true;
-            case "html" or "htm":
-                format = RenderFormat.Html;
-                return true;
-            default:
-                format = RenderFormat.Pdf;
-                return false;
+            if (Verbosity == Verbosity.Verbose) IO.Err.WriteLine($"{Prefix}: INFO: {text}");
         }
     }
 
-    private static RenderFormat FormatFromExtension(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() switch
-        {
-            ".txt" or ".text" => RenderFormat.Text,
-            ".md" or ".markdown" => RenderFormat.Markdown,
-            ".html" or ".htm" => RenderFormat.Html,
-            _ => RenderFormat.Pdf,
-        };
+    /// <summary>Parses a <c>-t</c> value; null when it is not a format.</summary>
+    public static RenderFormat? ParseFormat(string value) => value.ToLowerInvariant() switch
+    {
+        "pdf" => RenderFormat.Pdf,
+        "txt" or "text" => RenderFormat.Text,
+        "md" or "markdown" => RenderFormat.Markdown,
+        "html" or "htm" => RenderFormat.Html,
+        _ => null,
+    };
 
-    private static string Extension(RenderFormat format) => format switch
+    /// <summary>The format an output path's extension implies (PDF when none matches).</summary>
+    public static RenderFormat FormatFromExtension(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".txt" or ".text" => RenderFormat.Text,
+        ".md" or ".markdown" => RenderFormat.Markdown,
+        ".html" or ".htm" => RenderFormat.Html,
+        _ => RenderFormat.Pdf,
+    };
+
+    /// <summary>The extension a format's derived output file gets.</summary>
+    public static string ExtensionOf(RenderFormat format) => format switch
     {
         RenderFormat.Text => ".txt",
         RenderFormat.Markdown => ".md",
@@ -371,62 +90,248 @@ public sealed class RenderTool : ITool
         _ => ".pdf",
     };
 
-    private static string DeriveOutputPath(string input, RenderFormat format)
+    /// <summary>The derived output path for an input: same directory, last extension replaced.</summary>
+    public static string DerivedTarget(string input, RenderFormat format)
     {
-        string dir = Path.GetDirectoryName(input) ?? string.Empty;
+        string dir = Path.GetDirectoryName(input) ?? "";
         string stem = Path.GetFileNameWithoutExtension(input);
-        return Path.Combine(dir, stem + Extension(format));
+        return Path.Combine(dir, stem + ExtensionOf(format));
     }
 
-    private static string InputLabel(string file) => file == "-" ? "<stdin>" : file;
-
-    private static bool Next(IReadOnlyList<string> args, ref int i, out string? value)
+    public override int Run(IReadOnlyList<string> args, ToolIO io)
     {
-        if (i + 1 >= args.Count)
+        var st = new State { IO = io, Prefix = Prefix };
+        string? stylesheet = null;
+        bool fo = false;
+        RenderFormat? format = null;
+        string? output = null;
+        var parameters = new List<KeyValuePair<string, string>>();
+        var fontDirs = new List<string>();
+        bool native = false;
+        var inputs = new List<string>();
+
+        for (int i = 0; i < args.Count; i++)
         {
-            value = null;
+            string arg = args[i];
+
+            string? Value()
+            {
+                if (i + 1 < args.Count) return args[++i];
+                st.Error($"{arg} requires an argument.");
+                return null;
+            }
+
+            switch (arg)
+            {
+                case "-s" or "--stylesheet":
+                    if (Value() is not { } s) return ExitBadArgs;
+                    stylesheet = s;
+                    continue;
+                case "-F" or "--fo":
+                    fo = true;
+                    continue;
+                case "-t" or "--format":
+                    {
+                        if (Value() is not { } t) return ExitBadArgs;
+                        var f = ParseFormat(t);
+                        if (f is null)
+                        {
+                            st.Error($"Unknown format: {t}");
+                            return ExitBadArgs;
+                        }
+                        format = f;
+                        continue;
+                    }
+                case "-o" or "--out":
+                    if (Value() is not { } o) return ExitBadArgs;
+                    output = o;
+                    continue;
+                case "-p" or "--param":
+                    {
+                        if (Value() is not { } p) return ExitBadArgs;
+                        int eq = p.IndexOf('=');
+                        if (eq <= 0)
+                        {
+                            st.Error($"Invalid parameter (expected name=value): {p}");
+                            return ExitBadArgs;
+                        }
+                        string name = p[..eq];
+                        parameters.RemoveAll(kv => kv.Key == name);
+                        parameters.Add(new(name, p[(eq + 1)..]));
+                        continue;
+                    }
+                case "-d" or "--fontdir":
+                    if (Value() is not { } d) return ExitBadArgs;
+                    fontDirs.Add(d);
+                    continue;
+                case "-n" or "--native":
+                    native = true;
+                    continue;
+                case "-q" or "--quiet":
+                    st.Verbosity = Verbosity.Quiet;
+                    continue;
+                case "-v" or "--verbose":
+                    st.Verbosity = Verbosity.Verbose;
+                    continue;
+                case "-h" or "-?" or "--help":
+                    io.Out.Write(HelpText);
+                    return 0;
+                case "--version":
+                    io.Out.WriteLine(VersionLine);
+                    return 0;
+                case "-":
+                    inputs.Add(arg);
+                    continue;
+            }
+
+            if (arg.Length > 2 && arg[0] == '-' && arg[1] != '-')
+            {
+                for (int c = 1; c < arg.Length; c++)
+                {
+                    switch (arg[c])
+                    {
+                        case 'F': fo = true; break;
+                        case 'n': native = true; break;
+                        case 'q': st.Verbosity = Verbosity.Quiet; break;
+                        case 'v': st.Verbosity = Verbosity.Verbose; break;
+                        case 'h' or '?':
+                            io.Out.Write(HelpText);
+                            return 0;
+                        default:
+                            st.Error($"Unknown option: {arg}");
+                            return ExitBadArgs;
+                    }
+                }
+                continue;
+            }
+
+            if (arg.Length > 1 && arg[0] == '-')
+            {
+                st.Error($"Unknown option: {arg}");
+                return ExitBadArgs;
+            }
+
+            inputs.Add(arg);
+        }
+
+        if (!fo && stylesheet is null)
+        {
+            st.Error("A presentation stylesheet is required (-s), or pass -F for XSL-FO input.");
+            return ExitBadArgs;
+        }
+
+        XslCompiledTransform? xslt = null;
+        if (!fo)
+        {
+            try
+            {
+                xslt = LoadStylesheet(stylesheet!);
+            }
+            catch (Exception e) when (IsProcessingError(e))
+            {
+                st.Error($"Could not load stylesheet {stylesheet}: {e.Message}");
+                return ExitError;
+            }
+        }
+
+        if (inputs.Count == 0) inputs.Add("-");
+
+        var xsltArgs = new XsltArgumentList();
+        foreach (var kv in parameters) xsltArgs.AddParam(kv.Key, "", kv.Value);
+
+        if (output is not null)
+        {
+            var fmt = format ?? FormatFromExtension(output);
+            var docs = new List<XmlDocument>();
+            foreach (var input in inputs)
+            {
+                var doc = ProduceFo(input, xslt, xsltArgs, io, st);
+                if (doc is null) return ExitError;
+                docs.Add(doc);
+            }
+            var merged = FoRenderer.MergeFo(docs);
+            string source = inputs.Count == 1 ? Describe(inputs[0]) : $"{inputs.Count} objects";
+            return RenderTarget(merged, output, fmt, fontDirs, native, source, io, st) ? 0 : ExitError;
+        }
+
+        int exit = 0;
+        var fmt1 = format ?? RenderFormat.Pdf;
+        foreach (var input in inputs)
+        {
+            var doc = ProduceFo(input, xslt, xsltArgs, io, st);
+            if (doc is null)
+            {
+                exit = ExitError;
+                continue;
+            }
+            string? target = input == "-" ? null : DerivedTarget(input, fmt1);
+            if (!RenderTarget(doc, target, fmt1, fontDirs, native, Describe(input), io, st))
+                exit = ExitError;
+        }
+        return exit;
+    }
+
+    private static string Describe(string input) => input == "-" ? "<stdin>" : input;
+
+    private static bool IsProcessingError(Exception e) =>
+        e is IOException or XmlException or XsltException or UnauthorizedAccessException or System.Security.SecurityException;
+
+    private static XslCompiledTransform LoadStylesheet(string path)
+    {
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = new XmlUrlResolver() };
+        using var reader = XmlReader.Create(Path.GetFullPath(path), settings);
+        var xslt = new XslCompiledTransform();
+        xslt.Load(reader, XsltSettings.TrustedXslt, new XmlUrlResolver());
+        return xslt;
+    }
+
+    private static XmlDocument? ProduceFo(string input, XslCompiledTransform? xslt, XsltArgumentList xsltArgs, ToolIO io, State st)
+    {
+        try
+        {
+            var doc = CliCommon.LoadXml(input, io);
+            if (xslt is null) return doc;
+
+            var ms = new MemoryStream();
+            using (var writer = XmlWriter.Create(ms))
+                xslt.Transform(doc, xsltArgs, writer);
+            ms.Position = 0;
+            var result = new XmlDocument { PreserveWhitespace = true };
+            result.Load(ms);
+            return result;
+        }
+        catch (Exception e) when (IsProcessingError(e))
+        {
+            st.Error($"Could not process {Describe(input)}: {e.Message}");
+            return null;
+        }
+    }
+
+    private static bool RenderTarget(XmlDocument fo, string? target, RenderFormat format, IReadOnlyList<string> fontDirs,
+        bool native, string source, ToolIO io, State st)
+    {
+        string where = target ?? "stdout";
+        try
+        {
+            // The process's stdout is flushed, not disposed: the host still writes to it afterwards.
+            var destination = target is null ? io.OpenStdout() : new FileStream(target, FileMode.Create, FileAccess.Write);
+            try
+            {
+                using var input = FoRenderer.SerializeFo(fo);
+                FoRenderer.Render(input, destination, format, fontDirs, native);
+                destination.Flush();
+            }
+            finally
+            {
+                if (target is not null) destination.Dispose();
+            }
+        }
+        catch (Exception e)
+        {
+            st.Error($"Failed to render to {where}: {e.Message}");
             return false;
         }
-        value = args[++i];
+        st.Info($"Rendered {source} to {where} ({format}).");
         return true;
-    }
-
-    private int MissingArg(string flag, Verbosity verbosity, TextWriter stderr)
-    {
-        if (verbosity >= Verbosity.Normal)
-        {
-            stderr.WriteLine($"{ErrPrefix}{flag} requires an argument.");
-        }
-        return ExitBadArgs;
-    }
-
-    private static void ShowHelp(TextWriter stdout)
-    {
-        stdout.WriteLine($"Usage: {ToolPrefix} (-s <stylesheet> | -F) [-t <format>] [-o <file>] [options] [<object>...]");
-        stdout.WriteLine();
-        stdout.WriteLine("Render S1000D CSDB objects to a presentation format using FOP.Sharp.");
-        stdout.WriteLine("A presentation stylesheet (-s) transforms each object into XSL-FO, which is");
-        stdout.WriteLine("then rendered. Use -F when the input is already XSL-FO.");
-        stdout.WriteLine();
-        stdout.WriteLine("With several inputs and an explicit -o, the objects are merged into a single");
-        stdout.WriteLine("rendered document (e.g. one combined PDF). Without -o, each input renders to");
-        stdout.WriteLine("its own file (named after the input); a lone stdin object renders to stdout.");
-        stdout.WriteLine();
-        stdout.WriteLine("Options:");
-        stdout.WriteLine("  -s, --stylesheet <xsl>  XSLT stylesheet that produces XSL-FO from the object.");
-        stdout.WriteLine("  -F, --fo                Input is already XSL-FO; skip the transform.");
-        stdout.WriteLine("  -t, --format <fmt>      Output format: pdf (default), text, md or html.");
-        stdout.WriteLine("  -o, --out <file>        Output file. With multiple inputs they are merged");
-        stdout.WriteLine("                          into this one file. Default: derived from each input");
-        stdout.WriteLine("                          name, or stdout when reading stdin.");
-        stdout.WriteLine("  -p, --param <n=v>       Pass a parameter to the stylesheet (repeatable).");
-        stdout.WriteLine("  -d, --fontdir <dir>     Register TTF/OTF fonts from <dir> (repeatable, PDF).");
-        stdout.WriteLine("  -n, --native            Use the native (PdfSharp-free) PDF renderer.");
-        stdout.WriteLine("  -q, --quiet             Quiet mode.");
-        stdout.WriteLine("  -v, --verbose           Verbose output.");
-        stdout.WriteLine("  -h, -?, --help          Show usage message.");
-        stdout.WriteLine("      --version           Show version information.");
-        stdout.WriteLine();
-        stdout.WriteLine("If -t is omitted, the format is inferred from the output extension, else PDF.");
     }
 }

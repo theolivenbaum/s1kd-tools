@@ -1,0 +1,1 @@
+s1kd dmrl -v DML-ALL.XML; echo "exit=$?"; ls

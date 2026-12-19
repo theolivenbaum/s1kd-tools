@@ -1,0 +1,1 @@
+printf 'TXT.XML\tx\n\n' > list; s1kd ref -L -T D -f list; echo "[exit $?]"; s1kd ref -T C missing.xml; echo "[exit $?]"; s1kd ref -L -T C nolist; echo "[exit $?]"; s1kd ref -q -T C missing.xml; echo "[exit $?]"

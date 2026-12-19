@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Resolves terminologyRef into acronyms from a terminology repository. -->
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:key name="spec" match="terminologySpec" use="terminologyIdent/@terminologyIdentNumber"/>
 
   <xsl:template match="@*|node()">
     <xsl:copy>
@@ -8,37 +12,26 @@
   </xsl:template>
 
   <xsl:template match="terminologyRef">
-    <xsl:variable name="terminologyIdentNumber" select="@terminologyIdentNumber"/>
-    <xsl:variable name="terminologySpec" select="(//terminologySpec[terminologyIdent[@terminologyIdentNumber = $terminologyIdentNumber]])[1]"/>
+    <xsl:variable name="spec" select="key('spec', @terminologyIdentNumber)[1]"/>
     <xsl:choose>
-      <xsl:when test="$terminologySpec">
+      <xsl:when test="$spec">
         <acronym>
-          <xsl:apply-templates select="$terminologySpec/terminologyTerm" mode="acronym"/>
-          <xsl:apply-templates select="$terminologySpec/terminologyDefinition" mode="acronym"/>
+          <xsl:for-each select="$spec/terminologyTerm">
+            <acronymTerm>
+              <xsl:apply-templates select="node()"/>
+            </acronymTerm>
+          </xsl:for-each>
+          <xsl:for-each select="$spec/terminologyDefinition">
+            <acronymDefinition>
+              <xsl:apply-templates select="terminologyPara[1]/node()"/>
+            </acronymDefinition>
+          </xsl:for-each>
         </acronym>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:copy>
-          <xsl:apply-templates select="@*|node()"/>
-        </xsl:copy>
+        <xsl:copy-of select="."/>
       </xsl:otherwise>
     </xsl:choose>
-  </xsl:template>
-
-  <xsl:template match="terminologyTerm" mode="acronym">
-    <acronymTerm>
-      <xsl:apply-templates/>
-    </acronymTerm>
-  </xsl:template>
-
-  <xsl:template match="terminologyDefinition" mode="acronym">
-    <acronymDefinition>
-      <xsl:apply-templates select="terminologyPara[1]" mode="acronym"/>
-    </acronymDefinition>
-  </xsl:template>
-
-  <xsl:template match="terminologyPara" mode="acronym">
-    <xsl:apply-templates/>
   </xsl:template>
 
 </xsl:stylesheet>

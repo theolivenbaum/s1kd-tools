@@ -1,70 +1,54 @@
+// SPDX-License-Identifier: MIT
+
+using System.Globalization;
 using System.Xml;
 
 namespace S1kdTools.Editing;
 
-/// <summary>
-/// Projects a CSDB object into an <see cref="EditDocument"/> by running an editing
-/// stylesheet over it.
-///
-/// The projection is XSLT rather than a hand-written walk of the DOM for the same
-/// reason the presentation layer is: <b>which parts of an object are editable, and
-/// what they look like, is a publishing decision, not a program's</b>. A project
-/// with its own house rules — a schema this port has never seen, a rule that a
-/// certain step's title is never retyped — writes a stylesheet that imports ours,
-/// overrides the templates it disagrees with, and passes it on an
-/// <see cref="EditProfile"/>. No C# is rebuilt and nothing is forked; see
-/// <see cref="EditStylesheet"/> for what that looks like.
-///
-/// What the C# keeps is the half XSLT cannot do: resolving a path back to a node
-/// and writing to it (<see cref="EditCommands"/>), and holding the document across
-/// a sequence of edits (<see cref="EditSession"/>).
-/// </summary>
+/// <summary>Projection of an object into the editing model, through the profile's editing stylesheet.</summary>
 public static class EditProjection
 {
-    /// <summary>Project <paramref name="doc"/> into an editable model.</summary>
-    /// <param name="doc">The CSDB object.</param>
-    /// <param name="profile">
-    /// Which dialect to project with. <see cref="EditProfile.Default"/> when null.
-    /// </param>
-    public static EditDocument Project(XmlDocument doc, EditProfile? profile = null)
-    {
-        return Parse(Transform(doc, profile));
-    }
+    /// <summary>Transform and read; the result is not decorated with insert options.</summary>
+    public static EditDocument Project(XmlDocument doc, EditProfile? profile = null) => Parse(Transform(doc, profile));
 
-    /// <summary>Run the editing stylesheet and return its raw output, for tests
-    /// and for callers writing their own reader.</summary>
+    /// <summary>The raw output of the editing stylesheet.</summary>
     public static XmlDocument Transform(XmlDocument doc, EditProfile? profile = null)
     {
         ArgumentNullException.ThrowIfNull(doc);
+        var sheet = (profile ?? EditProfile.Default).Stylesheet.Compiled;
+
+        var text = new StringWriter(CultureInfo.InvariantCulture);
+        var settings = new XmlWriterSettings
+        {
+            ConformanceLevel = ConformanceLevel.Auto,
+            OmitXmlDeclaration = true,
+            Indent = false,
+        };
+        using (var writer = XmlWriter.Create(text, settings))
+            sheet.Transform(doc, null, writer);
 
         var output = XmlUtils.NewDocument();
-        using (var ms = new MemoryStream())
-        {
-            using (XmlWriter writer = XmlWriter.Create(ms, new XmlWriterSettings
-            {
-                ConformanceLevel = ConformanceLevel.Auto,
-                OmitXmlDeclaration = true,
-            }))
-            {
-                (profile ?? EditProfile.Default).Stylesheet.Compiled.Transform(doc, null, writer);
-            }
-
-            ms.Position = 0;
-            output.Load(ms);
-        }
-
+        output.LoadXml(text.ToString());
         return output;
     }
 
-    // ------------------------------------------------------------------------
-    // reading the projection
-    // ------------------------------------------------------------------------
-
-    /// <summary>Read the stylesheet's output into the model.</summary>
+    /// <summary>Reads the intermediate vocabulary into the model.</summary>
     public static EditDocument Parse(XmlDocument projected)
     {
-        XmlElement root = projected.DocumentElement
+        ArgumentNullException.ThrowIfNull(projected);
+        var root = projected.DocumentElement
             ?? throw new InvalidOperationException("The editing stylesheet produced no output.");
+
+        var sections = new List<EditSection>();
+        foreach (var section in Children(root, "section"))
+        {
+            sections.Add(new EditSection
+            {
+                Key = Attr(section, "key"),
+                Label = Attr(section, "label"),
+                Blocks = BlocksOf(section),
+            });
+        }
 
         return new EditDocument
         {
@@ -73,89 +57,171 @@ public static class EditProjection
             ObjectType = Attr(root, "objectType"),
             Code = Attr(root, "code"),
             Title = Attr(root, "title"),
-            Sections = [.. Elements(root, "section").Select(ParseSection)],
+            Sections = sections,
         };
     }
 
-    private static EditSection ParseSection(XmlElement element) => new()
+    private static IReadOnlyList<EditBlock> BlocksOf(XmlElement owner)
     {
-        Key = Attr(element, "key"),
-        Label = Attr(element, "label"),
-        Blocks = ParseBlocks(element),
-    };
-
-    private static IReadOnlyList<EditBlock> ParseBlocks(XmlElement parent)
-    {
-        XmlElement? holder = Elements(parent, "blocks").FirstOrDefault();
-        return holder == null ? [] : [.. Elements(holder, "block").Select(ParseBlock)];
+        var container = First(owner, "blocks");
+        if (container is null) return [];
+        var list = new List<EditBlock>();
+        foreach (var block in Children(container, "block")) list.Add(ReadBlock(block));
+        return list;
     }
 
-    private static EditBlock ParseBlock(XmlElement element)
+    private static EditBlock ReadBlock(XmlElement e)
     {
-        XmlElement? runs = Elements(element, "runs").FirstOrDefault();
-        XmlElement? attrs = Elements(element, "attrs").FirstOrDefault();
+        var runs = new List<EditRun>();
+        if (First(e, "runs") is { } runsElement)
+        {
+            foreach (var r in Children(runsElement, "run"))
+            {
+                runs.Add(new EditRun
+                {
+                    Text = Attr(r, "text"),
+                    Style = Attr(r, "style"),
+                    Atomic = Attr(r, "atomic") == "1",
+                    Element = Attr(r, "element"),
+                    RefKind = Attr(r, "refKind"),
+                    Target = Attr(r, "target"),
+                    Src = Int(Attr(r, "src")),
+                });
+            }
+        }
+
+        var attributes = new List<EditAttribute>();
+        if (First(e, "attrs") is { } attrsElement)
+        {
+            foreach (var a in Children(attrsElement, "attr"))
+            {
+                string type = Attr(a, "type");
+                attributes.Add(new EditAttribute
+                {
+                    Name = Attr(a, "name"),
+                    Value = Attr(a, "value"),
+                    Label = Attr(a, "label"),
+                    Type = type.Length == 0 ? "text" : type,
+                    Options = Options(Attr(a, "options")),
+                });
+            }
+        }
 
         return new EditBlock
         {
-            Path = Attr(element, "path"),
-            Element = Attr(element, "element"),
-            Kind = Attr(element, "kind"),
-            Label = Attr(element, "label"),
-            Heading = Attr(element, "heading"),
-            Level = int.TryParse(Attr(element, "level"), out int level) ? level : 0,
-            Editable = Attr(element, "editable") switch
+            Path = Attr(e, "path"),
+            Element = Attr(e, "element"),
+            Kind = Attr(e, "kind"),
+            Label = Attr(e, "label"),
+            Heading = Attr(e, "heading"),
+            Level = Int(Attr(e, "level")),
+            Editable = Attr(e, "editable") switch
             {
                 "text" => EditMode.Text,
                 "attr" => EditMode.Attr,
                 _ => EditMode.None,
             },
-            Placeholder = Attr(element, "placeholder"),
-            AttrName = Attr(element, "attrName"),
-            Value = Attr(element, "value"),
-            Options = SplitOptions(Attr(element, "options")),
-            CanDelete = Attr(element, "canDelete") == "1",
-            CanMove = Attr(element, "canMove") == "1",
-            Runs = runs == null ? [] : [.. Elements(runs, "run").Select(ParseRun)],
-            Attributes = attrs == null ? [] : [.. Elements(attrs, "attr").Select(ParseAttribute)],
-            Blocks = ParseBlocks(element),
+            Placeholder = Attr(e, "placeholder"),
+            AttrName = Attr(e, "attrName"),
+            Value = Attr(e, "value"),
+            Options = Options(Attr(e, "options")),
+            CanDelete = Attr(e, "canDelete") == "1",
+            CanMove = Attr(e, "canMove") == "1",
+            Runs = runs,
+            Attributes = attributes,
+            Blocks = BlocksOf(e),
         };
     }
 
-    private static EditRun ParseRun(XmlElement element) => new()
+    private static string Attr(XmlElement e, string name) => e.GetAttributeNode(name)?.Value ?? "";
+
+    private static int Int(string s) =>
+        int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : 0;
+
+    private static IReadOnlyList<string> Options(string s)
     {
-        Text = Attr(element, "text"),
-        Style = Attr(element, "style"),
-        Atomic = Attr(element, "atomic") == "1",
-        Element = Attr(element, "element"),
-        RefKind = Attr(element, "refKind"),
-        Target = Attr(element, "target"),
-        Src = int.TryParse(Attr(element, "src"), out int src) ? src : 0,
-    };
+        if (s.Length == 0) return [];
+        return s.Split(',').Select(o => o.Trim()).Where(o => o.Length > 0).ToArray();
+    }
 
-    private static EditAttribute ParseAttribute(XmlElement element) => new()
+    private static IEnumerable<XmlElement> Children(XmlElement parent, string name)
     {
-        Name = Attr(element, "name"),
-        Value = Attr(element, "value"),
-        Label = Attr(element, "label"),
-        Type = Attr(element, "type") is { Length: > 0 } type ? type : "text",
-        Options = SplitOptions(Attr(element, "options")),
-    };
+        for (var n = parent.FirstChild; n is not null; n = n.NextSibling)
+            if (n is XmlElement e && e.Name == name && e.NamespaceURI.Length == 0) yield return e;
+    }
 
-    private static IReadOnlyList<string> SplitOptions(string value) =>
-        value.Length == 0 ? [] : [.. value.Split(',', StringSplitOptions.RemoveEmptyEntries |
-                                                      StringSplitOptions.TrimEntries)];
+    private static XmlElement? First(XmlElement parent, string name) => Children(parent, name).FirstOrDefault();
+}
 
-    private static string Attr(XmlElement element, string name) =>
-        element.GetAttribute(name) ?? "";
-
-    private static IEnumerable<XmlElement> Elements(XmlElement parent, string name)
+/// <summary>Insert options on a projected model.</summary>
+public static class EditInsertOptions
+{
+    public static EditDocument Decorate(EditDocument document, EditProfile? profile = null)
     {
-        foreach (XmlNode child in parent.ChildNodes)
+        ArgumentNullException.ThrowIfNull(document);
+        var templates = (profile ?? EditProfile.Default).Templates;
+
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var blocks = document.AllBlocks().ToList();
+        foreach (var block in blocks)
         {
-            if (child is XmlElement e && e.Name == name)
-            {
-                yield return e;
-            }
+            string sibship = Sibship(block.Path);
+            if (sibship.Length == 0) continue;
+            counts[sibship] = counts.TryGetValue(sibship, out int n) ? n + 1 : 1;
         }
+
+        foreach (var block in blocks)
+        {
+            if (block.Kind == "metaField") continue;
+
+            string parent = ParentElement(block.Path);
+            IReadOnlyList<InsertOption> siblings = [];
+            if (parent.Length > 0)
+            {
+                var options = templates.SiblingOptions(parent);
+                if (options.Count > 0)
+                    siblings = options;
+                else
+                {
+                    string sibship = Sibship(block.Path);
+                    if (sibship.Length > 0 && counts.TryGetValue(sibship, out int n) && n >= 2)
+                        siblings = [templates.Another(block.Element, block.Kind)];
+                }
+            }
+
+            block.InsertSiblings = siblings;
+            block.InsertChildren = block.Editable == EditMode.None ? templates.ChildOptions(block.Element) : [];
+        }
+
+        return document;
+    }
+
+    private static string Sibship(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        int bracket = path.LastIndexOf('[');
+        return bracket < 0 ? path : path[..bracket];
+    }
+
+    public static string ParentElement(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        var steps = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (steps.Length < 2) return "";
+        return StripPredicate(steps[^2]);
+    }
+
+    public static string LeafElement(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        var steps = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (steps.Length == 0) return "";
+        return StripPredicate(steps[^1]);
+    }
+
+    private static string StripPredicate(string step)
+    {
+        int bracket = step.IndexOf('[');
+        return bracket < 0 ? step : step[..bracket];
     }
 }

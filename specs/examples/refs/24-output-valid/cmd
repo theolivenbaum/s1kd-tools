@@ -1,0 +1,1 @@
+s1kd refs -o -P SRC.XML; echo "[exit $?]"; s1kd refs -o -D SRC.XML

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="x.xsd">
+<content><description>
+<para>A DM is stored in the CSDB. Each DM, (DM) "DM" DMs xDM DM/PM.</para>
+<para>An S1000D DM here. CSDB again.</para>
+<title>DM title</title>
+<para><emphasis>DM</emphasis> and <acronym><acronymTerm>XX</acronymTerm><acronymDefinition>Pre existing</acronymDefinition></acronym> and <acronym><acronymTerm>XX</acronymTerm><acronymDefinition>Pre existing</acronymDefinition></acronym></para>
+<note><notePara>PM</notePara></note>
+<para>Sentence ending DM</para>
+</description></content></dmodule>

@@ -1,0 +1,1966 @@
+{
+  "root": "dmodule",
+  "schema": "ipd",
+  "objectType": "Illustrated parts data",
+  "code": "DMC-AE100-A-27-81-00-00A-941A-A",
+  "title": "Slat actuation power control unit \u2014 Illustrated parts data",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Slat actuation power control unit",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Slat actuation power control unit"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Illustrated parts data",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Illustrated parts data"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "004",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "06",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "22",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "revised",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Spares Data",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Spares Data"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900 and AE100-1000, all aircraft",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900 and AE100-1000, all aircraft"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]",
+          "element": "referencedApplicGroup",
+          "kind": "group",
+          "label": "",
+          "heading": "Applicability definitions",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]",
+              "element": "applic",
+              "kind": "applic",
+              "label": "",
+              "heading": "app-900",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]/displayText[1]/simplePara[1]",
+                  "element": "simplePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "AE100-900",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "AE100-900"
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "applic",
+                  "label": "Applic",
+                  "kind": "applic"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[2]",
+              "element": "applic",
+              "kind": "applic",
+              "label": "",
+              "heading": "app-1000",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[2]/displayText[1]/simplePara[1]",
+                  "element": "simplePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "AE100-1000",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "AE100-1000"
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "applic",
+                  "label": "Applic",
+                  "kind": "applic"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]",
+          "element": "illustratedPartsCatalog",
+          "kind": "group",
+          "label": "",
+          "heading": "Illustrated parts catalogue",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/figure[1]",
+              "element": "figure",
+              "kind": "figure",
+              "label": "Fig 1",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/figure[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Slat actuation power control unit",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "title",
+                      "label": "Title",
+                      "kind": "title"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Slat actuation power control unit"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/figure[1]/graphic[1]",
+                  "element": "graphic",
+                  "kind": "graphic",
+                  "label": "",
+                  "heading": "ICN-AE100-A-278100-A-U8025-00002-A-001-01",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "infoEntityIdent",
+                      "value": "ICN-AE100-A-278100-A-U8025-00002-A-001-01",
+                      "label": "ICN",
+                      "type": "text",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "title",
+                      "label": "Title",
+                      "kind": "title"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[1]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[1]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[1]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[1]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "POWER CONTROL UNIT, SLAT ACTUATION",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "POWER CONTROL UNIT, SLAT ACTUATION"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[2]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[2]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[2]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "2"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[2]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "MOTOR, HYDRAULIC, VARIABLE DISPLACEMENT",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "MOTOR, HYDRAULIC, VARIABLE DISPLACEMENT"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[3]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[3]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[3]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[3]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "VALVE BLOCK, SERVO CONTROL",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "VALVE BLOCK, SERVO CONTROL"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "2"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "PACKING, PREFORMED",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "PACKING, PREFORMED"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "itemSeqNumber",
+                      "label": "Item seq number",
+                      "kind": "partRow"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[2]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00B",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[2]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "2"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[4]/itemSeqNumber[2]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "PACKING, PREFORMED, HIGH TEMPERATURE",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "PACKING, PREFORMED, HIGH TEMPERATURE"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "itemSeqNumber",
+                      "label": "Item seq number",
+                      "kind": "partRow"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[5]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[5]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[5]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[5]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "GEARBOX, DIFFERENTIAL",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "GEARBOX, DIFFERENTIAL"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[6]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[6]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[6]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "2"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[6]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "PICK-OFF UNIT, FEEDBACK POSITION",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "PICK-OFF UNIT, FEEDBACK POSITION"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[7]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[7]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[7]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "4",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "4"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[7]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "BOLT, HEXAGON HEAD, M8 x 32",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "BOLT, HEXAGON HEAD, M8 x 32"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[8]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[8]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[8]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "4",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "4"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[8]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "WASHER, PLAIN",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "WASHER, PLAIN"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[9]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[9]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[9]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "1",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "1"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[9]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "BLANKET, THERMAL, AFT FACE",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "BLANKET, THERMAL, AFT FACE"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[10]",
+              "element": "catalogSeqNumber",
+              "kind": "group",
+              "label": "",
+              "heading": "Item ---01",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[10]/itemSeqNumber[1]",
+                  "element": "itemSeqNumber",
+                  "kind": "partRow",
+                  "label": "00A",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[10]/itemSeqNumber[1]/quantityPerNextHigherAssy[1]",
+                      "element": "quantityPerNextHigherAssy",
+                      "kind": "field",
+                      "label": "Quantity per next higher assy",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "REF",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "REF"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/illustratedPartsCatalog[1]/catalogSeqNumber[10]/itemSeqNumber[1]/partSegment[1]/itemIdentData[1]/descrForPart[1]",
+                      "element": "descrForPart",
+                      "kind": "field",
+                      "label": "Descr for part",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "SUPPORT STRUCTURE, PCU MOUNTING",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "SUPPORT STRUCTURE, PCU MOUNTING"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "catalogSeqNumber",
+                  "label": "Catalog seq number",
+                  "kind": "group"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

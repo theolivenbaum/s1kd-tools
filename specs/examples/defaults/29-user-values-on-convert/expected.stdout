@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="inWork" value="07" />
+  <default ident="issueNumber" value="000" />
+  <default ident="newKey" value="X" />
+</defaults>

@@ -1,0 +1,13 @@
+<dmodule>
+  <content>
+    <brex>
+      <contextRules>
+        <structureObjectRule>
+          <brDecisionRef brDecisionIdentNumber="BREX-TEST-00001"/>
+          <objectPath allowedObjectFlag="0">//prohibited</objectPath>
+          <objectUse>The prohibited element must not be used.</objectUse>
+        </structureObjectRule>
+      </contextRules>
+    </brex>
+  </content>
+</dmodule>

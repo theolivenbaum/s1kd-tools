@@ -1,0 +1,1 @@
+s1kd repcheck -R '*' -x obj.xml; s1kd repcheck -R '*' -x -t part -q obj.xml

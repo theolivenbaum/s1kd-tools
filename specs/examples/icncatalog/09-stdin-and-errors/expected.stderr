@@ -1,0 +1,3 @@
+s1kd-icncatalog: ERROR: Unknown option: -X
+s1kd-icncatalog: ERROR: -a requires an argument.
+s1kd-icncatalog: ERROR: Could not read catalog bad.xml: Unexpected end of file has occurred. The following elements are not closed:  Line 1, position 1.

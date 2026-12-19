@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00003" pmVolume="00"/><language languageIsoCode="en" countryIsoCode="CA"/><issueInfo issueNumber="003" inWork="01"/></pmIdent>
+      <pmAddressItems><issueDate year="2026" month="03" day="04"/><pmTitle>Engine manual</pmTitle><shortPmTitle>EM</shortPmTitle></pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="changed">
+      <security securityClassification="02"/>
+      <dataRestrictions><restrictionInstructions><dataDistribution>Public</dataDistribution></restrictionInstructions></dataRestrictions>
+      <responsiblePartnerCompany enterpriseCode="12345"><enterpriseName>Example Ltd</enterpriseName></responsiblePartnerCompany>
+      <originator enterpriseCode="12345"/>
+      <applic><displayText><simplePara>All versions</simplePara></displayText></applic>
+      <qualityAssurance><unverified/></qualityAssurance>
+      <reasonForUpdate id="pmrfu" updateReasonType="urt01" updateHighlight="1"><simplePara>New issue of the manual.</simplePara></reasonForUpdate>
+    </pmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A"><displayText><simplePara>Version A</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A"/></applic>
+    </referencedApplicGroup>
+    <pmEntry pmEntryType="pmt01">
+      <pmEntryTitle>Front matter</pmEntryTitle>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="009" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+    </pmEntry>
+    <pmEntry applicRefId="app-A">
+      <pmEntryTitle>Engine</pmEntryTitle>
+      <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+      <pmEntry>
+        <pmEntryTitle>Pump</pmEntryTitle>
+        <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+        <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="720" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef>
+        <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="B" infoCode="999" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent><dmRefAddressItems><dmTitle><techName>Missing</techName></dmTitle></dmRefAddressItems></dmRef>
+      </pmEntry>
+    </pmEntry>
+  </content>
+</pm>
