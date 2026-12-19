@@ -1,0 +1,4 @@
+Deliberate deviation (clean-room decision, see PROGRESS.md "Wave 3 reference group"):
+the original crashes (exit 134) on a notation the catalog does not declare; the
+reimplementation prints "Could not resolve ICN references in <path>: ...", skips the
+object and exits 3.

@@ -1,5 +1,5 @@
 # Q-500: example cases that carry a `stdin` file
-Status: open
+Status: answered
 Tool/area: specs/examples (refs, syncrefs, acronyms, ref)
 
 ## Question
@@ -15,3 +15,8 @@ Is the convention "a `stdin` file in the case is the case's standard input"? The
 copy of `tools/run-examples.py` now does exactly that (the file is still copied into the run
 directory like any other input); with it, `refs/34` passes. If the intended fix is instead a
 `< stdin` in each `cmd`, the result is the same.
+
+## Answer
+Status: answered
+
+A case file named `stdin` is the command's standard input; this is now part of the example format (`specs/README.md`, "Layout"), and the runner feeds it.

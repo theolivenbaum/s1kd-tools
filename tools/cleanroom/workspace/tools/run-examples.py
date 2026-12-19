@@ -13,7 +13,7 @@ import os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EX = os.path.join(ROOT, "specs", "examples")
-EXPECTED = {"cmd", "expected.stdout", "expected.stderr", "expected.exit", "expected-files", "expected.deleted", "README.md", "NOTES.md", "NOTE"}
+EXPECTED = {"cmd", "expected.stdout", "expected.stderr", "expected.exit", "expected-files", "expected.deleted", "README.md", "NOTES.md", "NOTE", "DEVIATION"}
 
 
 def read(p):
@@ -81,7 +81,7 @@ def main():
     bindir = tempfile.mkdtemp(prefix="bin-", dir="/tmp/cleanroom")
     os.symlink(os.path.join(ROOT, "tools", "s1kd"), os.path.join(bindir, "s1kd"))
     env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"])
-    ok = bad = 0
+    ok = bad = dev = 0
     for tool in tools:
         tdir = os.path.join(EX, tool)
         if not os.path.isdir(tdir):
@@ -89,6 +89,13 @@ def main():
         for case in sorted(os.listdir(tdir)):
             cdir = os.path.join(tdir, case)
             if not os.path.isfile(os.path.join(cdir, "cmd")):
+                continue
+            if os.path.isfile(os.path.join(cdir, "DEVIATION")):
+                # The case records an original behaviour (usually a crash) that the
+                # reimplementation changes on purpose; its DEVIATION file says how.
+                dev += 1
+                if verbose:
+                    print(f"dev  {tool}/{case}")
                 continue
             # The case runs at <scratch>/examples/<tool>/<case>, beside <scratch>/s1000d, so that
             # commands naming ../../../s1000d/schemas (as captured in specs/examples) resolve.
@@ -140,7 +147,7 @@ def main():
                 if verbose:
                     print(f"ok   {name}")
                 shutil.rmtree(scratch, ignore_errors=True)
-    print(f"{ok} passed, {bad} failed")
+    print(f"{ok} passed, {bad} failed" + (f", {dev} deliberate deviations" if dev else ""))
     sys.exit(1 if bad else 0)
 
 

@@ -1,5 +1,5 @@
 # Q-501: `<cwd>` placeholder in `icncatalog/08` (and others) without a substitution in `cmd`
-Status: open
+Status: answered
 Tool/area: specs/examples (icncatalog, neutralize, addicn)
 
 ## Question
@@ -13,3 +13,8 @@ do. The harness only substitutes `<DIR>` (README), so the case cannot pass as wr
 Should these transcripts use `<DIR>`? Until answered, the clean room's copy of
 `tools/run-examples.py` treats `<cwd>` like `<DIR>` in a case whose `cmd` does not itself
 contain `<cwd>` (the cases that sed it in keep comparing literally).
+
+## Answer
+Status: answered
+
+`<cwd>` in expected output stands for the run directory, like `<DIR>`, unless the case's `cmd` writes the placeholder itself; now part of the example format (`specs/README.md`, "Layout"), and the runner substitutes it.

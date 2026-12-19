@@ -1,0 +1,3 @@
+Deliberate deviation (clean-room decision, see PROGRESS.md "Wave 3 parser-class tools"):
+the original crashes (exit 134) converting an SMC reference to issue 3.0 or older; the
+reimplementation reports "ref: ERROR: <element> cannot be converted to issue <iss>." and exits 2.
