@@ -38,7 +38,12 @@ for f in README.md INTRO.md TUTORIAL.md DEFAULTS.md EXAMPLE.md COMPATIBILITY.md 
 rsync -a "$REPO/tools/cleanroom/workspace/" "$CLEAN/"
 [ -f "$REPO/S1kdTools.slnx" ] && cp "$REPO/S1kdTools.slnx" "$CLEAN/"
 [ -f "$REPO/PROGRESS.md" ] && cp "$REPO/PROGRESS.md" "$CLEAN/" || printf '# PROGRESS\n\nNothing implemented yet.\n' > "$CLEAN/PROGRESS.md"
-[ -d "$SPECS" ] && rsync -a --exclude .git --exclude README.md "$SPECS/" "$CLEAN/specs/s1000d/spec/"
+if [ -d "$SPECS/issue-7" ]; then
+  rsync -a --exclude .git --exclude .unpacked --exclude README.md "$SPECS/" "$CLEAN/specs/s1000d/spec/"
+  "$REPO/tools/cleanroom/unpack-specs.sh" "$SPECS"
+  rsync -a "$SPECS/.unpacked/" "$CLEAN/specs/s1000d/spec-unpacked/"
+fi
+grep -qx 'specs/s1000d/spec-unpacked' "$CLEAN/.gitignore" || printf 'specs/s1000d/spec-unpacked\n' >> "$CLEAN/.gitignore"
 grep -qx 'specs/s1000d/spec' "$CLEAN/.gitignore" || printf 'specs/s1000d/spec\n' >> "$CLEAN/.gitignore"
 grep -qx 'specs/s1000d/schemas' "$CLEAN/.gitignore" || printf 'specs/s1000d/schemas\n' >> "$CLEAN/.gitignore"
 cd "$CLEAN" && git init -q -b main && git config user.name "clean room" && git config user.email "cleanroom@localhost" \

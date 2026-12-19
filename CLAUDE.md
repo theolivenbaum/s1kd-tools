@@ -65,7 +65,7 @@ specs/                          the specification the clean room works from
 src/                            MIT: Interfaces, Editor, Editor.Server, and the reimplemented Core + Cli
 tests/S1kdTools.Tests/          the reimplementation's tests
 samples/                        datasets and the editor sample
-tools/cleanroom/                boundary tooling: setup, sync, merge-wave, capture, provenance-audit
+tools/cleanroom/                boundary tooling: setup, sync, merge-wave, capture, provenance-audit, unpack-specs
 ```
 
 ## Build & test
@@ -76,6 +76,40 @@ dotnet test  original/S1kdTools.Original.slnx
 dotnet build S1kdTools.slnx                         # the reimplementation
 dotnet test  S1kdTools.slnx
 ```
+
+## The S1000D specification repository (`curiosity-ai/s1kd-specs`)
+
+Every issue of the official S1000D specification (1.7 to 7) lives in a separate,
+**private** repository, <https://github.com/curiosity-ai/s1kd-specs>: one folder per
+issue (`issue-1.7/` … `issue-7/`) holding the package S1000D distributes —
+specification PDF, schema/DTD packages, data dictionary, default BREX, example SNS,
+**Bike sample data sets**, front-matter samples, unit-of-measure list, patches. It is
+copyright the S1000D organisation with no published redistribution terms, so **never
+commit any of it to this repository** or to anything public: this repository only
+links to it (`specs/s1000d/README.md`).
+
+It is not attached to a session automatically. To reattach it in a new session:
+
+1. Attach it with the `mcp__claude-code-remote__add_repo` tool
+   (`owner: curiosity-ai`, `repo: s1kd-specs`; `access: read` to use it, `push` to
+   change it), then clone it to `/home/user/s1kd-specs` as that tool instructs
+   (`git clone --depth 1 https://github.com/curiosity-ai/s1kd-specs /home/user/s1kd-specs`,
+   ~1.2 GB, allow ~10 minutes) and register it with `register_repo_root`.
+2. `tools/cleanroom/unpack-specs.sh` unpacks Issues 4.2–7 (all nested zips) into
+   `/home/user/s1kd-specs/.unpacked/` and converts each specification PDF to
+   searchable text, `.unpacked/text/S1000D_Issue_<issue>.txt` (needs `pdftotext`, from
+   poppler-utils; installed if missing). `.unpacked/` is git-ignored there.
+3. `tools/cleanroom/setup.sh` does step 2 itself and copies both into the clean
+   workspace as `specs/s1000d/spec/` and `specs/s1000d/spec-unpacked/` (git-ignored
+   there; `sync.sh specs` leaves them alone). Set `S1KD_SPECS` if the clone is
+   elsewhere.
+
+Uses: the clean room reads the specification text; tests and sweeps over the official
+sample data (the Bike data sets of each issue, the front-matter samples, the example
+SNS) look for it via `S1KD_SPECS` (default `/home/user/s1kd-specs/.unpacked`) and
+**skip** when it is absent, so `dotnet test` and CI still pass without it.
+
+## The oracle
 
 The oracle used by the clean room is the original CLI published to
 `/opt/s1kd-oracle` and run as `s1kd-oracle`:
