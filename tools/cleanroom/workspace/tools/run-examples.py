@@ -6,7 +6,7 @@
 Each example is a directory specs/examples/<tool>/<case>/ holding input files, `cmd`
 (a shell command line using `s1kd`), `expected.stdout`, `expected.stderr`,
 `expected.exit` and optionally `expected-files/`. The case is copied to a scratch
-directory, `cmd` is run there with `s1kd` resolving to tools/s1kd, and the results
+directory, `cmd` is run there by bash, with `s1kd` resolving to tools/s1kd, and the results
 are compared. Prints one line per case and a summary; exit 1 if any case fails.
 """
 import os, shutil, subprocess, sys, tempfile
@@ -46,7 +46,7 @@ def main():
                 s = os.path.join(cdir, f)
                 (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, os.path.join(work, f))
             cmd = read(os.path.join(cdir, "cmd")).strip()
-            p = subprocess.run(cmd, shell=True, cwd=work, env=env, capture_output=True, timeout=600)
+            p = subprocess.run(["bash", "-c", cmd], cwd=work, env=env, capture_output=True, timeout=600)
             fails = []
             exp_exit = read(os.path.join(cdir, "expected.exit"))
             if exp_exit is not None and int(exp_exit.strip() or 0) != p.returncode:

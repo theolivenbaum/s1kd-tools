@@ -56,7 +56,7 @@ fine: their output is a data file, and the reimplementation must produce the sam
 | `cli.md` | the `s1kd` host: dispatch, multi-call, option parsing, help/version, shared conventions |
 | `core/*.md` | the shared library and its public API (what `S1kdTools.Interfaces`, `S1kdTools.Editor.Server` and the tools need from it) |
 | `tools/<tool>.md` | one file per tool: options, exit codes, messages, output formats, behaviour, test scenarios |
-| `examples/<tool>/` | captured oracle transcripts: inputs, command, expected stdout/stderr/exit code/files |
+| `examples/<tool>/` | captured oracle transcripts: inputs, `cmd` (a **bash** command line, run in a copy of the case directory, with `s1kd` as the program), expected stdout/stderr/exit code/files |
 | `s1000d/` | official S1000D material: schemas (via `fetch-schemas.sh`), the S1000D-issued default BREX data modules, pointers to the specification |
 | `questions/` | the clean room's questions and the dirty room's answers |
 
