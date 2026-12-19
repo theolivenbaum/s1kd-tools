@@ -10,7 +10,7 @@ folder gathers what the reimplementation needs from it.
 |---|---|---|
 | `schemas/<issue>/xml_schema_flat/*.xsd` | the flat XML schemas of every hosted issue (2.3, 3.0, 4.0, 4.0.1, 4.1, 4.2, 5.0, 6, 7) | `http://www.s1000d.org/S1000D_<issue>/xml_schema_flat/` — the same URLs CSDB objects cite in `xsi:noNamespaceSchemaLocation` |
 | `schemas/<issue>/ent/`, `notations/` | ISO entity sets and notations, where published | same host |
-| `default-brex/DMC-S1000D-?-04-10-0301-00A-022A-D_*.XML` | the S1000D-issued **default BREX data modules**, one per issue (A = 2.x, D = 3.0, E = 4.0/4.1, F = 4.1/4.2, G = 5.0, H = 6, J = 7), plus the older AECMA one (`DMC-AE-A-…`) | issued by the S1000D organisation with each issue of the specification |
+| `default-brex/DMC-S1000D-?-04-10-0301-00A-022A-D_*.XML` | the S1000D-issued **default BREX data modules**, as embedded by the tools (A, D, E, F, G, H, J — see the table below), plus the older AECMA one (`DMC-AE-A-…`) | issued by the S1000D organisation with each issue of the specification |
 | `../../samples/datasets/s1000d-spec/csdb/` | **the S1000D specification itself (Issue 4.2), authored as a CSDB** — ~330 data modules covering every chapter, including the information-set and business-rule chapters | <https://github.com/kibook/S1000D> (see that dataset's README for its licence caveats) |
 
 `schemas/` is not committed (56 MB, and the site states no redistribution terms);
@@ -22,6 +22,24 @@ specs/s1000d/fetch-schemas.sh
 
 The issue → default-BREX mapping and which schema an object uses are part of the
 tool specs (`specs/core/`); the files here are the data those rules point to.
+
+## Which issue each default BREX belongs to
+
+From the official packages in `curiosity-ai/s1kd-specs` (first issued version, then
+the versions later patches brought):
+
+| BREX code | issued with | versions in the packages | embedded here |
+|---|---|---|---|
+| `DMC-S1000D-A-04-10-0301-00A-022A-D` | Issue 4.0 | 004-00; 005-00 (patch 4.0.1) | 005-00 |
+| `DMC-S1000D-D-04-10-0301-00A-022A-D` | Issue 4.0 patch 4.0.2 | 006-00 | 006-00 |
+| `DMC-S1000D-E-04-10-0301-00A-022A-D` | Issue 4.1 | 009-00; 010-00 … 013-00 (patches 4.1.A–4.1.E) | 012-00 |
+| `DMC-S1000D-F-04-10-0301-00A-022A-D` | Issue 4.2 | 001-00; 002-00 (patch 4.2.B) | 001-00 |
+| `DMC-S1000D-G-04-10-0301-00A-022A-D` | Issue 5.0 | 001-00; 002-00 (patch 5.0.C) | 001-00 |
+| `DMC-S1000D-H-04-10-0301-00A-022A-D` | Issue 6 | 001-00; 002-00 (patch 6.0.A; 002-01 in the data dictionary) | 001-00 |
+| `DMC-S1000D-J-04-10-0301-00A-022A-D` | Issue 7 | 001-00 | 001-00 |
+
+(An earlier version of this file called the `A` module the "Issue 2.x" BREX; that was
+wrong.)
 
 ## The specification document
 

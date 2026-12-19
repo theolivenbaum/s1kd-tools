@@ -279,7 +279,7 @@ returns the code of the S1000D-issued default BREX, by the first matching row
 | contains `S1000D_4-0` (also matches `S1000D_4-0-1`) | `DMC-S1000D-D-04-10-0301-00A-022A-D` |
 | anything else (3.0, 2.x, unknown URLs) | `DMC-AE-A-04-10-0301-00A-022A-D` |
 
-Note the Issue 2.x BREX (`DMC-S1000D-A-…`) is never chosen automatically.
+Note the Issue 4.0 BREX (`DMC-S1000D-A-…`, version 005-00 from patch 4.0.1) is never chosen automatically.
 
 ### 3.8 `LoadDefaultBrex(code)`
 
@@ -294,7 +294,7 @@ Returns a fresh parsed copy of a built-in BREX for exactly one of these eight co
 | `DMC-S1000D-F-04-10-0301-00A-022A-D` | `DMC-S1000D-F-04-10-0301-00A-022A-D_001-00_EN-US.XML` (Issue 4.2) |
 | `DMC-S1000D-E-04-10-0301-00A-022A-D` | `DMC-S1000D-E-04-10-0301-00A-022A-D_012-00_EN-US.XML` (Issue 4.1) |
 | `DMC-S1000D-D-04-10-0301-00A-022A-D` | `DMC-S1000D-D-04-10-0301-00A-022A-D_006-00_EN-US.XML` (Issue 4.0/4.0.1) |
-| `DMC-S1000D-A-04-10-0301-00A-022A-D` | `DMC-S1000D-A-04-10-0301-00A-022A-D_005-00_EN-US.XML` (Issue 2.x) |
+| `DMC-S1000D-A-04-10-0301-00A-022A-D` | `DMC-S1000D-A-04-10-0301-00A-022A-D_005-00_EN-US.XML` (Issue 4.0, patch 4.0.1) |
 | `DMC-AE-A-04-10-0301-00A-022A-D` | `DMC-AE-A-04-10-0301-00A-022A-D_003-00.XML` (AECMA, 2.x/3.0) |
 
 The files are S1000D-issued data and must be embedded byte-for-byte from
