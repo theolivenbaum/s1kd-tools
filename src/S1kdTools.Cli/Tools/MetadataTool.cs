@@ -83,7 +83,7 @@ public sealed class MetadataTool : Tool
         public string? Format;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
         object? lastTarget = null;

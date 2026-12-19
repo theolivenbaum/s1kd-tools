@@ -23,7 +23,7 @@ public sealed class NewddnTool : Tool
         .Arg('N', "--receiver-country").Arg('n', "--sender-country").Arg('o', "--sender").Arg('r', "--receiver")
         .Arg('T', "--receiver-city").Arg('t', "--sender-city");
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, auth = null;
         string? brex = null, date = null, remarks = null, recvCountry = null, sendCountry = null, sender = null;
@@ -126,7 +126,8 @@ public sealed class NewddnTool : Tool
         {
             string c = code.StartsWith("DDN-", StringComparison.Ordinal) ? code[4..] : code;
             var parts = c.Split('-');
-            if (parts.Length < 5 || parts.Take(5).Any(x => x.Length == 0))
+            // Exactly the five parts: extra parts are not dropped.
+            if (parts.Length != 5 || parts.Any(x => x.Length == 0))
             {
                 Error(io, "Bad DDN code.");
                 return ExitBadCode;
@@ -139,6 +140,7 @@ public sealed class NewddnTool : Tool
             Error(io, $"Missing required DDN code components: DDN-{string.Join("-", codeParts.Select(x => CreationSupport.Unset(x) ? "???" : x))}");
             return ExitBadCode;
         }
+        foreach (var message in CodeRules.CheckDdnCode(mic!, senderIdent!, receiverIdent!, year!, seq!, issueValue)) Warning(io, message);
         if (CreationSupport.Unset(security)) security = "01";
 
         XmlDocument doc;
@@ -206,6 +208,10 @@ public sealed class NewddnTool : Tool
         {
             if (CreationSupport.Unset(brex)) DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
             doc = DownIssue.Transform(doc, issueValue);
+        }
+        else
+        {
+            if (CreationSupport.Unset(brex)) DownIssue.RefreshDefaultBrex(doc, issueValue.DefaultBrex());
         }
 
         string path = NewOutput.Resolve($"DDN-{mic}-{senderIdent}-{receiverIdent}-{year}-{seq}.XML", outPath);

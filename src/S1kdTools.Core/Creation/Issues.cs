@@ -33,7 +33,8 @@ public static class S1000dIssues
         (S1000dIssue.Issue42, "4.2", "S1000D-F-04-10-0301-00A-022A-D", "http://www.s1000d.org/S1000D_4-2/xml_schema_flat/"),
         (S1000dIssue.Issue50, "5.0", "S1000D-G-04-10-0301-00A-022A-D", "http://www.s1000d.org/S1000D_5-0/xml_schema_flat/"),
         (S1000dIssue.Issue60, "6", "S1000D-H-04-10-0301-00A-022A-D", "http://www.s1000d.org/S1000D_6/xml_schema_flat/"),
-        (S1000dIssue.Issue70, "7", null, "http://www.s1000d.org/S1000D_7/xml_schema_flat/"),
+        // Issue 7: the module published with Issue 7 is DMC-S1000D-J-… (Chap 4.10.3 says "I", which no code uses).
+        (S1000dIssue.Issue70, "7", "S1000D-J-04-10-0301-00A-022A-D","http://www.s1000d.org/S1000D_7/xml_schema_flat/"),
     ];
 
     /// <summary>The issue a <c>-$</c> value names (exactly one of the eleven strings), or false.</summary>
@@ -54,13 +55,13 @@ public static class S1000dIssues
     /// <summary>The <c>-$</c> spelling of an issue.</summary>
     public static string Name(this S1000dIssue issue) => Table[(int)issue].Name;
 
-    /// <summary>The issue's default BREX data module code, or null when the tools set none (7, 2.1, 2.0).</summary>
+    /// <summary>The issue's default BREX data module code, or null when the tools set none (2.1, 2.0).</summary>
     public static string? DefaultBrex(this S1000dIssue issue) => Table[(int)issue].Brex;
 
     /// <summary>The schema location prefix the down-issue step writes.</summary>
     public static string SchemaPrefix(this S1000dIssue issue) => Table[(int)issue].Prefix;
 
-    /// <summary>The issue's default BREX code by <c>-$</c> spelling (null for 7, 2.1, 2.0 and unknown strings).</summary>
+    /// <summary>The issue's default BREX code by <c>-$</c> spelling (null for 2.1, 2.0 and unknown strings).</summary>
     public static string? DefaultBrexFor(string issueName) =>
         TryParse(issueName, out var i) ? i.DefaultBrex() : null;
 }

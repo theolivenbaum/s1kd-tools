@@ -86,6 +86,7 @@ public class ReferenceToolsTests
     public void ReplaysExample(string tool, string caseName)
     {
         string src = TestUtil.Sample("specs", "examples", tool, caseName);
+        if (TestUtil.IsDeliberateDeviation(tool, caseName)) return; // differs on purpose; covered by its own test
         string work = TestUtil.TempDir();
         CopyDir(src, work);
 
@@ -243,6 +244,53 @@ public class ReferenceToolsTests
         Assert.Contains("<para>12 in</para>", pre.Out);
     }
 
+    [Theory]
+    // Review F07: temperature differences and per-degree units are linear (no offset); 1 in = 2.54 cm;
+    // 1 ft = 12 in; 1 US ton = 2000 lb = 907.18474 kg.
+    [InlineData("ddegC", "ddegF", "10", "18")]
+    [InlineData("ddegF", "ddegC", "18", "10")]
+    [InlineData("ddegF", "ddegK", "9", "5")]
+    [InlineData("ddegK", "ddegC", "7", "7")]
+    [InlineData("ddegR", "ddegF", "7", "7")]
+    [InlineData("1/degC", "1/degF", "9", "5")]
+    [InlineData("1/degF", "1/K", "5", "9")]
+    [InlineData("1/K", "1/degR", "9", "5")]
+    [InlineData("1/degR", "1/K", "5", "9")]
+    [InlineData("1/K", "1/degC", "3", "3")]
+    [InlineData("cm4", "in4", "41.62314256", "1")]
+    [InlineData("in4", "cm4", "1", "41.62")]
+    [InlineData("lbf/ft", "lbf/in", "12", "1")]
+    [InlineData("lbf/in", "lbf/ft", "1", "12")]
+    public void UomBuiltInFormulasAreCorrect(string from, string to, string value, string result)
+    {
+        string q = "<dmodule><para><quantity><quantityGroup><quantityValue quantityUnitOfMeasure=\"" + from + "\">" + value +
+            "</quantityValue></quantityGroup></quantity></para></dmodule>";
+        var r = TestUtil.RunTool(new UomTool(), q, "-u", from, "-t", to);
+        Assert.Equal(0, r.Exit);
+        Assert.Contains("<quantityValue quantityUnitOfMeasure=\"" + to + "\">" + result + "</quantityValue>", r.Out);
+    }
+
+    [Fact]
+    public void UomMilligramToUsTon()
+    {
+        const string q = "<dmodule><para><quantity><quantityGroup><quantityValue quantityUnitOfMeasure=\"mg\">907184740</quantityValue></quantityGroup></quantity></para></dmodule>";
+        var r = TestUtil.RunTool(new UomTool(), q, "-u", "mg", "-t", "tonUS", "-F", "0.0000");
+        Assert.Contains(">1.0000</quantityValue>", r.Out);
+    }
+
+    [Theory]
+    [InlineData("SI", "ddegF", "18", "ddegC", "10")]
+    [InlineData("SI", "1/degF", "5", "1/degC", "9")]
+    [InlineData("US", "ddegC", "10", "ddegF", "18")]
+    [InlineData("imperial", "1/degC", "9", "1/degF", "5")]
+    public void UomPresetsConvertTemperatureDifferences(string preset, string from, string value, string to, string result)
+    {
+        string q = "<dmodule><para><quantity><quantityGroup><quantityValue quantityUnitOfMeasure=\"" + from + "\">" + value +
+            "</quantityValue></quantityGroup></quantity></para></dmodule>";
+        var r = TestUtil.RunTool(new UomTool(), q, "-s", preset);
+        Assert.Contains("<quantityValue quantityUnitOfMeasure=\"" + to + "\">" + result + "</quantityValue>", r.Out);
+    }
+
     [Fact]
     public void UomFormula()
     {
@@ -257,7 +305,15 @@ public class ReferenceToolsTests
     public void UomDumpsBuiltInTables()
     {
         var r = TestUtil.RunTool(new UomTool(), null, "-,");
-        Assert.Equal(File.ReadAllText(TestUtil.Sample("specs", "examples", "uom", "01-dump-uom", "expected.stdout")), r.Out);
+        // The captured dump differs only in the formulas corrected on purpose (review F07).
+        string[] expected = File.ReadAllText(TestUtil.Sample("specs", "examples", "uom", "01-dump-uom", "expected.stdout")).Split('\n');
+        string[] actual = r.Out.Split('\n');
+        Assert.Equal(expected.Length, actual.Length);
+        var changed = Enumerable.Range(0, actual.Length).Where(i => expected[i] != actual[i])
+            .Select(i => System.Text.RegularExpressions.Regex.Match(actual[i], "from=\"([^\"]+)\" to=\"([^\"]+)\"")).Select(m => m.Groups[1].Value + ">" + m.Groups[2].Value)
+            .ToList();
+        Assert.Equal(27, changed.Count);
+        Assert.All(changed, c => Assert.Matches("^(1/(degC|degF|degR|K)>1/|ddeg.>ddeg|cm4>in4|in4>cm4|lbf/(ft|in)>lbf/|mg>tonUS)", c));
         var narrowed = TestUtil.RunTool(new UomTool(), null, "-u", "kg", "-t", "lbm", "-,");
         Assert.Equal("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<uom><convert from=\"kg\" to=\"lbm\" formula=\"$value * 2.205\" /></uom>\n\n", narrowed.Out);
     }

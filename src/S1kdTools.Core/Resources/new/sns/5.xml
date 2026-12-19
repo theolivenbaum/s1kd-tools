@@ -247,6 +247,10 @@
               <snsCode>8</snsCode>
               <snsTitle>Insulation and lining</snsTitle>
             </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>9</snsCode>
+              <snsTitle>External loads systems and aerial work</snsTitle>
+            </snsSubSystem>
           </snsSystem>
           <snsSystem>
             <snsCode>26</snsCode>
@@ -393,7 +397,7 @@
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>6</snsCode>
-              <snsTitle>Propellors/rotors</snsTitle>
+              <snsTitle>Propellers/rotors</snsTitle>
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>7</snsCode>
@@ -406,7 +410,7 @@
           </snsSystem>
           <snsSystem>
             <snsCode>31</snsCode>
-            <snsTitle>Indicating recording systems</snsTitle>
+            <snsTitle>Indicating/recording systems</snsTitle>
             <snsSubSystem>
               <snsCode>0</snsCode>
               <snsTitle>General</snsTitle>
@@ -438,6 +442,10 @@
             <snsSubSystem>
               <snsCode>7</snsCode>
               <snsTitle>Automatic data reporting systems</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>8</snsCode>
+              <snsTitle>Central erasure system (CES)</snsTitle>
             </snsSubSystem>
           </snsSystem>
           <snsSystem>
@@ -839,6 +847,46 @@
               <snsCode>0</snsCode>
               <snsTitle>General</snsTitle>
             </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>1</snsCode>
+              <snsTitle>CMS/Air vehicle general</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>2</snsCode>
+              <snsTitle>CMS/Airframe systems</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>3</snsCode>
+              <snsTitle>CMS/Airframe systems</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>4</snsCode>
+              <snsTitle>CMS/Airframe systems</snsTitle>
+              <snsSubSubSystem>
+                <snsCode>5</snsCode>
+                <snsTitle>Central maintenance system</snsTitle>
+              </snsSubSubSystem>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>5</snsCode>
+              <snsTitle>CMS/Structures</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>6</snsCode>
+              <snsTitle>CMS/Propellers</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>7</snsCode>
+              <snsTitle>CMS/Power plant</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>8</snsCode>
+              <snsTitle>CMS/Power plant</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>9</snsCode>
+              <snsTitle>CMS/Military systems</snsTitle>
+            </snsSubSystem>
           </snsSystem>
           <snsSystem>
             <snsCode>46</snsCode>
@@ -1143,6 +1191,10 @@
               <snsCode>4</snsCode>
               <snsTitle>Inspection and observation</snsTitle>
             </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>5</snsCode>
+              <snsTitle>Emergency exit window</snsTitle>
+            </snsSubSystem>
           </snsSystem>
           <snsSystem>
             <snsCode>57</snsCode>
@@ -1186,7 +1238,7 @@
           </snsSystem>
           <snsSystem>
             <snsCode>60</snsCode>
-            <snsTitle>Standard practices, Propellor/rotor</snsTitle>
+            <snsTitle>Standard practices, Propeller/rotor</snsTitle>
             <snsSubSystem>
               <snsCode>0</snsCode>
               <snsTitle>General</snsTitle>
@@ -1194,14 +1246,14 @@
           </snsSystem>
           <snsSystem>
             <snsCode>61</snsCode>
-            <snsTitle>Propellors/propulsors</snsTitle>
+            <snsTitle>Propellers/propulsors</snsTitle>
             <snsSubSystem>
               <snsCode>0</snsCode>
               <snsTitle>General</snsTitle>
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>1</snsCode>
-              <snsTitle>Propellor assembly</snsTitle>
+              <snsTitle>Propeller assembly</snsTitle>
             </snsSubSystem>
             <snsSubSystem>
               <snsCode>2</snsCode>
@@ -1350,6 +1402,42 @@
             <snsSubSystem>
               <snsCode>3</snsCode>
               <snsTitle>Servo-control system</snsTitle>
+            </snsSubSystem>
+          </snsSystem>
+          <snsSystem>
+            <snsCode>68</snsCode>
+            <snsTitle>Integrated flight and propulsion controls</snsTitle>
+            <snsSubSystem>
+              <snsCode>0</snsCode>
+              <snsTitle>General</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>1</snsCode>
+              <snsTitle>Pilot inceptors</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>2</snsCode>
+              <snsTitle>Flight sensors</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>3</snsCode>
+              <snsTitle>Processing and communications</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>4</snsCode>
+              <snsTitle>Control surface effectors</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>5</snsCode>
+              <snsTitle>Static propulsion effectors</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>6</snsCode>
+              <snsTitle>Dynamic propulsion effectors</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>9</snsCode>
+              <snsTitle>Primary flight and propulsion control system (PFPCS)</snsTitle>
             </snsSubSystem>
           </snsSystem>
           <snsSystem>
@@ -1777,6 +1865,38 @@
             </snsSubSystem>
           </snsSystem>
           <snsSystem>
+            <snsCode>87</snsCode>
+            <snsTitle>Propulsion battery</snsTitle>
+            <snsSubSystem>
+              <snsCode>0</snsCode>
+              <snsTitle>General</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>1</snsCode>
+              <snsTitle>Storage</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>2</snsCode>
+              <snsTitle>Distribution</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>3</snsCode>
+              <snsTitle>Containing and venting</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>4</snsCode>
+              <snsTitle>Indicating</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>5</snsCode>
+              <snsTitle>Charging</snsTitle>
+            </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>6</snsCode>
+              <snsTitle>Management (battery and thermal)</snsTitle>
+            </snsSubSystem>
+          </snsSystem>
+          <snsSystem>
             <snsCode>90</snsCode>
             <snsTitle>Recovery</snsTitle>
             <snsSubSystem>
@@ -1890,7 +2010,7 @@
           </snsSystem>
           <snsSystem>
             <snsCode>94</snsCode>
-            <snsTitle>Weapon system</snsTitle>
+            <snsTitle>Weapons system</snsTitle>
             <snsSubSystem>
               <snsCode>0</snsCode>
               <snsTitle>General</snsTitle>

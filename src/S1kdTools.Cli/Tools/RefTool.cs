@@ -91,7 +91,7 @@ public sealed class RefTool : Tool
     private XmlDocument? _extPubs;
     private byte[]? _stdinBytes;
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         _o = new Options();
         _io = io;
@@ -416,17 +416,7 @@ public sealed class RefTool : Tool
         bool ext = e["identExtension"] is not null || e["dmcextension"] is not null;
         sb.Append(ext ? "DME-" : "DMC-");
         Extension(e, sb, "dmcextension");
-        if (e["dmCode"] is { } c)
-        {
-            string A(string n) => c.GetAttribute(n);
-            sb.Append($"{A("modelIdentCode")}-{A("systemDiffCode")}-{A("systemCode")}-{A("subSystemCode")}{A("subSubSystemCode")}-{A("assyCode")}-{A("disassyCode")}{A("disassyCodeVariant")}-{A("infoCode")}{A("infoCodeVariant")}-{A("itemLocationCode")}");
-            if (c.HasAttribute("learnCode")) sb.Append('-').Append(A("learnCode")).Append(A("learnEventCode"));
-        }
-        else if (e["dmc"]?["avee"] is { } v)
-        {
-            string C(string n) => Child(v, n);
-            sb.Append($"{C("modelic")}-{C("sdc")}-{C("chapnum")}-{C("section")}{C("subsect")}-{C("subject")}-{C("discode")}{C("discodev")}-{C("incode")}{C("incodev")}-{C("itemloc")}");
-        }
+        if ((e["dmCode"] ?? e["dmc"]?["avee"]) is { } c) sb.Append(IdentCodes.DmCodeText(c));
         IssueAndLanguage(e, sb);
     }
 
@@ -599,10 +589,10 @@ public sealed class RefTool : Tool
         dmCode.SetAttribute("infoCode", Head(f[7 + o], 3));
         dmCode.SetAttribute("infoCodeVariant", Tail(f[7 + o], 3));
         dmCode.SetAttribute("itemLocationCode", f[8 + o]);
-        if (f.Length >= 11 + o)
+        if (IdentCodes.TryReadLearn(f, 9 + o, out string learn, out string learnEvent))
         {
-            dmCode.SetAttribute("learnCode", f[9 + o]);
-            dmCode.SetAttribute("learnEventCode", f[10 + o]);
+            dmCode.SetAttribute("learnCode", learn);
+            dmCode.SetAttribute("learnEventCode", learnEvent);
         }
 
         XmlElement? issue = null, language = null;

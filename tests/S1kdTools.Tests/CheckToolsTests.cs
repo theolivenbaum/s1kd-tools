@@ -72,6 +72,7 @@ public class CheckToolsTests
     public void ReplaysExample(string tool, string name)
     {
         string spec = TestUtil.Sample("specs", "examples", tool, name);
+        if (TestUtil.IsDeliberateDeviation(tool, name)) return; // differs on purpose; covered by its own test
         var words = SimpleCommand(File.ReadAllText(Path.Combine(spec, "cmd")))!;
         string work = CopyCase(tool, name);
 
@@ -139,8 +140,9 @@ public class CheckToolsTests
             Assert.Equal("good.xml\n", TestUtil.RunTool(t, null, "-b", "brex.xml", "-F", "bad.xml", "good.xml").Out);
             var v = TestUtil.RunTool(t, null, "-b", "brex.xml", "-v", "good.xml", "bad.xml");
             Assert.Equal(1, v.Exit);
-            Assert.Equal("brexcheck: SUCCESS: good.xml validated successfully against BREX brex.xml.\n"
-                + "brexcheck: FAILED: bad.xml failed to validate against BREX brex.xml.\n", v.Err);
+            Assert.StartsWith("brexcheck: SUCCESS: good.xml validated successfully against BREX brex.xml.\n"
+                + "brexcheck: ERROR: bad.xml: BREX brex.xml\n", v.Err);
+            Assert.EndsWith("brexcheck: FAILED: bad.xml failed to validate against BREX brex.xml.\n", v.Err);
             var stdin = TestUtil.RunTool(t, File.ReadAllText("bad.xml"), "-b", "brex.xml", "-x");
             Assert.Contains("<document path=\"-\">", stdin.Out);
             Assert.Equal((4, ""), (TestUtil.RunTool(t, null, "-q", "-X", "2.0").Exit, TestUtil.RunTool(t, null, "-q", "-X", "2.0").Err));
@@ -158,12 +160,16 @@ public class CheckToolsTests
         var t = new ValidateTool();
         TestUtil.InDirectory(work, () =>
         {
-            var r = TestUtil.RunTool(t, null, "-T", "-q", "ok.xml", "noschema.xml", "junk.xml");
+            var r = TestUtil.RunTool(t, null, "-T", "-q", "--allow-unavailable-schema", "ok.xml", "noschema.xml", "junk.xml");
             Assert.Equal(1, r.Exit);
             Assert.EndsWith("Percentage passed: 33%\nPercentage failed: 67%\n", r.Err);
+            // An unavailable schema is not a pass (REVIEW-samples B3), also in the statistics.
+            var strict = TestUtil.RunTool(t, null, "-T", "-q", "ok.xml", "noschema.xml", "junk.xml");
+            Assert.EndsWith("Percentage passed: 0%\nPercentage failed: 100%\n", strict.Err);
             Assert.Equal("Total documents checked: 0\n", TestUtil.RunTool(t, null, "-T", "-e", "junk.xml").Err);
-            var l = TestUtil.RunTool(t, "ok.xml\n\n", "-l", "-F", "-q");
+            var l = TestUtil.RunTool(t, "ok.xml\n\n", "-l", "-F", "-q", "--allow-unavailable-schema");
             Assert.Equal("ok.xml\n", l.Out);
+            Assert.Equal("", TestUtil.RunTool(t, "ok.xml\n\n", "-l", "-F", "-q").Out);
             return 0;
         });
     }

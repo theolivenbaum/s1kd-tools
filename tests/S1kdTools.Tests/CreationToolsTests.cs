@@ -80,14 +80,14 @@ public class CreationToolsTests
     public void ReplaysExample(string tool, string name)
     {
         string spec = TestUtil.Sample("specs", "examples", tool, name);
+        if (TestUtil.IsDeliberateDeviation(tool, name)) return; // differs on purpose; covered by its own test
         var words = SimpleCommand(File.ReadAllText(Path.Combine(spec, "cmd")))!;
         string work = CopyCase(tool, name);
-        if (TestUtil.IsDeliberateDeviation(tool, name)) return;
 
         var r = RunIn(work, tool, null, words.Skip(2).ToArray());
 
         Assert.Equal(Expected(spec, "expected.stdout"), r.Out);
-        if (!File.Exists(Path.Combine(spec, "NOTE")) && Expected(spec, "expected.stderr") != r.Err) Assert.Fail("stderr differs:\n" + r.Err);
+        if (!File.Exists(Path.Combine(spec, "NOTE")) && Expected(spec, "expected.stderr") != TestUtil.WithoutDeliberateWarnings(r.Err)) Assert.Fail("stderr differs:\n" + r.Err);
         Assert.Equal(int.Parse(Expected(spec, "expected.exit").Trim()), r.Exit);
 
         string files = Path.Combine(spec, "expected-files");
@@ -109,7 +109,7 @@ public class CreationToolsTests
     // ---- library ----
 
     [Theory]
-    [InlineData("7", S1000dIssue.Issue70, null)]
+    [InlineData("7", S1000dIssue.Issue70, "S1000D-J-04-10-0301-00A-022A-D")]
     [InlineData("6", S1000dIssue.Issue60, "S1000D-H-04-10-0301-00A-022A-D")]
     [InlineData("4.2", S1000dIssue.Issue42, "S1000D-F-04-10-0301-00A-022A-D")]
     [InlineData("3.0", S1000dIssue.Issue30, "AE-A-04-10-0301-00A-022A-D")]
@@ -167,7 +167,132 @@ public class CreationToolsTests
         Assert.False(DmTypes.Matches("040A", code));
         Assert.False(DmTypes.Matches("040B-D", code));
         Assert.False(DmTypes.Matches("040-C-H10", code));
-        Assert.Equal(580, DmTypes.BuiltIn.Entries.Count);
+        Assert.Equal(581, DmTypes.BuiltIn.Entries.Count);
+    }
+
+    [Theory]
+    // Review F05/F06: info code 923 exists (Chap 8.4.1, Issues 4.2–7) and names are spelt as Chap 8.4.1.
+    [InlineData("923", "proced", "Change = Disconnect and connect an item")]
+    [InlineData("112", "descript", "Modes of operation")]
+    [InlineData("212", "proced", "Fill with oil")]
+    [InlineData("236", "proced", "Fill with inert gas/inert liquid")]
+    [InlineData("259", "proced", "Other procedure to protect surfaces")]
+    [InlineData("279", "proced", "Easily and quickly align after a battle damage repair")]
+    [InlineData("290", "proced", "Change of liquid/gas")]
+    [InlineData("301", null, "List of consumables associated with examinations, tests and checks")]
+    [InlineData("344", null, "Compatibility test")]
+    [InlineData("352", null, "Test for surface cracks with magnetic particles")]
+    [InlineData("500", null, "Disconnect, remove and disassemble procedures")]
+    [InlineData("669", null, "Allowable damage of mixed structures")]
+    [InlineData("680", null, "Battle damage repair procedure and data")]
+    [InlineData("687", null, "Function test after battle damage repair")]
+    [InlineData("980", null, "Environmental protection, fire-fighting and rescue")]
+    [InlineData("C36", null, "Compatibility check")]
+    public void DmTypesInfoNamesFollowTheSpecification(string code, string? schema, string name)
+    {
+        var e = DmTypes.BuiltIn.Entries.Single(x => x.Key == code);
+        Assert.Equal(name, e.InfoName);
+        if (schema is not null) Assert.Equal(schema, e.Schema);
+        string text = Utf8Text(Templates.DmTypesText);
+        Assert.Contains("\n" + code + "  " + e.Schema.PadRight(21) + name + "\n", text);
+    }
+
+    private static string Utf8Text(byte[] b) => TestUtil.Utf8(b);
+
+    [Theory]
+    // Review F09: the maintained SNS follow Chap 8.2.x of Issues 6/7.
+    [InlineData("Air vehicle, engines and equipment", "68-10-00", "1", "Pilot inceptors")]
+    [InlineData("Air vehicle, engines and equipment", "68-00-00", "2", "Integrated flight and propulsion controls - General")]
+    [InlineData("Air vehicle, engines and equipment", "87-60-00", "2", "Propulsion battery - Management (battery and thermal)")]
+    [InlineData("Air vehicle, engines and equipment", "61-10-00", "2", "Propellers/propulsors - Propeller assembly")]
+    [InlineData("Air vehicle, engines and equipment", "94-00-00", "2", "Weapons system - General")]
+    [InlineData("Air vehicle, engines and equipment", "31-80-00", "1", "Central erasure system (CES)")]
+    [InlineData("Air vehicle, engines and equipment", "45-45-00", "3", "Central maintenance system (CMS) - CMS/Airframe systems - Central maintenance system")]
+    [InlineData("Air vehicle, engines and equipment", "56-50-00", "1", "Emergency exit window")]
+    [InlineData("Air vehicle, engines and equipment", "25-90-00", "1", "External loads systems and aerial work")]
+    [InlineData("General communications", "D0-00-00", "3", "Electrical systems, General")]
+    [InlineData("General communications", "D2-40-00", "2", "Mobile electrical systems (hull/frame), General - External electrical systems")]
+    [InlineData("General communications", "D2-20-00", "2", "Mobile electrical systems (hull/frame), General - Batteries")]
+    [InlineData("General communications", "B2-20-00", "2", "Body/cab, General - External mountings")]
+    [InlineData("General communications", "S3-40-00", "1", "GPTE")]
+    [InlineData("General communications", "S3-50-00", "1", "STTE")]
+    [InlineData("Generic", "04-30-00", "2", "Worthiness (fit for purpose) limitations - Certification maintenance requirements")]
+    public void NewdmMaintainedSnsTitles(string sns, string snsCode, string levels, string techName)
+    {
+        string dir = TestUtil.TempDir();
+        var r = RunIn(dir, "newdm", null, "-#", "EX-A-" + snsCode + "-00A-040A-D", "-M", sns, "-P", levels, "-I", "2026-01-01", "-@", "out.xml");
+        Assert.Equal(0, r.Exit);
+        Assert.Contains("<techName>" + techName + "</techName>", File.ReadAllText(Path.Combine(dir, "out.xml")));
+    }
+
+    [Theory]
+    // Review F11: the skeletons hold the smallest content their schema accepts.
+    [InlineData("EX-A-00-00-00-00A-040A-D", "7", "learning/learningContent/title")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-A", "7", "learning/learningPlan[not(*)]")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-A", "4.0", "learning/learningPlan/lcTechnical")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-B", "7", "learning/learningOverview/title")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-C", "7", "learning/learningContent/title")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-D", "6", "learning/learningSummary/title")]
+    [InlineData("EX-A-00-00-00-00A-040A-D-H10-E", "4.2", "learning/learningAssessment/title")]
+    public void NewdmLearningBranchFollowsLearnEventCode(string code, string issue, string xpath)
+    {
+        string dir = TestUtil.TempDir();
+        var r = RunIn(dir, "newdm", null, "-#", code, "-T", "learning", "-$", issue, "-I", "2026-01-01", "-@", "out.xml");
+        Assert.Equal(0, r.Exit);
+        var doc = new XmlDocument();
+        doc.Load(Path.Combine(dir, "out.xml"));
+        Assert.Single(doc.SelectNodes("//content/*")!.Cast<XmlNode>());
+        Assert.NotNull(doc.SelectSingleNode("//content/" + xpath));
+    }
+
+    [Theory]
+    [InlineData("appliccrossreftable", "7", "applicCrossRefTable/productAttributeList/productAttribute[@id='prodattr-0001'][name][descr]")]
+    [InlineData("appliccrossreftable", "3.0", "act/productattributes/prodattr[@id='prodattr-0001'][name][description]")]
+    [InlineData("condcrossreftable", "7", "condCrossRefTable[condTypeList/condType[@id='condtype-0001']]/condList/cond[@condTypeRefId='condtype-0001']")]
+    [InlineData("condcrossreftable", "3.0", "cct[conditiontypelist/conditiontype[@id='condtype-0001']]/conditionlist/condition[@condtyperef='condtype-0001'][description]")]
+    public void NewdmCrossRefTablesHaveAPlaceholderEntry(string type, string issue, string xpath)
+    {
+        string dir = TestUtil.TempDir();
+        var r = RunIn(dir, "newdm", null, "-#", "EX-A-00-00-00-00A-00WA-D", "-T", type, "-$", issue, "-I", "2026-01-01", "-@", "out.xml");
+        Assert.Equal(0, r.Exit);
+        var doc = new XmlDocument();
+        doc.Load(Path.Combine(dir, "out.xml"));
+        Assert.NotNull(doc.SelectSingleNode("//content/" + xpath));
+    }
+
+    [Theory]
+    // Review F18: an object written without a responsible partner company gets a warning (no company is invented).
+    [InlineData("newdm", "", true, "-#", "EX-A-00-00-00-00A-040A-D")]
+    [InlineData("newdm", "", false, "-#", "EX-A-00-00-00-00A-040A-D", "-R", "12345")]
+    [InlineData("newdm", "", false, "-#", "EX-A-00-00-00-00A-040A-D", "-r", "Some company")]
+    [InlineData("newdm", "", false, "-#", "EX-A-00-00-00-00A-040A-D", "-q")]
+    [InlineData("newdm", "", true, "-#", "EX-A-00-00-00-00A-040A-D", "-$", "3.0")]
+    [InlineData("newdm", "", false, "-#", "EX-A-00-00-00-00A-040A-D", "-$", "3.0", "-R", "12345")]
+    [InlineData("newdm", "responsiblePartnerCompanyCode 12345\n", false, "-#", "EX-A-00-00-00-00A-040A-D")]
+    [InlineData("newpm", "", true, "-#", "EX-12345-00001-00")]
+    [InlineData("newpm", "", false, "-#", "EX-12345-00001-00", "-R", "12345")]
+    [InlineData("newsmc", "", true, "-#", "EX-12345-00001-00")]
+    [InlineData("newcom", "", false, "-#", "EX-12345-2026-00001-Q")]
+    public void NewToolsWarnWithoutResponsiblePartner(string tool, string defaults, bool warns, params string[] args)
+    {
+        string dir = TestUtil.TempDir();
+        if (defaults.Length > 0) File.WriteAllText(Path.Combine(dir, ".defaults"), defaults);
+        var r = RunIn(dir, tool, null, [.. args, "-I", "2026-01-01"]);
+        Assert.Equal(0, r.Exit);
+        bool warned = r.Err.Contains(": WARNING: ") && r.Err.Contains("no responsible partner company given (-R/-r or .defaults); S1000D requires its name or CAGE code.");
+        Assert.Equal(warns, warned);
+        Assert.Equal(r.Err, warns ? r.Err : TestUtil.WithoutDeliberateWarnings(r.Err));
+    }
+
+    [Fact]
+    public void NewdmCreatesInfoCode923()
+    {
+        string dir = TestUtil.TempDir();
+        var r = RunIn(dir, "newdm", null, "-# EX-A-00-00-00-00A-923A-A".Split(' ').Concat(["-I", "2026-01-01", "-@", "out.xml"]).ToArray());
+        Assert.Equal(0, r.Exit);
+        string xml = File.ReadAllText(Path.Combine(dir, "out.xml"));
+        Assert.Contains("<infoName>Change = Disconnect and connect an item</infoName>", xml);
+        Assert.Contains("<procedure", xml);
     }
 
     [Fact]
@@ -227,15 +352,29 @@ public class CreationToolsTests
     }
 
     [Fact]
-    public void DownIssueLosesRenamedAttributeValues()
+    public void DownIssueKeepsRenamedAttributeValues()
     {
         var doc = Templates.Load("descript");
         var code = DmCodeParsers.ParseNewdm("EX-A-00-00-00-00A-040A-D")!;
         code.ApplyTo((XmlElement)doc.SelectSingleNode("//dmIdent/dmCode")!);
+        var info = (XmlElement)doc.SelectSingleNode("//dmIdent/issueInfo")!;
+        info.SetAttribute("issueNumber", "001");
+        info.SetAttribute("inWork", "02");
+        ((XmlElement)doc.SelectSingleNode("//dmIdent/language")!).SetAttribute("languageIsoCode", "en");
+        ((XmlElement)doc.SelectSingleNode("//dmStatus/security")!).SetAttribute("securityClassification", "01");
         var old = DownIssue.Transform(doc, S1000dIssue.Issue30);
         Assert.Equal("http://www.s1000d.org/S1000D_3-0/xml_schema_flat/descript.xsd", old.DocumentElement!.GetAttribute("noNamespaceSchemaLocation", "http://www.w3.org/2001/XMLSchema-instance"));
         Assert.NotNull(old.SelectSingleNode("//idstatus/dmaddres/dmc/avee/modelic"));
-        Assert.Equal("", old.SelectSingleNode("//avee/modelic")!.InnerText);
+        // Review F12 / new-common.md §10.7: the values are carried (the oracle empties them).
+        Assert.Equal("EX", old.SelectSingleNode("//avee/modelic")!.InnerText);
+        Assert.Equal("040", old.SelectSingleNode("//avee/incode")!.InnerText);
+        Assert.Equal("D", old.SelectSingleNode("//avee/itemloc")!.InnerText);
+        var issno = (XmlElement)old.SelectSingleNode("//dmaddres/issno")!;
+        Assert.Equal("001", issno.GetAttribute("issno"));
+        Assert.Equal("02", issno.GetAttribute("inwork"));
+        Assert.Equal("new", issno.GetAttribute("type"));
+        Assert.Equal("en", ((XmlElement)old.SelectSingleNode("//dmaddres/language")!).GetAttribute("language"));
+        Assert.Equal("01", ((XmlElement)old.SelectSingleNode("//status/security")!).GetAttribute("class"));
         Assert.NotNull(old.SelectSingleNode("//content/descript"));
     }
 

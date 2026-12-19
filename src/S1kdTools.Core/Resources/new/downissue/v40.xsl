@@ -38,6 +38,14 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- An empty learning plan (learn event code A) needs its required lcTechnical at 4.0. -->
+  <xsl:template match="learningPlan[not(*)]">
+    <xsl:copy>
+      <xsl:apply-templates select="@*"/>
+      <lcTechnical/>
+    </xsl:copy>
+  </xsl:template>
+
   <xsl:template match="dmlEntry">
     <dmEntry>
       <xsl:apply-templates select="@*|node()"/>
@@ -80,12 +88,13 @@
     <xsl:apply-templates select="@manufacturerCodeValue|@partNumberValue"/>
   </xsl:template>
 
+  <!-- The attribute values are carried (new-common.md §10.7; the reference program loses them). -->
   <xsl:template match="partRef/@manufacturerCodeValue">
-    <manufacturerCode><xsl:apply-templates select="node()"/></manufacturerCode>
+    <manufacturerCode><xsl:if test="string(.)"><xsl:value-of select="."/></xsl:if></manufacturerCode>
   </xsl:template>
 
   <xsl:template match="partRef/@partNumberValue">
-    <partNumber><xsl:apply-templates select="node()"/></partNumber>
+    <partNumber><xsl:if test="string(.)"><xsl:value-of select="."/></xsl:if></partNumber>
   </xsl:template>
 
 </xsl:stylesheet>

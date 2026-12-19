@@ -59,7 +59,7 @@ public sealed class LsTool : Tool
         public bool Recursive, OnlyWritable, OnlyReadOnly, OmitIssue;
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var st = new State();
         bool nul = false, inwork = false, official = false, latest = false, old = false, list = false;
@@ -172,8 +172,9 @@ public sealed class LsTool : Tool
     {
         bool xml = name.EndsWith(".XML", StringComparison.OrdinalIgnoreCase);
         bool S(string p) => name.StartsWith(p, StringComparison.Ordinal);
-        if (S("DMC-") && xml) return Kind.Dm;
-        if (S("PMC-") && xml) return Kind.Pm;
+        // DME-/PME- names are extended data/publication modules (S1000D Chap 7.5.1 Para 2.3.3).
+        if (IdentCodes.IsDataModuleFile(name)) return Kind.Dm;
+        if (IdentCodes.IsPublicationModuleFile(name)) return Kind.Pm;
         if (S("COM-") && xml) return Kind.Com;
         if (S("IMF-") && xml) return Kind.Imf;
         if (S("ICN-")) return Kind.Icn;

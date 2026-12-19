@@ -30,7 +30,7 @@ public class EditingExampleTests
     {
         string input = Read(Dir("projection", name, "input.xml"));
         var session = EditSession.Parse(input);
-        AssertJsonEqual(Read(Dir("projection", name, "model.json")), Json(session.Model), name);
+        AssertModel("projection/" + name, Read(Dir("projection", name, "model.json")), Json(session.Model));
     }
 
     [Theory]
@@ -90,10 +90,18 @@ public class EditingExampleTests
         {
             session.Apply(commands);
             string expected = CommandDeviations.TryGetValue(name, out var dev) ? dev : Read(expectedPath);
+            if (TestUtil.IsDeliberateDeviation("editing", "commands/" + name) && name == "43-insert-figure-with-text")
+            {
+                // F14: a new figure's graphic carries a placeholder ICN, which the document declares.
+                expected = expected
+                    .Replace("<graphic />", $"<graphic infoEntityIdent=\"{EditTemplateCatalogue.PlaceholderIcn}\" />", StringComparison.Ordinal)
+                    .Replace("?><dmodule>", "?><!DOCTYPE dmodule [\n<!NOTATION cgm SYSTEM \"cgm\">\n" +
+                        $"<!ENTITY {EditTemplateCatalogue.PlaceholderIcn} SYSTEM \"{EditTemplateCatalogue.PlaceholderIcn}.CGM\" NDATA cgm>\n]><dmodule>", StringComparison.Ordinal);
+            }
             Assert.Equal(expected, session.Xml);
             Assert.Equal(commands.Count == 0 ? 0 : 1, session.UndoDepth);
             string modelAfter = Path.Combine(dir, "model-after.json");
-            if (File.Exists(modelAfter)) AssertJsonEqual(Read(modelAfter), Json(session.Model), name);
+            if (File.Exists(modelAfter)) AssertModel("commands/" + name, Read(modelAfter), Json(session.Model));
         }
         else
         {
@@ -111,7 +119,8 @@ public class EditingExampleTests
     [Fact]
     public void WholeCatalogueMatches()
     {
-        AssertJsonEqual(Read(Dir("palette", "catalogue.json")), Json(EditPalette.Build()), "catalogue");
+        AssertPalette("palette/catalogue.json", Read(Dir("palette", "catalogue.json")), Json(EditPalette.Build()), "randomList", "sequentialList");
+        Assert.Equal(15, EditPalette.Build().Count);
     }
 
     public static IEnumerable<object[]> PaletteCases => Cases("palette");
@@ -121,7 +130,7 @@ public class EditingExampleTests
     public void OfferedPaletteMatches(string name)
     {
         var session = EditSession.Parse(Read(Dir("palette", name, "input.xml")));
-        AssertJsonEqual(Read(Dir("palette", name, "offered.json")), Json(EditPalette.Build(session.Model)), name);
+        AssertPalette("palette/" + name, Read(Dir("palette", name, "offered.json")), Json(EditPalette.Build(session.Model)));
     }
 
     // ----- house stylesheet -----
@@ -136,7 +145,7 @@ public class EditingExampleTests
         AssertXmlEquivalent(Read(Path.Combine(dir, "projection.xml")), EditProjection.Transform(doc, profile).OuterXml, "house");
         AssertXmlEquivalent(Read(Path.Combine(dir, "default-projection.xml")), EditProjection.Transform(doc).OuterXml, "default");
         var session = EditSession.Parse(Read(Path.Combine(dir, "input.xml")), profile);
-        AssertJsonEqual(Read(Path.Combine(dir, "model.json")), Json(session.Model), "house model");
+        AssertModel("house/01-import-and-override", Read(Path.Combine(dir, "model.json")), Json(session.Model));
     }
 
     // ----- revision -----

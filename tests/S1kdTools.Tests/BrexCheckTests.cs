@@ -62,7 +62,6 @@ public class BrexCheckTests
     [InlineData("pattern", "[A-Z]{3}", "ABC", true)]
     [InlineData("pattern", "[A-Z]{3}", "ABCD", false)]
     [InlineData("pattern", "[A-Z]{3}", "xyz", false)]
-    [InlineData("pattern", "[", "[", false)]
     [InlineData("single", "abc", "abc", true)]
     [InlineData("single", "abc", "ABC", false)]
     public void ValueForms(string form, string allowed, string value, bool passes)

@@ -57,8 +57,18 @@ public abstract class Tool
     /// <summary>The message prefix: <c>s1kd-name</c>, or the bare name for some tools.</summary>
     public virtual string Prefix => ToolRegistry.BarePrefixTools.Contains(Name) ? Name : "s1kd-" + Name;
 
-    /// <summary>Runs the tool; returns its exit code.</summary>
-    public abstract int Run(IReadOnlyList<string> args, ToolIO io);
+    /// <summary>
+    /// Runs the tool; returns its exit code. Every run executes on a fresh instance of the tool, so options
+    /// parsed into fields by one run never leak into the next, however the instance was obtained (the shared
+    /// ones of <see cref="ToolRegistry"/>, one held by a library consumer, a tool run by another in-process).
+    /// </summary>
+    public int Run(IReadOnlyList<string> args, ToolIO io) => NewInstance().Execute(args, io);
+
+    /// <summary>The tool's work, on an instance used for this one run only.</summary>
+    protected abstract int Execute(IReadOnlyList<string> args, ToolIO io);
+
+    /// <summary>A new instance of this tool with no per-run state (every tool has a parameterless constructor).</summary>
+    protected virtual Tool NewInstance() => (Tool)Activator.CreateInstance(GetType())!;
 
     /// <summary>Runs the tool over the process's stdin.</summary>
     public int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr) => Run(args, new ToolIO(stdout, stderr));

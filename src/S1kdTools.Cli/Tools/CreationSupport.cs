@@ -66,7 +66,27 @@ internal static class CreationSupport
             return WriteOutcome.Failed;
         }
         if (verbose) io.Out.WriteLine(path);
+        if (!quiet && HasEmptyResponsiblePartner(doc))
+            io.Err.WriteLine($"{tool.Prefix}: WARNING: {path}: no responsible partner company given (-R/-r or .defaults); " +
+                "S1000D requires its name or CAGE code.");
         return WriteOutcome.Written;
+    }
+
+    /// <summary>
+    /// Whether the object's status section names no responsible partner company. Chap 3.9.5.1
+    /// (Para 2.2.8 in Issue 7) requires the company's name and/or CAGE code, and every default BREX
+    /// checks it (BREX-S1-00035); the tools invent no company, so they warn instead (review F18).
+    /// </summary>
+    public static bool HasEmptyResponsiblePartner(XmlDocument doc)
+    {
+        foreach (XmlNode n in doc.SelectNodes("//*[contains(local-name(), 'tatus')]/*[self::responsiblePartnerCompany or self::rpc]")!)
+        {
+            var e = (XmlElement)n;
+            bool code = e.GetAttribute("enterpriseCode").Length > 0 || (e.Name == "rpc" && e.InnerText.Trim().Length > 0);
+            bool name = (e.SelectSingleNode("enterpriseName") is { } en && en.InnerText.Trim().Length > 0) || e.GetAttribute("rpcname").Length > 0;
+            if (!code && !name) return true;
+        }
+        return false;
     }
 
     /// <summary>

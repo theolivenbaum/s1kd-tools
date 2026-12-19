@@ -34,6 +34,7 @@ public sealed class ValidateTool : Tool
           -x, --xml              Output an XML report.
           -8, --deep-copy-nodes  The XML report will include a deep copy of invalid nodes.
           -^, --remove-deleted   Validate with elements marked as "delete" removed.
+              --allow-unavailable-schema  An unavailable schema is a warning, not an error.
               --version          Show version information.
           <object>               Any number of CSDB objects to validate.
 
@@ -54,11 +55,11 @@ public sealed class ValidateTool : Tool
         .Flag('h', "-?", "--help").Flag('l', "--list").Flag('o', "--output-valid").Flag('q', "--quiet")
         .Arg('s', "--schema").Flag('T', "--summary").Flag('v', "--verbose").Arg('X', "--exclude")
         .Flag('x', "--xml").Flag('8', "--deep-copy-nodes").Flag('^', "--remove-deleted")
-        .Long("--version", false, "--version");
+        .Long("--version", false, "--version").Long("--allow-unavailable-schema", false, "--allow-unavailable-schema");
 
     private sealed class Options
     {
-        public bool IgnoreEmpty, List, OutputValid, Summary, Xml, Deep, RemoveDeleted;
+        public bool IgnoreEmpty, List, OutputValid, Summary, Xml, Deep, RemoveDeleted, AllowUnavailable;
         public int Filenames; // 1 invalid, 2 valid
         public int Verbosity = 1; // 0 quiet, 1 normal, 2 verbose
         public string? Schema;
@@ -71,7 +72,7 @@ public sealed class ValidateTool : Tool
 
     private readonly Dictionary<string, SchemaResult> _schemas = new(StringComparer.Ordinal);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         // The instance is shared (ToolRegistry) and references are relative to this run's directory.
         _schemas.Clear();
@@ -107,6 +108,7 @@ public sealed class ValidateTool : Tool
                 case "-^": o.RemoveDeleted = true; break;
                 case "-h": io.Out.Write(Usage); return 0;
                 case "--version": io.Out.WriteLine(VersionLine); return 0;
+                case "--allow-unavailable-schema": o.AllowUnavailable = true; break;
             }
         }
 
@@ -176,6 +178,18 @@ public sealed class ValidateTool : Tool
         return err;
     }
 
+    private static void ReportWarning(XmlElement document, int line, string message)
+    {
+        var owner = document.OwnerDocument;
+        var w = owner.CreateElement("warning");
+        w.SetAttribute("line", line.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var m = owner.CreateElement("message");
+        int nl = message.IndexOf('\n');
+        m.AppendChild(owner.CreateTextNode(nl < 0 ? message : message[..nl]));
+        w.AppendChild(m);
+        document.AppendChild(w);
+    }
+
     private bool ValidateOne(Options o, ToolIO io, string path, XmlElement root)
     {
         var report = root.OwnerDocument;
@@ -232,7 +246,19 @@ public sealed class ValidateTool : Tool
         var schema = LoadSchema(schemaRef);
         if (schema.Set is null)
         {
-            if (!quiet) Warning(io, $"{path}: schema unavailable ({schemaRef}): {schema.Reason}");
+            // An object whose schema could not be loaded has not been validated: it does not pass
+            // (unless --allow-unavailable-schema, which appcheck uses for its temporary copies).
+            string message = $"schema unavailable ({schemaRef}): {schema.Reason}";
+            if (o.AllowUnavailable)
+            {
+                if (!quiet) Warning(io, $"{path}: {message}");
+            }
+            else
+            {
+                if (!quiet) Error(io, $"{path}: {message}");
+                ReportError(document, 0, message);
+                valid = false;
+            }
             var su = report.CreateElement("schemaUnavailable");
             su.SetAttribute("schema", schemaRef);
             su.SetAttribute("reason", schema.Reason);
@@ -305,14 +331,33 @@ public sealed class ValidateTool : Tool
         {
             ValidationType = ValidationType.Schema,
             Schemas = schemas,
+            // S1000D objects carry an internal DTD subset declaring their ICN entities and notations
+            // (ENTITY-typed attributes such as infoEntityIdent refer to them): it is parsed, never fetched.
+            DtdProcessing = DtdProcessing.Parse,
+            XmlResolver = null,
         };
         settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
         settings.ValidationEventHandler += (_, e) =>
         {
             int line = e.Exception?.LineNumber ?? 0;
+            // Warnings (e.g. a schema default attribute in an undeclared namespace that cannot be added to
+            // the infoset) do not affect validity under XSD: reported as warnings, not as errors.
+            // The .NET validator reports an xs:ENTITY attribute naming a declared *unparsed* entity as an
+            // error, but that is exactly what XSD requires of an ENTITY value (XML Schema Part 2 §3.3.11):
+            // the object is valid, so the event is dropped. Undeclared entities stay errors.
+            if (e.Message.StartsWith("Reference to an unparsed entity", StringComparison.Ordinal)) return;
+            // A schema default attribute in a namespace the instance does not declare (xlink:type on dmRef
+            // when the root lacks xmlns:xlink) cannot be added to the infoset; that is no validity error.
+            if (e.Severity == XmlSeverityType.Warning
+                || e.Message.Contains("could not be applied as the attribute namespace is not mapped to a prefix", StringComparison.Ordinal))
+            {
+                if (!quiet) Warning(io, $"({line}): {e.Message}");
+                ReportWarning(document, line, e.Message);
+                return;
+            }
             if (!quiet) Error(io, $"({line}): {e.Message}");
             ReportError(document, line, e.Message);
-            if (e.Severity == XmlSeverityType.Error) valid = false;
+            valid = false;
         };
 
         try

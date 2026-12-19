@@ -49,7 +49,7 @@ public sealed class FlattenTool : Tool
     private int _verbosity = 1;
     private ToolIO _io = null!;
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         _io = io;
         var operands = new List<string>();
@@ -388,34 +388,9 @@ public sealed class FlattenTool : Tool
 
     private string BuildName(XmlElement reference, bool pm)
     {
-        string name;
-        if (pm)
-        {
-            var code = Instance.FirstDescendant(reference, "pmCode", "pmc");
-            if (code is null) name = "PMC-";
-            else if (code.Name == "pmCode")
-                name = $"PMC-{code.GetAttribute("modelIdentCode")}-{code.GetAttribute("pmIssuer")}-{code.GetAttribute("pmNumber")}-{code.GetAttribute("pmVolume")}";
-            else
-            {
-                string C(string n) => Instance.FirstChild(code, n)?.InnerText ?? "";
-                name = $"PMC-{C("modelic")}-{C("pmissuer")}-{C("pmnumber")}-{C("pmvolume")}";
-            }
-        }
-        else
-        {
-            var code = Instance.FirstDescendant(reference, "dmCode", "avee");
-            if (code is null) name = "DMC-";
-            else if (code.Name == "dmCode")
-            {
-                string A(string n) => code.GetAttribute(n);
-                name = $"DMC-{A("modelIdentCode")}-{A("systemDiffCode")}-{A("systemCode")}-{A("subSystemCode")}{A("subSubSystemCode")}-{A("assyCode")}-{A("disassyCode")}{A("disassyCodeVariant")}-{A("infoCode")}{A("infoCodeVariant")}-{A("itemLocationCode")}";
-            }
-            else
-            {
-                string C(string n) => Instance.FirstChild(code, n)?.InnerText ?? "";
-                name = $"DMC-{C("modelic")}-{C("sdc")}-{C("chapnum")}-{C("section")}{C("subsect")}-{C("subject")}-{C("discode")}{C("discodev")}-{C("incode")}{C("incodev")}-{C("itemloc")}";
-            }
-        }
+        // The code with its learn segment and DME-/PME- extension (S1000D Chap 4.3.9, Chap 7.5.1).
+        var code = pm ? Instance.FirstDescendant(reference, "pmCode", "pmc") : Instance.FirstDescendant(reference, "dmCode", "avee");
+        string name = code is null ? (pm ? "PMC-" : "DMC-") : pm ? IdentCodes.PmName(code) : IdentCodes.DmName(code);
 
         var issue = Instance.FirstDescendant(reference, "issueInfo", "issno");
         var lang = Instance.FirstDescendant(reference, "language");
@@ -479,8 +454,7 @@ public sealed class FlattenTool : Tool
                 subdirs.Add(entry);
                 continue;
             }
-            bool kind = pm ? entry.StartsWith("PMC-", StringComparison.Ordinal) : entry.StartsWith("DMC-", StringComparison.Ordinal);
-            if (!kind || !entry.EndsWith(".XML", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!(pm ? IdentCodes.IsPublicationModuleFile(entry) : IdentCodes.IsDataModuleFile(entry))) continue;
             if (!Csdb.StrMatch(name, entry)) continue;
             string candidate = prefix + entry;
             if (best is null || Csdb.CompareBaseName(candidate, best) > 0) best = candidate;

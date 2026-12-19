@@ -35,7 +35,7 @@ public sealed class PdfDumpTool : Tool
         "  -h, -?, --help          Show usage message.\n" +
         "      --version           Show version information.\n";
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool styleOnly = false, textOnly = false, json = false;
         string? pageSpec = null, output = null;

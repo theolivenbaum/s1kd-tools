@@ -40,8 +40,9 @@ never see `original/`, its git history, or anything derived from it except
   reimplementation that are textually identical to the original. At the end of the
   first full pass: 512 of 6,642 substantial lines (7.7%) — 215 public signatures the
   spec prescribes, 139 XSLT lines that are S1000D element lists, 32 message texts, and
-  ~125 short idiomatic lines and catalogue entries built from the spec's tables. Re-run
-  it after clean-room work; a jump in the "other" group is worth a look.
+  ~125 short idiomatic lines and catalogue entries built from the spec's tables. After the
+  S1000D-conformance fix round: 513 of 7,252 (7.1%), the "other" group unchanged at 112.
+  Re-run it after clean-room work; a jump in the "other" group is worth a look.
 
 Consequences for anyone working here:
 

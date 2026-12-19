@@ -42,7 +42,7 @@ public sealed class NewdmTool : Tool
         public DmCodeParts Parts = new();
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var f = new Fields();
         foreach (var a in Spec.ParseLiteral(args))
@@ -198,7 +198,7 @@ public sealed class NewdmTool : Tool
             f.Code = RandomCode(CreationSupport.Unset(f.Parts.ModelIdentCode) ? Random(14) : f.Parts.ModelIdentCode);
         if (f.Code is not null)
         {
-            var parsed = DmCodeParsers.ParseNewdm(f.Code);
+            var parsed = DmCodeParsers.ParseNewdmCode(f.Code);
             if (parsed is null)
             {
                 Error(io, $"Bad data module code: {f.Code}");
@@ -240,6 +240,7 @@ public sealed class NewdmTool : Tool
             Error(io, $"Missing required DMC components: DMC-{p.Format(true)}");
             return ExitBadCode;
         }
+        foreach (var message in CodeRules.CheckDataModuleCode(p, f.IssueValue)) Warning(io, message);
 
         // 9. Tech name from an SNS.
         int levels = f.SnsLevels is null ? 1 : CreationSupport.Atoi(f.SnsLevels);
@@ -299,7 +300,11 @@ public sealed class NewdmTool : Tool
                 }
                 doc = sns;
             }
-            else doc = Templates.Load(f.Type!);
+            else
+            {
+                doc = Templates.Load(f.Type!);
+                if (f.Type == "learning") SelectLearningBranch(doc, f.Parts.LearnEventCode);
+            }
         }
 
         // 12. Metadata.
@@ -319,6 +324,10 @@ public sealed class NewdmTool : Tool
                 Error(io, $"Cannot convert a data module with a learn code to issue {f.IssueValue.Name()}.");
                 return CreationSupport.CrashExit;
             }
+        }
+        else
+        {
+            if (CreationSupport.Unset(f.Brex)) DownIssue.RefreshDefaultBrex(doc, f.IssueValue.DefaultBrex());
         }
 
         // 14. Output.
@@ -430,6 +439,24 @@ public sealed class NewdmTool : Tool
         var el = doc.CreateElement(name);
         el.AppendChild(doc.CreateTextNode(text));
         return el;
+    }
+
+    /// <summary>
+    /// The built-in learning template holds the learning-content branch, the smallest content the
+    /// schema accepts. A learn event code names the branch instead (Chap 4.3.10: A plan, B overview,
+    /// C content, D summary, E assessment); every branch but the plan starts with an empty title.
+    /// </summary>
+    private static void SelectLearningBranch(XmlDocument doc, string learnEventCode)
+    {
+        string? branch = learnEventCode switch
+        {
+            "A" => "learningPlan", "B" => "learningOverview", "D" => "learningSummary", "E" => "learningAssessment", _ => null,
+        };
+        if (branch is null || TemplateEdit.First(doc, "//content/learning/learningContent") is not { } content) return;
+        var el = doc.CreateElement(branch);
+        if (branch != "learningPlan")
+            while (content.FirstChild is { } child) el.AppendChild(child);
+        content.ParentNode!.ReplaceChild(el, content);
     }
 
     private int SetMetadata(XmlDocument doc, Fields f, string lang, string country, XmlElement? group, XmlDocument rules)

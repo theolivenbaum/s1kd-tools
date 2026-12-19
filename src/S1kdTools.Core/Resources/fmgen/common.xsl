@@ -28,11 +28,19 @@
 
   <!-- The annotations of the publication, renamed after their source nodes. -->
   <xsl:template name="applic-block">
+    <xsl:param name="pm" select="/*"/>
+    <!-- Publication modules inlined in the publication (TOC): their annotations are listed too. -->
+    <xsl:param name="inlined" select="/.."/>
     <referencedApplicGroup>
-      <applic id="{generate-id(/*)}">
-        <xsl:copy-of select="$pmStatus/applic/*"/>
+      <applic id="{generate-id($pm)}">
+        <xsl:copy-of select="$pm/identAndStatusSection/pmStatus/applic/*"/>
       </applic>
-      <xsl:for-each select="/*/content/referencedApplicGroup/applic">
+      <xsl:for-each select="$inlined[identAndStatusSection/pmStatus/applic/*]">
+        <applic id="{generate-id()}">
+          <xsl:copy-of select="identAndStatusSection/pmStatus/applic/*"/>
+        </applic>
+      </xsl:for-each>
+      <xsl:for-each select="$pm/content/referencedApplicGroup/applic | $inlined/content/referencedApplicGroup/applic">
         <xsl:copy>
           <xsl:copy-of select="@*"/>
           <xsl:attribute name="id">

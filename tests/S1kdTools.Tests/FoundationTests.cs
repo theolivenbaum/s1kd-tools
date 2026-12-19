@@ -257,10 +257,15 @@ public class ResourceTests
     [Fact]
     public void EmbeddedDefaultBrexIsByteForByte()
     {
-        string file = "DMC-S1000D-F-04-10-0301-00A-022A-D_001-00_EN-US.XML";
+        string file = "DMC-S1000D-J-04-10-0301-00A-022A-D_001-00_EN-US.XML";
         Assert.True(EmbeddedResources.Exists("brexcheck/" + file));
         Assert.Equal(File.ReadAllBytes(TestUtil.Sample("specs", "s1000d", "default-brex", file)), EmbeddedResources.ReadBytes("brexcheck/" + file));
         Assert.Contains("brexcheck." + file, EmbeddedResources.List("brexcheck/"));
+        // The patched issues replace the unpatched ones (REVIEW-data F02/F03).
+        foreach (var patched in new[] { "E-04-10-0301-00A-022A-D_013-00", "F-04-10-0301-00A-022A-D_002-00",
+                                        "G-04-10-0301-00A-022A-D_002-00", "H-04-10-0301-00A-022A-D_002-00" })
+            Assert.True(EmbeddedResources.Exists($"brexcheck/DMC-S1000D-{patched}_EN-US.XML"), patched);
+        Assert.False(EmbeddedResources.Exists("brexcheck/DMC-S1000D-H-04-10-0301-00A-022A-D_001-00_EN-US.XML"));
         Assert.Throws<FileNotFoundException>(() => EmbeddedResources.ReadText("nope/none.xml"));
         Assert.Null(EmbeddedResources.Open("nope/none.xml"));
     }

@@ -104,6 +104,10 @@
               <snsCode>2</snsCode>
               <snsTitle>Operating spectrums</snsTitle>
             </snsSubSystem>
+            <snsSubSystem>
+              <snsCode>3</snsCode>
+              <snsTitle>Certification maintenance requirements</snsTitle>
+            </snsSubSystem>
           </snsSystem>
           <snsSystem>
             <snsCode>05</snsCode>

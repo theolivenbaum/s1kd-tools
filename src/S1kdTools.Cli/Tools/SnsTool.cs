@@ -36,7 +36,7 @@ public sealed class SnsTool : Tool
 
     private sealed class SnsError(string message) : Exception(message);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var placement = Placement.HardLink;
         bool onlyCode = false, print = false;

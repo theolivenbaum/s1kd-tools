@@ -35,7 +35,7 @@ public sealed class MvrefTool : Tool
     private static readonly string[] S1000DPrefixes =
         ["DMC-", "DME-", "PMC-", "PME-", "COM-", "IMF-", "DDN-", "DML-", "UPF-", "UPE-", "SMC-", "SME-"];
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool content = false, overwrite = false, list = false;
         int verbosity = 1;

@@ -25,7 +25,7 @@ public sealed class NewsmcTool : Tool
         .Arg('I', "--date").Arg('L', "--language").Arg('m', "--remarks").Arg('n', "--issno").Arg('R', "--rpccode")
         .Arg('r', "--rpcname").Arg('k', "--skill").Arg('t', "--title").Arg('w', "--inwork").Arg('z', "--issue-type");
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? code = null, issue = null, outPath = null, templates = null, defaultsFile = null, act = null, brex = null;
         string? country = null, security = null, date = null, language = null, remarks = null, issueNumber = null;
@@ -152,13 +152,13 @@ public sealed class NewsmcTool : Tool
         {
             string c = code.StartsWith("SMC-", StringComparison.Ordinal) ? code[4..] : code;
             var parts = c.Split('-');
-            if (parts.Length < 4)
+            // Exactly the four parts, taken whole: extra parts or characters are not dropped.
+            if (parts.Length != 4)
             {
                 Error(io, "Bad SCORM content package code.");
                 return ExitBadCode;
             }
-            (mic, issuer, number, volume) = (LocaleDefaults.Truncate(parts[0], 14), LocaleDefaults.Truncate(parts[1], 5),
-                LocaleDefaults.Truncate(parts[2], 5), LocaleDefaults.Truncate(parts[3], 2));
+            (mic, issuer, number, volume) = (parts[0], parts[1], parts[2], parts[3]);
         }
         if (CreationSupport.Unset(mic) || CreationSupport.Unset(issuer) || CreationSupport.Unset(number) || CreationSupport.Unset(volume))
         {
@@ -166,6 +166,9 @@ public sealed class NewsmcTool : Tool
             Error(io, $"Missing required SMC components: SMC-{Q(mic)}-{Q(issuer)}-{Q(number)}-{Q(volume)}");
             return ExitBadCode;
         }
+        foreach (var message in CodeRules.CheckPublicationModuleCode(mic!, issuer!, number!, volume!, issueValue,
+                     "scormContentPackageIssuer", "scormContentPackageNumber", "scormContentPackageVolume"))
+            Warning(io, message);
 
         if (CreationSupport.Unset(issueNumber)) issueNumber = "000";
         if (CreationSupport.Unset(inWork)) inWork = "01";
@@ -236,6 +239,10 @@ public sealed class NewsmcTool : Tool
         {
             DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
             doc = DownIssue.Transform(doc, issueValue);
+        }
+        else
+        {
+            DownIssue.RefreshDefaultBrex(doc, issueValue.DefaultBrex());
         }
 
         string name = $"SMC-{mic}-{issuer}-{number}-{volume}";

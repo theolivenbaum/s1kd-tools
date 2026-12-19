@@ -47,7 +47,9 @@ public class GlueTests
     [InlineData("http://www.s1000d.org/S1000D_4-2/xml_schema_flat/descript.xsd", "DMC-S1000D-F-04-10-0301-00A-022A-D")]
     [InlineData("", "DMC-S1000D-J-04-10-0301-00A-022A-D")]
     [InlineData("http://www.s1000d.org/S1000D_3-0/xml_schema_flat/descript.xsd", "DMC-AE-A-04-10-0301-00A-022A-D")]
-    [InlineData("http://www.s1000d.org/S1000D_4-0-1/xml_schema_flat/descript.xsd", "DMC-S1000D-D-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_4-0-1/xml_schema_flat/descript.xsd", "DMC-S1000D-A-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_4-0/xml_schema_flat/descript.xsd", "DMC-S1000D-A-04-10-0301-00A-022A-D")]
+    [InlineData("http://www.s1000d.org/S1000D_4-0-2/xml_schema_flat/descript.xsd", "DMC-S1000D-D-04-10-0301-00A-022A-D")]
     [InlineData("http://www.s1000d.org/S1000D_6/xml_schema_flat/descript.xsd", "DMC-S1000D-H-04-10-0301-00A-022A-D")]
     public void DefaultBrexCode(string url, string expected)
     {

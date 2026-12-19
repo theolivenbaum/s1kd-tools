@@ -200,9 +200,11 @@ public static class EditCommands
         {
             case EditPositions.FirstChild:
                 anchor.PrependChild(created);
+                EditTemplateCatalogue.DeclarePlaceholders(doc, created);
                 return;
             case EditPositions.LastChild:
                 anchor.AppendChild(created);
+                EditTemplateCatalogue.DeclarePlaceholders(doc, created);
                 return;
         }
 
@@ -218,6 +220,7 @@ public static class EditCommands
             // B5: beside the document element.
             throw new EditCommandException(e.Message);
         }
+        EditTemplateCatalogue.DeclarePlaceholders(doc, created);
     }
 
     // ----- delete -----

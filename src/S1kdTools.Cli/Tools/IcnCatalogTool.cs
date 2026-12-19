@@ -55,7 +55,7 @@ public sealed class IcnCatalogTool : Tool
 
     private sealed class Unresolvable(string message) : Exception(message);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         bool create = false, overwrite = false, list = false, quiet = false, verbose = false;
         string? catalogPath = null, media = null;

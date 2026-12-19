@@ -27,7 +27,7 @@ public sealed class NewimfTool : Tool
 
     private static bool IsSupported(S1000dIssue i) => i >= S1000dIssue.Issue42;
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         string? issue = null, outPath = null, templates = null, defaultsFile = null, brex = null, security = null;
         string? date = null, remarks = null, issueNumber = null, origCode = null, origName = null, rpcCode = null;
@@ -196,6 +196,10 @@ public sealed class NewimfTool : Tool
             {
                 if (CreationSupport.Unset(brex)) DownIssue.SetDefaultBrex(doc, issueValue.DefaultBrex());
                 doc = DownIssue.Transform(doc, issueValue);
+            }
+            else
+            {
+                if (CreationSupport.Unset(brex)) DownIssue.RefreshDefaultBrex(doc, issueValue.DefaultBrex());
             }
 
             string name = omitIssue ? $"IMF-{ident}.XML" : $"IMF-{ident}_{issueNumber}-{inWork}.XML";

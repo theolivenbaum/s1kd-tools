@@ -68,11 +68,11 @@ public class ParserToolsTests
     public void ReplaysExample(string tool, string name)
     {
         string spec = TestUtil.Sample("specs", "examples", tool, name);
+        if (TestUtil.IsDeliberateDeviation(tool, name)) return; // differs on purpose; covered by its own test
         var words = SimpleCommand(File.ReadAllText(Path.Combine(spec, "cmd")))!;
         string work = CopyCase(tool, name);
         string? stdin = File.Exists(Path.Combine(spec, "stdin")) ? File.ReadAllText(Path.Combine(spec, "stdin")) : null;
 
-        if (TestUtil.IsDeliberateDeviation(tool, name)) return;
         var r = TestUtil.InDirectory(work, () => TestUtil.RunTool(ToolRegistry.Find(tool)!, stdin, words.Skip(2).ToArray()));
         if (tool == "appcheck") r = r with { Out = TestUtil.ZeroAppcheckLines(r.Out), Err = TestUtil.ZeroAppcheckLines(r.Err) };
 

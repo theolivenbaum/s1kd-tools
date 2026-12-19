@@ -23,7 +23,7 @@ public sealed class DefaultsTool : Tool
 
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         ConfigKind? kind = null;
         string fileName = ".defaults";

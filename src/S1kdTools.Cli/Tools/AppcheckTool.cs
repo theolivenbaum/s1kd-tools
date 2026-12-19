@@ -161,7 +161,7 @@ public sealed class AppcheckTool : Tool
         }
     }
 
-    public override int Run(IReadOnlyList<string> args, ToolIO io)
+    protected override int Execute(IReadOnlyList<string> args, ToolIO io)
     {
         var o = new Options();
         var operands = new List<string>();
@@ -574,7 +574,8 @@ public sealed class AppcheckTool : Tool
         {
             if (o.Validators.Count == 0)
             {
-                var vargs = new List<string>();
+                // The temporary copy's schema URL rarely resolves locally; keep that a warning here.
+                var vargs = new List<string> { "--allow-unavailable-schema" };
                 if (o.Verbosity is Quiet or Normal) vargs.Add("-q");
                 else if (o.Verbosity >= Debug) vargs.Add("-v");
                 vargs.Add(tmp);
