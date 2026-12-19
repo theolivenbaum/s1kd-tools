@@ -14,7 +14,7 @@ case "$1" in
     # Questions are written in the clean room and answered here: newest copy wins.
     mkdir -p "$REPO/specs/questions" "$CLEAN/specs/questions"
     rsync -a --update "$CLEAN/specs/questions/" "$REPO/specs/questions/"
-    rsync -a --delete --exclude questions/ --exclude s1000d/schemas/ "$REPO/specs/" "$CLEAN/specs/"
+    rsync -a --delete --exclude questions/ --exclude s1000d/schemas/ --exclude s1000d/spec/ "$REPO/specs/" "$CLEAN/specs/"
     rsync -a --update "$REPO/specs/questions/" "$CLEAN/specs/questions/"
     [ -d "$CLEAN/specs/s1000d/schemas" ] || rsync -a "$REPO/specs/s1000d/schemas" "$CLEAN/specs/s1000d/"
     ;;

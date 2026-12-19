@@ -22,6 +22,7 @@ if [ ! -f /opt/s1kd-oracle/s1kd-original.dll ] || [ "$1" = "--force" ]; then
 fi
 
 [ -d "$REPO/specs/s1000d/schemas" ] || "$REPO/specs/s1000d/fetch-schemas.sh"
+SPECS=${S1KD_SPECS:-/home/user/s1kd-specs}   # clone of the private curiosity-ai/s1kd-specs
 
 if [ -d "$CLEAN/.git" ] && [ "$1" != "--force" ]; then
   echo "clean workspace exists: $CLEAN (use --force to rebuild)"; exit 0
@@ -37,6 +38,8 @@ for f in README.md INTRO.md TUTORIAL.md DEFAULTS.md EXAMPLE.md COMPATIBILITY.md 
 rsync -a "$REPO/tools/cleanroom/workspace/" "$CLEAN/"
 [ -f "$REPO/S1kdTools.slnx" ] && cp "$REPO/S1kdTools.slnx" "$CLEAN/"
 [ -f "$REPO/PROGRESS.md" ] && cp "$REPO/PROGRESS.md" "$CLEAN/" || printf '# PROGRESS\n\nNothing implemented yet.\n' > "$CLEAN/PROGRESS.md"
+[ -d "$SPECS" ] && rsync -a --exclude .git --exclude README.md "$SPECS/" "$CLEAN/specs/s1000d/spec/"
+grep -qx 'specs/s1000d/spec' "$CLEAN/.gitignore" || printf 'specs/s1000d/spec\n' >> "$CLEAN/.gitignore"
 grep -qx 'specs/s1000d/schemas' "$CLEAN/.gitignore" || printf 'specs/s1000d/schemas\n' >> "$CLEAN/.gitignore"
 cd "$CLEAN" && git init -q -b main && git config user.name "clean room" && git config user.email "cleanroom@localhost" \
   && git add -A && git commit -qm "Clean-room workspace" && echo "clean workspace created: $CLEAN"

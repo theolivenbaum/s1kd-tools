@@ -25,17 +25,28 @@ tool specs (`specs/core/`); the files here are the data those rules point to.
 
 ## The specification document
 
-The current issues of the specification (PDF and S1000D-format downloads) are free,
-but are served from the **user portal**, <https://users.s1000d.org/> (`ProductList.aspx`),
-which requires a free registration. They have not been downloaded automatically. To
-make them available to the clean room, register, download, and place them under:
+Every issue of the specification, 1.7 to 7, as the S1000D organisation distributes it
+(specification documents, schema and DTD packages, data dictionaries, default BREX,
+example SNS, bike sample data, business-rule templates, functionality matrices,
+patches), is kept in a separate **private** repository, not in this one:
+
+- <https://github.com/curiosity-ai/s1kd-specs> — one folder per issue
+  (`issue-1.7/` … `issue-7/`), with an index in its README.
+
+The material is copyright the S1000D organisation and free from the user portal,
+<https://users.s1000d.org/> (registration required); its redistribution terms are not
+published, so it stays private and out of this repository.
+
+For the clean room, `tools/cleanroom/setup.sh` copies a local clone of that repository
+(default `/home/user/s1kd-specs`, override with `S1KD_SPECS`) into the clean workspace
+as `specs/s1000d/spec/`, which is not committed there either:
 
 ```
-specs/s1000d/spec/<issue>/        e.g. specs/s1000d/spec/6/S1000D_Issue_6.pdf
+specs/s1000d/spec/issue-<issue>/   e.g. specs/s1000d/spec/issue-7/S1000D Issue 7.pdf
 ```
 
-Until then, the Issue 4.2 specification CSDB above is the readable reference: its
-data modules are plain XML and can be searched directly (see below).
+The Issue 4.2 specification CSDB (above) remains the easiest one to search, since its
+data modules are plain XML.
 
 ## Finding a topic in the specification CSDB
 
