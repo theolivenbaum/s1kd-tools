@@ -1,0 +1,48 @@
+Found acronym term DM in the following context:
+
+PM and PM and PM and DM
+
+Choose definition:
+1) Data Module
+s) Ignore this one
+
+Add 'a' after your choice to apply to all remaining occurrences of this acronym
+
+Choice: 
+Found acronym term PM in the following context:
+
+PM and PM and PM and 
+
+Choose definition:
+1) Publication Module
+2) Post Meridiem
+s) Ignore this one
+
+Add 'a' after your choice to apply to all remaining occurrences of this acronym
+
+Choice: 
+Found acronym term PM in the following context:
+
+ and PM and PM and 
+
+Choose definition:
+1) Publication Module
+2) Post Meridiem
+s) Ignore this one
+
+Add 'a' after your choice to apply to all remaining occurrences of this acronym
+
+Choice: 
+Found acronym term PM in the following context:
+
+ and PM and 
+
+Choose definition:
+1) Publication Module
+2) Post Meridiem
+s) Ignore this one
+
+Add 'a' after your choice to apply to all remaining occurrences of this acronym
+
+Choice: 
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><acronym><acronymTerm>PM</acronymTerm><acronymDefinition id="acr-0001">Publication Module</acronymDefinition></acronym> and PM and PM and DM</para></content></dmodule>

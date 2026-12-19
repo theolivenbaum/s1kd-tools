@@ -1,0 +1,1 @@
+cp T.XML T2.XML; s1kd acronyms -m -f T.XML; s1kd acronyms -m -o out.xml T2.XML; printf "T2.XML\n" > l; s1kd acronyms -m -f -l l; cat T.XML; echo; cat T2.XML

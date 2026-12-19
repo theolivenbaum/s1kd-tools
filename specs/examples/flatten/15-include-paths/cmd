@@ -1,0 +1,1 @@
+mkdir -p inc/deep && mv DMC-AJ-A-35-13-51-00A-520A-A_000-01_EN-CA.XML inc/deep/ && s1kd flatten -x -I inc PMC-EX-12345-00001-00_001-00_EN-CA.XML > a.xml; s1kd flatten -x -r -I inc PMC-EX-12345-00001-00_001-00_EN-CA.XML | grep -o 'href="[^"]*"'; s1kd flatten -x -v -v -I nodir PMC-EX-12345-00002-00_001-00_EN-CA.XML > /dev/null

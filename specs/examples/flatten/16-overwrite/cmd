@@ -1,0 +1,1 @@
+cp PMC-EX-12345-00002-00_001-00_EN-CA.XML sub.XML; s1kd flatten -f sub.XML

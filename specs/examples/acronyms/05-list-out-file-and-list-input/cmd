@@ -1,0 +1,1 @@
+s1kd acronyms -o out.txt DM2.XML; s1kd acronyms -x -o out.xml DM2.XML; printf 'DM2.XML\tx\n\nmissing.xml\n' > files; s1kd acronyms -v -l files; s1kd acronyms -l nofiles; echo "[exit $?]"

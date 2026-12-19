@@ -1,0 +1,4 @@
+s1kd-acronyms: ERROR: Could not read acronyms list: .acronyms
+s1kd-acronyms: ERROR: Could not read acronyms list: nolist.xml
+s1kd-acronyms: ERROR: -T requires an argument
+s1kd-acronyms: ERROR: Could not read file: missing.xml

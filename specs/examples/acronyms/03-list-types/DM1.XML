@@ -1,0 +1,5 @@
+<dmodule><content><description>
+<para><acronym acronymType="at01" id="a1"><acronymTerm>ABC</acronymTerm><acronymDefinition>Alpha Beta</acronymDefinition></acronym> and <acronym><acronymTerm>abc</acronymTerm><acronymDefinition>lower</acronymDefinition></acronym> and <acronym acronymType="at02"><acronymTerm>XYZ</acronymTerm><acronymDefinition>Ex Why</acronymDefinition></acronym></para>
+<para change="delete"><acronym><acronymTerm>DEL</acronymTerm><acronymDefinition>Deleted one</acronymDefinition></acronym></para>
+<para><acronym acronymType="at01"><acronymTerm>ABC</acronymTerm><acronymDefinition>Alpha Beta</acronymDefinition></acronym> <acronym acronymType="at01"><acronymTerm>ABC</acronymTerm><acronymDefinition>Another</acronymDefinition></acronym> <acronym><acronymTerm>Abd</acronymTerm><acronymDefinition>mixed</acronymDefinition></acronym></para>
+</description></content></dmodule>

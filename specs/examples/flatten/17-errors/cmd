@@ -1,0 +1,1 @@
+s1kd flatten nofile.xml; echo exit=$?; echo '<pm/>' | s1kd flatten; echo exit=$?; s1kd flatten -Z; echo exit=$?; s1kd flatten -d; echo exit=$?; s1kd flatten -l nolist.txt; echo exit=$?; s1kd flatten -vvv PMC-EX-12345-00001-00_001-00_EN-CA.XML > /dev/null; echo exit=$?

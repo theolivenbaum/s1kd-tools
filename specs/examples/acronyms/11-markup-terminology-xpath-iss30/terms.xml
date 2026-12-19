@@ -1,0 +1,4 @@
+<dmodule><content><terminologyRepository>
+<terminologySpec><terminologyIdent terminologyIdentNumber="T-001"/><terminologyTerm>DM</terminologyTerm></terminologySpec>
+<terminologySpec><terminologyIdent terminologyIdentNumber="T-002"/><terminologyTerm>Data Module</terminologyTerm></terminologySpec>
+</terminologyRepository></content></dmodule>

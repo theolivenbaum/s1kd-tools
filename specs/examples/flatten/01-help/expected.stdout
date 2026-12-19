@@ -1,0 +1,22 @@
+Usage: s1kd-flatten [-d <dir>] [-I <path>] [-cDfilmNPpqRruvxh?] <pubmodule> [<dmodule>...]
+
+Options:
+  -c, --containers      Flatten referenced container data modules.
+  -D, --remove          Remove unresolved references.
+  -d, --dir <dir>       Directory to start search in.
+  -f, --overwrite       Overwrite publication module.
+  -h, -?, --help        Show help/usage message.
+  -I, --include <path>  Search <path> for referenced objects.
+  -i, --ignore-issue    Always match the latest issue of an object found.
+  -l, --list            Treat input as a list of objects.
+  -m, --modify          Modiy references without flattening them.
+  -N, --omit-issue      Assume issue/inwork numbers are omitted.
+  -P, --only-pm-refs    Only flatten PM refs.
+  -p, --simple          Output a simple, flat XML file.
+  -q, --quiet           Quiet mode.
+  -R, --recursively     Recursively flatten referenced PMs.
+  -r, --recursive       Search directories recursively.
+  -u, --unique          Remove duplicate references.
+  -v, --verbose         Verbose output.
+  -x, --use-xinclude    Use XInclude references.
+      --version          Show version information.
