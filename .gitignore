@@ -137,3 +137,6 @@ tests/editor-e2e/node_modules/
 samples/out/editor/
 tests/editor-e2e/test-results/
 tests/editor-e2e/playwright-report/
+
+# Written by the Tesserae package on every editor build
+.claude/skills/tesserae/
