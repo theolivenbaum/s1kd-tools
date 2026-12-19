@@ -114,6 +114,11 @@ def check_bash(command: str) -> None:
         deny("home-directory expansion (~) is outside the clean room")
     for m in ABS_PATH.finditer(command):
         p = m.group(1)
+        before, after = command[:m.start(1)], command[m.end(1):m.end(1) + 1]
+        if re.search(r"(?i)\b(https?|ftp|file):$", before) and p.startswith("//") and not p.startswith("///"):
+            continue  # the authority part of a URL, not a path (web access is policed separately)
+        if p == "/" and after == ">":
+            continue  # XML empty-element tag "/>"
         if p in ("/", "//"):
             deny("absolute path '/' is outside the clean room")
         if not under(p, READ_ROOTS + ["/usr/local/bin/s1kd-oracle", "/usr/local/bin/s1kd-edit-oracle"]):
