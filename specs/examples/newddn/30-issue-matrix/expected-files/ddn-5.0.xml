@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><ddn xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/ddn.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:link="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <ddnAddress>
+      <ddnIdent>
+        <ddnCode modelIdentCode="EX" senderIdent="12345" receiverIdent="54321" yearOfDataIssue="2024" seqNumber="00001" />
+      </ddnIdent>
+      <ddnAddressItems>
+        <issueDate year="2024" month="01" day="02" />
+        <dispatchTo>
+          <dispatchAddress>
+            <enterprise>
+              <enterpriseName>Receiver</enterpriseName>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispatchAddress>
+        </dispatchTo>
+        <dispatchFrom>
+          <dispatchAddress>
+            <enterprise>
+              <enterpriseName>Sender</enterpriseName>
+            </enterprise>
+            <address>
+              <city></city>
+              <country></country>
+            </address>
+          </dispatchAddress>
+        </dispatchFrom>
+      </ddnAddressItems>
+    </ddnAddress>
+    <ddnStatus>
+      <security securityClassification="01" />
+      <authorization>Auth</authorization>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="G" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <remarks><simplePara>Remark</simplePara></remarks>
+    </ddnStatus>
+  </identAndStatusSection>
+  <ddnContent><deliveryList><deliveryListItem><dispatchFileName>F1.XML</dispatchFileName></deliveryListItem><deliveryListItem><dispatchFileName>F2.XML</dispatchFileName></deliveryListItem></deliveryList></ddnContent>
+</ddn>

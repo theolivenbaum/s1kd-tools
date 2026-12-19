@@ -1,0 +1,6 @@
+<dmodule><content><description>
+<para status="draft" n="3" code="ABC">a</para>
+<para status="bogus" n="10" code="ABCD">b</para>
+<para status="final" n="9" code="xyz">c</para>
+<para n="05.0">d</para>
+</description></content></dmodule>

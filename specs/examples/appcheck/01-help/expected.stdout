@@ -1,0 +1,39 @@
+Usage: s1kd-appcheck [options] [<object>...]
+
+Options:
+  -A, --act <file>        User-specified ACT.
+  -a, --all               Validate against all property values.
+  -b, --brexcheck         Validate against BREX.
+  -C, --cct <file>        User-specified CCT.
+  -c, --custom            Perform a customized check.
+  -D, --duplicate         Check for duplicate applicability annotations.
+  -d, --dir <dir>         Search for ACT/CCT/PCT in <dir>.
+  -e, --exec <cmd>        Commands used to validate objects.
+  -F, --valid-filenames   List valid files.
+  -f, --filenames         List invalid files.
+  -h, -?, --help          Show help/usage message.
+  -i, --ignore <id:type>  Ignore an applicability property when validating.
+  -K, --filter <cmd>      Command used to create objects.
+  -k, --args <args>       Arguments used to create objects.
+  -l, --list              Treat input as list of CSDB objects.
+  -N, --omit-issue        Assume issue/inwork numbers are omitted.
+  -n, --nested            Check nested applicability annotations.
+  -o, --output-valid      Output valid CSDB objects to stdout.
+  -P, --pct <file>        User-specified PCT.
+  -p, --progress          Display a progress bar.
+  -q, --quiet             Quiet mode.
+  -R, --redundant         Check for redundant applicability annotations.
+  -r, --recursive         Search for ACT/CCT/PCT recursively.
+  -s, --strict            Check that all properties are defined.
+  -T, --summary           Print a summary of the check.
+  -t, --products          Validate against product instances.
+  -u, --unstrict-nested   Perform a nested check in unstrict mode.
+  -v, --verbose           Verbose output.
+  -X, --xml-with-errors   Output an XML report, including all details on errors.
+  -x, --xml               Output a simpler XML report.
+  -8, --deep-copy-nodes   The XML report will include a deep copy of invalid nodes.
+  -~, --dependencies      Check CCT dependencies.
+  -^, --remove-deleted    Validate with elements marked as "delete" removed.
+  -#, --threads <x[,y]>   Number of threads to use.
+      --version           Show version information.
+  <object>...             CSDB object(s) to check.

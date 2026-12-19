@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="002" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="06" day="25" />
+        <dmTitle><techName>Example</techName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content><description><para>Hi</para></description></content>
+</dmodule>
+
+exit=0
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="06" day="25" />
+        <dmTitle><techName>Example</techName><infoName>Desc</infoName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content><description><para>Hi</para></description></content>
+</dmodule>
+
+Example<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="002" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="06" day="25" />
+        <dmTitle><techName>Example</techName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content><description><para>Hi</para></description></content>
+</dmodule>
+

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dml>
+  <identAndStatusSection>
+    <dmlAddress>
+      <dmlIdent>
+        <dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="p" yearOfDataIssue="2024" seqNumber="00001"/>
+        <issueInfo issueNumber="000" inWork="01"/>
+      </dmlIdent>
+      <dmlAddressItems><issueDate year="2024" month="01" day="02"/></dmlAddressItems>
+    </dmlAddress>
+    <dmlStatus><security securityClassification="01"/></dmlStatus>
+  </identAndStatusSection>
+  <dmlContent>
+    <dmlEntry>
+      <dmRef>
+        <dmRefIdent>
+          <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="A" learnCode="H10" learnEventCode="A"/>
+        </dmRefIdent>
+        <dmRefAddressItems>
+          <dmTitle><techName>Wheel "main" gear</techName></dmTitle>
+        </dmRefAddressItems>
+      </dmRef>
+      <security securityClassification="02"/>
+      <remarks><simplePara>Remark for the DM</simplePara></remarks>
+    </dmlEntry>
+    <dmlEntry>
+      <pmRef>
+        <pmRefIdent>
+          <pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/>
+          <issueInfo issueNumber="002" inWork="00"/>
+          <language languageIsoCode="en" countryIsoCode="US"/>
+        </pmRefIdent>
+        <pmRefAddressItems><pmTitle>Publication</pmTitle><issueDate year="2024" month="02" day="03"/><shortPmTitle>Pub</shortPmTitle></pmRefAddressItems>
+      </pmRef>
+      <responsiblePartnerCompany enterpriseCode="12345"/>
+    </dmlEntry>
+    <dmlEntry>
+      <commentRef>
+        <commentRefIdent>
+          <commentCode modelIdentCode="EX" senderIdent="12345" yearOfDataIssue="2024" seqNumber="00001" commentType="q"/>
+          <language languageIsoCode="en" countryIsoCode="US"/>
+        </commentRefIdent>
+      </commentRef>
+      <security securityClassification="01"/>
+    </dmlEntry>
+    <dmlEntry>
+      <dmlRef><dmlRefIdent><dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="c" yearOfDataIssue="2024" seqNumber="00002"/></dmlRefIdent></dmlRef>
+    </dmlEntry>
+    <dmlEntry>
+      <infoEntityRef infoEntityRefIdent="ICN-EX-A-000000-A-00001-00001-A-001-01"/>
+      <security securityClassification="01"/>
+    </dmlEntry>
+    <dmlEntry>
+      <someOtherRef/>
+    </dmlEntry>
+  </dmlContent>
+</dml>

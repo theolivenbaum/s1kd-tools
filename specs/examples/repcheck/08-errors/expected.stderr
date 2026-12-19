@@ -1,0 +1,4 @@
+s1kd-repcheck: ERROR: Unknown option: -bogus
+s1kd-repcheck: ERROR: -R requires an argument
+s1kd-repcheck: ERROR: ok.xml (1): Warning W1 not found.
+s1kd-repcheck: ERROR: Could not read j.xml: Data at the root level is invalid. Line 1, position 1.

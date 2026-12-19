@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE scormContentPackage []>
+<scormContentPackage xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/scormcontentpackage.xsd">
+  <identAndStatusSection>
+    <scormContentPackageAddress>
+      <scormContentPackageIdent>
+        <scormContentPackageCode modelIdentCode="EXAMPLEMODELID" scormContentPackageIssuer="12345" scormContentPackageNumber="12345" scormContentPackageVolume="00" />
+        <language languageIsoCode="und" countryIsoCode="ZZ" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </scormContentPackageIdent>
+      <scormContentPackageAddressItems>
+        <issueDate year="2024" month="01" day="02" />
+        <scormContentPackageTitle></scormContentPackageTitle>
+      </scormContentPackageAddressItems>
+    </scormContentPackageAddress>
+    <scormContentPackageStatus>
+      <security securityClassification="01" />
+      <responsiblePartnerCompany />
+      
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+      <personSkill skillLevelCode="sk01" />
+      
+    </scormContentPackageStatus>
+  </identAndStatusSection>
+  <content>
+    <scoEntry />
+  </content>
+</scormContentPackage>

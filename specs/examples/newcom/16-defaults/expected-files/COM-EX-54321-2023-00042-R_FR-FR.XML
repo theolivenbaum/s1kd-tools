@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE comment []>
+<comment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/comment.xsd">
+  <identAndStatusSection>
+    <commentAddress>
+      <commentIdent>
+        <commentCode modelIdentCode="EX" senderIdent="54321" yearOfDataIssue="2023" seqNumber="00042" commentType="r" />
+        <language languageIsoCode="fr" countryIsoCode="FR" />
+      </commentIdent>
+      <commentAddressItems>
+        <issueDate year="2024" month="01" day="02" />
+        <commentOriginator>
+          <dispatchAddress>
+            <enterprise>
+              <enterpriseName>Defaults Org</enterpriseName>
+            </enterprise>
+            <address>
+              <city>Paris</city>
+              <country>France</country>
+            </address>
+          </dispatchAddress>
+        </commentOriginator>
+      </commentAddressItems>
+    </commentAddress>
+    <commentStatus issueType="new">
+      <security securityClassification="02" />
+      <commentPriority commentPriorityCode="cp03" />
+      <commentResponse responseType="rt02" />
+      <commentRefs>
+        <noReferences />
+      </commentRefs>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <remarks><simplePara>From defaults</simplePara></remarks>
+    </commentStatus>
+  </identAndStatusSection>
+  <commentContent>
+    <simplePara />
+  </commentContent>
+</comment>

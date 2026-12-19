@@ -1,0 +1,1 @@
+s1kd validate -v -x -s ../../../s1000d/schemas/S1000D_5-0/xml_schema_flat/descript.xsd dm.xml

@@ -1,0 +1,2 @@
+refs: ERROR: Unmatched reference: DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML|DME-12345-XYZ-EX-A-00-00-03-00A-040A-D-H10A_???-??_EN-CA|DME-12345-XYZ-EX-A-00-00-03-00A-040A-D-H10A_???-??_EN-CA|||0|/dmodule[1]/content[1]/description[1]/para[3]/dmRef[1]|%|	||end
+refs: ERROR: Unmatched reference: DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML|ICN-EX-A-000000-A-00001-A-001-01#hs9|ICN-EX-A-000000-A-00001-A-001-01|hs9||0|/dmodule[1]/content[1]/description[1]/figure[1]/graphic[1]/hotspot[2]/@applicationStructureIdent|%|	||end

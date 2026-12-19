@@ -1,0 +1,25 @@
+# columns.pdf
+
+pages          1
+words          2
+paper          A4 (595.3x841.9pt)
+margins        left   56.7pt (20.0mm)  right  301.3pt (106.3mm)  top   59.0pt (20.8mm)  bottom  775.8pt (273.7mm)
+body style     Liberation Serif 10.0pt
+leading        0.0pt
+graphics       0 rule(s), 0 fill(s), 0 image(s)
+running head   LeftCell | RightCell
+
+## Text styles (most glyphs first)
+
+       17 glyphs     2 lines  Liberation Serif 10.0pt
+                             e.g. "RightCell"
+
+## Page 1 — 595.3x841.9pt, 2 line(s), 0 graphic mark(s), 2 words
+
+   content box  (56.7,59.0) 237.3x7.0pt
+   margins      left   56.7pt (20.0mm)  right  301.3pt (106.3mm)  top   59.0pt (20.8mm)  bottom  775.8pt (273.7mm)
+
+   y=   66.1 x=  56.7 w=  33.3   10.0pt Liberation Serif  "LeftCell"
+   y=   66.1 x= 255.1 w=  38.8   10.0pt Liberation Serif  "RightCell"
+
+

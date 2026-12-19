@@ -1,0 +1,41 @@
+{
+  "schema": "s1kd-pdfdump/1",
+  "path": "letter.pdf",
+  "pages": 1,
+  "words": 47,
+  "paper": "US Letter",
+  "pageWidthPt": 612,
+  "pageHeightPt": 792,
+  "marginsPt": {
+    "left": 56.69,
+    "right": 60.11,
+    "top": 59.13,
+    "bottom": 689.93
+  },
+  "bodyStyle": "Liberation Serif 10.0pt",
+  "leadingPt": 12,
+  "lineHeightRatio": 1.2,
+  "fonts": [
+    {
+      "font": "Liberation Serif",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 245,
+      "lines": 4,
+      "sample": "uniform victor whiskey x-ray yankee zulu, and again alpha b\u2026"
+    }
+  ],
+  "indentStopsPt": [
+    {
+      "x": 57,
+      "lines": 4
+    }
+  ],
+  "runningHeader": [],
+  "runningFooter": [],
+  "rules": 0,
+  "fills": 0,
+  "images": 0
+}

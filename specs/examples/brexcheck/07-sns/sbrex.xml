@@ -1,0 +1,12 @@
+<dmodule><content><brex>
+<snsRules><snsDescr>
+<snsSystem><snsCode>00</snsCode><snsTitle>General</snsTitle></snsSystem>
+<snsSystem><snsCode>42</snsCode><snsTitle>A</snsTitle>
+  <snsSubSystem><snsCode>1</snsCode><snsTitle>B</snsTitle>
+    <snsSubSubSystem><snsCode>2</snsCode><snsTitle>C</snsTitle>
+      <snsAssy><snsCode>03</snsCode><snsTitle>D</snsTitle></snsAssy>
+    </snsSubSubSystem>
+  </snsSubSystem>
+</snsSystem>
+</snsDescr></snsRules>
+</brex></content></dmodule>

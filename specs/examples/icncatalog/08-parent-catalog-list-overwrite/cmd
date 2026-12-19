@@ -1,0 +1,1 @@
+mkdir sub; mv DM.XML NODTD.XML sub/; cd sub; printf 'DM.XML\t\n NODTD.XML \n\nmissing.xml\n' > list; s1kd icncatalog -f -l -v list; echo "[exit $?]"; s1kd icncatalog -l nolist; echo "[exit $?]"

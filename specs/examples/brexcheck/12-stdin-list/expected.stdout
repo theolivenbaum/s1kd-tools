@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="no" notationCheck="no"><document path="-"><brex path="brex.xml"><error fail="yes"><brDecisionRef brDecisionIdentNumber="BREX-TEST-00001" /><objectPath allowedObjectFlag="0">//prohibited</objectPath><objectUse>The prohibited element must not be used.</objectUse><object xpath="/dmodule[1]/content[1]/description[1]/prohibited[1]"><prohibited a="1" /></object></error></brex></document></brexCheck>
+exit=0

@@ -1,0 +1,3 @@
+upissue: INFO: Upissued DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML to DMC-EX-A-00-00-00-00A-040A-D_001-02_EN-CA.XML
+upissue: ERROR: DMC-EX-A-00-00-00-00A-040A-D_001-02_EN-CA.XML already exists. Use -f to overwrite.
+upissue: ERROR: Could not read list: nolist

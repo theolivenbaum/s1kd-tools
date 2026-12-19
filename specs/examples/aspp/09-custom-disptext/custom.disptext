@@ -1,0 +1,8 @@
+<disptext>
+  <operators><and> AND </and><or> OR </or><openGroup>[</openGroup><closeGroup>]</closeGroup><set> / </set><range> to </range></operators>
+  <property ident="version" type="prodattr"><text>Ver. </text><values><value match="A">Alpha</value></values></property>
+  <conditionType ident="ct-climate"><text>CLIMATE-TYPE </text><values/></conditionType>
+  <conditions><name/><text> is </text><values/></conditions>
+  <productAttributes><text>PA </text><name/><text>=</text><values/></productAttributes>
+  <default><text>?</text></default>
+</disptext>

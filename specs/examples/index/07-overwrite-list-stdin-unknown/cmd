@@ -1,0 +1,1 @@
+printf 'END.XML\tx\n\nmissing.xml\n' > list; s1kd index -f -l -v list; echo "[exit $?]"; s1kd index -l nolist; echo "[exit $?]"; s1kd index --bogus -Z < END.XML; echo "[exit $?]"

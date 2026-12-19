@@ -1,0 +1,10 @@
+upissue: ERROR: DMC-MAX_999-00.XML is at the max issue number.
+upissue: ERROR: DMC-MAX_999-00.XML is at the max issue number.
+upissue: ERROR: DMC-MAX_005-99.XML is at the max inwork number.
+upissue: ERROR: DMC-MAX_005-99.XML is at the max inwork number.
+upissue: ERROR: Could not read file missing_001-00.XML.
+upissue: ERROR: Unknown option: -x
+upissue: ERROR: Unknown option: --bogus
+upissue: ERROR: -c requires an argument
+upissue: ERROR: --reason requires an argument
+upissue: ERROR: DMC-MAX_005-99.XML is at the max inwork number.

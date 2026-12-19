@@ -1,0 +1,1 @@
+s1kd newdm -# EX-A-00-00-00-00A-040A-D -I 2024-01-02 -L EN -C us -t Example -n 001 -w 00 -c 02 -r "RPC Name" -R 12345 -o "Orig Name" -O 54321 -i "Custom info" -V "Variant" -m "A remark" -k sk02 -z changed -a EX-A-00-00-00-00A-00WA-D -b DMC-EX-A-00-00-00-00A-022A-D -v

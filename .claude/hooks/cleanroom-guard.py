@@ -116,7 +116,7 @@ def check_bash(command: str) -> None:
         p = m.group(1)
         if p in ("/", "//"):
             deny("absolute path '/' is outside the clean room")
-        if not under(p, READ_ROOTS + ["/usr/local/bin/s1kd-oracle"]):
+        if not under(p, READ_ROOTS + ["/usr/local/bin/s1kd-oracle", "/usr/local/bin/s1kd-edit-oracle"]):
             deny(f"absolute path outside the clean room: {p!r}")
     check_oracle(command)
 

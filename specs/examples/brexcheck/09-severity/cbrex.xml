@@ -1,0 +1,12 @@
+<dmodule><content><brex>
+<contextRules rulesContext="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+<structureObjectRule><objectPath allowedObjectFlag="0">//para</objectPath><objectUse>ctx50</objectUse></structureObjectRule>
+</contextRules>
+<contextRules rulesContext="http://www.s1000d.org/S1000D_4-2/xml_schema_flat/descript.xsd">
+<structureObjectRule><objectPath allowedObjectFlag="0">//para</objectPath><objectUse>ctx42</objectUse></structureObjectRule>
+</contextRules>
+<contextRules>
+<structureObjectRule brSeverityLevel="brsl02"><objectPath allowedObjectFlag="0">//para</objectPath><objectUse>any</objectUse></structureObjectRule>
+<structureObjectRule brSeverityLevel="brsl09"><objectPath allowedObjectFlag="0">//para</objectPath><objectUse>unknown sev</objectUse></structureObjectRule>
+</contextRules>
+</brex></content></dmodule>

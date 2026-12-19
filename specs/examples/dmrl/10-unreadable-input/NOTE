@@ -1,0 +1,3 @@
+The text after "Could not read nosuch.xml: " is the runtime's own file-not-found
+message and contains the absolute path of the directory the example was run in.
+Only the prefix "dmrl: ERROR: Could not read nosuch.xml: " is stable.

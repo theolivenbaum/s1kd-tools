@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="assyCode" value="00" />
+  <default ident="assyCode" value="99" />
+  <default ident="infoCode" value="040" />
+  <default ident="modelIdentCode" value="EX" />
+  <default ident="systemCode" value="00" />
+</defaults>

@@ -1,0 +1,1 @@
+s1kd syncrefs -o out.xml DM.XML; printf 'OLD2.XML\tx\n\nmissing.xml\n' > list; s1kd syncrefs -f -v -l list; echo "[exit $?]"; s1kd syncrefs -l nolist; echo "[exit $?]"

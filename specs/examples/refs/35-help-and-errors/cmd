@@ -1,0 +1,1 @@
+s1kd refs -h; echo "[exit $?]"; s1kd refs --version; s1kd refs -Mc X.XML; echo "[exit $?]"; s1kd refs -d; echo "[exit $?]"; s1kd refs --noent X.XML; echo "[exit $?]"; s1kd refs nothere.XML; echo "[exit $?]"

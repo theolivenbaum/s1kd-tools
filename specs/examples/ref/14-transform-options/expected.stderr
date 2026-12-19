@@ -1,0 +1,5 @@
+ref: WARNING: Could not read issue info from data module: DMC-EX-A-01-00-00-00A-040A-D
+ref: WARNING: Could not read issue info from data module: DMC-EX-A-02-00-00-00A-040A-D
+ref: WARNING: Could not read issue info from data module: DMC-EX-A-03-00-00-00A-040A-D
+ref: WARNING: Unknown reference type: Q
+ref: ERROR: Invalid XPath expression: //[

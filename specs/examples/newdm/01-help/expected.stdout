@@ -1,0 +1,46 @@
+Usage: s1kd-newdm [options]
+
+Options:
+  -$, --issue <issue>               Specify which S1000D issue to use.
+  -@, --out <path>                  Output to specified file or directory.
+  -%, --templates <dir>             Use templates in specified directory.
+  -~, --dump-templates <dir>        Dump default templates to a directory.
+  -,, --dump-dmtypes-xml            Dump default dmtypes XML.
+  -., --dump-dmtypes                Dump default dmtypes text file.
+  -!, --no-infoname                 Do not include an info name.
+  -B, --generate-brex-rules         Generate BREX rules from .defaults file.
+  -D, --dmtypes <dmtypes>           Specify .dmtypes file name.
+  -d, --defaults <defaults>         Specify .defaults file name.
+  -f, --overwrite                   Overwrite existing file.
+  -j, --brexmap <map>               Use a custom .brexmap file.
+  -M, --maintained-sns <SNS>        Use one of the maintained SNS.
+  -N, --omit-issue                  Omit issue/inwork from filename.
+  -P, --sns-levels <levels>         Levels of SNS to include in tech name.
+  -p, --prompt                      Prompt the user for each value.
+  -q, --quiet                       Don't report an error if file exists.
+  -S, --sns <BREX>                  Get tech name from BREX SNS.
+  -v, --verbose                     Print file name of new data module.
+  --version                         Show version information.
+
+In addition, the following pieces of meta data can be set:
+  -#, --code <code>                 Data module code
+  -a, --act <ACT>                   ACT data module code
+  -b, --brex <BREX>                 BREX data module code
+  -C, --country <country>           Country ISO code
+  -c, --security <sec>              Security classification
+  -I, --date <date>                 Issue date
+  -i, --infoname <info>             Info name
+  -k, --skill <skill>               Skill level
+  -L, --language <lang>             Language ISO code
+  -m, --remarks <remarks>           Remarks
+  -n, --issno <iss>                 Issue number
+  -O, --origcode <CAGE>             Originator CAGE code.
+  -o, --origname <orig>             Originator enterprise name
+  -R, --rpccode <CAGE>              Responsible partner company CAGE code.
+  -r, --rpcname <RPC>               Responsible partner company enterprise name
+  -s, --schema <schema>             Schema
+  -T, --type <type>                 DM type (descript, proced, frontmatter, etc.)
+  -t, --techname <tech>             Tech name
+  -V, --infoname-variant <variant>  Info name variant
+  -w, --inwork <inwork>             Inwork issue
+  -z, --issue-type <type>           Issue type

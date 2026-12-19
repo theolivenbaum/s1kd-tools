@@ -1,0 +1,234 @@
+{
+  "root": "icnMetadataFile",
+  "schema": "icnMetadataFile",
+  "objectType": "icnMetadataFile",
+  "code": "",
+  "title": "",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfAddress[1]/imfIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "001",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfAddress[1]/imfIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfAddress[1]/imfAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfAddress[1]/imfAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfAddress[1]/imfAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "15",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/icnMetadataFile[1]/imfIdentAndStatusSection[1]/imfStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/icnMetadataFile[1]/icnInfo[1]",
+          "element": "icnInfo",
+          "kind": "unknown",
+          "label": "",
+          "heading": "Icn info",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/icnMetadataFile[1]/icnInfo[1]/icnInfoItem[1]",
+              "element": "icnInfoItem",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Icn info item",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/icnMetadataFile[1]/icnInfo[1]/icnInfoItem[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Drawing of the actuator.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Drawing of the actuator."
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

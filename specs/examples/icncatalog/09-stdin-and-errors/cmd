@@ -1,0 +1,1 @@
+s1kd icncatalog -h; s1kd icncatalog --version; s1kd icncatalog -X; echo "[exit $?]"; s1kd icncatalog -q -X; echo "[exit $?]"; s1kd icncatalog -a; echo "[exit $?]"; s1kd icncatalog < NODTD.XML; echo "[exit $?]"; echo "<bad" > bad.xml; s1kd icncatalog -c bad.xml X.XML; echo "[exit $?]"

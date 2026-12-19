@@ -1,0 +1,1 @@
+s1kd brexcheck -b brex.xml -v good.xml bad.xml

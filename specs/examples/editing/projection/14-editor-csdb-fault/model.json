@@ -1,0 +1,2714 @@
+{
+  "root": "dmodule",
+  "schema": "fault",
+  "objectType": "Fault isolation",
+  "code": "DMC-AE100-A-27-81-00-00A-420A-A",
+  "title": "Slat control and monitoring system \u2014 Fault isolation \u2014 SLAT SYS 1 FAULT",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Slat control and monitoring system",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Slat control and monitoring system"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Fault isolation \u2014 SLAT SYS 1 FAULT",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Fault isolation \u2014 SLAT SYS 1 FAULT"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "001",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "02",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "18",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "new",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Technical Data",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Technical Data"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900 and AE100-1000, all aircraft",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900 and AE100-1000, all aircraft"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/faultIsolation[1]",
+          "element": "faultIsolation",
+          "kind": "group",
+          "label": "",
+          "heading": "Fault isolation",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultDescr[1]",
+              "element": "faultDescr",
+              "kind": "group",
+              "label": "",
+              "heading": "Fault descr",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultDescr[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "The maintenance status page shows the fault message ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "SLAT SYS 1 FAULT",
+                      "style": "code",
+                      "atomic": false,
+                      "element": "verbatimText",
+                      "refKind": "",
+                      "target": "",
+                      "src": 1
+                    },
+                    {
+                      "text": " together with the correlated message ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "SFCC1 (27CV1)",
+                      "style": "code",
+                      "atomic": false,
+                      "element": "verbatimText",
+                      "refKind": "",
+                      "target": "",
+                      "src": 2
+                    },
+                    {
+                      "text": ". The slat system continues to operate on the standby channel at half rate.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Para",
+                      "kind": "para"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "The maintenance status page shows the fault message SLAT SYS 1 FAULT together with the correlated message SFCC1 (27CV1). The slat system continues to operate on the standby channel at half rate."
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultDescr[1]/para[2]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "Do this procedure after a flight in which the fault message was shown, or after the message is raised during a system test on the ground.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Para",
+                      "kind": "para"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Do this procedure after a flight in which the fault message was shown, or after the message is raised during a system test on the ground."
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]",
+              "element": "faultIsolationProcedure",
+              "kind": "group",
+              "label": "",
+              "heading": "Fault isolation procedure",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]",
+                  "element": "isolationProcedure",
+                  "kind": "group",
+                  "label": "",
+                  "heading": "Isolation procedure",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]",
+                      "element": "preliminaryRqmts",
+                      "kind": "group",
+                      "label": "",
+                      "heading": "Job set-up information",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqCondGroup[1]",
+                          "element": "reqCondGroup",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Required conditions",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqCondGroup[1]/reqCondDm[1]",
+                              "element": "reqCondDm",
+                              "kind": "requirement",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqCondGroup[1]/reqCondDm[1]/reqCond[1]",
+                                  "element": "reqCond",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "The aircraft electrical power is available.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "The aircraft electrical power is available."
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqCondGroup[1]/reqCondDm[1]/dmRef[1]",
+                                  "element": "dmRef",
+                                  "kind": "reference",
+                                  "label": "",
+                                  "heading": "Electrical power \u2014 Energize the aircraft",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "DMC-AE100-A-24-41-00-00A-861A-A",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "reqCondNoRef",
+                                  "label": "Condition",
+                                  "kind": "requirement"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "reqCondNoRef",
+                              "label": "Condition",
+                              "kind": "requirement"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]",
+                          "element": "reqSupportEquips",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Support equipment",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]",
+                              "element": "supportEquipDescrGroup",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]",
+                                  "element": "supportEquipDescr",
+                                  "kind": "requirement",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/name[1]",
+                                      "element": "name",
+                                      "kind": "field",
+                                      "label": "Name",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "Portable maintenance access terminal",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [],
+                                      "insertChildren": [],
+                                      "text": "Portable maintenance access terminal"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/identNumber[1]/manufacturerCode[1]",
+                                      "element": "manufacturerCode",
+                                      "kind": "field",
+                                      "label": "Manufacturer code",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "U8025",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [],
+                                      "insertChildren": [],
+                                      "text": "U8025"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/identNumber[1]/partAndSerialNumber[1]/partNumber[1]",
+                                      "element": "partNumber",
+                                      "kind": "field",
+                                      "label": "Part number",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "98D45111000000",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [],
+                                      "insertChildren": [],
+                                      "text": "98D45111000000"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/reqQuantity[1]",
+                                      "element": "reqQuantity",
+                                      "kind": "field",
+                                      "label": "Req quantity",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "1",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [],
+                                      "insertChildren": [],
+                                      "text": "1"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "supportEquipDescr",
+                                      "label": "Support equipment",
+                                      "kind": "requirement"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSupplies[1]",
+                          "element": "reqSupplies",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Consumables, materials and expendables",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSpares[1]",
+                          "element": "reqSpares",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Spares",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSafety[1]",
+                          "element": "reqSafety",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Safety conditions",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]",
+                              "element": "safetyRqmts",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]/warning[1]",
+                                  "element": "warning",
+                                  "kind": "warning",
+                                  "label": "",
+                                  "heading": "WARNING",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]/warning[1]/warningAndCautionPara[1]",
+                                      "element": "warningAndCautionPara",
+                                      "kind": "para",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Paragraph text",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "Make sure that the slat travel area is clear of persons and equipment before you do a system test. The slats move without a warning when the test is started.",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [],
+                                      "insertChildren": [],
+                                      "text": "Make sure that the slat travel area is clear of persons and equipment before you do a system test. The slats move without a warning when the test is started."
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "warning",
+                                      "label": "Warning",
+                                      "kind": "warning"
+                                    },
+                                    {
+                                      "element": "caution",
+                                      "label": "Caution",
+                                      "kind": "caution"
+                                    },
+                                    {
+                                      "element": "note",
+                                      "label": "Note",
+                                      "kind": "note"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]",
+                      "element": "isolationMainProcedure",
+                      "kind": "group",
+                      "label": "",
+                      "heading": "Isolation main procedure",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]",
+                          "element": "isolationStep",
+                          "kind": "step",
+                          "label": "1.",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": true,
+                          "runs": [],
+                          "attributes": [
+                            {
+                              "name": "id",
+                              "value": "stp-001",
+                              "label": "Identifier",
+                              "type": "text",
+                              "options": []
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepQuestion[1]",
+                              "element": "isolationStepQuestion",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step question",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepQuestion[1]/para[1]",
+                                  "element": "para",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Do the SFCC 1 built-in test on the maintenance terminal. Is the fault message ",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    },
+                                    {
+                                      "text": "SFCC1 CHANNEL A",
+                                      "style": "code",
+                                      "atomic": false,
+                                      "element": "verbatimText",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 1
+                                    },
+                                    {
+                                      "text": " shown at the end of the test?",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Do the SFCC 1 built-in test on the maintenance terminal. Is the fault message SFCC1 CHANNEL A shown at the end of the test?"
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[1]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[1]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "YES",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "YES"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[1]/para[1]",
+                                  "element": "para",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "The fault is inside the computer or on its power supply.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "The fault is inside the computer or on its power supply."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[2]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[2]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "NO",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "NO"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[1]/isolationStepAnswer[2]/para[1]",
+                                  "element": "para",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "The fault is in the position feedback or in the wiring.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "The fault is in the position feedback or in the wiring."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "title",
+                              "label": "Title",
+                              "kind": "title"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]",
+                          "element": "isolationStep",
+                          "kind": "step",
+                          "label": "2.",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": true,
+                          "runs": [],
+                          "attributes": [
+                            {
+                              "name": "id",
+                              "value": "stp-002",
+                              "label": "Identifier",
+                              "type": "text",
+                              "options": []
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepQuestion[1]",
+                              "element": "isolationStepQuestion",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step question",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepQuestion[1]/para[1]",
+                                  "element": "para",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Examine the circuit breaker 4027GA on panel 121VU. Is the circuit breaker tripped?",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Examine the circuit breaker 4027GA on panel 121VU. Is the circuit breaker tripped?"
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[1]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[1]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "YES",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "YES"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[1]/correctiveAction[1]",
+                                  "element": "correctiveAction",
+                                  "kind": "field",
+                                  "label": "Corrective action",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Reset the circuit breaker and do the slat system operational test. If the circuit breaker trips again, replace the SFCC 1.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Reset the circuit breaker and do the slat system operational test. If the circuit breaker trips again, replace the SFCC 1."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[2]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[2]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "NO",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "NO"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[2]/isolationStepAnswer[2]/correctiveAction[1]",
+                                  "element": "correctiveAction",
+                                  "kind": "field",
+                                  "label": "Corrective action",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Replace the SFCC 1 and do the slat system operational test.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Replace the SFCC 1 and do the slat system operational test."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "title",
+                              "label": "Title",
+                              "kind": "title"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]",
+                          "element": "isolationStep",
+                          "kind": "step",
+                          "label": "3.",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": true,
+                          "runs": [],
+                          "attributes": [
+                            {
+                              "name": "id",
+                              "value": "stp-003",
+                              "label": "Identifier",
+                              "type": "text",
+                              "options": []
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepQuestion[1]",
+                              "element": "isolationStepQuestion",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step question",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepQuestion[1]/para[1]",
+                                  "element": "para",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Do a continuity check of the harness between connector 2027VC on the PCU and connector 2101VC on the SFCC 1. Is the resistance of each conductor less than 1.5 ohm?",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Do a continuity check of the harness between connector 2027VC on the PCU and connector 2101VC on the SFCC 1. Is the resistance of each conductor less than 1.5 ohm?"
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[1]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[1]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "YES",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "YES"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[1]/correctiveAction[1]",
+                                  "element": "correctiveAction",
+                                  "kind": "field",
+                                  "label": "Corrective action",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Replace the feedback position pick-off unit on the PCU output and do the slat system operational test.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Replace the feedback position pick-off unit on the PCU output and do the slat system operational test."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[2]",
+                              "element": "isolationStepAnswer",
+                              "kind": "group",
+                              "label": "",
+                              "heading": "Isolation step answer",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": true,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[2]/isolationStepAnswerValue[1]",
+                                  "element": "isolationStepAnswerValue",
+                                  "kind": "field",
+                                  "label": "Isolation step answer value",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "NO",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "NO"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationStep[3]/isolationStepAnswer[2]/correctiveAction[1]",
+                                  "element": "correctiveAction",
+                                  "kind": "field",
+                                  "label": "Corrective action",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Repair the harness between the two connectors and do the slat system operational test.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Repair the harness between the two connectors and do the slat system operational test."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "title",
+                              "label": "Title",
+                              "kind": "title"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationProcedureEnd[1]",
+                          "element": "isolationProcedureEnd",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Isolation procedure end",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [
+                            {
+                              "name": "id",
+                              "value": "stp-end",
+                              "label": "Identifier",
+                              "type": "text",
+                              "options": []
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/isolationMainProcedure[1]/isolationProcedureEnd[1]/para[1]",
+                              "element": "para",
+                              "kind": "para",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Paragraph text",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Make sure that no fault message is shown on the maintenance status page and make an entry in the aircraft technical log.",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Make sure that no fault message is shown on the maintenance status page and make an entry in the aircraft technical log."
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/closeRqmts[1]",
+                      "element": "closeRqmts",
+                      "kind": "group",
+                      "label": "",
+                      "heading": "Requirements after job completion",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/closeRqmts[1]/reqCondGroup[1]",
+                          "element": "reqCondGroup",
+                          "kind": "group",
+                          "label": "",
+                          "heading": "Required conditions",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/closeRqmts[1]/reqCondGroup[1]/reqCondNoRef[1]",
+                              "element": "reqCondNoRef",
+                              "kind": "requirement",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/faultIsolation[1]/faultIsolationProcedure[1]/isolationProcedure[1]/closeRqmts[1]/reqCondGroup[1]/reqCondNoRef[1]/reqCond[1]",
+                                  "element": "reqCond",
+                                  "kind": "para",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Paragraph text",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [
+                                    {
+                                      "text": "Remove the maintenance terminal and close the access panels.",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [],
+                                  "insertChildren": [],
+                                  "text": "Remove the maintenance terminal and close the access panels."
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "reqCondNoRef",
+                                  "label": "Condition",
+                                  "kind": "requirement"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "reqCondNoRef",
+                              "label": "Condition",
+                              "kind": "requirement"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "reqCondNoRef",
+                              "label": "Condition",
+                              "kind": "requirement"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "reqCondNoRef",
+                          "label": "Condition",
+                          "kind": "requirement"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

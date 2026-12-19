@@ -1,0 +1,1 @@
+s1kd metadata -c defs.txt small.XML; echo "exit=$?"; s1kd metadata -c - small.XML < defs.txt | grep -c issueInfo; s1kd metadata -c nodefs small.XML 2>&1 | sed "s|/.*/nodefs|<cwd>/nodefs|"; echo "exit=${PIPESTATUS[0]}"

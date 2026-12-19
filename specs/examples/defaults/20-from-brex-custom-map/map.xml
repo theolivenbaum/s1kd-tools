@@ -1,0 +1,5 @@
+<brexMap>
+  <dmtypes path="//@infoCode"/>
+  <default path="//@modelIdentCode" ident="MIC"/>
+  <default id="nosuch" ident="byId"/>
+</brexMap>

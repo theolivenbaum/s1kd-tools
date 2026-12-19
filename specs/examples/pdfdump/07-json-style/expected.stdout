@@ -1,0 +1,155 @@
+{
+  "schema": "s1kd-pdfdump/1",
+  "path": "reference.pdf",
+  "pages": 3,
+  "words": 644,
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "marginsPt": {
+    "left": 70.87,
+    "right": 51.02,
+    "top": 36.19,
+    "bottom": 54.3
+  },
+  "bodyStyle": "Liberation Serif 10.0pt",
+  "leadingPt": 12.5,
+  "lineHeightRatio": 1.25,
+  "fonts": [
+    {
+      "font": "Liberation Serif",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 2421,
+      "lines": 32,
+      "sample": "The hydraulic power system supplies pressurized fluid to th\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 576,
+      "lines": 21,
+      "sample": "Running the pump dry for more than fifteen seconds will dam\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 8,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 243,
+      "lines": 12,
+      "sample": "DMC-S1KDPDF-A-00-00-00-00A-040AD"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 71,
+      "lines": 7,
+      "sample": "Table 1 System leading particulars"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 51,
+      "lines": 3,
+      "sample": "2. Component description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 11.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 49,
+      "lines": 3,
+      "sample": "2.2. Engine-driven pump"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 20,
+      "lines": 1,
+      "sample": "Hydraulic power system"
+    },
+    {
+      "font": "Liberation Serif,Italic",
+      "sizePt": 12,
+      "bold": false,
+      "italic": true,
+      "color": "#000000",
+      "glyphs": 18,
+      "lines": 1,
+      "sample": "General description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 10,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 11,
+      "lines": 1,
+      "sample": "REFILL , FULL"
+    }
+  ],
+  "indentStopsPt": [
+    {
+      "x": 71,
+      "lines": 43
+    },
+    {
+      "x": 88,
+      "lines": 4
+    },
+    {
+      "x": 91,
+      "lines": 6
+    },
+    {
+      "x": 94,
+      "lines": 6
+    },
+    {
+      "x": 111,
+      "lines": 3
+    },
+    {
+      "x": 247,
+      "lines": 6
+    },
+    {
+      "x": 346,
+      "lines": 6
+    },
+    {
+      "x": 396,
+      "lines": 3
+    }
+  ],
+  "runningHeader": [
+    "AIRCRAFT MAINTENANCE MANUAL",
+    "DMC-S#KDPDF-A-#-#-#-#A-#AD"
+  ],
+  "runningFooter": [
+    "Issue # \u2014 #-#-#",
+    "Page #"
+  ],
+  "rules": 61,
+  "fills": 5,
+  "images": 0
+}

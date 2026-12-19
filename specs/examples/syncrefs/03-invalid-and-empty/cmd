@@ -1,0 +1,1 @@
+for f in E1 E2 E3; do s1kd syncrefs $f.XML; echo "[exit $?]"; s1kd syncrefs -d $f.XML; echo "[exit $?]"; done; s1kd syncrefs -q E1.XML; echo "[exit $?]"

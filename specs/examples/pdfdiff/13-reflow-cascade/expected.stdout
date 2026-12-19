@@ -1,0 +1,125 @@
+# PDF comparison report
+
+- **this rendering** — `rendered.pdf` — 1 page(s), 47 words
+- **reference** — `reference.pdf` — 1 page(s), 47 words
+
+## Parity score — 71.0 / 100
+
+| component | weight | agreement | points |
+|---|---:|---:|---:|
+| page count | 20 | 100.0 % | 20.0 |
+| text (document-wide, pagination-blind) | 30 | 100.0 % | 30.0 |
+| text (per page) | 10 | 100.0 % | 10.0 |
+| ink quantity | 10 | 100.0 % | 10.0 |
+| ink placement (IoU) | 30 | 3.3 % | 1.0 |
+
+```
+parity=71.0 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=1.000 place=0.033 firstdiff=1
+```
+
+Track the components, not just the total. They fail in a fixed order: text agreement has to reach 1.0 before page count can, and page count before ink placement means anything — a page compared against the wrong page scores nonsense.
+
+## Document metrics
+
+| metric | this rendering | reference | delta |
+|---|---:|---:|---:|
+| pages | 1 | 1 | — |
+| words | 47 | 47 | — |
+| words per page (mean) | 47.0 | 47.0 | — |
+| text lines | 4 | 4 | — |
+| ink coverage per page (mean %) | 1.42 | 1.42 | — |
+| differing pixels per page (mean %) | 2.67 | — | — |
+| ink placement IoU (mean) | 0.033 | 1.000 | -0.967 |
+| clustered difference regions | 2 | 0 | — |
+| paper | A4 | A4 | — |
+| body style | Liberation Serif 10.0pt | Liberation Serif 10.0pt | — |
+| margins L/R/T/B (pt) | 56.7/63.9/59.1/699.8 | 56.7/63.9/59.1/739.8 | differs |
+| leading (pt) | 12.0 | 12.0 | — |
+
+First page that differs: **1**.
+
+## Per-page metrics
+
+`ink%` is the share of the page carrying ink; `IoU` is how much of the combined ink lands in the same place on both sides; `diff%` is the share of pixels that differ; `shift` is the best-fit vertical displacement of the whole page.
+
+| page | words | ref words | text | ink% | ref ink% | ink ratio | IoU | diff% | shift | regions | verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 47 | 47 | 100 % | 1.42 | 1.42 | 1.000 | 0.033 | 2.67 | +40.0pt | 2 | REFLOW CASCADE |
+
+## Style differences
+
+Measured off the ink of both documents, stated as the property a stylesheet sets. These are document-wide, so one fix here usually removes many page findings.
+
+| | property | this rendering | reference | delta | set in |
+|---|---|---|---|---|---|
+| ‼ | `page.margin-bottom` | 699.8pt (246.9mm) | 739.8pt (261.0mm) | -40.0pt (-14.1mm) | fo:simple-page-master/@margin-bottom (or region-after/@extent) |
+
+‼ structural · • significant · · minor
+
+## Page 1 — first divergence, in detail
+
+**REFLOW CASCADE — the content is present but the whole page sits 40.0pt lower. One upstream measurement (a margin, a leading, a space-before) moved everything.**
+
+- page box — this rendering 595.3x841.9pt, reference 595.3x841.9pt
+- whole-page vertical shift — +40.0pt (horizontal 0.0pt)
+- lines — 3 unchanged, 1 moved, 0 restyled, 0 retexted, 0 missing, 0 extra
+
+### Where the ink differs
+
+Differing pixels, dilated and grouped into connected regions. Regions where one side has ink the other does not come first, then the largest. Boxes are in points from the top-left of the **reference** page.
+
+*The whole page is displaced by +40.0pt, and that displacement was compensated for before clustering — otherwise every line on the page would contribute a sliver region saying the same thing. What follows is what differs **beyond** the shift. The metrics above are measured unaligned, so the shift itself still counts against them.*
+
+| # | where | box (x, y, w×h pt) | % page | ink here (ours → ref) | reading |
+|---:|---|---|---:|---|---|
+| 1 | top-left | 55.0, 17.5, 72.5×10.0 | 0.14 | 0.278 → 0.000 | ink we draw that the reference does not |
+| 2 | top-left | 55.0, 57.5, 72.5×10.0 | 0.14 | 0.000 → 0.278 | ink missing from ours — glyphs, a graphic or a fill |
+
+Region 1 (top-left) contains:
+
+- reference: *(nothing)*
+- ours: `Heading (page 1)`
+
+Region 2 (top-left) contains:
+
+- reference: `Heading (page 1)`
+- ours: *(nothing)*
+
+### What changed, line by line
+
+`Δx`/`Δy` are ours minus the reference, in points. `resid` is `Δy` with the whole-page shift removed — the line where `resid` first jumps is where the cascade started, and everything below it is a consequence.
+
+| change | ref y | ref x | Δx | Δy | resid | style change | text |
+|---|---:|---:|---:|---:|---:|---|---|
+| moved | 66.1 | 56.7 | 0.0 | 0.0 | -40.0 | — | `Heading (page 1)` |
+
+### Structure of the reference
+
+595.3×841.9pt, 4 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+y=   78.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=   90.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…"
+y=  102.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+```
+
+### Structure of this rendering
+
+595.3×841.9pt, 4 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+y=  118.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=  130.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…"
+y=  142.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+```
+
+## What to change next
+
+In the order they should be tackled — each one can change everything below it, so re-run the comparison after every change rather than batching them.
+
+1. Set `page.margin-bottom` to match the reference (739.8pt (261.0mm), currently 699.8pt (246.9mm)) — fo:simple-page-master/@margin-bottom (or region-after/@extent).
+2. The whole page sits +40.0pt from where the reference puts it. Find the first line whose `resid` is non-zero — that is where the displacement is introduced.
+
+

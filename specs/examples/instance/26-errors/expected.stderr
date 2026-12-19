@@ -1,0 +1,6 @@
+s1kd-instance: ERROR: Malformed applicability definition: "a:foo=x". Definitions must be in the form of "<ident>:<type>=<value>".
+instance: ERROR: Bad issue date: 2026-1-1
+instance: ERROR: Unknown or unsupported option: -aT
+instance: ERROR: -s requires an argument
+instance: ERROR: Could not read source object: missing.xml
+instance: WARNING: No built-in XSLT for CIR type: noSuchRepository

@@ -1,0 +1,1 @@
+mkdir out && s1kd newupf -@ out -v SRC.XML TGT.XML && s1kd newupf -@ upf.xml -v SRC.XML TGT.XML

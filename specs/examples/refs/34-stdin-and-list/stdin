@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="001" inWork="00"/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="01" day="01"/>
+        <dmTitle><techName>Source</techName></dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus>
+      <sourceDmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="000" inWork="01"/>
+      </sourceDmIdent>
+      <repositorySourceDmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00N" infoCodeVariant="A" itemLocationCode="D"/>
+      </repositorySourceDmIdent>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="01" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef></para>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="02" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/><issueInfo issueNumber="002" inWork="01"/><language languageIsoCode="en" countryIsoCode="CA"/></dmRefIdent></dmRef></para>
+      <para><dmRef referredFragment="par-0001"><dmRefIdent><identExtension extensionProducer="12345" extensionCode="XYZ"/><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="03" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" learnCode="H10" learnEventCode="A"/><language languageIsoCode="en" countryIsoCode="CA"/></dmRefIdent></dmRef></para>
+      <para><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/><issueInfo issueNumber="001" inWork="00"/><language languageIsoCode="en" countryIsoCode="CA"/></pmRefIdent></pmRef></para>
+      <para><commentRef><commentRefIdent><commentCode modelIdentCode="EX" senderIdent="12345" yearOfDataIssue="2026" seqNumber="00001" commentType="q"/><language languageIsoCode="en" countryIsoCode="CA"/></commentRefIdent></commentRef></para>
+      <para><dmlRef><dmlRefIdent><dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="c" yearOfDataIssue="2026" seqNumber="00001"/><issueInfo issueNumber="001" inWork="00"/></dmlRefIdent></dmlRef></para>
+      <para><externalPubRef><externalPubRefIdent><externalPubCode>ABC-12345</externalPubCode></externalPubRefIdent></externalPubRef></para>
+      <para><externalPubRef><externalPubRefIdent><externalPubTitle>Some title</externalPubTitle></externalPubRefIdent></externalPubRef></para>
+      <para><scormContentPackageRef><scormContentPackageRefIdent><scormContentPackageCode modelIdentCode="EX" scormContentPackageIssuer="12345" scormContentPackageNumber="00001" scormContentPackageVolume="00"/><issueInfo issueNumber="001" inWork="00"/><language languageIsoCode="en" countryIsoCode="CA"/></scormContentPackageRefIdent></scormContentPackageRef></para>
+      <para><catalogSeqNumberRef modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" figureNumber="01" item="004" itemLocationCode="D"/></para>
+      <figure><title>F</title><graphic infoEntityIdent="ICN-EX-A-000000-A-00001-A-001-01"><hotspot applicationStructureIdent="hs1" hotspotType="rectangle"/><hotspot applicationStructureIdent="hs9" hotspotType="rectangle"/></graphic></figure>
+      <para><infoEntityRef infoEntityRefIdent="ICN-EX-A-000000-A-00002-A-001-01"/></para>
+    </description>
+  </content>
+</dmodule>

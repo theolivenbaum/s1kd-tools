@@ -1,0 +1,1 @@
+s1kd instance -s version:prodattr=A -a PMC-EX-12345-00001-00_001-00_EN-CA.XML; s1kd instance -O . -7 -5 -e S1KDI-X PMC-EX-12345-00001-00_001-00_EN-CA.XML

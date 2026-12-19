@@ -1,0 +1,1 @@
+s1kd metadata -f -n issueNumber -v 003 -n issueDate -v 2025-12-31 small.XML; echo "exit=$?"

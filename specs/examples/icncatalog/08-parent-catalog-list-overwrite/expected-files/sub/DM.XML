@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION cgm SYSTEM "cgm">
+<!NOTATION png SYSTEM "png">
+<!NOTATION CGM SYSTEM "CGM">
+<!NOTATION TIF SYSTEM "TIF">
+<!ENTITY other SYSTEM "x.y" NDATA cgm>
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.PNG" NDATA png>
+<!ENTITY ICN-12345-00002-001-01 SYSTEM "graphics/ICN-12345-00002-001-01.CGM" NDATA CGM>
+<!ENTITY ABC-007 SYSTEM "pat/ABC-007.TIF" NDATA TIF>
+]>
+<dmodule>
+  <content>
+    <figure><graphic infoEntityIdent="ICN-12345-00001-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-12345-00002-001-01" /></figure>
+    <figure><graphic infoEntityIdent="ICN-ABC-00003-007-01" /></figure>
+  </content>
+</dmodule>

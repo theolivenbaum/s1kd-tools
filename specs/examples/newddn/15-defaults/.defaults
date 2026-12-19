@@ -1,0 +1,14 @@
+modelIdentCode EX
+senderIdent AAAAA
+receiverIdent BBBBB
+yearOfDataIssue 2022
+seqNumber 00009
+originator Sender Ltd
+receiver Receiver Ltd
+city Ottawa
+receiverCity Paris
+country Canada
+receiverCountry France
+securityClassification 03
+authorization Boss
+remarks From defaults

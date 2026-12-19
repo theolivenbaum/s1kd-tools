@@ -1,0 +1,1 @@
+s1kd repcheck -v ok.xml; s1kd repcheck -a -v ok.xml sub/DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML; s1kd repcheck -a -v -l list; s1kd repcheck -R '*' -r -v ok.xml; s1kd repcheck -R '*' -d sub -v ok.xml

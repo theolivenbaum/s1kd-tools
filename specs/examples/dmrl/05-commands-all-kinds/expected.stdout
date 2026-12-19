@@ -1,0 +1,5 @@
+s1kd-newdm -# EX-A-00-00-00-00A-520A-A-H10A -t "Wheel \"main\" gear" -! -c 02 -m "Remark for the DM"
+s1kd-newpm -# EX-12345-00001-00 -n 002 -w 00 -L en -C US -t Publication -I 2024-02-03 -s Pub -R 12345
+s1kd-newcom -# EX-12345-2024-00001-Q -L en -C US -c 01
+s1kd-newdml -# EX-12345-C-2024-00002
+s1kd-newimf ICN-EX-A-000000-A-00001-00001-A-001-01 -c 01

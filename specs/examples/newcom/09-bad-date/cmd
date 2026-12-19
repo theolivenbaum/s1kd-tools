@@ -1,0 +1,1 @@
+s1kd newcom -# EX-12345-2024-00001-Q -I not-a-date && echo unreachable; s1kd newcom -# EX-12345-2024-00001-Q -I 20240-01-02

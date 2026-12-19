@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="countryIsoCode" value="US" />
+  <default ident="languageIsoCode" value="en" />
+  <default ident="modelIdentCode" value="EX" />
+  <default ident="responsiblePartnerCompany" value="Example Ltd" />
+  <default ident="securityClassification" value="01" />
+</defaults>
+<?xml version="1.0"?>
+<dmtypes>
+  <type infoCode="022A-D" infoName="Business rules exchange" />
+  <type infoCode="040A-D" infoName="Description" />
+  <type infoCode="520A-A" infoName="Remove procedure" />
+</dmtypes>
+<?xml version="1.0" encoding="utf-8"?>
+<fmtypes>
+  <fm infoCode="001" type="TITLE" />

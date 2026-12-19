@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="27" subSystemCode="8" subSubSystemCode="1" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="720" infoCodeVariant="A" itemLocationCode="A" />
+        <language languageIsoCode="en" countryIsoCode="GB" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="05" day="04" />
+        <dmTitle>
+          <techName>Power control unit</techName>
+          <infoName>Installation</infoName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="revised">
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <procedure>
+      <preliminaryRqmts>
+        <reqCondGroup><noConds /></reqCondGroup>
+        <reqSupportEquips>
+          <supportEquipDescrGroup>
+            <supportEquipDescr id="seq-1">
+              <name>Torque wrench</name>
+              <identNumber><manufacturerCode>K0001</manufacturerCode><partAndSerialNumber><partNumber>TW-10</partNumber></partAndSerialNumber></identNumber>
+              <reqQuantity>1</reqQuantity>
+            </supportEquipDescr>
+          </supportEquipDescrGroup>
+        </reqSupportEquips>
+        <reqSafety><safetyRqmts><warning><warningAndCautionPara>Isolate the supply.</warningAndCautionPara></warning></safetyRqmts></reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        <proceduralStep id="first">
+          <title>Prepare</title>
+          <proceduralStep><para>Clean the flange.</para><notePara>New text</notePara></proceduralStep>
+          <proceduralStep><para>Fit the packing.</para></proceduralStep>
+        </proceduralStep>
+        <proceduralStep>
+          <warning><warningAndCautionPara>Keep clear.</warningAndCautionPara></warning>
+          <proceduralStep applicRefId="app-1"><para>Lift the <emphasis emphasisType="em02">unit</emphasis>, see <internalRef internalRefId="first" /> and <dmRef>
+            <dmRefIdent>
+              <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="27" subSystemCode="8" subSubSystemCode="1" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="A" />
+            </dmRefIdent>
+            <dmRefAddressItems>
+              <dmTitle><techName>Power control unit</techName><infoName>Removal</infoName></dmTitle>
+            </dmRefAddressItems>
+          </dmRef>.</para>
+            <proceduralStep><proceduralStep><proceduralStep><para>Deep step.</para></proceduralStep></proceduralStep></proceduralStep>
+          </proceduralStep>
+        </proceduralStep>
+      </mainProcedure>
+      <closeRqmts><reqCondGroup><reqCondNoRef><reqCond>Panels closed.</reqCond></reqCondNoRef></reqCondGroup></closeRqmts>
+    </procedure>
+  </content>
+</dmodule>

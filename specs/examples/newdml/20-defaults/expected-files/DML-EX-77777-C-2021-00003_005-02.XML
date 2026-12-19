@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dml []>
+<dml xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/dml.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <dmlAddress>
+      <dmlIdent>
+        <dmlCode modelIdentCode="EX" senderIdent="77777" dmlType="c" yearOfDataIssue="2021" seqNumber="00003" />
+        <issueInfo inWork="02" issueNumber="005" />
+      </dmlIdent>
+      <dmlAddressItems>
+        <issueDate day="02" month="01" year="2024" />
+      </dmlAddressItems>
+    </dmlAddress>
+    <dmlStatus issueType="new">
+      <security securityClassification="04" />
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <remarks><simplePara>From defaults</simplePara></remarks>
+    </dmlStatus>
+  </identAndStatusSection>
+  <dmlContent><dmlEntry><infoEntityRef infoEntityRefIdent="ICN-X-1" /><security securityClassification="1" /><responsiblePartnerCompany enterpriseCode="22222"><enterpriseName>Defaults RPC</enterpriseName></responsiblePartnerCompany></dmlEntry></dmlContent>
+</dml>

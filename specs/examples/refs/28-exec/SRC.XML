@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<dmodule>
+  <content>
+    <description>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="01" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/><issueInfo issueNumber="001" inWork="00"/><language languageIsoCode="en" countryIsoCode="CA"/></dmRefIdent><dmRefAddressItems><dmTitle><techName>Old</techName></dmTitle></dmRefAddressItems></dmRef></para>
+      <para><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00"/></pmRefIdent></pmRef></para>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="99" subSystemCode="0" subSubSystemCode="0" assyCode="01" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef></para>
+      <para><externalPubRef><externalPubRefIdent><externalPubCode>ABC-12345</externalPubCode></externalPubRefIdent></externalPubRef></para>
+    </description>
+  </content>
+</dmodule>

@@ -1,0 +1,2 @@
+validate: ERROR: For security reasons DTD is prohibited in this XML document. To enable DTD processing set the DtdProcessing property on XmlReaderSettings to Parse and pass the settings into XmlReader.Create method.
+validate: FAILED: DMC-FOSSIG-A-01-01-0000-00A-040A-A_000-01_EN-CA.XML fails to validate against schema ../../../s1000d/schemas/S1000D_4-2/xml_schema_flat/descript.xsd

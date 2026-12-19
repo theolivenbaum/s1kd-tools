@@ -1,0 +1,15 @@
+[exit 1]
+<?xml version="1.0" encoding="utf-8"?><dmodule><content /></dmodule>
+
+[exit 0]
+[exit 1]
+<?xml version="1.0" encoding="utf-8"?><dmodule />
+
+[exit 0]
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><description><para>none</para></description></content></dmodule>
+
+[exit 0]
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><description><para>none</para></description></content></dmodule>
+
+[exit 0]
+[exit 1]

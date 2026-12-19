@@ -1,0 +1,2 @@
+s1kd-pdfdiff: ERROR: Expected exactly two PDFs: <rendered.pdf> <reference.pdf>.
+Run 's1kd-pdfdiff --help' for usage.

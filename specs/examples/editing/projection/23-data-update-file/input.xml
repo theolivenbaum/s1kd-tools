@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dataUpdateFile []>
+<dataUpdateFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/update.xsd">
+  <updateIdentAndStatusSection>
+    <updateAddress><updateIdent>
+        <updateCode modelIdentCode="AE100" systemDiffCode="A" systemCode="27" subSystemCode="8" subSubSystemCode="1" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="720" infoCodeVariant="A" itemLocationCode="A" objectIdentCode="UPF" />
+        <language languageIsoCode="en" countryIsoCode="GB" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </updateIdent><issueDate year="2026" month="05" day="04" /></updateAddress>
+    <updateStatus><sourceDmIdent>
+        <dmCode modelIdentCode="AE100" systemDiffCode="A" systemCode="27" subSystemCode="8" subSubSystemCode="1" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="720" infoCodeVariant="A" itemLocationCode="A" />
+        <language languageIsoCode="en" countryIsoCode="GB" />
+        <issueInfo issueNumber="002" inWork="00" />
+      </sourceDmIdent><targetDmIssueInfo issueNumber="002" inWork="00" /><responsiblePartnerCompany enterpriseCode="U8025">
+        <enterpriseName>AERALIS AEROSPACE</enterpriseName>
+      </responsiblePartnerCompany><originator enterpriseCode="U8025">
+        <enterpriseName>AERALIS AEROSPACE — Technical Data</enterpriseName>
+      </originator><brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="AE100" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="0000" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef><qualityAssurance>
+        <secondVerification verificationType="tabtop" />
+      </qualityAssurance></updateStatus>
+  <targetDmStatus issueType="revised">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="U8025">
+        <enterpriseName>AERALIS AEROSPACE</enterpriseName>
+      </responsiblePartnerCompany>
+      <originator enterpriseCode="U8025">
+        <enterpriseName>AERALIS AEROSPACE — Technical Data</enterpriseName>
+      </originator>
+      <applic>
+        <displayText>
+          <simplePara>AE100-900 and AE100-1000, all aircraft</simplePara>
+        </displayText>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="AE100" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="0000" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <secondVerification verificationType="tabtop" />
+      </qualityAssurance>
+    </targetDmStatus></updateIdentAndStatusSection>
+  <content>
+    <update />
+  </content>
+</dataUpdateFile>

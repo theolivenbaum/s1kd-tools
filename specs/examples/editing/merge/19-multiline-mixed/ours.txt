@@ -1,0 +1,7 @@
+<a>
+<b>ONE</b>
+<c>two</c>
+<d>three</d>
+<x/>
+<e>four</e>
+</a>

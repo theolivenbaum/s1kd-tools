@@ -1,0 +1,3436 @@
+{
+  "root": "dmodule",
+  "schema": "descript",
+  "objectType": "Descriptive",
+  "code": "DMC-M-A-00-00-00-00A-040A-D",
+  "title": "Tech name \u2014 Info",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": " Tech name ",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": " Tech name "
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Info",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Info"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoNameVariant[1]",
+          "element": "infoNameVariant",
+          "kind": "metaField",
+          "label": "Information name variant",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Var",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Var"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "001",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2020",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "02",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "new",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "RPC",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "RPC"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Orig",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Orig"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "All",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "All"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/reasonForUpdate[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Reason for update",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Why",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Why"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]",
+          "element": "referencedApplicGroup",
+          "kind": "group",
+          "label": "",
+          "heading": "Applicability definitions",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]",
+              "element": "applic",
+              "kind": "applic",
+              "label": "",
+              "heading": "app1",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]/displayText[1]/simplePara[1]",
+                  "element": "simplePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Model A",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Model A"
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/refs[1]",
+          "element": "refs",
+          "kind": "group",
+          "label": "",
+          "heading": "References",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/refs[1]/dmRef[1]",
+              "element": "dmRef",
+              "kind": "reference",
+              "label": "",
+              "heading": "DMC-M-A-00-00-00-00A-041A-D",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "DMC-M-A-00-00-00-00A-041A-D",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/refs[1]/externalPubRef[1]",
+              "element": "externalPubRef",
+              "kind": "reference",
+              "label": "",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/description[1]",
+          "element": "description",
+          "kind": "group",
+          "label": "",
+          "heading": "",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "1",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [
+                {
+                  "name": "id",
+                  "value": "lp1",
+                  "label": "Identifier",
+                  "type": "text",
+                  "options": []
+                }
+              ],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "One",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "One"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": " lead",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "ing ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "ABC",
+                      "style": "",
+                      "atomic": true,
+                      "element": "acronym",
+                      "refKind": "acronym",
+                      "target": "A B C",
+                      "src": 1
+                    },
+                    {
+                      "text": "12 mm",
+                      "style": "",
+                      "atomic": true,
+                      "element": "quantity",
+                      "refKind": "quantity",
+                      "target": "",
+                      "src": 2
+                    },
+                    {
+                      "text": "Fig title",
+                      "style": "",
+                      "atomic": true,
+                      "element": "internalRef",
+                      "refKind": "internalRef",
+                      "target": "fig1",
+                      "src": 3
+                    },
+                    {
+                      "text": "txt",
+                      "style": "",
+                      "atomic": true,
+                      "element": "internalRef",
+                      "refKind": "internalRef",
+                      "target": "none",
+                      "src": 4
+                    },
+                    {
+                      "text": "zz",
+                      "style": "",
+                      "atomic": true,
+                      "element": "internalRef",
+                      "refKind": "internalRef",
+                      "target": "zz",
+                      "src": 5
+                    },
+                    {
+                      "text": "WARNING",
+                      "style": "",
+                      "atomic": true,
+                      "element": "warningRef",
+                      "refKind": "warningRef",
+                      "target": "w1",
+                      "src": 6
+                    },
+                    {
+                      "text": "fn",
+                      "style": "",
+                      "atomic": true,
+                      "element": "footnote",
+                      "refKind": "footnote",
+                      "target": "",
+                      "src": 7
+                    },
+                    {
+                      "text": "Publication",
+                      "style": "",
+                      "atomic": true,
+                      "element": "pmRef",
+                      "refKind": "pmRef",
+                      "target": "",
+                      "src": 8
+                    },
+                    {
+                      "text": "DMC-M-A-00-00-00-00A-041A-D",
+                      "style": "",
+                      "atomic": true,
+                      "element": "dmRef",
+                      "refKind": "dmRef",
+                      "target": "DMC-M-A-00-00-00-00A-041A-D",
+                      "src": 9
+                    },
+                    {
+                      "text": "indexFlag",
+                      "style": "",
+                      "atomic": true,
+                      "element": "indexFlag",
+                      "refKind": "indexFlag",
+                      "target": "",
+                      "src": 10
+                    },
+                    {
+                      "text": "code",
+                      "style": "code",
+                      "atomic": false,
+                      "element": "verbatimText",
+                      "refKind": "",
+                      "target": "",
+                      "src": 11
+                    },
+                    {
+                      "text": "u",
+                      "style": "underline",
+                      "atomic": false,
+                      "element": "emphasis",
+                      "refKind": "",
+                      "target": "",
+                      "src": 12
+                    },
+                    {
+                      "text": "b",
+                      "style": "bold",
+                      "atomic": false,
+                      "element": "emphasis",
+                      "refKind": "",
+                      "target": "",
+                      "src": 13
+                    },
+                    {
+                      "text": " trail ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": " leading ABC12 mmFig titletxtzzWARNINGfnPublicationDMC-M-A-00-00-00-00A-041A-DindexFlagcodeub trail "
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/levelledPara[1]",
+                  "element": "levelledPara",
+                  "kind": "section",
+                  "label": "1.1",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/levelledPara[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "One.One",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "One.One"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/levelledPara[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "x",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "x"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/levelledPara[1]/levelledPara[1]",
+                      "element": "levelledPara",
+                      "kind": "section",
+                      "label": "1.1.1",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/levelledPara[1]/levelledPara[1]/title[1]",
+                          "element": "title",
+                          "kind": "title",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Title",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Deep",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "levelledPara",
+                              "label": "Section",
+                              "kind": "section"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Deep"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "2",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Two",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Two"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]",
+                  "element": "figure",
+                  "kind": "figure",
+                  "label": "Fig 1",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "id",
+                      "value": "fig1",
+                      "label": "Identifier",
+                      "type": "text",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Fig title",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "Fig title"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]/graphic[1]",
+                      "element": "graphic",
+                      "kind": "graphic",
+                      "label": "",
+                      "heading": "ICN-1",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "infoEntityIdent",
+                          "value": "ICN-1",
+                          "label": "ICN",
+                          "type": "text",
+                          "options": []
+                        },
+                        {
+                          "name": "reproductionWidth",
+                          "value": "80mm",
+                          "label": "Width",
+                          "type": "text",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]/graphic[2]",
+                      "element": "graphic",
+                      "kind": "graphic",
+                      "label": "",
+                      "heading": "ICN-2",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "infoEntityIdent",
+                          "value": "ICN-2",
+                          "label": "ICN",
+                          "type": "text",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]",
+                  "element": "table",
+                  "kind": "table",
+                  "label": "Table 1",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "T",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "T"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]",
+                      "element": "tgroup",
+                      "kind": "tableBody",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/thead[1]",
+                          "element": "thead",
+                          "kind": "tableHead",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/thead[1]/row[1]",
+                              "element": "row",
+                              "kind": "row",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/thead[1]/row[1]/entry[1]",
+                                  "element": "entry",
+                                  "kind": "cell",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Cell",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [
+                                    {
+                                      "text": "H1",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "entry",
+                                      "label": "Entry",
+                                      "kind": "cell"
+                                    }
+                                  ],
+                                  "insertChildren": [],
+                                  "text": "H1"
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/thead[1]/row[1]/entry[2]",
+                                  "element": "entry",
+                                  "kind": "cell",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Cell",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [
+                                    {
+                                      "text": "H2",
+                                      "style": "",
+                                      "atomic": false,
+                                      "element": "",
+                                      "refKind": "",
+                                      "target": "",
+                                      "src": 0
+                                    }
+                                  ],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "entry",
+                                      "label": "Entry",
+                                      "kind": "cell"
+                                    }
+                                  ],
+                                  "insertChildren": [],
+                                  "text": "H2"
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "row",
+                                  "label": "Table row",
+                                  "kind": "row"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/tbody[1]",
+                          "element": "tbody",
+                          "kind": "tableBody",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/tbody[1]/row[1]",
+                              "element": "row",
+                              "kind": "row",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[1]",
+                                  "element": "entry",
+                                  "kind": "cell",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[1]/para[1]",
+                                      "element": "para",
+                                      "kind": "para",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Paragraph text",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": false,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "p",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "para",
+                                          "label": "Paragraph",
+                                          "kind": "para"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "p"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "entry",
+                                      "label": "Entry",
+                                      "kind": "cell"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[2]",
+                                  "element": "entry",
+                                  "kind": "cell",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "text",
+                                  "placeholder": "Cell",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "entry",
+                                      "label": "Entry",
+                                      "kind": "cell"
+                                    }
+                                  ],
+                                  "insertChildren": [],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "row",
+                                  "label": "Table row",
+                                  "kind": "row"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/sequentialList[1]",
+                  "element": "sequentialList",
+                  "kind": "list",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/sequentialList[1]/listItem[1]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "1.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/sequentialList[1]/listItem[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "s1",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "s1"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/sequentialList[1]/listItem[2]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "2.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/sequentialList[1]/listItem[2]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "s2",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "s2"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "listItem",
+                      "label": "List item",
+                      "kind": "listItem"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/randomList[1]",
+                  "element": "randomList",
+                  "kind": "list",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/randomList[1]/listItem[1]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "\u2022",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/randomList[1]/listItem[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "r1",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "r1"
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "listItem",
+                      "label": "List item",
+                      "kind": "listItem"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/definitionList[1]",
+                  "element": "definitionList",
+                  "kind": "list",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/definitionList[1]/definitionListItem[1]",
+                      "element": "definitionListItem",
+                      "kind": "listItem",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/definitionList[1]/definitionListItem[1]/listItemTerm[1]",
+                          "element": "listItemTerm",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "T",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "T"
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/definitionList[1]/definitionListItem[1]/listItemDefinition[1]",
+                          "element": "listItemDefinition",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "D",
+                              "style": "",
+                              "atomic": true,
+                              "element": "para",
+                              "refKind": "para",
+                              "target": "",
+                              "src": 1
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "D"
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/note[1]",
+                  "element": "note",
+                  "kind": "note",
+                  "label": "",
+                  "heading": "NOTE",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/note[1]/notePara[1]",
+                      "element": "notePara",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "n",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "n"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/warning[1]",
+                  "element": "warning",
+                  "kind": "warning",
+                  "label": "",
+                  "heading": "WARNING",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "id",
+                      "value": "w1",
+                      "label": "Identifier",
+                      "type": "text",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/warning[1]/warningAndCautionPara[1]",
+                      "element": "warningAndCautionPara",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "w",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "w"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/houseText[1]",
+                  "element": "houseText",
+                  "kind": "field",
+                  "label": "House text",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "words",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "words"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/houseWrap[1]",
+                  "element": "houseWrap",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "House wrap",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/houseWrap[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "in",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "in"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/multimediaObject[1]",
+                  "element": "multimediaObject",
+                  "kind": "graphic",
+                  "label": "",
+                  "heading": "ICN-3",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "infoEntityIdent",
+                      "value": "ICN-3",
+                      "label": "ICN",
+                      "type": "text",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[2]",
+                  "element": "figure",
+                  "kind": "figure",
+                  "label": "Fig 2",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[2]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "F2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "F2"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[2]",
+                  "element": "table",
+                  "kind": "table",
+                  "label": "Table 2",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/table[2]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "T2",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "T2"
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "levelledPara",
+              "label": "Section",
+              "kind": "section"
+            },
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

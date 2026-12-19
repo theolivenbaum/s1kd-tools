@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection />
+  <content><refs><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="02" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="001" inWork="00" /></dmRefIdent></dmRef><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="05" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00009" pmVolume="00" /></pmRefIdent></pmRef><externalPubRef><externalPubRefIdent><externalPubCode>ABC</externalPubCode></externalPubRefIdent></externalPubRef><externalPubRef><externalPubRefIdent><externalPubTitle>Zeta</externalPubTitle></externalPubRefIdent></externalPubRef></refs>
+    
+    <description>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="05" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef> and <dmRef id="ref1"><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="02" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="001" inWork="00" /></dmRefIdent></dmRef> and <dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="02" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="002" inWork="00" /></dmRefIdent></dmRef></para>
+      <para><externalPubRef><externalPubRefIdent><externalPubTitle>Zeta</externalPubTitle></externalPubRefIdent></externalPubRef>
+      <externalPubRef><externalPubRefIdent><externalPubCode>ABC</externalPubCode></externalPubRefIdent></externalPubRef>
+      <pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00009" pmVolume="00" /></pmRefIdent></pmRef>
+      <pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef></para>
+    </description>
+  </content>
+</dmodule>
+

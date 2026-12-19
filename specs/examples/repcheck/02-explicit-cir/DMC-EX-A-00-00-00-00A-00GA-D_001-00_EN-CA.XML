@@ -1,0 +1,7 @@
+<dmodule>
+<identAndStatusSection><dmAddress><dmIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00G" infoCodeVariant="A" itemLocationCode="D"/><language languageIsoCode="en" countryIsoCode="CA"/><issueInfo issueNumber="001" inWork="00"/></dmIdent></dmAddress><dmStatus issueType="new"/></identAndStatusSection>
+<content><commonRepository><partRepository>
+<partSpec><partIdent manufacturerCodeValue="12345" partNumberValue="ABC"/></partSpec>
+</partRepository>
+<warningRepository><warningSpec><warningIdent warningIdentNumber="W1"/></warningSpec></warningRepository>
+</commonRepository></content></dmodule>

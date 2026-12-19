@@ -1,0 +1,1 @@
+mkdir -p sub; cp DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML sub/; s1kd appcheck -d sub -t -x sub/DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; echo exit=$?; s1kd appcheck -d sub -a sub/DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

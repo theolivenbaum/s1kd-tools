@@ -1,0 +1,2952 @@
+{
+  "root": "dml",
+  "schema": "dml",
+  "objectType": "dml",
+  "code": "",
+  "title": "S1000D Free Open Source Software Interest Group \u2014 Title page",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlAddress[1]/dmlIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "000",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlAddress[1]/dmlIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlAddress[1]/dmlAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2019",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlAddress[1]/dmlAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlAddress[1]/dmlAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "09",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dml[1]/identAndStatusSection[1]/dmlStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dml[1]/dmlContent[1]",
+          "element": "dmlContent",
+          "kind": "unknown",
+          "label": "",
+          "heading": "Dml content",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[1]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "S1000D Free Open Source Software Interest Group",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "S1000D Free Open Source Software Interest Group"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Title page",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Title page"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[2]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "S1000D Free Open Source Software Interest Group",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "S1000D Free Open Source Software Interest Group"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "List of abbreviations",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "List of abbreviations"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[2]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[3]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Table of contents",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Table of contents"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[3]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[4]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "S1000D Free Open Source Software Interest Group",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "S1000D Free Open Source Software Interest Group"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[4]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Business rules",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Business rules"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[5]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 1",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 1"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Introduction",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Introduction"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[5]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[6]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 1.1",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 1.1"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Introduction to FOSSIG",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Introduction to FOSSIG"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[6]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[7]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 2",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 2"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "FOSSIG business rules",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "FOSSIG business rules"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[7]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[8]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 2.1",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 2.1"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "FOSSIG business rule decisions",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "FOSSIG business rule decisions"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[8]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[9]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 3",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 3"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "FOSSIG SNS",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "FOSSIG SNS"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[9]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[10]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]",
+                  "element": "dmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Dm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]/dmRefIdent[1]",
+                      "element": "dmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]/dmRefAddressItems[1]",
+                      "element": "dmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Dm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]",
+                          "element": "dmTitle",
+                          "kind": "unknown",
+                          "label": "",
+                          "heading": "Dm title",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/techName[1]",
+                              "element": "techName",
+                              "kind": "field",
+                              "label": "Tech name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Chapter 3.1",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Chapter 3.1"
+                            },
+                            {
+                              "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/dmRef[1]/dmRefAddressItems[1]/dmTitle[1]/infoName[1]",
+                              "element": "infoName",
+                              "kind": "field",
+                              "label": "Info name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "FOSSIG Standard Numbering System",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "FOSSIG Standard Numbering System"
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[10]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dml[1]/dmlContent[1]/dmlEntry[11]",
+              "element": "dmlEntry",
+              "kind": "unknown",
+              "label": "",
+              "heading": "Dml entry",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/pmRef[1]",
+                  "element": "pmRef",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Pm ref",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/pmRef[1]/pmRefIdent[1]",
+                      "element": "pmRefIdent",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Pm ref ident",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/pmRef[1]/pmRefAddressItems[1]",
+                      "element": "pmRefAddressItems",
+                      "kind": "unknown",
+                      "label": "",
+                      "heading": "Pm ref address items",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/pmRef[1]/pmRefAddressItems[1]/pmTitle[1]",
+                          "element": "pmTitle",
+                          "kind": "field",
+                          "label": "Pm title",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "S1000D Free Open Source Software Interest Group",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "S1000D Free Open Source Software Interest Group"
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/responsiblePartnerCompany[1]",
+                  "element": "responsiblePartnerCompany",
+                  "kind": "unknown",
+                  "label": "",
+                  "heading": "Responsible partner company",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dml[1]/dmlContent[1]/dmlEntry[11]/responsiblePartnerCompany[1]/enterpriseName[1]",
+                      "element": "enterpriseName",
+                      "kind": "field",
+                      "label": "Enterprise name",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "khzae.net",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "khzae.net"
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "dmlEntry",
+                  "label": "Dml entry",
+                  "kind": "unknown"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

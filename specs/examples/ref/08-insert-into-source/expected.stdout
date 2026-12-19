@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress />
+    <dmStatus>
+      <sourceDmIdent><dmCode modelIdentCode="OLD" /></sourceDmIdent>
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <refs><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef></refs><description><para>X</para></description>
+  </content>
+</dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress />
+    <dmStatus>
+      <sourceDmIdent><dmCode modelIdentCode="OLD" /></sourceDmIdent>
+      <security securityClassification="01" />
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <refs><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef></refs><description><para>X</para></description>
+  </content>
+</dmodule>
+

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "png">
+<!ENTITY ICN-USED SYSTEM "ICN-USED.PNG" NDATA png>
+<!ENTITY ICN-UNUSED SYSTEM "ICN-UNUSED.PNG" NDATA png>
+]>
+<dmodule>
+  <identAndStatusSection><dmStatus><security securityClassification="01"/></dmStatus></identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A"/></applic>
+      <applic id="app-B"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B"/></applic>
+    </referencedApplicGroup>
+    <procedure>
+      <preliminaryRqmts>
+        <reqCondGroup><reqCondNoRef applicRefId="app-B"><reqCond>x</reqCond></reqCondNoRef></reqCondGroup>
+        <reqSupportEquips><supportEquipDescrGroup><supportEquipDescr applicRefId="app-B"><name>t</name></supportEquipDescr></supportEquipDescrGroup></reqSupportEquips>
+        <reqSupplies><supplyDescrGroup><supplyDescr applicRefId="app-B"><name>s</name></supplyDescr></supplyDescrGroup></reqSupplies>
+        <reqSpares><spareDescrGroup><spareDescr applicRefId="app-B"><name>p</name></spareDescr></spareDescrGroup></reqSpares>
+        <reqSafety><safetyRqmts><safetyRqmtsNoRef applicRefId="app-B"/></safetyRqmts></reqSafety>
+      </preliminaryRqmts>
+      <mainProcedure>
+        <proceduralStep applicRefId="app-B"><para>The <acronym id="acr-1"><acronymTerm>ABC</acronymTerm><acronymDefinition id="acrd-1">A B C</acronymDefinition></acronym> thing.</para></proceduralStep>
+        <proceduralStep><para>Use the <acronymTerm internalRefId="acrd-1">ABC</acronymTerm> again, and <acronymTerm internalRefId="acrd-1">ABC</acronymTerm>.</para>
+          <figureAlts id="fa-1"><figure><title>F</title><graphic infoEntityIdent="ICN-USED"/></figure></figureAlts>
+          <figureAlts id="fa-2"><figure applicRefId="app-A"><title>FA</title></figure><figure applicRefId="app-B"><title>FB</title></figure></figureAlts>
+          <para>See <internalRef internalRefId="fa-1" internalRefTargetType="irtt02"/> and <internalRef internalRefId="fa-2" internalRefTargetType="irtt02"/> and <internalRef internalRefId="acr-1" internalRefTargetType="irtt99"/>.</para>
+          <graphic applicRefId="app-B" infoEntityIdent="ICN-UNUSED"/>
+        </proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>

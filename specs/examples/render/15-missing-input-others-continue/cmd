@@ -1,0 +1,1 @@
+s1kd render -F -t text a.fo nofile.fo b.fo

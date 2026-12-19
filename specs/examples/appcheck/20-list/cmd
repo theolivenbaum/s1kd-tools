@@ -1,0 +1,1 @@
+printf 'DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML\n\n DMC-EX-A-00-00-00-00A-00PA-D_001-00_EN-CA.XML \n' > objs.txt; s1kd appcheck -l -T objs.txt

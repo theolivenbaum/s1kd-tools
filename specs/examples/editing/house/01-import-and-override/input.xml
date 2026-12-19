@@ -1,0 +1,17 @@
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress><dmAddressItems><dmTitle><techName>Actuator</techName><infoName>Installation</infoName></dmTitle></dmAddressItems></dmAddress>
+  </identAndStatusSection>
+  <content>
+    <procedure>
+      <mainProcedure>
+        <proceduralStep>
+          <para>Fit the unit.</para>
+          <note><notePara>Torque values are for a cold assembly.</notePara></note>
+          <houseHazard><warningAndCautionPara>Live circuit.</warningAndCautionPara></houseHazard>
+          <houseRemark id="r1">Check <emphasis>twice</emphasis>.</houseRemark>
+        </proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>

@@ -1,0 +1,1 @@
+s1kd syncrefs -h; s1kd syncrefs --version; s1kd syncrefs -df X; echo "[exit $?]"; s1kd syncrefs -o; echo "[exit $?]"; s1kd syncrefs missing.xml; echo "[exit $?]"

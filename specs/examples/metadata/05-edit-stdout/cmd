@@ -1,0 +1,1 @@
+s1kd metadata -n issueNumber -v 002 small.XML; echo "exit=$?"; s1kd metadata -n infoName -v Desc small.XML; s1kd metadata -n issueNumber -v 002 -n techName small.XML

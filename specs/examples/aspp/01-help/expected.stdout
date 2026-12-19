@@ -1,0 +1,28 @@
+Usage:
+  s1kd-aspp [options] [<object> ...]
+
+Options:
+  -., --dump-disptext   Dump the built-in .disptext file.
+  -,, --dump-xsl        Dump the built-in XSLT for generating display text.
+  -A, --act <ACT>       Use <ACT> when generating display text.
+  -a, --id <ID>         Use <ID> for DM-level applic.
+  -C, --cct <CCT>       Use <CCT> when generating display text.
+  -c, --search          Search for ACT/CCT data modules.
+  -D, --delete          Remove all display text.
+  -d, --dir <dir>       Directory to start search for ACT/CCT in.
+  -F, --format <fmt>    Use a custom format string for generating display text.
+  -f, --overwrite       Overwrite input file(s).
+  -G, --disptext <file> Specify .disptext file.
+  -g, --generate        Generate display text for applicability annotations.
+  -k, --keep            Do not overwrite existing display text.
+  -l, --list            Treat input as list of modules.
+  -N, --omit-issue      Assume issue/inwork number are omitted.
+  -p, --presentation    Convert semantic applicability to presentation applicability.
+  -q, --quiet           Quiet mode.
+  -r, --recursive       Search for ACT/CCT recursively.
+  -t, --tags <mode>     Add display text tags before elements with applicability.
+  -v, --verbose         Verbose output.
+  -x, --xsl <XSL>       Use custom XSLT script to generate display text.
+  -h, -?, --help        Show help/usage message.
+      --version         Show version information.
+  <object> ...          CSDB objects to process.

@@ -1,0 +1,1 @@
+s1kd sns -c BREX.XML; s1kd sns -c BREX.XML; echo "[exit $?]"; mkdir -p T/99; s1kd sns -d T BREX.XML; find T | LC_ALL=C sort

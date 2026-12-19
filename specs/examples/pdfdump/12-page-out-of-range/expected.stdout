@@ -1,0 +1,21 @@
+# base.pdf
+
+pages          1
+words          47
+paper          A4 (595.3x841.9pt)
+margins        left   56.7pt (20.0mm)  right   63.9pt (22.5mm)  top   59.1pt (20.9mm)  bottom  739.8pt (261.0mm)
+body style     Liberation Serif 10.0pt
+leading        12.0pt  (1.20x the body size)
+graphics       0 rule(s), 0 fill(s), 0 image(s)
+running head   Heading (page #)
+
+## Text styles (most glyphs first)
+
+      245 glyphs     4 lines  Liberation Serif 10.0pt
+                             e.g. "tango uniform victor whiskey x-ray yankee zulu, and again a…"
+
+## Indent stops (line-start x, and how many lines use it)
+
+  x=   57.0pt (  20.1mm)  4 line(s)
+
+

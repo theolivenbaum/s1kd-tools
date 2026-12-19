@@ -1,0 +1,1 @@
+Instance.Filter(XmlUtils.ReadDoc("DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML"), app, FilterMode.Prune) where app = new Applicability(); app.Assign("version", "prodattr", "A"); result serialised with XmlUtils.ToXmlString (no trailing newline)

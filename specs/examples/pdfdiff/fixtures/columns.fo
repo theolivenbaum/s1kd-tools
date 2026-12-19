@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="serif">
+  <fo:layout-master-set>
+    <fo:simple-page-master master-name="p" page-width="210mm" page-height="297mm" margin="20mm"><fo:region-body/></fo:simple-page-master>
+  </fo:layout-master-set>
+  <fo:page-sequence master-reference="p"><fo:flow flow-name="xsl-region-body">
+    <fo:table table-layout="fixed" width="100%">
+      <fo:table-column column-width="70mm"/><fo:table-column column-width="70mm"/>
+      <fo:table-body><fo:table-row>
+        <fo:table-cell><fo:block font-size="10pt">LeftCell</fo:block></fo:table-cell>
+        <fo:table-cell><fo:block font-size="10pt">RightCell</fo:block></fo:table-cell>
+      </fo:table-row></fo:table-body>
+    </fo:table>
+  </fo:flow></fo:page-sequence>
+</fo:root>

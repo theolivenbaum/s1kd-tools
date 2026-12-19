@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dataUpdateFile []>
+<dataUpdateFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/update.xsd">
+  <updateIdentAndStatusSection>
+    <updateAddress><updateIdent>
+        <updateCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00G" infoCodeVariant="A" itemLocationCode="D" objectIdentCode="UPF" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </updateIdent><issueDate year="2018" month="03" day="31" /></updateAddress>
+    <updateStatus><sourceDmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00G" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </sourceDmIdent><targetDmIssueInfo issueNumber="002" inWork="00" /><responsiblePartnerCompany><enterpriseName>khzae.net</enterpriseName></responsiblePartnerCompany><originator><enterpriseName>khzae.net</enterpriseName></originator><brexDmRef><dmRef><dmRefIdent><dmCode modelIdentCode="S1000D" systemDiffCode="F" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef></brexDmRef><qualityAssurance><unverified /></qualityAssurance></updateStatus>
+  <targetDmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany><enterpriseName>khzae.net</enterpriseName></responsiblePartnerCompany>
+      <originator><enterpriseName>khzae.net</enterpriseName></originator>
+      <applic><displayText><simplePara>All</simplePara></displayText></applic>
+      <brexDmRef><dmRef><dmRefIdent><dmCode modelIdentCode="S1000D" systemDiffCode="F" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef></brexDmRef>
+      <qualityAssurance><unverified /></qualityAssurance>
+    </targetDmStatus></updateIdentAndStatusSection>
+  <content>
+    <update><deleteObjectGroup><deleteObject><toolIdent toolNumber="T2" manufacturerCodeValue="11111" /></deleteObject></deleteObjectGroup><insertObjectGroup><insertObject targetPath="//toolSpec[toolIdent/@toolNumber='T1' and toolIdent/@manufacturerCodeValue='11111']" insertionOrder="before"><toolSpec><toolIdent toolNumber="T0" manufacturerCodeValue="11111" /><itemIdentData><descrForPart>Tool 0 (first)</descrForPart></itemIdentData></toolSpec></insertObject></insertObjectGroup><replaceObjectGroup><replaceObject><toolSpec id="tool-3"><toolIdent toolNumber="T3X" manufacturerCodeValue="11111" /><itemIdentData><descrForPart>Tool 3 renumbered</descrForPart></itemIdentData></toolSpec></replaceObject></replaceObjectGroup></update>
+  </content>
+</dataUpdateFile>

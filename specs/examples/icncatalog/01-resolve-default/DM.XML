@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION cgm SYSTEM "cgm">
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.CGM" NDATA cgm>
+<!ENTITY other SYSTEM "x.y" NDATA cgm>
+]>
+<!-- comment before root -->
+<dmodule>
+  <content>
+    <figure><graphic infoEntityIdent="ICN-12345-00001-001-01"/></figure>
+    <figure><graphic infoEntityIdent="ICN-12345-00002-001-01"/></figure>
+    <figure><graphic infoEntityIdent="ICN-ABC-00003-007-01"/></figure>
+  </content>
+</dmodule>

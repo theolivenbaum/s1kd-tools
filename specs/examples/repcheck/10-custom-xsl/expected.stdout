@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><repCheck><object path="obj.xml" valid="no"><ref type="warn" name="W W1" line="0" xpath="/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/para[1]/warningRef[1]" cir="./DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML"><warningRef warningIdentNumber="W1" xmlns:r="urn:s1kd-tools:s1kd-repcheck" /></ref><ref type="warn" name="W W2" line="0" xpath="/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/para[1]/warningRef[2]"><warningRef warningIdentNumber="W2" xmlns:r="urn:s1kd-tools:s1kd-repcheck" /></ref></object></repCheck>
+<?xml version="1.0"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:r="urn:s1kd-tools:s1kd-repcheck">
+  <!-- Example user extraction stylesheet: only warning references are CIR refs. -->

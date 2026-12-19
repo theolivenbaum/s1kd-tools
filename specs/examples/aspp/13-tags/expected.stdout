@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule>
+  <identAndStatusSection>
+    <dmStatus>
+      <applic><displayText><simplePara>Versions A and B</simplePara></displayText><evaluate andOr="or"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" /><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" /></evaluate></applic>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A"><displayText><simplePara>Version A</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" /></applic>
+      <applic id="app-B"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" /></applic>
+    </referencedApplicGroup>
+    <description>
+      <para>General.</para>
+      <!--Applicable to: Version A--><levelledPara applicRefId="app-A">
+        <title>A</title>
+        <para>Inherits A.</para>
+        <!--Applicable to: Version A--><para applicRefId="app-A">Explicit A.</para>
+        <!--Applicable to: --><para applicRefId="app-B">B inside A.</para>
+      </levelledPara>
+      <para>General again.</para>
+      <para><emphasis>no list element</emphasis></para>
+    </description>
+  </content>
+</dmodule>
+
+<?xml version="1.0" encoding="utf-8"?><dmodule>
+  <identAndStatusSection>
+    <dmStatus>
+      <applic><displayText><simplePara>Versions A and B</simplePara></displayText><evaluate andOr="or"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" /><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" /></evaluate></applic>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <referencedApplicGroup>
+      <applic id="app-A"><displayText><simplePara>Version A</simplePara></displayText><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="A" /></applic>
+      <applic id="app-B"><assert applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValues="B" /></applic>
+    </referencedApplicGroup>
+    <description>
+      <para>General.</para>
+      <levelledPara applicRefId="app-A">
+        <title>A</title>
+        <para>Inherits A.</para>
+        <para applicRefId="app-A">Explicit A.</para>
+        <para applicRefId="app-B">B inside A.</para>
+      </levelledPara>
+      <para>General again.</para>
+      <para><emphasis>no list element</emphasis></para>
+    </description>
+  </content>
+</dmodule>
+
+

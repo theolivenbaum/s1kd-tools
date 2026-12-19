@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<fmtypes>
+  <fm infoCode="TP01" type="titlepage" />
+  <fm infoCode="LOA" type="loa" xsl="my/loa.xsl" />
+  <fm infoCode="TOC" type="toc" xsl="path with spaces.xsl" />
+</fmtypes>

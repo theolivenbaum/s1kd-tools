@@ -1,0 +1,27 @@
+Usage: s1kd-newcom [options]
+
+Options:
+  -$, --issue <issue>         Specify which S1000D issue to use.
+  -@, --out <path>            Output to specified file or directory.
+  -%, --templates <dir>       Use templates in specified directory.
+  -~, --dump-templates <dir>  Dump built-in XML template to directory.
+  -d, --defaults <file>       Specify the .defaults file name.
+  -f, --overwrite             Overwrite existing file.
+  -p, --prompt                Prompt the user for each value.
+  -q, --quiet                 Don't report an error if file exists.
+  -v, --verbose               Print file name of comment.
+  --version                   Show version information.
+
+In addition, the following pieces of meta data can be set:
+  -#, --code <code>           Comment code
+  -b, --brex <BREX>           BREX data module code
+  -C, --country <country>     Country ISO code
+  -c, --security <sec>        Security classification
+  -I, --date <date>           Issue date
+  -m, --remarks <remarks>     Remarks
+  -L, --language <lang>       Language ISO code
+  -o, --origname <orig>       Originator
+  -P, --priority <code>       Priority code
+  -r, --response <type>       Response type
+  -t, --title <title>         Comment title
+  -z, --issue-type <type>     Issue type

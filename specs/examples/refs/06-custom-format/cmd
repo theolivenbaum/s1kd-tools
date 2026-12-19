@@ -1,0 +1,1 @@
+s1kd refs -t '%src%|%ref%|%code%|%fragment%|%file%|%line%|%xpath%|%%|\t|%bogus%|end' -D -H DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML

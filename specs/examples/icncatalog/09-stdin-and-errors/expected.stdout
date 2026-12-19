@@ -1,0 +1,31 @@
+Usage: s1kd-icncatalog [options] [<object>...]
+
+Options:
+  -a, --add <icn>         Add an ICN to the catalog.
+  -C, --create            Create a new ICN catalog.
+  -c, --catalog <catalog> Use <catalog> as the ICN catalog.
+  -d, --del <icn>         Delete an ICN from the catalog.
+  -f, --overwrite         Overwrite input objects.
+  -h, -?, --help          Show help/usage message.
+  -l, --list              Treat input as list of objects.
+  -m, --media <media>     Specify intended output media.
+  -n, --ndata <notation>  Set the notation of the new ICN.
+  -q, --quiet             Quiet mode.
+  -t, --type <type>       Set the type of the new catalog entry.
+  -u, --uri <uri>         Set the URI of the new ICN.
+  -v, --verbose           Verbose output.
+  --version               Show version information.
+s1kd-icncatalog (s1kd-tools) 3.3.2
+[exit 2]
+[exit 2]
+[exit 2]
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "png">
+<!NOTATION TIF SYSTEM "TIF">
+<!ENTITY ICN-12345-00001-001-01 SYSTEM "ICN-12345-00001-001-01.PNG" NDATA png>
+<!ENTITY ABC-123 SYSTEM "pat/ABC-123.TIF" NDATA TIF>
+]>
+<dmodule><content><graphic infoEntityIdent="ICN-12345-00001-001-01" /><graphic infoEntityIdent="ICN-ABC-00003-123-01" /></content></dmodule>
+[exit 0]
+[exit 1]

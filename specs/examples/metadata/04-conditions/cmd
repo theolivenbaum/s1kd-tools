@@ -1,0 +1,2 @@
+for c in "-w issueType -v new" "-W issueType -v changed" "-w issueType" "-w skillLevelCode" "-W skillLevelCode" "-w techName -m Chap.*" "-W techName -m Chap.*" "-w code -v FOSSIG-A-01-01-0000-00A-040A-A" "-w issueNumber -v 000" "-w issueNumber -v ''" "-w language -v en-CA" "-w path -v dm.XML" "-w format -v XML"; do echo "## $c"; eval s1kd metadata $c -n code dm.XML; echo "exit=$?"; done
+s1kd metadata -w issueType -v changed dm.XML dm.XML; echo "exit=$?"

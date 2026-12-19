@@ -1,0 +1,99 @@
+act                            ACT data module code
+applic                         Whole data module applicability
+assyCode                       Assembly code
+authorization                  Authorization for a DDN
+brex                           BREX data module code
+code                           CSDB object code
+commentCode                    Comment code
+commentPriority                Priority code of a comment
+commentResponse                Response type of a comment
+commentTitle                   Title of a comment
+commentType                    Type of a comment
+countryIsoCode                 Country ISO code (CA, US, GB...)
+ddnCode                        Data dispatch note code
+disassyCode                    Disassembly code
+disassyCodeVariant             Disassembly code variant
+dmCode                         Data module code
+dmlCode                        Data management list code
+firstVerificationType          First verification type
+icnTitle                       Title of an IMF
+infoCode                       Information code
+infoCodeVariant                Information code variant
+infoName                       Information name of a data module
+infoNameVariant                Information name variant of a data module
+inWork                         Inwork issue number (NN)
+issue                          Issue of S1000D
+issueDate                      Issue date of the CSDB object
+issueInfo                      Issue info (NNN-NN)
+issueNumber                    Issue number (NNN)
+issueType                      Issue type (new, changed, deleted...)
+itemLocationCode               Item location code
+language                       Language and country ISO codes (en-CA, en-US, fr-FR, ...)
+languageIsoCode                Language ISO code (en, fr, es...)
+learnCode                      Learn code
+learnEventCode                 Learn event code
+modelIdentCode                 Model identification code
+originator                     Name of the originator
+originatorCode                 NCAGE code of the originator
+pmCode                         Publication module code
+pmIssuer                       Issuing authority of the PM
+pmNumber                       PM number
+pmTitle                        Title of a publication module
+pmVolume                       Volume of the PM
+qualityAssurance               Quality assurance status
+reasonForUpdate                Reason for update
+receiverIdent                  Receiving authority
+remarks                        General remarks
+responsiblePartnerCompany      Name of the RPC
+responsiblePartnerCompanyCode  NCAGE code of the RPC
+schema                         S1000D schema name
+schemaUrl                      XML schema URL
+secondVerificationType         Second verification type
+securityClassification         Security classification (01, 02...)
+senderIdent                    Issuing authority
+seqNumber                      Sequence number
+shortPmTitle                   Short title of a publication module
+skillLevelCode                 Skill level code of the data module
+source                         Full source DM or PM identification
+sourceDmCode                   Source DM code
+sourcePmCode                   Source PM code
+sourceIssueNumber              Source DM or PM issue number
+sourceInWork                   Source DM or PM inwork issue number
+sourceLanguageIsoCode          Source DM or PM language ISO code
+sourceCountryIsoCode           Source DM or PM country ISO code
+subSubSystemCode               Subsubsystem code
+subSystemCode                  Subsystem code
+systemCode                     System code
+systemDiffCode                 System difference code
+techName                       Technical name of a data module
+title                          Title of a CSDB object
+type                           Name of the root element of the document
+url                            URL of the document
+yearOfDataIssue                Year of data issue
+code	CSDB object code
+issueNumber	Issue number (NNN)
+code                           CSDB object code
+issueNumber                    Issue number (NNN)
+Usage: s1kd-metadata [options] [<object>...]
+
+Options:
+  -0, --null               Use null-delimited fields.
+  -c, --set <file>         Set metadata using definitions in <file> (- for stdin).
+  -d, --date-format <fmt>  Format to use for printing dates.
+  -E, --editable           Include only editable metadata when showing all.
+  -e, --exec <cmd>         Execute <cmd> for each CSDB object.
+  -F, --format <fmt>       Print a formatted line for each CSDB object.
+  -f, --overwrite          Overwrite modules when editing metadata.
+  -H, --info               List information on available metadata.
+  -l, --list               Input is a list of filenames.
+  -m, --matches <regex>    Use a pattern instead of a literal value (-v) with -w/-W.
+  -n, --name <name>        Specific metadata name to view/edit.
+  -q, --quiet              Quiet mode, do not show non-fatal errors.
+  -T, --raw                Do not format columns in output.
+  -t, --tab                Use tab-delimited fields.
+  -v, --value <value>      The value to set or match.
+  -W, --where-not <name>   Only list/edit objects where metadata <name> does not equal a value.
+  -w, --where <name>       Only list/edit objects where metadata <name> equals a value.
+      --version            Show version information.
+  <object>                 CSDB object(s) to view/edit metadata on.
+s1kd-metadata (s1kd-tools) 4.8.0

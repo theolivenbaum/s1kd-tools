@@ -1,0 +1,3 @@
+The comment and DML objects created here take no issue date from the DML (S1000D
+references to comments and DMLs carry none), so their issueDate is the date of
+capture (2026-12-19). Compare those three attributes as "today".

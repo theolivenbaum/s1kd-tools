@@ -1,0 +1,1 @@
+s1kd defaults -i && for f in .defaults .dmtypes .fmtypes; do echo "== $f"; head -5 $f; done

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <content>
+    <procedure>
+      <mainProcedure>
+        <proceduralStep><para>Clean the flange.</para></proceduralStep>
+        <proceduralStep><para>Fit the packing.</para></proceduralStep>
+        <proceduralStep><para>Lift the unit with care.</para></proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>

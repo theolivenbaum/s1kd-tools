@@ -1,0 +1,1 @@
+a.pdf is written. PDF bytes are not reproducible (creation date, document ID), so check only that a.pdf exists and begins with "%PDF-".

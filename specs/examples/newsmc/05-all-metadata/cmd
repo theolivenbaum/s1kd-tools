@@ -1,0 +1,1 @@
+s1kd newsmc -# EX-12345-00001-00 -I 2024-01-02 -L en -C US -t T -n 001 -w 00 -c 02 -r RPC -R 12345 -k sk03 -m Remark -z changed -a EX-A-00-00-00-00A-00WA-D -b EX-A-00-00-00-00A-022A-D -v

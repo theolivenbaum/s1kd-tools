@@ -1,0 +1,14 @@
+obj.xml:3:Enterprise 12345
+obj.xml:8:Part 12345/ABC
+obj.xml:8:Part 12345/XYZ
+obj.xml:9:Warning W1
+obj.xml:9:Warning W2
+obj.xml:10:Tool T1
+obj.xml:3:Enterprise 12345
+obj.xml:5:Part 12345/ABC
+obj.xml:8:Part 12345/ABC
+obj.xml:8:Part 12345/XYZ
+obj.xml:9:Warning W1
+obj.xml:9:Warning W2
+obj.xml:10:Tool T1
+<?xml version="1.0" encoding="utf-8"?><repCheck><object path="ok.xml"><ref type="warn" name="Warning W1" line="1" xpath="/dmodule[1]/content[1]/para[1]/warningRef[1]"><warningRef warningIdentNumber="W1" /></ref></object></repCheck>

@@ -1,0 +1,1 @@
+s1kd metadata ICN-EX-A-000000-A-12345-00001-A-001-01.PNG; s1kd metadata -n issueNumber -n bogus -n format ICN-EX-A-000000-A-12345-00001-A-001-01.PNG; echo "exit=$?"; s1kd metadata -w issueNumber -v 001 -n code ICN-EX-A-000000-A-12345-00001-A-001-01.PNG

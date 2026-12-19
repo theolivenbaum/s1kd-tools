@@ -1,0 +1,1 @@
+s1kd aspp -Q; echo exit=$?; s1kd aspp -A; echo exit=$?; s1kd aspp -,; echo exit=$?; s1kd aspp -l nolist; echo exit=$?; s1kd aspp -g -A nofile.xml nest.xml > /dev/null; echo exit=$?; s1kd aspp -x bad.xsl nest.xml; echo exit=$?

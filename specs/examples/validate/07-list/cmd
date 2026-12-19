@@ -1,0 +1,1 @@
+s1kd validate -l -F list; echo "exit=$?"; s1kd validate -l -F < list; s1kd validate -l nolist; echo "exit=$?"

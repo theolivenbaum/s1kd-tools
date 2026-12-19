@@ -1,0 +1,6 @@
+<dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+<dmRef><dmRefIdent><identExtension extensionProducer="12345" extensionCode="XYZ" /><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef>
+<pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /></pmRefIdent></pmRef>
+<commentRef><commentRefIdent><commentCode modelIdentCode="EX" senderIdent="12345" yearOfDataIssue="2026" seqNumber="00001" commentType="q" /></commentRefIdent></commentRef>
+<dmlRef><dmlRefIdent><dmlCode modelIdentCode="EX" senderIdent="12345" dmlType="c" yearOfDataIssue="2026" seqNumber="00001" /></dmlRefIdent></dmlRef>
+<externalPubRef><externalPubRefIdent><externalPubCode>ex-a-00-00-00-00a-040a-d</externalPubCode></externalPubRefIdent></externalPubRef>

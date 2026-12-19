@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="modelIdentCode" value="EXAMPLE"/>
+  <default ident="systemDiffCode" value="A"/>
+  <default ident="systemCode" value="00"/>
+  <default ident="subSystemCode" value="0"/>
+  <default ident="subSubSystemCode" value="0"/>
+  <default ident="assyCode" value="00"/>
+  <default ident="disassyCode" value="00"/>
+  <default ident="disassyCodeVariant" value="A"/>
+  <default ident="infoCode" value="040"/>
+  <default ident="infoCodeVariant" value="A"/>
+  <default ident="itemLocationCode" value="D"/>
+  <default ident="languageIsoCode" value="en"/>
+  <default ident="countryIsoCode" value="GB"/>
+  <default ident="techName" value="Default tech name"/>
+  <default ident="issueNumber" value="002"/>
+  <default ident="inWork" value="03"/>
+  <default ident="remarks" value="Remark from defaults"/>
+  <default ident="skillLevelCode" value="sk03"/>
+  <default ident="issueType" value="status"/>
+  <default ident="unknownKey" value="ignored"/>
+</defaults>

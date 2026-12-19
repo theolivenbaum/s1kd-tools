@@ -1,0 +1,18 @@
+Usage: s1kd-mvref [-d <dir>] [-s <source>] [-t <target>] [-cflqvh?] [<object>...]
+
+Options:
+  -c, --content          Only move references in content section of targets.
+  -d, --dir <dir>        Update data modules in directory <dir>.
+  -f, --overwrite        Overwrite input objects.
+  -h, -?, --help         Show help/usage message.
+  -l, --list             Input is a list of data module filenames.
+  -q, --quiet            Quiet mode.
+  -s, --source <source>  Source object.
+  -t, --target <target>  Change refs to <source> into refs to <target>.
+  -v, --verbose          Verbose output.
+      --version          Show version information.
+  <object>...            Objects to change refs in.
+s1kd-mvref (s1kd-tools) 2.6.0
+[exit 2]
+[exit 2]
+[exit 0]

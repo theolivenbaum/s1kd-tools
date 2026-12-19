@@ -1,0 +1,7 @@
+<dmodule>
+  <identAndStatusSection><dmAddress><dmIdent><dmCode modelIdentCode="LAYER" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="B" itemLocationCode="D"/></dmIdent></dmAddress></identAndStatusSection>
+  <content><brex>
+    <brexDmRef><dmRef><dmRefIdent><dmCode modelIdentCode="LAYER" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D"/></dmRefIdent></dmRef></brexDmRef>
+    <contextRules/>
+  </brex></content>
+</dmodule>

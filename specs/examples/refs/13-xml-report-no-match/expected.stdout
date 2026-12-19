@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<results><found><ref><sourceDmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </sourceDmIdent>
+</ref><source line="0" xpath="/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/sourceDmIdent[1]">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-00-00-00-00A-040A-D_000-01_EN-CA</code></found><found><ref><repositorySourceDmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="00N" infoCodeVariant="A" itemLocationCode="D" />
+      </repositorySourceDmIdent>
+</ref><source line="0" xpath="/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/repositorySourceDmIdent[1]">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-00-00-00-00A-00NA-D</code></found><found><ref><catalogSeqNumberRef modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" figureNumber="01" item="004" itemLocationCode="D" />
+</ref><source line="0" xpath="/dmodule[1]/content[1]/description[1]/para[10]/catalogSeqNumberRef[1]/@item">DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML</source><code>DMC-EX-A-00-00-00-010-941A-D</code><fragment>Item 004</fragment></found></results>

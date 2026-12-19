@@ -1,0 +1,6 @@
+<dmodule>
+  <identAndStatusSection><dmAddress><dmIdent>
+    <brexDmRef><dmRef><dmRefIdent><dmCode modelIdentCode="LAYER" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="B" itemLocationCode="D"/></dmRefIdent></dmRef></brexDmRef>
+  </dmIdent></dmAddress></identAndStatusSection>
+  <content><description><prohibited>nope</prohibited><prohibited change="delete">gone</prohibited></description></content>
+</dmodule>

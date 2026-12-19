@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="modelIdentCode" value="EX" />
+  <default ident="#" value="comment lines are just entries with key &quot;#&quot;" />
+  <default ident="responsiblePartnerCompany" value="Example Company Ltd" />
+  <default ident="infoCode" value="040" />
+</defaults>

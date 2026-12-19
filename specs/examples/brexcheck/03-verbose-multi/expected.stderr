@@ -1,0 +1,2 @@
+brexcheck: SUCCESS: good.xml validated successfully against BREX brex.xml.
+brexcheck: FAILED: bad.xml failed to validate against BREX brex.xml.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="no" notationCheck="no"><document path="obj.XML"><brex path="./DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML"><noErrors /></brex></document></brexCheck>
+exit=0
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="yes" checkObjectValues="no" snsCheck="no" notationCheck="no"><document path="obj.XML"><brex path="./DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML"><noErrors /></brex><brex path="./DMC-LAYER-A-00-00-00-00A-022A-D_001-00_EN-US.XML"><error fail="yes"><brDecisionRef brDecisionIdentNumber="BREX-LAYER-B" /><objectPath allowedObjectFlag="0">//prohibited</objectPath><objectUse>No prohibited (layer B).</objectUse><object xpath="/dmodule[1]/content[1]/description[1]/prohibited[1]"><prohibited /></object><object xpath="/dmodule[1]/content[1]/description[1]/prohibited[2]"><prohibited change="delete" /></object></error></brex></document></brexCheck>
+exit=1
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="yes" checkObjectValues="no" snsCheck="no" notationCheck="no"><document path="obj.XML"><brex path="./DMC-LAYER-A-00-00-00-00A-022B-D_001-00_EN-US.XML"><noErrors /></brex><brex path="./DMC-LAYER-A-00-00-00-00A-022A-D_001-00_EN-US.XML"><error fail="yes"><brDecisionRef brDecisionIdentNumber="BREX-LAYER-B" /><objectPath allowedObjectFlag="0">//prohibited</objectPath><objectUse>No prohibited (layer B).</objectUse><object xpath="/dmodule[1]/content[1]/description[1]/prohibited[1]"><prohibited /></object></error></brex></document></brexCheck>
+exit=1
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="no" notationCheck="no"><document path="s1000d.XML"><brex path="DMC-S1000D-G-04-10-0301-00A-022A-D_???-??"><noErrors /></brex></document></brexCheck>
+exit=0
+exit=0

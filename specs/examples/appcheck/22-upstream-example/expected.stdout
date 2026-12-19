@@ -1,0 +1,2 @@
+exit=0
+<?xml version="1.0" encoding="utf-8"?><appCheck type="all" strict="no" checkNestedApplic="no" checkRedundantApplic="no" checkDuplicateApplic="no"><object path="DMC-TEST-A-00-00-00-00A-040A-D_000-01_EN-CA.XML" valid="no"><act path="DMC-TEST-A-00-00-00-00A-00WA-D_000-01_EN-CA.XML" /><asserts valid="no"><assign applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValue="A" /></asserts><asserts valid="yes"><assign applicPropertyIdent="version" applicPropertyType="prodattr" applicPropertyValue="B" /></asserts></object></appCheck>

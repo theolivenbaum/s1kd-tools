@@ -1,0 +1,36 @@
+## -w issueType -v new
+exit=8
+## -W issueType -v changed
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w issueType
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w skillLevelCode
+exit=8
+## -W skillLevelCode
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w techName -m Chap.*
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -W techName -m Chap.*
+exit=8
+## -w code -v FOSSIG-A-01-01-0000-00A-040A-A
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w issueNumber -v 000
+exit=8
+## -w issueNumber -v ''
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w language -v en-CA
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w path -v dm.XML
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+## -w format -v XML
+FOSSIG-A-01-01-0000-00A-040A-A
+exit=0
+exit=16

@@ -1,0 +1,4 @@
+s1kd newimf -$ 7 -I 2024-01-02 -t Title -r RPC -R 12345 -o Orig -O 54321 -m Remark -@ imf-7.xml -v ICN-X-1.PNG
+s1kd newimf -$ 6 -I 2024-01-02 -t Title -r RPC -R 12345 -o Orig -O 54321 -m Remark -@ imf-6.xml -v ICN-X-1.PNG
+s1kd newimf -$ 5.0 -I 2024-01-02 -t Title -r RPC -R 12345 -o Orig -O 54321 -m Remark -@ imf-5.0.xml -v ICN-X-1.PNG
+s1kd newimf -$ 4.2 -I 2024-01-02 -t Title -r RPC -R 12345 -o Orig -O 54321 -m Remark -@ imf-4.2.xml -v ICN-X-1.PNG

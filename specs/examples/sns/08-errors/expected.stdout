@@ -1,0 +1,29 @@
+Usage: s1kd-sns [-D <dir>] [-d <dir>] [-cmnpsh?] [<BREX> ...]
+
+Options:
+  -c, --copy          Copy files instead of linking.
+  -D, --srcdir <dir>  Directory where DMs are stored. Default is current directory.
+  -d, --outdir <dir>  Directory to organize DMs in to. Default is "SNS"
+  -h, -?, --help      Show usage message.
+  -m, --move          Move files instead of linking.
+  -n, --only-code     Only use the SNS code to name directories.
+  -p, --print         Print SNS instead of organizing.
+  -s, --symlink       Use symbolic links.
+  --version           Show version information.
+  <BREX>              BREX data module to read SNS structure from.
+s1kd-sns (s1kd-tools) 1.8.0
+[exit 3]
+[exit 0]
+BREX.XML
+nosns.xml
+[exit 2]
+[exit 2]
+[exit 0]
+x
+x/00 - General
+x/00 - General/0 - Gen Sub
+x/00 - General/0 - Gen Sub/0 - A B C
+x/00 - General/0 - Gen Sub/0 - A B C/00 - Assy 00
+x/00 - General/0 - Gen Sub/0 - A B C/01 - Assy 01
+x/00 - General/1
+x/21 - Air conditioning

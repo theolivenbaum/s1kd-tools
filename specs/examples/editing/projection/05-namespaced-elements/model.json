@@ -1,0 +1,221 @@
+{
+  "root": "dmodule",
+  "schema": "dmodule",
+  "objectType": "Descriptive",
+  "code": "",
+  "title": "NS",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "NS",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "NS"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/rdf:Description[1]",
+          "element": "rdf:Description",
+          "kind": "unknown",
+          "label": "",
+          "heading": "Rdf: description",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/rdf:Description[1]/dc:title[1]",
+              "element": "dc:title",
+              "kind": "field",
+              "label": "Dc:title",
+              "heading": "",
+              "level": 1,
+              "editable": "text",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [
+                {
+                  "text": "Meta title",
+                  "style": "",
+                  "atomic": false,
+                  "element": "",
+                  "refKind": "",
+                  "target": "",
+                  "src": 0
+                }
+              ],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [],
+              "insertChildren": [],
+              "text": "Meta title"
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/description[1]",
+          "element": "description",
+          "kind": "group",
+          "label": "",
+          "heading": "",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/para[1]",
+              "element": "para",
+              "kind": "para",
+              "label": "",
+              "heading": "",
+              "level": 1,
+              "editable": "text",
+              "placeholder": "Paragraph text",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": false,
+              "runs": [
+                {
+                  "text": "Text",
+                  "style": "",
+                  "atomic": false,
+                  "element": "",
+                  "refKind": "",
+                  "target": "",
+                  "src": 0
+                }
+              ],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [],
+              "text": "Text"
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "levelledPara",
+              "label": "Section",
+              "kind": "section"
+            },
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<defaults>
+  <default ident="countryIsoCode" value="US" />
+  <default ident="languageIsoCode" value="en" />
+  <default ident="modelIdentCode" value="EX" />
+  <default ident="responsiblePartnerCompany" value="Example Ltd" />
+  <default ident="securityClassification" value="01" />
+</defaults>
+022A-D		Business rules exchange
+040A-D		Description
+520A-A		Remove procedure

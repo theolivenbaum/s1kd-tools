@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pm>
+  <identAndStatusSection>
+    <pmAddress>
+      <pmIdent>
+        <pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" />
+        <language languageIsoCode="en" countryIsoCode="CA" />
+        <issueInfo issueNumber="001" inWork="00" />
+      </pmIdent>
+      <pmAddressItems>
+        <issueDate year="2026" month="01" day="01" />
+        <pmTitle>Example publication</pmTitle>
+      </pmAddressItems>
+    </pmAddress>
+    <pmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345" />
+      <originator enterpriseCode="12345" />
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+    </pmStatus>
+  </identAndStatusSection>
+  <content>
+    
+    <pmEntry>
+      <pmEntryTitle>Common</pmEntryTitle>
+      <dmRef>
+        <dmRefIdent>
+          <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" />
+        </dmRefIdent>
+      </dmRef>
+    </pmEntry>
+    
+    
+  </content>
+</pm>
+
+PME-S1KDI-X-EX-12345-00001-00_001-00_EN-CA.XML

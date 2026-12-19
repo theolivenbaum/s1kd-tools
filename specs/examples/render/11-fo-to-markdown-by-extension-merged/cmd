@@ -1,0 +1,1 @@
+s1kd render -F -v -o out.md a.fo b.fo

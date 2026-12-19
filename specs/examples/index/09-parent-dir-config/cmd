@@ -1,0 +1,1 @@
+mkdir sub; mv END.XML sub/; cd sub; s1kd index END.XML

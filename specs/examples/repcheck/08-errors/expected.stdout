@@ -1,0 +1,33 @@
+exit=0
+exit=0
+exit=1
+exit=1
+exit=1
+Usage: s1kd-repcheck [options] [<object>...]
+
+Options:
+  -A, --all-refs         Validate indirect CIR references.
+  -a, --all              Resolve against CIRs specified as objects to check.
+  -d, --dir <dir>        Search for CIRs in <dir>.
+  -F, --valid-filenames  List valid files.
+  -f, --filenames        List invalid files.
+  -h, -?, --help         Show help/usage message.
+  -L, --list-refs        List CIR refs instead of validating them.
+  -l, --list             Treat input as list of CSDB objects.
+  -N, --omit-issue       Assume issue/inwork numbers are omitted.
+  -o, --output-valid     Output valid CSDB objects to stdout.
+  -p, --progress         Display a progress bar.
+  -q, --quiet            Quiet mode.
+  -R, --cir <CIR>        Check references against the given CIR.
+  -r, --recursive        Search for CIRs recursively.
+  -T, --summary          Print a summary of the check.
+  -t, --type <type>      Type of CIR references to check.
+  -v, --verbose          Verbose output.
+  -X, --xsl <file>       Custom XSLT for extracting CIR references.
+  -x, --xml              Output XML report.
+  -^, --remove-deleted   Validate with elements marked as "delete" removed.
+      --version          Show version information.
+  <object>               CSDB object(s) to check.
+exit=0
+s1kd-repcheck (s1kd-tools) 1.10.0
+exit=0

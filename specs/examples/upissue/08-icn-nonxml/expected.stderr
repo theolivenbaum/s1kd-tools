@@ -1,0 +1,4 @@
+upissue: ERROR: ICNs cannot have inwork issues.
+upissue: ERROR: Filename does not contain issue info and -N not specified.
+upissue: ERROR: Filename does not contain issue info and -N not specified.
+upissue: ERROR: Cannot use -m, -N or read from stdin when file does not contain issue info metadata.

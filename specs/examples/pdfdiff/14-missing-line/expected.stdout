@@ -1,0 +1,124 @@
+# PDF comparison report
+
+- **this rendering** — `rendered.pdf` — 1 page(s), 47 words
+- **reference** — `reference.pdf` — 1 page(s), 50 words
+
+## Parity score — 93.1 / 100
+
+| component | weight | agreement | points |
+|---|---:|---:|---:|
+| page count | 20 | 100.0 % | 20.0 |
+| text (document-wide, pagination-blind) | 30 | 94.0 % | 28.2 |
+| text (per page) | 10 | 94.0 % | 9.4 |
+| ink quantity | 10 | 88.8 % | 8.9 |
+| ink placement (IoU) | 30 | 88.8 % | 26.6 |
+
+```
+parity=93.1 pages=1/1 words=47/50 text=0.940 pagetext=0.940 ink=0.888 place=0.888 firstdiff=1
+```
+
+Track the components, not just the total. They fail in a fixed order: text agreement has to reach 1.0 before page count can, and page count before ink placement means anything — a page compared against the wrong page scores nonsense.
+
+## Document metrics
+
+| metric | this rendering | reference | delta |
+|---|---:|---:|---:|
+| pages | 1 | 1 | — |
+| words | 47 | 50 | -3 |
+| words per page (mean) | 47.0 | 50.0 | -3.0 |
+| text lines | 4 | 5 | -1 |
+| ink coverage per page (mean %) | 1.42 | 1.60 | -0.18 |
+| differing pixels per page (mean %) | 0.18 | — | — |
+| ink placement IoU (mean) | 0.888 | 1.000 | -0.112 |
+| clustered difference regions | 1 | 0 | — |
+| paper | A4 | A4 | — |
+| body style | Liberation Serif 10.0pt | Liberation Serif 10.0pt | — |
+| margins L/R/T/B (pt) | 56.7/63.9/59.1/739.8 | 56.7/63.9/59.1/724.1 | differs |
+| leading (pt) | 12.0 | 12.0 | — |
+
+First page that differs: **1**.
+
+## Per-page metrics
+
+`ink%` is the share of the page carrying ink; `IoU` is how much of the combined ink lands in the same place on both sides; `diff%` is the share of pixels that differ; `shift` is the best-fit vertical displacement of the whole page.
+
+| page | words | ref words | text | ink% | ref ink% | ink ratio | IoU | diff% | shift | regions | verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 47 | 50 | 94 % | 1.42 | 1.60 | 0.888 | 0.888 | 0.18 | 0.0pt | 1 | CONTENT MISSING |
+
+## Style differences
+
+Measured off the ink of both documents, stated as the property a stylesheet sets. These are document-wide, so one fix here usually removes many page findings.
+
+| | property | this rendering | reference | delta | set in |
+|---|---|---|---|---|---|
+| ‼ | `page.margin-bottom` | 739.8pt (261.0mm) | 724.1pt (255.4mm) | +15.7pt (+5.6mm) | fo:simple-page-master/@margin-bottom (or region-after/@extent) |
+| • | `text.largest` | Liberation Serif 10.0pt — e.g. "tango uniform victor whiskey x-ray yankee zulu, and again a…" | Liberation Serif,Bold 14.0pt bold — e.g. "Kilo Lima Mike" | -4.0pt | fo:block/@font-size, @font-weight, @color for this role |
+| • | `text.size-rank-2` | (absent) | Liberation Serif 10.0pt | — | a text style the reference uses and this rendering never produces |
+
+‼ structural · • significant · · minor
+
+## Page 1 — first divergence, in detail
+
+**CONTENT MISSING — 11% less ink than the reference. Look for something the stylesheet never emits.**
+
+- page box — this rendering 595.3x841.9pt, reference 595.3x841.9pt
+- whole-page vertical shift — 0.0pt (horizontal 0.0pt)
+- lines — 4 unchanged, 0 moved, 0 restyled, 0 retexted, 1 missing, 0 extra
+
+### Where the ink differs
+
+Differing pixels, dilated and grouped into connected regions. Regions where one side has ink the other does not come first, then the largest. Boxes are in points from the top-left of the **reference** page.
+
+| # | where | box (x, y, w×h pt) | % page | ink here (ours → ref) | reading |
+|---:|---|---|---:|---|---|
+| 1 | top-left | 55.0, 106.5, 99.0×13.0 | 0.26 | 0.000 → 0.301 | ink missing from ours — glyphs, a graphic or a fill |
+
+Region 1 (top-left) contains:
+
+- reference: `Kilo Lima Mike`
+- ours: *(nothing)*
+
+### What changed, line by line
+
+`Δx`/`Δy` are ours minus the reference, in points. `resid` is `Δy` with the whole-page shift removed — the line where `resid` first jumps is where the cascade started, and everything below it is a consequence.
+
+| change | ref y | ref x | Δx | Δy | resid | style change | text |
+|---|---:|---:|---:|---:|---:|---|---|
+| **missing** | 117.8 | 56.7 | — | — | — | — | `Kilo Lima Mike` |
+
+Lines the reference draws and this rendering never emits, with the style they are set in:
+
+- `Kilo Lima Mike` — Liberation Serif,Bold 14.0pt bold #000000, at x=56.7 y=117.8
+
+### Structure of the reference
+
+595.3×841.9pt, 5 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+y=   78.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=   90.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…"
+y=  102.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+y=  117.8 x=  56.7 w=  95.6   14.0pt Liberation Serif,Bold bold  "Kilo Lima Mike"
+```
+
+### Structure of this rendering
+
+595.3×841.9pt, 4 line(s), 0 graphic mark(s). Positions are points from the top-left; `y` is the baseline for text and the top edge for graphics.
+
+```
+y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+y=   78.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo l…"
+y=   90.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo…"
+y=  102.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+```
+
+## What to change next
+
+In the order they should be tackled — each one can change everything below it, so re-run the comparison after every change rather than batching them.
+
+1. Set `page.margin-bottom` to match the reference (724.1pt (255.4mm), currently 739.8pt (261.0mm)) — fo:simple-page-master/@margin-bottom (or region-after/@extent).
+2. Emit the 1 missing line(s) on page 1, starting with "Kilo Lima Mike" (Liberation Serif,Bold 14.0pt bold #000000).
+
+

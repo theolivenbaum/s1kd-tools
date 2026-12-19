@@ -1,0 +1,1 @@
+mv .indexflags flags.xml; s1kd index -I flags.xml -I other.xml END.XML; s1kd index END.XML; echo "[exit $?]"; s1kd index -I nofile END.XML; echo "[exit $?]"; s1kd index -q END.XML; echo "[exit $?]"; s1kd index -D -I nofile END.XML; echo "[exit $?]"; s1kd index -I; echo "[exit $?]"

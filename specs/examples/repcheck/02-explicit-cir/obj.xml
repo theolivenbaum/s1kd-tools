@@ -1,0 +1,12 @@
+<dmodule>
+<identAndStatusSection><dmAddress><dmIdent/></dmAddress>
+<dmStatus><responsiblePartnerCompany enterpriseCode="12345"/></dmStatus></identAndStatusSection>
+<content><procedure>
+<preliminaryRqmts><reqSpares><spareDescrGroup><spareDescr><identNumber><manufacturerCode>12345</manufacturerCode><partAndSerialNumber><partNumber>ABC</partNumber></partAndSerialNumber></identNumber></spareDescr></spareDescrGroup></reqSpares></preliminaryRqmts>
+<mainProcedure>
+<proceduralStep warningRefs="w1"><para>Use <partRef manufacturerCodeValue="12345"
+  partNumberValue="ABC"/> and <partRef manufacturerCodeValue="12345" partNumberValue="XYZ"/>
+<warningRef warningIdentNumber="W1"/><warningRef warningIdentNumber="W2"/>
+<toolRef toolNumber="T1"/>
+</para></proceduralStep>
+</mainProcedure></procedure></content></dmodule>

@@ -1,0 +1,6 @@
+s1kd upissue -d -5 -1 x DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML
+s1kd upissue -s -1 ttandoo -2 onobject DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; grep qualityAssurance DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; rm DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML
+s1kd upissue -s -2 onobject DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; grep qualityAssurance DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; rm DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML
+s1kd upissue -s -Q -1 tabtop DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; sed -n '/<qualityAssurance>/,/<\/qualityAssurance>/p' DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; rm DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML
+s1kd upissue -s -Q -r DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; sed -n '/<dmStatus/,/<\/description>/p' DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; rm DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML
+s1kd upissue -s -R DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML; sed -n '/<dmStatus/,/<\/description>/p' DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML; rm DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML

@@ -1,0 +1,12 @@
+s1kd upissue DMC-MAX_999-00.XML; echo "exit=$?"
+s1kd upissue -i DMC-MAX_999-00.XML; echo "exit=$?"
+s1kd upissue DMC-MAX_005-99.XML; echo "exit=$?"
+s1kd upissue -i DMC-MAX_005-99.XML; echo "exit=$?"
+s1kd upissue -q DMC-MAX_005-99.XML; echo "exit=$?"
+s1kd upissue missing_001-00.XML; echo "exit=$?"
+s1kd upissue -x; echo "exit=$?"
+s1kd upissue --bogus; echo "exit=$?"
+s1kd upissue -c; echo "exit=$?"
+s1kd upissue --reason; echo "exit=$?"
+s1kd upissue --huge --xml-catalog cat.xml -d DMC-MAX_005-99.XML; echo "exit=$?"
+s1kd upissue -h | head -3; s1kd upissue --version

@@ -1,0 +1,54 @@
+Usage: s1kd-refs [-aBCcDEFfGHIiKLlMmNnoPqRrSsTUuvwXxYZ^h?] [-b <SNS>] [-d <dir>] [-t <fmt>] [-k <pattern>] [-3 <file>] [<object>...]
+
+Options:
+  -a, --all              Print unmatched codes.
+  -B, --ipd              List IPD references.
+  -b, --ipd-sns <SNS>    The SNS for non-chapterized IPDs.
+  -C, --com              List comment references.
+  -c, --content          Only show references in content section.
+  -D, --dm               List data module references.
+  -d, --dir <dir>        Directory to search for matches in.
+  -E, --epr              List external pub refs.
+  -e, --exec <cmd>       Execute <cmd> for each CSDB object matched.
+  -F, --overwrite        Overwrite updated (-U) or tagged (-X) objects.
+  -f, --filename         Print the source filename for each reference.
+  -G, --icn              List ICN references.
+  -H, --hotspot          List hotspot matches in ICNs.
+  -I, --update-issue     Update references to the latest matched object (implies -U -i).
+  -i, --ignore-issue     Ignore issue info when matching.
+  -J, --namespace <ns=URL>   Register a namespace for the hotspot XPath.
+  -j, --hotspot-xpath <xpath>  XPath to use for matching hotspots (-H).
+  -K, --csn              List CSN references.
+  -L, --dml              List DML references.
+  -l, --list             Treat input as list of CSDB objects.
+  -M, --no-match         Do not attempt to match references to CSDB objects.
+  -m, --strict-match     Be more strict when matching filenames of objects.
+  -N, --omit-issue       Assume filenames omit issue info.
+  -n, --lineno           Print the source filename and line number for each reference.
+  -o, --output-valid     Output valid CSDB objects to stdout.
+  -P, --pm               List publication module references.
+  -q, --quiet            Quiet mode.
+  -R, --recursively      List references in matched objects recursively.
+  -r, --recursive        Search for matches in directories recursively.
+  -S, --smc              List SCORM content package references.
+  -s, --include-src      Include the source object as a reference.
+  -T, --fragment         List referred fragments in other DMs.
+  -t, --format <fmt>     The format to use when printing references.
+  -U, --update           Update address items in matched references.
+  -u, --unmatched        Show only unmatched references.
+  -v, --verbose          Verbose output.
+  -w, --where-used       List places where an object is referenced.
+  -X, --tag-unmatched    Tag unmatched references.
+  -x, --xml              Output XML report.
+  -Y, --repository       List repository source DMs.
+  -Z, --source           List source DM or PM.
+  -3, --externalpubs <file>  Use custom .externalpubs file.
+  -^, --remove-deleted   List refs with elements marked as "delete" removed.
+      --version          Show version information.
+  <object>               CSDB object to list references in.
+[exit 0]
+s1kd-refs (s1kd-tools) 5.2.3
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 0]

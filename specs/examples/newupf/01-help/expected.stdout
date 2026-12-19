@@ -1,0 +1,13 @@
+Usage: s1kd-newupf [options] <SOURCE> <TARGET>
+
+Options:
+  -$, --issue <issue>         Specify which S1000D issue to use.
+  -@, --out <path>            Output to specified file or directory.
+  -%, --templates <dir>       Use templates in specified directory.
+  -~, --dump-templates <dir>  Dump built-in template to directory.
+  -d, --defaults <file>       Specify the .defaults file name.
+  -f, --overwrite             Overwrite existing file.
+  -h, -?, --help              Show help/usage message.
+  -q, --quiet                 Don't report an error if file exists.
+  -v, --verbose               Print file name of new update file.
+      --version               Show version information.

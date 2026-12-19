@@ -1,0 +1,1 @@
+mkdir src; mv DMC-EX-A-21-00-00-00A-040A-D.XML DMC-EX-A-00-10-00-00A-040A-D.XML src/; s1kd sns -m -D src -d out BREX.XML; find src out | LC_ALL=C sort

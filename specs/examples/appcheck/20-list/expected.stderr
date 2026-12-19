@@ -1,0 +1,4 @@
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML is invalid when:
+s1kd-appcheck: ERROR:   prodattr version = A
+s1kd-appcheck: ERROR:   condition climate = cold
+Checked 2 object(s): 1 passed, 1 failed.

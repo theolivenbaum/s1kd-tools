@@ -1,0 +1,1 @@
+cd cfgdir/sub && s1kd aspp -g nest.xml

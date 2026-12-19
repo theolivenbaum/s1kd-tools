@@ -34,6 +34,10 @@ tools/
   run-examples.py          Runs specs/examples against your build
 ```
 
+Two oracles are on PATH: `s1kd-oracle <tool> …` (the command-line tools) and
+`s1kd-edit-oracle <mode> …` (the editing library: projection, commands, palette,
+merge, XPathOf — run it without arguments for usage).
+
 ## Rules
 
 1. **Every Bash command starts with `cd /home/user/cleanroom` (or a subdirectory)**,

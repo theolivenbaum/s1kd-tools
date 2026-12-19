@@ -1,0 +1,48 @@
+== 12345/Company Name
+      <responsiblePartnerCompany enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Company Name</enterpriseName>
+== 12345
+      <responsiblePartnerCompany enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+== /Company Name
+      <responsiblePartnerCompany enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Company Name</enterpriseName>
+== 12345/Company Name|67890/Partner
+      <responsiblePartnerCompany enterpriseCode="67890">
+        <enterpriseName>Partner</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Company Name</enterpriseName>
+== /|67890/Partner
+      <responsiblePartnerCompany enterpriseCode="67890">
+        <enterpriseName>Partner</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+== -/-|67890/Partner
+      <responsiblePartnerCompany enterpriseCode="67890">
+        <enterpriseName>Partner</enterpriseName>
+--
+      <originator enterpriseCode="S1KDI">
+        <enterpriseName>s1kd-instance tool</enterpriseName>
+== -
+      <responsiblePartnerCompany enterpriseCode="12345">
+        <enterpriseName>Example Ltd</enterpriseName>
+--
+      <originator enterpriseCode="S1KDI">
+        <enterpriseName>Example Ltd</enterpriseName>
+== 12345/Company Name|-/-
+      <responsiblePartnerCompany enterpriseCode="S1KDI">
+        <enterpriseName>s1kd-instance tool</enterpriseName>
+--
+      <originator enterpriseCode="12345">
+        <enterpriseName>Company Name</enterpriseName>

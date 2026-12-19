@@ -1,0 +1,1 @@
+s1kd brexcheck -b cbrex.xml -x c.xml; echo "exit=$?"; s1kd brexcheck -b cbrex.xml -w nope.xml c.xml

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><scormContentPackage xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_6/xml_schema_flat/scormcontentpackage.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <identAndStatusSection>
+    <scormContentPackageAddress>
+      <scormContentPackageIdent>
+        <scormContentPackageCode modelIdentCode="EX" scormContentPackageIssuer="12345" scormContentPackageNumber="00001" scormContentPackageVolume="00" />
+        <language languageIsoCode="en" countryIsoCode="US" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </scormContentPackageIdent>
+      <scormContentPackageAddressItems>
+        <issueDate year="2024" month="01" day="02" />
+        <scormContentPackageTitle>Title</scormContentPackageTitle>
+      </scormContentPackageAddressItems>
+    </scormContentPackageAddress>
+    <scormContentPackageStatus>
+      <security securityClassification="01" />
+      <responsiblePartnerCompany enterpriseCode="12345"><enterpriseName>RPC</enterpriseName></responsiblePartnerCompany>
+      
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+      <personSkill skillLevelCode="sk01" />
+      <remarks><simplePara>Remark</simplePara></remarks>
+    </scormContentPackageStatus>
+  </identAndStatusSection>
+  <content>
+    <scoEntry><scoEntryItem><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent><dmRefAddressItems><dmTitle>
+          <techName>Example</techName>
+          <infoName>Custom info</infoName>
+          <infoNameVariant>Variant</infoNameVariant>
+        </dmTitle></dmRefAddressItems></dmRef></scoEntryItem></scoEntry>
+  </content>
+</scormContentPackage>

@@ -1,0 +1,1 @@
+s1kd defaults -i -t -o newcsdb && ls -a newcsdb

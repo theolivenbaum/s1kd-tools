@@ -1,0 +1,30 @@
+exit=1
+exit=1
+<?xml version="1.0" encoding="utf-8"?><s1kdValidateReport><document path="junk.xml"><error line="1"><message>Data at the root level is invalid. Line 1, position 1.</message></error></document></s1kdValidateReport>
+exit=1
+exit=0
+exit=1
+exit=1
+exit=1
+Usage: s1kd-validate [-s <path>] [-X <URI>] [-F|-f] [-o|-x] [-elqTv8^h?] [<object>...]
+
+Options:
+  -e, --ignore-empty     Ignore empty/non-XML documents.
+  -F, --valid-filenames  List valid files.
+  -f, --filenames        List invalid files.
+  -h, -?, --help         Show help/usage message.
+  -l, --list             Treat input as list of filenames.
+  -o, --output-valid     Output valid CSDB objects to stdout.
+  -q, --quiet            Silent (no output).
+  -s, --schema <path>    Validate against the given schema.
+  -T, --summary          Print a summary of the check.
+  -v, --verbose          Verbose output.
+  -X, --exclude <URI>    Exclude namespace from validation by URI.
+  -x, --xml              Output an XML report.
+  -8, --deep-copy-nodes  The XML report will include a deep copy of invalid nodes.
+  -^, --remove-deleted   Validate with elements marked as "delete" removed.
+      --version          Show version information.
+  <object>               Any number of CSDB objects to validate.
+exit=0
+s1kd-validate (s1kd-tools) 4.3.3
+exit=0

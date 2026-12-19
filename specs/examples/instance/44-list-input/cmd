@@ -1,0 +1,1 @@
+s1kd instance -L -s version:prodattr=C -0 list.txt

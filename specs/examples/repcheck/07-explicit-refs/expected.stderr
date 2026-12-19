@@ -1,0 +1,8 @@
+s1kd-repcheck: WARNING: Could not read referenced object: DMC-EX-A-00-00-00-00A-00HA-D_001-00_en-CA
+s1kd-repcheck: ERROR: exp.xml (2): Warning W1 not found.
+s1kd-repcheck: INFO: Checking CIR references in exp.xml...
+s1kd-repcheck: INFO: Searching for Warning W1 in CIR ./DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML...
+s1kd-repcheck: INFO: Found Warning W1 in CIR ./DMC-EX-A-00-00-00-00A-00GA-D_001-00_EN-CA.XML
+s1kd-repcheck: WARNING: Could not read referenced object: DMC-EX-A-00-00-00-00A-00HA-D_001-00_en-CA
+s1kd-repcheck: ERROR: exp.xml (2): Warning W1 not found.
+s1kd-repcheck: FAILED: Could not resolve some CIR references in exp.xml.

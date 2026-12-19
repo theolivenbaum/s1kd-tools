@@ -1,0 +1,11 @@
+s1kd newcom -# EX-12345-2024-00001-Q -$ 7 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-7.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 6 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-6.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 5.0 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-5.0.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 4.2 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-4.2.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 4.1 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-4.1.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 4.0 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-4.0.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 3.0 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-3.0.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 2.3 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-2.3.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 2.2 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-2.2.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 2.1 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-2.1.xml
+s1kd newcom -# EX-12345-2024-00001-Q -$ 2.0 -I 2024-01-02 -L en -C US -o Orig -t Title -m Remark -@ com-2.0.xml

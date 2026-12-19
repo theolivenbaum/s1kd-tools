@@ -1,0 +1,7 @@
+s1kd repcheck -bogus ok.xml; echo "exit=$?"
+s1kd repcheck -R; echo "exit=$?"
+s1kd repcheck -R missing.xml ok.xml; echo "exit=$?"
+s1kd repcheck j.xml; echo "exit=$?"
+s1kd repcheck -q j.xml; echo "exit=$?"
+s1kd repcheck -h; echo "exit=$?"
+s1kd repcheck --version; echo "exit=$?"

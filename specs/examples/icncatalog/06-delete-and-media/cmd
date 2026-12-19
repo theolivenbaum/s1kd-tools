@@ -1,0 +1,1 @@
+s1kd icncatalog -d ICN-UNUSED-001-01 -d nothere; s1kd icncatalog -m web -a NEW -u NEW.JPG -d ICN-12345-00001-001-01; s1kd icncatalog -m nomedia -a X | tail -2

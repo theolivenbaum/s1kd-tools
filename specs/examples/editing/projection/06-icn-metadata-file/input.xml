@@ -1,0 +1,10 @@
+<icnMetadataFile>
+  <imfIdentAndStatusSection>
+    <imfAddress>
+      <imfIdent><imfCode imfIdentIcn="ICN-AE100-A-278100-A-U8025-00001-A-001-01"/><issueInfo issueNumber="001" inWork="00"/></imfIdent>
+      <imfAddressItems><icnTitle>Slat actuator</icnTitle><issueDate year="2026" month="01" day="15"/></imfAddressItems>
+    </imfAddress>
+    <imfStatus issueType="new"><security securityClassification="01"/></imfStatus>
+  </imfIdentAndStatusSection>
+  <icnInfo><icnInfoItem><para>Drawing of the actuator.</para></icnInfoItem></icnInfo>
+</icnMetadataFile>

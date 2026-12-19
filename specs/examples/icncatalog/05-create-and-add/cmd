@@ -1,0 +1,1 @@
+s1kd icncatalog -C; s1kd icncatalog -C -a ICN-1 -u ICN-1.PNG -n png -a "ICN-(.*)" -t pattern -u "\1.SVG"; s1kd icncatalog -n png -C -a B

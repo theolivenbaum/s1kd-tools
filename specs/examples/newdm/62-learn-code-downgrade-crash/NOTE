@@ -1,0 +1,3 @@
+The oracle aborts with an unhandled .NET exception (stack trace on stderr, exit 134 =
+SIGABRT) and writes no file. Only "non-zero exit, no file written" is meaningful; the
+stderr text and the exact exit code are runtime artefacts. See new-common.md §10.7.

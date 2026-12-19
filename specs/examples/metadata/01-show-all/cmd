@@ -1,0 +1,1 @@
+s1kd metadata dm.XML; s1kd metadata -T small.XML; s1kd metadata -t small.XML; s1kd metadata -0 small.XML; s1kd metadata -E small.XML

@@ -1,0 +1,1 @@
+s1kd ref -T D -c -g TXT.XML; s1kd ref -T D -x '//techName/text()' TXT.XML; s1kd ref -T DQ -i TXT.XML; s1kd ref -T D -x '//[' TXT.XML; echo "[exit $?]"

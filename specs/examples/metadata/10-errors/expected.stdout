@@ -1,0 +1,36 @@
+
+
+exit=1
+
+
+exit=4
+exit=2
+exit=2
+exit=5
+exit=1
+exit=2
+Usage: s1kd-metadata [options] [<object>...]
+
+Options:
+  -0, --null               Use null-delimited fields.
+  -c, --set <file>         Set metadata using definitions in <file> (- for stdin).
+  -d, --date-format <fmt>  Format to use for printing dates.
+  -E, --editable           Include only editable metadata when showing all.
+  -e, --exec <cmd>         Execute <cmd> for each CSDB object.
+  -F, --format <fmt>       Print a formatted line for each CSDB object.
+  -f, --overwrite          Overwrite modules when editing metadata.
+  -H, --info               List information on available metadata.
+  -l, --list               Input is a list of filenames.
+  -m, --matches <regex>    Use a pattern instead of a literal value (-v) with -w/-W.
+  -n, --name <name>        Specific metadata name to view/edit.
+  -q, --quiet              Quiet mode, do not show non-fatal errors.
+  -T, --raw                Do not format columns in output.
+  -t, --tab                Use tab-delimited fields.
+  -v, --value <value>      The value to set or match.
+  -W, --where-not <name>   Only list/edit objects where metadata <name> does not equal a value.
+  -w, --where <name>       Only list/edit objects where metadata <name> equals a value.
+      --version            Show version information.
+  <object>                 CSDB object(s) to view/edit metadata on.
+exit=0
+s1kd-metadata: ERROR: Could not read missing.XML: Could not find file '<cwd>/missing.XML'.
+exit=7

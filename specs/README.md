@@ -36,7 +36,13 @@ stderr, exit code and any files written.
 s1kd-oracle <tool> [options] [files]    # e.g.  s1kd-oracle metadata -n issueNumber DM.XML
 ```
 
-The oracle may be run freely, with one exception: the options that print one of the
+The editing library has no command-line tool, so it has an oracle of its own,
+`s1kd-edit-oracle` (run it with no arguments for its modes): it projects a document,
+applies an `EditCommand` batch, builds palettes, diffs and merges, and prints
+`XPathOf` paths, all with the original library, so editing behaviour can be compared
+the same way.
+
+The oracles may be run freely, with one exception: the options that print one of the
 original's built-in **XSLT stylesheets** (`aspp -,`/`--dump-xsl`, `fmgen -D`/`--dump-xsl`,
 `instance -D`/`--dump`) are off limits, because a stylesheet is code. Options that
 dump *data* (templates, `.dmtypes`, `.fmtypes`, `.disptext`, `.uom`, `.brexmap`) are

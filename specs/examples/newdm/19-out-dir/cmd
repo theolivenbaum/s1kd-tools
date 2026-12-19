@@ -1,0 +1,1 @@
+mkdir out && s1kd newdm -# EX-A-00-00-00-00A-040A-D -I 2024-01-02 -L en -C US -t Example -@ out -v

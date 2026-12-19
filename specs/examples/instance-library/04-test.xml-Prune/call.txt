@@ -1,0 +1,1 @@
+Instance.Filter(XmlUtils.ReadDoc("test.xml"), app, FilterMode.Prune) where app = new Applicability(); app.Assign("version", "prodattr", "A"); result serialised with XmlUtils.ToXmlString (no trailing newline)

@@ -1,0 +1,1 @@
+s1kd repcheck -L obj.xml; s1kd repcheck -A -L obj.xml; s1kd repcheck -L -x ok.xml

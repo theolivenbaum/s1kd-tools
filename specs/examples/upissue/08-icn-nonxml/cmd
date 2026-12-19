@@ -1,0 +1,8 @@
+s1kd upissue ICN-EX-A-000000-A-12345-00001-A-001-01.PNG; echo "exit=$?"
+s1kd upissue -i -5 ICN-EX-A-000000-A-12345-00001-A-001-01.PNG; echo "exit=$?"
+s1kd upissue -i -5 -e -f ICN-EX-A-000000-A-12345-00001-A-002-01.PNG; echo "exit=$?"
+s1kd upissue -5 DMC-FOO_003-02_X.txt; s1kd upissue -5 -i DMC-FOO_003-02_X.txt
+s1kd upissue noissue.txt; echo "exit=$?"
+s1kd upissue a_1.txt; echo "exit=$?"
+s1kd upissue -N a_1.txt; echo "exit=$?"
+ls

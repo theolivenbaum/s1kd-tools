@@ -1,0 +1,2 @@
+s1kd-newdm -N -D my.dmtypes -$ 4.2 -f -q -v -% tpl -@ out -d my.defaults -# EX-A-00-00-00-00A-040A-D -n 001 -w 00 -L en -C CA -t Example -i Description -I 2026-06-25 -c 01 -R ABCDE -r "Example Company"
+s1kd-newpm -N -$ 4.2 -f -q -v -% tpl -@ out -d my.defaults -# EX-12345-00001-00 -t "Example Publication"

@@ -1,0 +1,470 @@
+{
+  "schema": "s1kd-pdfdiff/1",
+  "actual": {
+    "path": "rendered.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 85.04,
+      "right": 92.45,
+      "top": 87.47,
+      "bottom": 711.48
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "Alpha bravo charlie delta echo foxtrot golf hotel india jul\u2026"
+      }
+    ],
+    "runningHeader": [],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "reference": {
+    "path": "reference.pdf",
+    "pages": 1,
+    "words": 47,
+    "paper": "A4",
+    "pageWidthPt": 595.28,
+    "pageHeightPt": 841.89,
+    "marginsPt": {
+      "left": 56.69,
+      "right": 63.87,
+      "top": 59.13,
+      "bottom": 739.82
+    },
+    "bodyStyle": "Liberation Serif 10.0pt",
+    "leadingPt": 12,
+    "lineHeightRatio": 1.2,
+    "fonts": [
+      {
+        "font": "Liberation Serif",
+        "sizePt": 10,
+        "bold": false,
+        "italic": false,
+        "color": "#000000",
+        "glyphs": 245,
+        "lines": 4,
+        "sample": "tango uniform victor whiskey x-ray yankee zulu, and again a\u2026"
+      }
+    ],
+    "runningHeader": [
+      "Heading (page #)"
+    ],
+    "runningFooter": [],
+    "rules": 0,
+    "fills": 0,
+    "images": 0
+  },
+  "score": {
+    "parity": 70.71,
+    "pageCountAgreement": 1,
+    "textAgreement": 1,
+    "pageTextAgreement": 1,
+    "inkAmountAgreement": 0.9841,
+    "inkPlacementAgreement": 0.0289
+  },
+  "firstDivergentPage": 1,
+  "identical": false,
+  "progressLine": "parity=70.7 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=0.984 place=0.029 firstdiff=1",
+  "styleFindings": [
+    {
+      "property": "page.margin-bottom",
+      "actual": "711.5pt (251.0mm)",
+      "reference": "739.8pt (261.0mm)",
+      "delta": "-28.3pt (-10.0mm)",
+      "foHint": "fo:simple-page-master/@margin-bottom (or region-after/@extent)",
+      "severity": "structural"
+    },
+    {
+      "property": "page.margin-left",
+      "actual": "85.0pt (30.0mm)",
+      "reference": "56.7pt (20.0mm)",
+      "delta": "\u002B28.3pt (\u002B10.0mm)",
+      "foHint": "fo:simple-page-master/@margin-left",
+      "severity": "structural"
+    },
+    {
+      "property": "page.margin-right",
+      "actual": "92.4pt (32.6mm)",
+      "reference": "63.9pt (22.5mm)",
+      "delta": "\u002B28.6pt (\u002B10.1mm)",
+      "foHint": "fo:simple-page-master/@margin-right",
+      "severity": "structural"
+    },
+    {
+      "property": "page.margin-top",
+      "actual": "87.5pt (30.9mm)",
+      "reference": "59.1pt (20.9mm)",
+      "delta": "\u002B28.3pt (\u002B10.0mm)",
+      "foHint": "fo:simple-page-master/@margin-top (or region-before/@extent)",
+      "severity": "structural"
+    },
+    {
+      "property": "page.running-header",
+      "actual": "(none)",
+      "reference": "Heading (page #)",
+      "delta": "",
+      "foHint": "fo:static-content flow-name=\u0022xsl-region-before\u0022",
+      "severity": "structural"
+    },
+    {
+      "property": "text.indent-stops",
+      "actual": "85pt",
+      "reference": "57pt",
+      "delta": "absent here: 57pt; only here: 85pt",
+      "foHint": "fo:block/@start-indent, @text-indent, or list-block label separation",
+      "severity": "minor"
+    }
+  ],
+  "pages": [
+    {
+      "number": 1,
+      "inActual": true,
+      "inReference": true,
+      "actualWords": 47,
+      "referenceWords": 47,
+      "score": 0.5113,
+      "hasDifference": true,
+      "detailed": true,
+      "verdict": "REFLOW CASCADE \u2014 the content is present but the whole page sits 28.3pt lower. One upstream measurement (a margin, a leading, a space-before) moved everything.",
+      "ink": {
+        "geometryMatches": true,
+        "actualCoverage": 0.01447,
+        "referenceCoverage": 0.01425,
+        "ratio": 1.0159,
+        "iou": 0.0289,
+        "differingFraction": 0.02718,
+        "meanAbsError": 0.01184,
+        "verticalShiftPt": 28.5,
+        "totalRegions": 6,
+        "regions": [
+          {
+            "kind": "ExtraInk",
+            "where": "top-centre",
+            "boundsPt": [
+              55,
+              93,
+              296,
+              10.5
+            ],
+            "pageFraction": 0.00496,
+            "actualInk": 0.2292,
+            "referenceInk": 0.1218,
+            "summary": "ink we draw that the reference does not",
+            "referenceText": [
+              "kilo lima mike november oscar papa."
+            ],
+            "actualText": [
+              "foxtrot golf hotel india juliet kilo lima mike november oscar papa."
+            ]
+          },
+          {
+            "kind": "MissingInk",
+            "where": "top-right",
+            "boundsPt": [
+              462,
+              81.5,
+              71,
+              10
+            ],
+            "pageFraction": 0.00122,
+            "actualInk": 0.1398,
+            "referenceInk": 0.2728,
+            "summary": "ink missing from ours \u2014 glyphs, a graphic or a fill",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-centre",
+            "boundsPt": [
+              55,
+              81,
+              364.5,
+              10.5
+            ],
+            "pageFraction": 0.00486,
+            "actualInk": 0.2316,
+            "referenceInk": 0.2582,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [
+              "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet"
+            ],
+            "actualText": [
+              "romeo sierra tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo"
+            ]
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-centre",
+            "boundsPt": [
+              206,
+              69,
+              323,
+              10.5
+            ],
+            "pageFraction": 0.00453,
+            "actualInk": 0.2366,
+            "referenceInk": 0.2473,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [
+              "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra"
+            ],
+            "actualText": [
+              "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec"
+            ]
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-left",
+            "boundsPt": [
+              55,
+              69.5,
+              128.5,
+              10
+            ],
+            "pageFraction": 0.00174,
+            "actualInk": 0.2215,
+            "referenceInk": 0.2782,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [],
+            "actualText": []
+          },
+          {
+            "kind": "Displaced",
+            "where": "top-left",
+            "boundsPt": [
+              55,
+              57.5,
+              101,
+              10
+            ],
+            "pageFraction": 0.00172,
+            "actualInk": 0.1994,
+            "referenceInk": 0.1993,
+            "summary": "the same ink, displaced or reshaped",
+            "referenceText": [
+              "Heading (page 1)"
+            ],
+            "actualText": [
+              "Heading (page 1)"
+            ]
+          }
+        ]
+      },
+      "structure": {
+        "pageShiftPt": 28.35,
+        "pageShiftXPt": 28.35,
+        "textSimilarity": 1,
+        "rewrapped": false,
+        "counts": {
+          "same": 0,
+          "moved": 1,
+          "restyled": 0,
+          "retexted": 3,
+          "missing": 0,
+          "extra": 0
+        },
+        "changes": [
+          {
+            "change": "moved",
+            "text": "Heading (page 1)",
+            "actualText": "Heading (page 1)",
+            "referenceText": "Heading (page 1)",
+            "deltaXPt": 28.35,
+            "deltaYPt": 28.35,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              66.1
+            ],
+            "actualAt": [
+              85,
+              94.4
+            ]
+          },
+          {
+            "change": "retexted",
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "actualText": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec",
+            "referenceText": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "deltaXPt": 28.35,
+            "deltaYPt": 28.35,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              78.1
+            ],
+            "actualAt": [
+              85,
+              106.4
+            ]
+          },
+          {
+            "change": "retexted",
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "actualText": "romeo sierra tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo",
+            "referenceText": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "deltaXPt": 28.35,
+            "deltaYPt": 28.35,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              90.1
+            ],
+            "actualAt": [
+              85,
+              118.4
+            ]
+          },
+          {
+            "change": "retexted",
+            "text": "kilo lima mike november oscar papa.",
+            "actualText": "foxtrot golf hotel india juliet kilo lima mike november oscar papa.",
+            "referenceText": "kilo lima mike november oscar papa.",
+            "deltaXPt": 28.35,
+            "deltaYPt": 28.35,
+            "residualYPt": 0,
+            "styleChanges": [],
+            "referenceStyle": "Liberation Serif 10.0pt #000000",
+            "actualStyle": "Liberation Serif 10.0pt #000000",
+            "referenceAt": [
+              56.7,
+              102.1
+            ],
+            "actualAt": [
+              85,
+              130.4
+            ]
+          }
+        ]
+      },
+      "referenceOutline": {
+        "widthPt": 595.28,
+        "heightPt": 841.89,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 56.7,
+            "baselinePt": 66.1,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra",
+            "xPt": 56.7,
+            "baselinePt": 78.1,
+            "widthPt": 470.5,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet",
+            "xPt": 56.7,
+            "baselinePt": 90.1,
+            "widthPt": 474.7,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "kilo lima mike november oscar papa.",
+            "xPt": 56.7,
+            "baselinePt": 102.1,
+            "widthPt": 148.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": []
+      },
+      "actualOutline": {
+        "widthPt": 595.28,
+        "heightPt": 841.89,
+        "lines": [
+          {
+            "text": "Heading (page 1)",
+            "xPt": 85,
+            "baselinePt": 94.4,
+            "widthPt": 69.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec",
+            "xPt": 85,
+            "baselinePt": 106.4,
+            "widthPt": 417.8,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "romeo sierra tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo",
+            "xPt": 85,
+            "baselinePt": 118.4,
+            "widthPt": 411.2,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          },
+          {
+            "text": "foxtrot golf hotel india juliet kilo lima mike november oscar papa.",
+            "xPt": 85,
+            "baselinePt": 130.4,
+            "widthPt": 264.4,
+            "font": "Liberation Serif",
+            "sizePt": 10,
+            "bold": false,
+            "italic": false,
+            "color": "#000000"
+          }
+        ],
+        "graphics": []
+      }
+    }
+  ]
+}

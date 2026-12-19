@@ -1,0 +1,8 @@
+<refdm><avee><modelic /><sdc /><chapnum /><section /><subsect /><subject /><discode /><discodev /><incode /><incodev /><itemloc /></avee><issno issno="" inwork="" /><dmtitle><techname>Target</techname><infoname>Description, V</infoname></dmtitle></refdm>
+<pmRef><pmc><modelic /><pmissuer /><pmnumber /><pmvolume /></pmc><pmRefAddressItems><pmtitle>The PM</pmtitle></pmRefAddressItems></pmRef>
+<commentRef><commentRefIdent><ccode><modelic /><sendid /><diyear /><seqnum /><ctype type="q" /></ccode></commentRefIdent></commentRef>
+<dmlRef><dmlRefIdent><dmlc><modelic /><sendid /><dmltype type="c" /><diyear /><seqnum /></dmlc><issno issno="" inwork="" /></dmlRefIdent></dmlRef>
+<infoEntityRef infoEntityRefIdent="ICN-EX-A-000000-A-00001-A-001-01" />
+<sourceDmIdent><avee><modelic /><sdc /><chapnum /><section /><subsect /><subject /><discode /><discodev /><incode /><incodev /><itemloc /></avee><language language="" country="" /><issno issno="" inwork="" /></sourceDmIdent>
+<csnref refcsn="00000001A004A" />
+<externalPubRef><externalPubRefIdent><externalPubCode>XYZ</externalPubCode></externalPubRefIdent></externalPubRef>

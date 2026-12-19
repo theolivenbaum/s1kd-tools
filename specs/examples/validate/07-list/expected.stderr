@@ -1,0 +1,7 @@
+validate: WARNING: ok.xml: schema unavailable (http://example.com/x.xsd): schema is not locally resolvable
+validate: ERROR: noschema.xml (1): No matching ID for 'zz'.
+validate: ERROR: noschema.xml has no schema.
+validate: WARNING: ok.xml: schema unavailable (http://example.com/x.xsd): schema is not locally resolvable
+validate: ERROR: noschema.xml (1): No matching ID for 'zz'.
+validate: ERROR: noschema.xml has no schema.
+validate: ERROR: Could not read list file: nolist

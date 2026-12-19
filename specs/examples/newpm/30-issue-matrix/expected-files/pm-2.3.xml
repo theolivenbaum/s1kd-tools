@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE pm []>
+<pm xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_2-3/xml_schema_flat/pm.xsd" xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <idstatus>
+    <pmaddres><pmc><modelic /><pmissuer /><pmnumber /><pmvolume /></pmc><pmtitle>Title</pmtitle><issno issno="" inwork="" /><issdate year="2024" month="01" day="02" /><language language="" country="" /></pmaddres>
+    <pmstatus><security class="" /><rpc rpcname="RPC" /><qa>
+        <unverif />
+      </qa></pmstatus>
+  </idstatus>
+  <content>
+    <pmentry><refdm><dmc><avee><modelic /><sdc /><chapnum /><section /><subsect /><subject /><discode /><discodev /><incode /><incodev /><itemloc /></avee></dmc><issno issno="" inwork="" /><language language="" country="" /></refdm></pmentry>
+  </content>
+</pm>

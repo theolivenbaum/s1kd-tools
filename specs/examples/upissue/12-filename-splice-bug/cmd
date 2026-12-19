@@ -1,0 +1,1 @@
+s1kd upissue -5 -s DMC-EX-A-00-00-00-00A-040A-D_EN-CA.XML; s1kd upissue -5 -s my_dir/DMC-EX-A-00-00-00-00A-040A-D_001-01_EN-CA.XML 2> err.txt; echo "exit=$?"; head -c 30 err.txt; echo; rm err.txt; ls -R

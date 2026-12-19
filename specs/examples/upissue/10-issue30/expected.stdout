@@ -1,0 +1,6 @@
+DMC-OLD_004-00.XML
+<?xml version="1.0" encoding="utf-8"?><dmodule><identAndStatusSection><dmAddress><dmIdent><issno issno="004" inwork="00" type="new" /></dmIdent><dmaddres><issdate year="2026" month="01" day="01" /></dmaddres></dmAddress><status><qa><firstver type="tabtop" /></qa><rfu>Old</rfu><rfu>New</rfu></status></identAndStatusSection><content><para change="modify" mark="1" rfc="x" level="1">a <change>b</change></para></content></dmodule>
+DMC-OLD_004-01.XML
+<?xml version="1.0" encoding="utf-8"?><dmodule><identAndStatusSection><dmAddress><dmIdent><issno issno="004" inwork="01" type="status" /></dmIdent><dmaddres><issdate year="2026" month="01" day="01" /></dmaddres></dmAddress><status><qa><unverif /></qa><rfu>Old</rfu><rfu>New</rfu></status></identAndStatusSection><content><para change="modify" mark="1" rfc="x" level="1">a b</para></content></dmodule>
+DMC-OLD_004-01.XML
+<?xml version="1.0" encoding="utf-8"?><dmodule><identAndStatusSection><dmAddress><dmIdent><issno issno="004" inwork="01" type="changed" /></dmIdent><dmaddres><issdate year="2026" month="01" day="01" /></dmaddres></dmAddress><status><qa><unverif /></qa><rfu>Old</rfu><rfu>New</rfu></status></identAndStatusSection><content><para>a b</para></content></dmodule>

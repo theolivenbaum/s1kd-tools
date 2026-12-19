@@ -1,0 +1,1 @@
+s1kd addicn -h; s1kd addicn --version; s1kd addicn -s nofile.xml X; echo "[exit $?]"; s1kd addicn -fx; echo "[exit $?]"; s1kd addicn -s; echo "[exit $?]"; s1kd addicn -o; echo "[exit $?]"; s1kd addicn -fh

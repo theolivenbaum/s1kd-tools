@@ -1,0 +1,169 @@
+{
+  "schema": "s1kd-pdfdump/1",
+  "path": "reference.pdf",
+  "pages": 3,
+  "words": 644,
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "marginsPt": {
+    "left": 70.87,
+    "right": 51.02,
+    "top": 36.19,
+    "bottom": 54.3
+  },
+  "bodyStyle": "Liberation Serif 10.0pt",
+  "leadingPt": 12.5,
+  "lineHeightRatio": 1.25,
+  "fonts": [
+    {
+      "font": "Liberation Serif",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 2421,
+      "lines": 32,
+      "sample": "The hydraulic power system supplies pressurized fluid to th\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 576,
+      "lines": 21,
+      "sample": "Running the pump dry for more than fifteen seconds will dam\u2026"
+    },
+    {
+      "font": "Liberation Serif",
+      "sizePt": 8,
+      "bold": false,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 243,
+      "lines": 12,
+      "sample": "DMC-S1KDPDF-A-00-00-00-00A-040AD"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 71,
+      "lines": 7,
+      "sample": "Table 1 System leading particulars"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 51,
+      "lines": 3,
+      "sample": "2. Component description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 11.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 49,
+      "lines": 3,
+      "sample": "2.2. Engine-driven pump"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 20,
+      "lines": 1,
+      "sample": "Hydraulic power system"
+    },
+    {
+      "font": "Liberation Serif,Italic",
+      "sizePt": 12,
+      "bold": false,
+      "italic": true,
+      "color": "#000000",
+      "glyphs": 18,
+      "lines": 1,
+      "sample": "General description"
+    },
+    {
+      "font": "Liberation Serif,Bold",
+      "sizePt": 10,
+      "bold": true,
+      "italic": false,
+      "color": "#000000",
+      "glyphs": 11,
+      "lines": 1,
+      "sample": "REFILL , FULL"
+    }
+  ],
+  "indentStopsPt": [
+    {
+      "x": 71,
+      "lines": 43
+    },
+    {
+      "x": 88,
+      "lines": 4
+    },
+    {
+      "x": 91,
+      "lines": 6
+    },
+    {
+      "x": 94,
+      "lines": 6
+    },
+    {
+      "x": 111,
+      "lines": 3
+    },
+    {
+      "x": 247,
+      "lines": 6
+    },
+    {
+      "x": 346,
+      "lines": 6
+    },
+    {
+      "x": 396,
+      "lines": 3
+    }
+  ],
+  "runningHeader": [
+    "AIRCRAFT MAINTENANCE MANUAL",
+    "DMC-S#KDPDF-A-#-#-#-#A-#AD"
+  ],
+  "runningFooter": [
+    "Issue # \u2014 #-#-#",
+    "Page #"
+  ],
+  "rules": 61,
+  "fills": 5,
+  "images": 0,
+  "text": [
+    {
+      "page": 1,
+      "text": "AIRCRAFT MAINTENANCE MANUAL\nDMC-S1KDPDF-A-00-00-00-00A-040AD\nHydraulic power system\nGeneral description\n1. General\nThe hydraulic power system supplies pressurized fluid to the flight control actuators, the landing gear retraction jacks,\nthe wheel brakes and the nose wheel steering unit. The system is arranged as two independent circuits, referred to\nthroughout this publication as the green circuit and the yellow circuit, so that the loss of one circuit does not remove\nhydraulic power from any flight-critical function.\nEach circuit has its own reservoir, engine-driven pump, filter assembly and accumulator. The circuits share no fluid\npath in normal operation. A power transfer unit couples the two circuits mechanically, without transferring fluid, so\nthat a circuit whose pump has failed can still be pressurized from the opposite side.\nWARNING\nDo not disconnect any hydraulic line before the circuit has been depressurized and the accumulator has been discharged.\nResidual pressure in an accumulator can be sufficient to cause injury.\nNominal system pressure is 3000 psi. The relief valve in each circuit opens at 3500 psi and reseats at 3200 psi.\nReservoir pressurization is taken from engine bleed air through a dedicated regulator; on the ground, with the engines\nshut down, the reservoirs are pressurized by the hand pump on the ground service panel.\nNOTE\nAll pressures quoted in this data module are gauge pressures measured at the system pressure transducer unless another\nlocation is stated.\nIssue 001 \u2014 2026-03-17\nPage 1"
+    },
+    {
+      "page": 2,
+      "text": "AIRCRAFT MAINTENANCE MANUAL\nDMC-S1KDPDF-A-00-00-00-00A-040AD\n2. Component description\nThe main components of each circuit are listed below. Part numbers are given in the illustrated parts data module for\nthe system.\n2.1. Reservoir\nThe reservoir is a welded aluminium cylinder of 12 litre usable capacity with a bootstrap piston. The piston is driven\nby system pressure so that the return side of the circuit is held above the cavitation threshold of the engine-driven\npump at all attitudes and at all altitudes within the flight envelope.\nA sight glass on the forward face of the reservoir shows the fluid level against three marks:\nREFILL , FULL\nand MAX . The level must be read with the aircraft on the ground, the circuit depressurized and the landing gear\nextended.\n2.2. Engine-driven pump\nThe engine-driven pump is a variable displacement axial piston unit mounted on the accessory gearbox. Displacement\nis controlled by a compensator that maintains delivery pressure at the nominal value across the whole flow range. At\nzero demand the pump destrokes and the delivery flow falls to the case drain flow only.\nCAUTION\nRunning the pump dry for more than fifteen seconds will damage the piston shoes. Prime the circuit before the first engine\nstart after any component change.\n2.3. Accumulator\nEach circuit has a piston accumulator precharged with dry nitrogen. The accumulator damps pressure transients\ncaused by rapid actuator movement and provides a reserve of stored energy for brake application after the loss of both\npumps.\n(a) Green circuit accumulator, 1.5 litre, precharged to 1800 psi.\n(b) Yellow circuit accumulator, 1.0 litre, precharged to 1800 psi.\n(c) Brake accumulator, 0.5 litre, precharged to 1200 psi.\nIssue 001 \u2014 2026-03-17\nPage 2"
+    },
+    {
+      "page": 3,
+      "text": "AIRCRAFT MAINTENANCE MANUAL\nDMC-S1KDPDF-A-00-00-00-00A-040AD\n3. Leading particulars\nThe table that follows gives the values used when the system is set up after installation. Values marked with an\nasterisk are checked at every scheduled inspection.\nTable 1 System leading particulars\nParameter\nValue\nTolerance\nSystem pressure *\n3000 psi\n\u002B/- 50 psi\nRelief valve cracking pressure\n3500 psi\n\u002B/- 75 psi\nReservoir capacity\n12 L\n\u002B/- 0.2 L\nAccumulator precharge *\n1800 psi\n\u002B/- 25 psi\nCase drain flow at idle\n1.2 L/min\nmax\nFluid conforming to the specification quoted in the consumables data module must be used throughout. Fluids of\ndifferent specifications must not be mixed, and a circuit that has been contaminated must be drained, flushed and\nrefilled before it is returned to service.\nIssue 001 \u2014 2026-03-17\nPage 3"
+    }
+  ]
+}

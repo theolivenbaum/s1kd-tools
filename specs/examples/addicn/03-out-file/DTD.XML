@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dmodule PUBLIC "-//X//Y" "x.dtd" [
+<!ENTITY % ISOEntities PUBLIC "ISO 8879-1986//ENTITIES ISO Character Entities 20030531//EN//XML" "http://www.s1000d.org/S1000D_4-1/ent/ISOEntities">
+<!NOTATION png SYSTEM "png">
+<!ENTITY ICN-A SYSTEM "old/ICN-A.PNG" NDATA png>
+<!ELEMENT foo ANY>
+]>
+<dmodule><content/></dmodule>

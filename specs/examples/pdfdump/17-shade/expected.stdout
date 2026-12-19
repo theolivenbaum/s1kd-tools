@@ -1,0 +1,32 @@
+# shade.pdf
+
+pages          1
+words          47
+paper          A4 (595.3x841.9pt)
+margins        left   56.7pt (20.0mm)  right   56.7pt (20.0mm)  top   59.1pt (20.9mm)  bottom  737.2pt (260.1mm)
+body style     Liberation Serif 10.0pt
+leading        12.0pt  (1.20x the body size)
+graphics       0 rule(s), 1 fill(s), 0 image(s)
+running head   Heading (page #)
+
+## Text styles (most glyphs first)
+
+      245 glyphs     4 lines  Liberation Serif 10.0pt
+                             e.g. "tango uniform victor whiskey x-ray yankee zulu, and again a…"
+
+## Indent stops (line-start x, and how many lines use it)
+
+  x=   57.0pt (  20.1mm)  4 line(s)
+
+## Page 1 — 595.3x841.9pt, 4 line(s), 1 graphic mark(s), 47 words
+
+   content box  (56.7,59.1) 481.9x45.6pt
+   margins      left   56.7pt (20.0mm)  right   56.7pt (20.0mm)  top   59.1pt (20.9mm)  bottom  737.2pt (260.1mm)
+
+   y=   66.1 x=  56.7 w=  69.4   10.0pt Liberation Serif  "Heading (page 1)"
+   y=   68.7 x=  56.7 w= 481.9  fill h=36.0pt #dddddd
+   y=   78.1 x=  56.7 w= 470.5   10.0pt Liberation Serif  "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra"
+   y=   90.1 x=  56.7 w= 474.7   10.0pt Liberation Serif  "tango uniform victor whiskey x-ray yankee zulu, and again alpha bravo charlie delta echo foxtrot golf hotel india juliet"
+   y=  102.1 x=  56.7 w= 148.2   10.0pt Liberation Serif  "kilo lima mike november oscar papa."
+
+

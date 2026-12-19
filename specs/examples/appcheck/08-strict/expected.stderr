@@ -1,0 +1,3 @@
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: prodattr colour is not defined (line 0)
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: Z is not a defined value of prodattr version (line 0)
+s1kd-appcheck: ERROR: DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-CA.XML: warm is not a defined value of condition climate (line 0)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule>
+  <content>
+    <description>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="01" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /><issueInfo issueNumber="003" inWork="00" /><language languageIsoCode="en" countryIsoCode="CA" /></dmRefIdent><dmRefAddressItems><dmTitle><techName>Target</techName><infoName>Description</infoName><infoNameVariant>V</infoNameVariant></dmTitle><issueDate year="2026" month="02" day="03" /></dmRefAddressItems></dmRef></para>
+      <para><pmRef><pmRefIdent><pmCode modelIdentCode="EX" pmIssuer="12345" pmNumber="00001" pmVolume="00" /><issueInfo issueNumber="004" inWork="00" /><language languageIsoCode="en" countryIsoCode="CA" /></pmRefIdent><pmRefAddressItems><pmTitle>The PM</pmTitle><issueDate year="2026" month="03" day="04" /></pmRefAddressItems></pmRef></para>
+      <para><dmRef><dmRefIdent><dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="99" subSystemCode="0" subSubSystemCode="0" assyCode="01" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D" /></dmRefIdent></dmRef></para>
+      <para><externalPubRef><externalPubRefIdent><externalPubCode>ABC-12345</externalPubCode><externalPubTitle>ABC Manual</externalPubTitle></externalPubRefIdent></externalPubRef></para>
+    </description>
+  </content>
+</dmodule>
+

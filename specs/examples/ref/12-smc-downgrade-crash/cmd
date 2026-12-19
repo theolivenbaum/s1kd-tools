@@ -1,0 +1,1 @@
+s1kd ref -$ 4.0 SMC-EX-12345-00001-00; echo "[exit $?]"; s1kd ref -$ 3.0 SMC-EX-12345-00001-00 2>/dev/null; echo "[exit $?]"

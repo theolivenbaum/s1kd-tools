@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dmodule []>
+<dmodule xmlns:dc="http://www.purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_7/xml_schema_flat/brex.xsd">
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+        <language languageIsoCode="en" countryIsoCode="US" />
+        <issueInfo issueNumber="000" inWork="01" />
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2024" month="01" day="02" />
+        <dmTitle>
+          <techName>Project BREX</techName>
+          <infoName>Business rules exchange</infoName>
+          
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01" />
+      <responsiblePartnerCompany><enterpriseName>Example Ltd</enterpriseName></responsiblePartnerCompany>
+      <originator />
+      
+      <applic>
+        <displayText>
+          <simplePara>All</simplePara>
+        </displayText>
+      </applic>
+      <brexDmRef>
+        <dmRef>
+          <dmRefIdent>
+            <dmCode modelIdentCode="S1000D" systemDiffCode="H" systemCode="04" subSystemCode="1" subSubSystemCode="0" assyCode="0301" disassyCode="00" disassyCodeVariant="A" infoCode="022" infoCodeVariant="A" itemLocationCode="D" />
+          </dmRefIdent>
+        </dmRef>
+      </brexDmRef>
+      <qualityAssurance>
+        <unverified />
+      </qualityAssurance>
+      
+      
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <brex>
+      <contextRules><structureObjectRuleGroup><structureObjectRule><objectPath allowedObjectFlag="2">//@infoCode</objectPath><objectUse>The information code used is not in the allowed set.</objectUse><objectValue valueAllowed="040A-D">Description</objectValue><objectValue valueAllowed="520A-A">Remove procedure</objectValue><objectValue valueAllowed="022A-D">Business rules exchange</objectValue></structureObjectRule><structureObjectRule><objectPath allowedObjectFlag="2">//@modelIdentCode</objectPath><objectUse>modelIdentCode must be EX</objectUse><objectValue valueAllowed="EX" /></structureObjectRule><structureObjectRule><objectPath allowedObjectFlag="2">//@languageIsoCode</objectPath><objectUse>languageIsoCode must be en</objectUse><objectValue valueAllowed="en" /></structureObjectRule><structureObjectRule><objectPath allowedObjectFlag="2">//@countryIsoCode</objectPath><objectUse>countryIsoCode must be US</objectUse><objectValue valueAllowed="US" /></structureObjectRule><structureObjectRule><objectPath allowedObjectFlag="2">//@securityClassification</objectPath><objectUse>securityClassification must be 01</objectUse><objectValue valueAllowed="01" /></structureObjectRule><structureObjectRule><objectPath allowedObjectFlag="2">//responsiblePartnerCompany/enterpriseName</objectPath><objectUse>responsiblePartnerCompany must be Example Ltd</objectUse><objectValue valueAllowed="Example Ltd" /></structureObjectRule></structureObjectRuleGroup></contextRules>
+    </brex>
+  </content>
+</dmodule>

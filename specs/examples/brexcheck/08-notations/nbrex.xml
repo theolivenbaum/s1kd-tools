@@ -1,0 +1,7 @@
+<dmodule><content><brex>
+<notationRuleList>
+<notationRule><notationName allowedNotationFlag="1">jpg</notationName><objectUse>JPEG ok.</objectUse></notationRule>
+<notationRule><notationName>svg</notationName><objectUse>SVG ok.</objectUse></notationRule>
+<notationRule><notationName allowedNotationFlag="0">png</notationName><objectUse>No PNG.</objectUse></notationRule>
+</notationRuleList>
+</brex></content></dmodule>

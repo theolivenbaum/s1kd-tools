@@ -1,0 +1,2410 @@
+{
+  "root": "dmodule",
+  "schema": "dmodule",
+  "objectType": "Procedure",
+  "code": "DMC-EX-A-27-81-00-00A-720A-A",
+  "title": "Power control unit \u2014 Installation",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Power control unit",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Power control unit"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Installation",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Installation"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "002",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "05",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "04",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "revised",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "01",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/procedure[1]",
+          "element": "procedure",
+          "kind": "group",
+          "label": "",
+          "heading": "",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]",
+              "element": "preliminaryRqmts",
+              "kind": "group",
+              "label": "",
+              "heading": "Job set-up information",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqCondGroup[1]",
+                  "element": "reqCondGroup",
+                  "kind": "group",
+                  "label": "",
+                  "heading": "Required conditions",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "reqCondNoRef",
+                      "label": "Condition",
+                      "kind": "requirement"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]",
+                  "element": "reqSupportEquips",
+                  "kind": "group",
+                  "label": "",
+                  "heading": "Support equipment",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]",
+                      "element": "supportEquipDescrGroup",
+                      "kind": "group",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]",
+                          "element": "supportEquipDescr",
+                          "kind": "requirement",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [
+                            {
+                              "name": "id",
+                              "value": "seq-1",
+                              "label": "Identifier",
+                              "type": "text",
+                              "options": []
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/name[1]",
+                              "element": "name",
+                              "kind": "field",
+                              "label": "Name",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Torque wrench",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Torque wrench"
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/identNumber[1]/manufacturerCode[1]",
+                              "element": "manufacturerCode",
+                              "kind": "field",
+                              "label": "Manufacturer code",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "K0001",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "K0001"
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/identNumber[1]/partAndSerialNumber[1]/partNumber[1]",
+                              "element": "partNumber",
+                              "kind": "field",
+                              "label": "Part number",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "TW-10",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "TW-10"
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSupportEquips[1]/supportEquipDescrGroup[1]/supportEquipDescr[1]/reqQuantity[1]",
+                              "element": "reqQuantity",
+                              "kind": "field",
+                              "label": "Req quantity",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "1",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "1"
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "supportEquipDescr",
+                              "label": "Support equipment",
+                              "kind": "requirement"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSafety[1]",
+                  "element": "reqSafety",
+                  "kind": "group",
+                  "label": "",
+                  "heading": "Safety conditions",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]",
+                      "element": "safetyRqmts",
+                      "kind": "group",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]/warning[1]",
+                          "element": "warning",
+                          "kind": "warning",
+                          "label": "",
+                          "heading": "WARNING",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/preliminaryRqmts[1]/reqSafety[1]/safetyRqmts[1]/warning[1]/warningAndCautionPara[1]",
+                              "element": "warningAndCautionPara",
+                              "kind": "para",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Paragraph text",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "Isolate the supply.",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [],
+                              "insertChildren": [],
+                              "text": "Isolate the supply."
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [],
+                      "insertChildren": [
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]",
+              "element": "mainProcedure",
+              "kind": "group",
+              "label": "",
+              "heading": "Procedure",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]",
+                  "element": "proceduralStep",
+                  "kind": "step",
+                  "label": "1.",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "id",
+                      "value": "first",
+                      "label": "Identifier",
+                      "type": "text",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Prepare",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "Prepare"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[1]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "A.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Clean the flange.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Clean the flange."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[1]/levelledPara[1]",
+                          "element": "levelledPara",
+                          "kind": "section",
+                          "label": "1",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[1]/levelledPara[1]/title[1]",
+                              "element": "title",
+                              "kind": "title",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Title",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [
+                                {
+                                  "text": "New text",
+                                  "style": "",
+                                  "atomic": false,
+                                  "element": "",
+                                  "refKind": "",
+                                  "target": "",
+                                  "src": 0
+                                }
+                              ],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "levelledPara",
+                                  "label": "Section",
+                                  "kind": "section"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [],
+                              "text": "New text"
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[1]/levelledPara[1]/para[1]",
+                              "element": "para",
+                              "kind": "para",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "text",
+                              "placeholder": "Paragraph text",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "levelledPara",
+                                  "label": "Section",
+                                  "kind": "section"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "levelledPara",
+                              "label": "Section",
+                              "kind": "section"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[2]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "B.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[1]/proceduralStep[2]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Fit the packing.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Fit the packing."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "proceduralStep",
+                      "label": "Step",
+                      "kind": "step"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "proceduralStep",
+                      "label": "Step",
+                      "kind": "step"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "title",
+                      "label": "Title",
+                      "kind": "title"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]",
+                  "element": "proceduralStep",
+                  "kind": "step",
+                  "label": "2.",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/warning[1]",
+                      "element": "warning",
+                      "kind": "warning",
+                      "label": "",
+                      "heading": "WARNING",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/warning[1]/warningAndCautionPara[1]",
+                          "element": "warningAndCautionPara",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Keep clear.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Keep clear."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]",
+                      "element": "proceduralStep",
+                      "kind": "step",
+                      "label": "A.",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "applicRefId",
+                          "value": "app-1",
+                          "label": "Applicability",
+                          "type": "applic",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Lift the ",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            },
+                            {
+                              "text": "unit",
+                              "style": "italic",
+                              "atomic": false,
+                              "element": "emphasis",
+                              "refKind": "",
+                              "target": "",
+                              "src": 1
+                            },
+                            {
+                              "text": ", see ",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            },
+                            {
+                              "text": "Prepare",
+                              "style": "",
+                              "atomic": true,
+                              "element": "internalRef",
+                              "refKind": "internalRef",
+                              "target": "first",
+                              "src": 2
+                            },
+                            {
+                              "text": " and ",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            },
+                            {
+                              "text": "Power control unit \u2014 Removal",
+                              "style": "",
+                              "atomic": true,
+                              "element": "dmRef",
+                              "refKind": "dmRef",
+                              "target": "DMC-EX-A-27-81-00-00A-520A-A",
+                              "src": 3
+                            },
+                            {
+                              "text": ".",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Lift the unit, see Prepare and Power control unit \u2014 Removal."
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]/proceduralStep[1]",
+                          "element": "proceduralStep",
+                          "kind": "step",
+                          "label": "(1)",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]/proceduralStep[1]/proceduralStep[1]",
+                              "element": "proceduralStep",
+                              "kind": "step",
+                              "label": "(a)",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": true,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]/proceduralStep[1]/proceduralStep[1]/proceduralStep[1]",
+                                  "element": "proceduralStep",
+                                  "kind": "step",
+                                  "label": "a)",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/procedure[1]/mainProcedure[1]/proceduralStep[2]/proceduralStep[1]/proceduralStep[1]/proceduralStep[1]/proceduralStep[1]/para[1]",
+                                      "element": "para",
+                                      "kind": "para",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Paragraph text",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": false,
+                                      "runs": [
+                                        {
+                                          "text": "Deep step.",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "para",
+                                          "label": "Paragraph",
+                                          "kind": "para"
+                                        },
+                                        {
+                                          "element": "proceduralStep",
+                                          "label": "Step",
+                                          "kind": "step"
+                                        },
+                                        {
+                                          "element": "warning",
+                                          "label": "Warning",
+                                          "kind": "warning"
+                                        },
+                                        {
+                                          "element": "caution",
+                                          "label": "Caution",
+                                          "kind": "caution"
+                                        },
+                                        {
+                                          "element": "note",
+                                          "label": "Note",
+                                          "kind": "note"
+                                        },
+                                        {
+                                          "element": "figure",
+                                          "label": "Figure",
+                                          "kind": "figure"
+                                        },
+                                        {
+                                          "element": "table",
+                                          "label": "Table",
+                                          "kind": "table"
+                                        },
+                                        {
+                                          "element": "randomList",
+                                          "label": "Bulleted list",
+                                          "kind": "list"
+                                        },
+                                        {
+                                          "element": "sequentialList",
+                                          "label": "Numbered list",
+                                          "kind": "list"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Deep step."
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    },
+                                    {
+                                      "element": "proceduralStep",
+                                      "label": "Step",
+                                      "kind": "step"
+                                    },
+                                    {
+                                      "element": "warning",
+                                      "label": "Warning",
+                                      "kind": "warning"
+                                    },
+                                    {
+                                      "element": "caution",
+                                      "label": "Caution",
+                                      "kind": "caution"
+                                    },
+                                    {
+                                      "element": "note",
+                                      "label": "Note",
+                                      "kind": "note"
+                                    },
+                                    {
+                                      "element": "figure",
+                                      "label": "Figure",
+                                      "kind": "figure"
+                                    },
+                                    {
+                                      "element": "table",
+                                      "label": "Table",
+                                      "kind": "table"
+                                    },
+                                    {
+                                      "element": "randomList",
+                                      "label": "Bulleted list",
+                                      "kind": "list"
+                                    },
+                                    {
+                                      "element": "sequentialList",
+                                      "label": "Numbered list",
+                                      "kind": "list"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    },
+                                    {
+                                      "element": "proceduralStep",
+                                      "label": "Step",
+                                      "kind": "step"
+                                    },
+                                    {
+                                      "element": "warning",
+                                      "label": "Warning",
+                                      "kind": "warning"
+                                    },
+                                    {
+                                      "element": "caution",
+                                      "label": "Caution",
+                                      "kind": "caution"
+                                    },
+                                    {
+                                      "element": "note",
+                                      "label": "Note",
+                                      "kind": "note"
+                                    },
+                                    {
+                                      "element": "figure",
+                                      "label": "Figure",
+                                      "kind": "figure"
+                                    },
+                                    {
+                                      "element": "table",
+                                      "label": "Table",
+                                      "kind": "table"
+                                    },
+                                    {
+                                      "element": "title",
+                                      "label": "Title",
+                                      "kind": "title"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "randomList",
+                                  "label": "Bulleted list",
+                                  "kind": "list"
+                                },
+                                {
+                                  "element": "sequentialList",
+                                  "label": "Numbered list",
+                                  "kind": "list"
+                                }
+                              ],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                },
+                                {
+                                  "element": "proceduralStep",
+                                  "label": "Step",
+                                  "kind": "step"
+                                },
+                                {
+                                  "element": "warning",
+                                  "label": "Warning",
+                                  "kind": "warning"
+                                },
+                                {
+                                  "element": "caution",
+                                  "label": "Caution",
+                                  "kind": "caution"
+                                },
+                                {
+                                  "element": "note",
+                                  "label": "Note",
+                                  "kind": "note"
+                                },
+                                {
+                                  "element": "figure",
+                                  "label": "Figure",
+                                  "kind": "figure"
+                                },
+                                {
+                                  "element": "table",
+                                  "label": "Table",
+                                  "kind": "table"
+                                },
+                                {
+                                  "element": "title",
+                                  "label": "Title",
+                                  "kind": "title"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            }
+                          ],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "proceduralStep",
+                              "label": "Step",
+                              "kind": "step"
+                            },
+                            {
+                              "element": "warning",
+                              "label": "Warning",
+                              "kind": "warning"
+                            },
+                            {
+                              "element": "caution",
+                              "label": "Caution",
+                              "kind": "caution"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            },
+                            {
+                              "element": "table",
+                              "label": "Table",
+                              "kind": "table"
+                            },
+                            {
+                              "element": "title",
+                              "label": "Title",
+                              "kind": "title"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "proceduralStep",
+                          "label": "Step",
+                          "kind": "step"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "proceduralStep",
+                      "label": "Step",
+                      "kind": "step"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "proceduralStep",
+                      "label": "Step",
+                      "kind": "step"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "title",
+                      "label": "Title",
+                      "kind": "title"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "proceduralStep",
+                  "label": "Step",
+                  "kind": "step"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/procedure[1]/closeRqmts[1]",
+              "element": "closeRqmts",
+              "kind": "group",
+              "label": "",
+              "heading": "Requirements after job completion",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/procedure[1]/closeRqmts[1]/reqCondGroup[1]",
+                  "element": "reqCondGroup",
+                  "kind": "group",
+                  "label": "",
+                  "heading": "Required conditions",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/procedure[1]/closeRqmts[1]/reqCondGroup[1]/reqCondNoRef[1]",
+                      "element": "reqCondNoRef",
+                      "kind": "requirement",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/procedure[1]/closeRqmts[1]/reqCondGroup[1]/reqCondNoRef[1]/reqCond[1]",
+                          "element": "reqCond",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Panels closed.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Panels closed."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "reqCondNoRef",
+                          "label": "Condition",
+                          "kind": "requirement"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "reqCondNoRef",
+                      "label": "Condition",
+                      "kind": "requirement"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "reqCondNoRef",
+                      "label": "Condition",
+                      "kind": "requirement"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "reqCondNoRef",
+                  "label": "Condition",
+                  "kind": "requirement"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

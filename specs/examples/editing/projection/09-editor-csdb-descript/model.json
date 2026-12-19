@@ -1,0 +1,4026 @@
+{
+  "root": "dmodule",
+  "schema": "descript",
+  "objectType": "Descriptive",
+  "code": "DMC-AE100-A-27-81-00-00A-042A-A",
+  "title": "Slat control and monitoring system \u2014 Description of function",
+  "sections": [
+    {
+      "key": "ident",
+      "label": "Identification and status",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/techName[1]",
+          "element": "techName",
+          "kind": "metaField",
+          "label": "Technical name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Slat control and monitoring system",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Slat control and monitoring system"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/dmTitle[1]/infoName[1]",
+          "element": "infoName",
+          "kind": "metaField",
+          "label": "Information name",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "Description of function",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "Description of function"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "Issue number",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueNumber",
+          "value": "003",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmIdent[1]/issueInfo[1]",
+          "element": "issueInfo",
+          "kind": "metaField",
+          "label": "In work",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "inWork",
+          "value": "00",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue year",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "year",
+          "value": "2026",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue month",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "month",
+          "value": "03",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmAddress[1]/dmAddressItems[1]/issueDate[1]",
+          "element": "issueDate",
+          "kind": "metaField",
+          "label": "Issue day",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "day",
+          "value": "12",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]",
+          "element": "dmStatus",
+          "kind": "metaField",
+          "label": "Issue type",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "issueType",
+          "value": "revised",
+          "options": [
+            "new",
+            "changed",
+            "deleted",
+            "revised",
+            "rinstate-changed",
+            "rinstate-revised",
+            "rinstate-status",
+            "status"
+          ],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/security[1]",
+          "element": "security",
+          "kind": "metaField",
+          "label": "Security classification",
+          "heading": "",
+          "level": 0,
+          "editable": "attr",
+          "placeholder": "",
+          "attrName": "securityClassification",
+          "value": "02",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/responsiblePartnerCompany[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Responsible partner company",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/originator[1]/enterpriseName[1]",
+          "element": "enterpriseName",
+          "kind": "metaField",
+          "label": "Originator",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AERALIS AEROSPACE \u2014 Technical Data",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AERALIS AEROSPACE \u2014 Technical Data"
+        },
+        {
+          "path": "/dmodule[1]/identAndStatusSection[1]/dmStatus[1]/applic[1]/displayText[1]/simplePara[1]",
+          "element": "simplePara",
+          "kind": "metaField",
+          "label": "Applicability",
+          "heading": "",
+          "level": 0,
+          "editable": "text",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [
+            {
+              "text": "AE100-900 and AE100-1000, all aircraft",
+              "style": "",
+              "atomic": false,
+              "element": "",
+              "refKind": "",
+              "target": "",
+              "src": 0
+            }
+          ],
+          "attributes": [],
+          "blocks": [],
+          "insertSiblings": [],
+          "insertChildren": [],
+          "text": "AE100-900 and AE100-1000, all aircraft"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "label": "Content",
+      "blocks": [
+        {
+          "path": "/dmodule[1]/content[1]/refs[1]",
+          "element": "refs",
+          "kind": "group",
+          "label": "",
+          "heading": "References",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/refs[1]/dmRef[1]",
+              "element": "dmRef",
+              "kind": "reference",
+              "label": "",
+              "heading": "Slat actuation power control unit \u2014 Installation",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "DMC-AE100-A-27-81-00-00A-720A-A",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [
+                {
+                  "element": "dmRef",
+                  "label": "Dm ref",
+                  "kind": "reference"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/refs[1]/dmRef[2]",
+              "element": "dmRef",
+              "kind": "reference",
+              "label": "",
+              "heading": "High lift system \u2014 Description",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "DMC-AE100-A-27-80-00-00A-040A-A",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [],
+              "insertSiblings": [
+                {
+                  "element": "dmRef",
+                  "label": "Dm ref",
+                  "kind": "reference"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]",
+          "element": "referencedApplicGroup",
+          "kind": "group",
+          "label": "",
+          "heading": "Applicability definitions",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]",
+              "element": "applic",
+              "kind": "applic",
+              "label": "",
+              "heading": "app-post-mod",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": false,
+              "canMove": false,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/referencedApplicGroup[1]/applic[1]/displayText[1]/simplePara[1]",
+                  "element": "simplePara",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": false,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Aircraft post-modification 27-8104 embodied",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [],
+                  "insertChildren": [],
+                  "text": "Aircraft post-modification 27-8104 embodied"
+                }
+              ],
+              "insertSiblings": [],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "path": "/dmodule[1]/content[1]/description[1]",
+          "element": "description",
+          "kind": "group",
+          "label": "",
+          "heading": "",
+          "level": 0,
+          "editable": "none",
+          "placeholder": "",
+          "attrName": "",
+          "value": "",
+          "options": [],
+          "canDelete": false,
+          "canMove": false,
+          "runs": [],
+          "attributes": [],
+          "blocks": [
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "1",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "General",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "General"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "The slat control and monitoring system moves the leading edge slats between the retracted position and the four extended positions selected on the flap and slat control lever. The system is made of two slat flap control computers (SFCC), one power control unit (PCU) with two hydraulic motors, a torque shaft transmission along the leading edge of each wing, and the wing tip brakes that hold the transmission if an asymmetry is detected.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "The slat control and monitoring system moves the leading edge slats between the retracted position and the four extended positions selected on the flap and slat control lever. The system is made of two slat flap control computers (SFCC), one power control unit (PCU) with two hydraulic motors, a torque shaft transmission along the leading edge of each wing, and the wing tip brakes that hold the transmission if an asymmetry is detected."
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/para[2]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "Each SFCC has one slat channel and one flap channel. The two computers work in an active/standby arrangement: the master computer commands the PCU while the standby computer monitors the command and the position feedback. If the master computer fails, control passes to the standby computer without an interruption of the surface movement.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Each SFCC has one slat channel and one flap channel. The two computers work in an active/standby arrangement: the master computer commands the PCU while the standby computer monitors the command and the position feedback. If the master computer fails, control passes to the standby computer without an interruption of the surface movement."
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[1]/para[3]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [
+                    {
+                      "text": "The position feedback comes from two feedback position pick-off units (FPPU) installed on the PCU output and from one asymmetry position pick-off unit (APPU) installed at the outboard end of each transmission. The APPU signals are compared continuously; a difference of more than 3.6 degrees of transmission rotation between the left and the right wing causes the wing tip brakes to engage ",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    },
+                    {
+                      "text": "and latches the slat system",
+                      "style": "bold",
+                      "atomic": false,
+                      "element": "emphasis",
+                      "refKind": "",
+                      "target": "",
+                      "src": 1
+                    },
+                    {
+                      "text": " until the fault is cleared on the ground.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [
+                    {
+                      "name": "changeType",
+                      "value": "modify",
+                      "label": "Change",
+                      "type": "choice",
+                      "options": [
+                        "add",
+                        "delete",
+                        "modify"
+                      ]
+                    },
+                    {
+                      "name": "changeMark",
+                      "value": "1",
+                      "label": "Change mark",
+                      "type": "choice",
+                      "options": [
+                        "0",
+                        "1"
+                      ]
+                    }
+                  ],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "The position feedback comes from two feedback position pick-off units (FPPU) installed on the PCU output and from one asymmetry position pick-off unit (APPU) installed at the outboard end of each transmission. The APPU signals are compared continuously; a difference of more than 3.6 degrees of transmission rotation between the left and the right wing causes the wing tip brakes to engage and latches the slat system until the fault is cleared on the ground."
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "2",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Component location",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Component location"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/para[1]",
+                  "element": "para",
+                  "kind": "para",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Paragraph text",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "The PCU is installed in the belly fairing between frame C41 and frame C44, on the left hand side of the centre line. Access is through the fwd belly fairing access panel 196AB. The two SFCC are installed in the avionics compartment, in rack 92VU.",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "The PCU is installed in the belly fairing between frame C41 and frame C44, on the left hand side of the centre line. Access is through the fwd belly fairing access panel 196AB. The two SFCC are installed in the avionics compartment, in rack 92VU."
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]",
+                  "element": "figure",
+                  "kind": "figure",
+                  "label": "Fig 1",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Slat control and monitoring system \u2014 component location",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "Slat control and monitoring system \u2014 component location"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/figure[1]/graphic[1]",
+                      "element": "graphic",
+                      "kind": "graphic",
+                      "label": "",
+                      "heading": "ICN-AE100-A-278100-A-U8025-00001-A-001-01",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "infoEntityIdent",
+                          "value": "ICN-AE100-A-278100-A-U8025-00001-A-001-01",
+                          "label": "ICN",
+                          "type": "text",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "title",
+                          "label": "Title",
+                          "kind": "title"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/note[1]",
+                  "element": "note",
+                  "kind": "note",
+                  "label": "",
+                  "heading": "NOTE",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[2]/note[1]/notePara[1]",
+                      "element": "notePara",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": false,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "The APPU on the right hand wing is accessible only when the slats are fully retracted and the hydraulic systems are depressurized.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [],
+                      "insertChildren": [],
+                      "text": "The APPU on the right hand wing is accessible only when the slats are fully retracted and the hydraulic systems are depressurized."
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "3",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Operation",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Operation"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]",
+                  "element": "levelledPara",
+                  "kind": "section",
+                  "label": "3.1",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Normal operation",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "Normal operation"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "When the flight crew moves the control lever, the two SFCC read the lever position from two independent position sensors. The master computer calculates the commanded slat position, compares it with the FPPU feedback and energizes the PCU valve block until the difference is inside the tolerance band given in ",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        },
+                        {
+                          "text": "Slat position tolerance band",
+                          "style": "",
+                          "atomic": true,
+                          "element": "internalRef",
+                          "refKind": "internalRef",
+                          "target": "tab-tol",
+                          "src": 1
+                        },
+                        {
+                          "text": ".",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "When the flight crew moves the control lever, the two SFCC read the lever position from two independent position sensors. The master computer calculates the commanded slat position, compares it with the FPPU feedback and energizes the PCU valve block until the difference is inside the tolerance band given in Slat position tolerance band."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]",
+                      "element": "table",
+                      "kind": "table",
+                      "label": "Table 1",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [
+                        {
+                          "name": "id",
+                          "value": "tab-tol",
+                          "label": "Identifier",
+                          "type": "text",
+                          "options": []
+                        }
+                      ],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/title[1]",
+                          "element": "title",
+                          "kind": "title",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Title",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Slat position tolerance band",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Slat position tolerance band"
+                        },
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]",
+                          "element": "tgroup",
+                          "kind": "tableBody",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "none",
+                          "placeholder": "",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [],
+                          "attributes": [],
+                          "blocks": [
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]",
+                              "element": "thead",
+                              "kind": "tableHead",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]/row[1]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": false,
+                                  "canMove": false,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Lever position",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Lever position"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Slat angle (deg)",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Slat angle (deg)"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Tolerance (deg)",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Tolerance (deg)"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/thead[1]/row[1]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "Placard speed (kt)",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "Placard speed (kt)"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            },
+                            {
+                              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]",
+                              "element": "tbody",
+                              "kind": "tableBody",
+                              "label": "",
+                              "heading": "",
+                              "level": 5,
+                              "editable": "none",
+                              "placeholder": "",
+                              "attrName": "",
+                              "value": "",
+                              "options": [],
+                              "canDelete": false,
+                              "canMove": false,
+                              "runs": [],
+                              "attributes": [],
+                              "blocks": [
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[1]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "0.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "0.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u00B10.5",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u00B10.5"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[1]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u2014",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u2014"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[2]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "1",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "1"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "14.5",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "14.5"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u00B10.8",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u00B10.8"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[2]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "263",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "263"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[3]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "2",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "2"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "19.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "19.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u00B10.8",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u00B10.8"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[3]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "222",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "222"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[4]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[4]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "3",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "3"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[4]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "23.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "23.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[4]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u00B11.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u00B11.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[4]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "196",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "196"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                },
+                                {
+                                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[5]",
+                                  "element": "row",
+                                  "kind": "row",
+                                  "label": "",
+                                  "heading": "",
+                                  "level": 6,
+                                  "editable": "none",
+                                  "placeholder": "",
+                                  "attrName": "",
+                                  "value": "",
+                                  "options": [],
+                                  "canDelete": true,
+                                  "canMove": true,
+                                  "runs": [],
+                                  "attributes": [],
+                                  "blocks": [
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[5]/entry[1]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "FULL",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "FULL"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[5]/entry[2]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "27.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "27.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[5]/entry[3]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "\u00B11.0",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "\u00B11.0"
+                                    },
+                                    {
+                                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[1]/table[1]/tgroup[1]/tbody[1]/row[5]/entry[4]",
+                                      "element": "entry",
+                                      "kind": "cell",
+                                      "label": "",
+                                      "heading": "",
+                                      "level": 7,
+                                      "editable": "text",
+                                      "placeholder": "Cell",
+                                      "attrName": "",
+                                      "value": "",
+                                      "options": [],
+                                      "canDelete": true,
+                                      "canMove": true,
+                                      "runs": [
+                                        {
+                                          "text": "180",
+                                          "style": "",
+                                          "atomic": false,
+                                          "element": "",
+                                          "refKind": "",
+                                          "target": "",
+                                          "src": 0
+                                        }
+                                      ],
+                                      "attributes": [],
+                                      "blocks": [],
+                                      "insertSiblings": [
+                                        {
+                                          "element": "entry",
+                                          "label": "Entry",
+                                          "kind": "cell"
+                                        }
+                                      ],
+                                      "insertChildren": [],
+                                      "text": "180"
+                                    }
+                                  ],
+                                  "insertSiblings": [
+                                    {
+                                      "element": "row",
+                                      "label": "Table row",
+                                      "kind": "row"
+                                    }
+                                  ],
+                                  "insertChildren": [
+                                    {
+                                      "element": "para",
+                                      "label": "Paragraph",
+                                      "kind": "para"
+                                    }
+                                  ],
+                                  "text": ""
+                                }
+                              ],
+                              "insertSiblings": [],
+                              "insertChildren": [
+                                {
+                                  "element": "para",
+                                  "label": "Paragraph",
+                                  "kind": "para"
+                                }
+                              ],
+                              "text": ""
+                            }
+                          ],
+                          "insertSiblings": [],
+                          "insertChildren": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            }
+                          ],
+                          "text": ""
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    }
+                  ],
+                  "text": ""
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[2]",
+                  "element": "levelledPara",
+                  "kind": "section",
+                  "label": "3.2",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": true,
+                  "runs": [],
+                  "attributes": [
+                    {
+                      "name": "applicRefId",
+                      "value": "app-post-mod",
+                      "label": "Applicability",
+                      "type": "applic",
+                      "options": []
+                    }
+                  ],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[2]/title[1]",
+                      "element": "title",
+                      "kind": "title",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Title",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "Alternate operation",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "Alternate operation"
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[2]/para[1]",
+                      "element": "para",
+                      "kind": "para",
+                      "label": "",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "text",
+                      "placeholder": "Paragraph text",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [
+                        {
+                          "text": "After modification 27-8104, a slat runaway that is detected during the extension sequence no longer causes both hydraulic motors to be isolated. The affected motor is isolated and the remaining motor drives the transmission at half rate. The flight crew gets the ",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        },
+                        {
+                          "text": "SLATS SLOW",
+                          "style": "code",
+                          "atomic": false,
+                          "element": "verbatimText",
+                          "refKind": "",
+                          "target": "",
+                          "src": 1
+                        },
+                        {
+                          "text": " memo on the engine and warning display.",
+                          "style": "",
+                          "atomic": false,
+                          "element": "",
+                          "refKind": "",
+                          "target": "",
+                          "src": 0
+                        }
+                      ],
+                      "attributes": [],
+                      "blocks": [],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [],
+                      "text": "After modification 27-8104, a slat runaway that is detected during the extension sequence no longer causes both hydraulic motors to be isolated. The affected motor is isolated and the remaining motor drives the transmission at half rate. The flight crew gets the SLATS SLOW memo on the engine and warning display."
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[2]/caution[1]",
+                      "element": "caution",
+                      "kind": "caution",
+                      "label": "",
+                      "heading": "CAUTION",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": false,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[3]/levelledPara[2]/caution[1]/warningAndCautionPara[1]",
+                          "element": "warningAndCautionPara",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": false,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Do not dispatch the aircraft with one slat motor isolated unless the dispatch conditions of the minimum equipment list are satisfied. The landing distance penalty is not applied automatically by the flight management system.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [],
+                          "insertChildren": [],
+                          "text": "Do not dispatch the aircraft with one slat motor isolated unless the dispatch conditions of the minimum equipment list are satisfied. The landing distance penalty is not applied automatically by the flight management system."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        },
+                        {
+                          "element": "levelledPara",
+                          "label": "Section",
+                          "kind": "section"
+                        },
+                        {
+                          "element": "warning",
+                          "label": "Warning",
+                          "kind": "warning"
+                        },
+                        {
+                          "element": "caution",
+                          "label": "Caution",
+                          "kind": "caution"
+                        },
+                        {
+                          "element": "note",
+                          "label": "Note",
+                          "kind": "note"
+                        },
+                        {
+                          "element": "figure",
+                          "label": "Figure",
+                          "kind": "figure"
+                        },
+                        {
+                          "element": "table",
+                          "label": "Table",
+                          "kind": "table"
+                        },
+                        {
+                          "element": "randomList",
+                          "label": "Bulleted list",
+                          "kind": "list"
+                        },
+                        {
+                          "element": "sequentialList",
+                          "label": "Numbered list",
+                          "kind": "list"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]",
+              "element": "levelledPara",
+              "kind": "section",
+              "label": "4",
+              "heading": "",
+              "level": 1,
+              "editable": "none",
+              "placeholder": "",
+              "attrName": "",
+              "value": "",
+              "options": [],
+              "canDelete": true,
+              "canMove": true,
+              "runs": [],
+              "attributes": [],
+              "blocks": [
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/title[1]",
+                  "element": "title",
+                  "kind": "title",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "text",
+                  "placeholder": "Title",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [
+                    {
+                      "text": "Interfaces",
+                      "style": "",
+                      "atomic": false,
+                      "element": "",
+                      "refKind": "",
+                      "target": "",
+                      "src": 0
+                    }
+                  ],
+                  "attributes": [],
+                  "blocks": [],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [],
+                  "text": "Interfaces"
+                },
+                {
+                  "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]",
+                  "element": "randomList",
+                  "kind": "list",
+                  "label": "",
+                  "heading": "",
+                  "level": 2,
+                  "editable": "none",
+                  "placeholder": "",
+                  "attrName": "",
+                  "value": "",
+                  "options": [],
+                  "canDelete": true,
+                  "canMove": false,
+                  "runs": [],
+                  "attributes": [],
+                  "blocks": [
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[1]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "\u2022",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[1]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Hydraulic: green and yellow systems, through the PCU valve block.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Hydraulic: green and yellow systems, through the PCU valve block."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[2]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "\u2022",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[2]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Electrical: 28 V DC essential bus for SFCC 1 and 28 V DC bus 2 for SFCC 2.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Electrical: 28 V DC essential bus for SFCC 1 and 28 V DC bus 2 for SFCC 2."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    },
+                    {
+                      "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[3]",
+                      "element": "listItem",
+                      "kind": "listItem",
+                      "label": "\u2022",
+                      "heading": "",
+                      "level": 3,
+                      "editable": "none",
+                      "placeholder": "",
+                      "attrName": "",
+                      "value": "",
+                      "options": [],
+                      "canDelete": true,
+                      "canMove": true,
+                      "runs": [],
+                      "attributes": [],
+                      "blocks": [
+                        {
+                          "path": "/dmodule[1]/content[1]/description[1]/levelledPara[4]/randomList[1]/listItem[3]/para[1]",
+                          "element": "para",
+                          "kind": "para",
+                          "label": "",
+                          "heading": "",
+                          "level": 4,
+                          "editable": "text",
+                          "placeholder": "Paragraph text",
+                          "attrName": "",
+                          "value": "",
+                          "options": [],
+                          "canDelete": true,
+                          "canMove": false,
+                          "runs": [
+                            {
+                              "text": "Avionics: two AFDX ports per computer to the flight control and guidance function.",
+                              "style": "",
+                              "atomic": false,
+                              "element": "",
+                              "refKind": "",
+                              "target": "",
+                              "src": 0
+                            }
+                          ],
+                          "attributes": [],
+                          "blocks": [],
+                          "insertSiblings": [
+                            {
+                              "element": "para",
+                              "label": "Paragraph",
+                              "kind": "para"
+                            },
+                            {
+                              "element": "randomList",
+                              "label": "Bulleted list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "sequentialList",
+                              "label": "Numbered list",
+                              "kind": "list"
+                            },
+                            {
+                              "element": "note",
+                              "label": "Note",
+                              "kind": "note"
+                            },
+                            {
+                              "element": "figure",
+                              "label": "Figure",
+                              "kind": "figure"
+                            }
+                          ],
+                          "insertChildren": [],
+                          "text": "Avionics: two AFDX ports per computer to the flight control and guidance function."
+                        }
+                      ],
+                      "insertSiblings": [
+                        {
+                          "element": "listItem",
+                          "label": "List item",
+                          "kind": "listItem"
+                        }
+                      ],
+                      "insertChildren": [
+                        {
+                          "element": "para",
+                          "label": "Paragraph",
+                          "kind": "para"
+                        }
+                      ],
+                      "text": ""
+                    }
+                  ],
+                  "insertSiblings": [
+                    {
+                      "element": "para",
+                      "label": "Paragraph",
+                      "kind": "para"
+                    },
+                    {
+                      "element": "levelledPara",
+                      "label": "Section",
+                      "kind": "section"
+                    },
+                    {
+                      "element": "warning",
+                      "label": "Warning",
+                      "kind": "warning"
+                    },
+                    {
+                      "element": "caution",
+                      "label": "Caution",
+                      "kind": "caution"
+                    },
+                    {
+                      "element": "note",
+                      "label": "Note",
+                      "kind": "note"
+                    },
+                    {
+                      "element": "figure",
+                      "label": "Figure",
+                      "kind": "figure"
+                    },
+                    {
+                      "element": "table",
+                      "label": "Table",
+                      "kind": "table"
+                    },
+                    {
+                      "element": "randomList",
+                      "label": "Bulleted list",
+                      "kind": "list"
+                    },
+                    {
+                      "element": "sequentialList",
+                      "label": "Numbered list",
+                      "kind": "list"
+                    }
+                  ],
+                  "insertChildren": [
+                    {
+                      "element": "listItem",
+                      "label": "List item",
+                      "kind": "listItem"
+                    }
+                  ],
+                  "text": ""
+                }
+              ],
+              "insertSiblings": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                },
+                {
+                  "element": "warning",
+                  "label": "Warning",
+                  "kind": "warning"
+                },
+                {
+                  "element": "caution",
+                  "label": "Caution",
+                  "kind": "caution"
+                },
+                {
+                  "element": "note",
+                  "label": "Note",
+                  "kind": "note"
+                },
+                {
+                  "element": "figure",
+                  "label": "Figure",
+                  "kind": "figure"
+                },
+                {
+                  "element": "table",
+                  "label": "Table",
+                  "kind": "table"
+                },
+                {
+                  "element": "randomList",
+                  "label": "Bulleted list",
+                  "kind": "list"
+                },
+                {
+                  "element": "sequentialList",
+                  "label": "Numbered list",
+                  "kind": "list"
+                }
+              ],
+              "insertChildren": [
+                {
+                  "element": "para",
+                  "label": "Paragraph",
+                  "kind": "para"
+                },
+                {
+                  "element": "levelledPara",
+                  "label": "Section",
+                  "kind": "section"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "insertSiblings": [],
+          "insertChildren": [
+            {
+              "element": "levelledPara",
+              "label": "Section",
+              "kind": "section"
+            },
+            {
+              "element": "para",
+              "label": "Paragraph",
+              "kind": "para"
+            }
+          ],
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

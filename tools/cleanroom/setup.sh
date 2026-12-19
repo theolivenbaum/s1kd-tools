@@ -15,6 +15,10 @@ if [ ! -f /opt/s1kd-oracle/s1kd-original.dll ] || [ "$1" = "--force" ]; then
   rm -f /opt/s1kd-oracle/*.pdb
   printf '#!/bin/sh\nexec %s /opt/s1kd-oracle/s1kd-original.dll "$@"\n' "$(command -v dotnet)" > /usr/local/bin/s1kd-oracle
   chmod +x /usr/local/bin/s1kd-oracle
+  dotnet publish "$REPO/original/tools/EditOracle" -c Release -o /opt/s1kd-oracle/edit -v q
+  rm -f /opt/s1kd-oracle/edit/*.pdb
+  printf '#!/bin/sh\nexec %s /opt/s1kd-oracle/edit/s1kd-edit-original.dll "$@"\n' "$(command -v dotnet)" > /usr/local/bin/s1kd-edit-oracle
+  chmod +x /usr/local/bin/s1kd-edit-oracle
 fi
 
 [ -d "$REPO/specs/s1000d/schemas" ] || "$REPO/specs/s1000d/fetch-schemas.sh"

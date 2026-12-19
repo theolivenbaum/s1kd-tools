@@ -1,0 +1,10 @@
+s1kd-repcheck: ERROR: obj.xml (3): Enterprise 12345 not found.
+s1kd-repcheck: ERROR: obj.xml (8): Part 12345/XYZ not found.
+s1kd-repcheck: ERROR: obj.xml (9): Warning W2 not found.
+s1kd-repcheck: ERROR: obj.xml (10): Tool T1 not found.
+s1kd-repcheck: FAILED: Could not resolve some CIR references in obj.xml.
+Checked 1 CSDB object
+Passed 0 CSDB objects
+Failed 1 CSDB object
+s1kd-repcheck: ERROR: obj.xml (9): Warning W2 not found.
+s1kd-repcheck: FAILED: Could not resolve some CIR references in obj.xml.

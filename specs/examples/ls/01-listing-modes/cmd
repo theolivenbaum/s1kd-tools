@@ -1,0 +1,5 @@
+chmod 444 PMC-EX-12345-00001-00_001-00_EN-CA.XML
+for o in "" "-r" "-n" "-n -r" "-rn" "-l" "-o" "-i -D" "-I" "-l -i -D" "-l -I -D" "-R" "-w -P" "-G -l" "-G -o" "-C -X -0" "-D sub DMC-EX-A-00-00-00-00A-041A-D_000-01_EN-CA.XML nonexist.XML readme.txt" "-D sub/" "-D ./" "-D ." "-7 -n list" "-N -i nod" "-N -I nod" "-i nod" "-e" "-h" "--version"; do echo "## ls $o"; s1kd ls $o; echo "exit=$?"; done
+s1kd ls -e 'echo [{}] {}' -C -X; echo "exit=$?"
+s1kd ls -7 -D < list; echo "exit=$?"
+chmod 644 PMC-EX-12345-00001-00_001-00_EN-CA.XML

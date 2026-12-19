@@ -1,0 +1,45 @@
+## s00.xml 
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="normal" notationCheck="no"><document path="s00.xml"><sns><noErrors /></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=0
+## s00.xml -t
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="strict" notationCheck="no"><document path="s00.xml"><sns><error><code>subSystemCode</code><invalidValue>00-0</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s00.xml -u
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="unstrict" notationCheck="no"><document path="s00.xml"><sns><noErrors /></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=0
+## s001.xml 
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="normal" notationCheck="no"><document path="s001.xml"><sns><error><code>subSystemCode</code><invalidValue>00-1</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s001.xml -t
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="strict" notationCheck="no"><document path="s001.xml"><sns><error><code>subSystemCode</code><invalidValue>00-1</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s001.xml -u
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="unstrict" notationCheck="no"><document path="s001.xml"><sns><noErrors /></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=0
+## s42bad.xml 
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="normal" notationCheck="no"><document path="s42bad.xml"><sns><error><code>assyCode</code><invalidValue>42-12-04</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s42bad.xml -t
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="strict" notationCheck="no"><document path="s42bad.xml"><sns><error><code>assyCode</code><invalidValue>42-12-04</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s42bad.xml -u
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="unstrict" notationCheck="no"><document path="s42bad.xml"><sns><error><code>assyCode</code><invalidValue>42-12-04</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s420.xml 
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="normal" notationCheck="no"><document path="s420.xml"><sns><error><code>subSystemCode</code><invalidValue>42-0</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s420.xml -t
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="strict" notationCheck="no"><document path="s420.xml"><sns><error><code>subSystemCode</code><invalidValue>42-0</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s420.xml -u
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="unstrict" notationCheck="no"><document path="s420.xml"><sns><error><code>subSystemCode</code><invalidValue>42-0</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s99.xml 
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="normal" notationCheck="no"><document path="s99.xml"><sns><error><code>systemCode</code><invalidValue>99</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s99.xml -t
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="strict" notationCheck="no"><document path="s99.xml"><sns><error><code>systemCode</code><invalidValue>99</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1
+## s99.xml -u
+<?xml version="1.0" encoding="utf-8"?><brexCheck layered="no" checkObjectValues="no" snsCheck="unstrict" notationCheck="no"><document path="s99.xml"><sns><error><code>systemCode</code><invalidValue>99</invalidValue></error></sns><brex path="sbrex.xml"><noErrors /></brex></document></brexCheck>
+exit=1

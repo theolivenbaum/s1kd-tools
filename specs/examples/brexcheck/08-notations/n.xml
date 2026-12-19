@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE dmodule [
+<!NOTATION png SYSTEM "image/png">
+<!NOTATION jpg SYSTEM "image/jpeg">
+<!NOTATION svg SYSTEM "image/svg">
+<!NOTATION gif SYSTEM "image/gif">
+<!NOTATION cgm SYSTEM "image/cgm">
+<!ENTITY a SYSTEM "a.png" NDATA png>
+<!ENTITY b SYSTEM "b.jpg" NDATA jpg>
+<!ENTITY c SYSTEM "c.gif" NDATA gif>
+<!ENTITY d SYSTEM "d.svg" NDATA svg>
+<!ENTITY e SYSTEM "e.png" NDATA png>
+]>
+<dmodule><content/></dmodule>

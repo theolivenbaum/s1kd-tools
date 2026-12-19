@@ -1,0 +1,1 @@
+s1kd defaults -if -n issueNumber -v 009 && cat .defaults

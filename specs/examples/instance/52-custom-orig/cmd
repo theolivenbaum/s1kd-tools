@@ -1,0 +1,1 @@
+for g in '12345/Company Name' '12345' '/Company Name' '12345/Company Name|67890/Partner' '/|67890/Partner' '-/-|67890/Partner' '-' '12345/Company Name|-/-'; do echo "== $g"; s1kd instance -G "$g" DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML | grep -A1 -E '<(originator|responsiblePartnerCompany)'; done

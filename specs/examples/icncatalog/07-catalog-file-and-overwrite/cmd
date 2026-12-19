@@ -1,0 +1,1 @@
+s1kd icncatalog -c new.xml -C -f; s1kd icncatalog -c new.xml -a A -f; s1kd icncatalog -c new.xml -c ignored.xml -a B -u B.PNG -f; cat new.xml; echo; s1kd icncatalog -a Z -f; cat .icncatalog

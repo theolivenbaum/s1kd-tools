@@ -1,0 +1,20 @@
+# a comment line (ignored: no such key)
+modelIdentCode      EXAMPLE
+systemDiffCode      A
+systemCode          00
+subSystemCode       0
+subSubSystemCode    0
+assyCode            00
+disassyCode         00
+disassyCodeVariant  A
+infoCode            520
+infoCodeVariant     A
+itemLocationCode    A
+languageIsoCode     en
+countryIsoCode      CA
+responsiblePartnerCompany  Example Company Ltd
+responsiblePartnerCompanyCode  0ABC1
+originator          Example Originator
+originatorCode      0XYZ9
+techName            Default tech name
+securityClassification  03

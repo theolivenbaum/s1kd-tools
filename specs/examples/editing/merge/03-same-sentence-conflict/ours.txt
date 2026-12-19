@@ -1,0 +1,11 @@
+<dmodule>
+  <content>
+    <procedure>
+      <mainProcedure>
+        <proceduralStep><para>Clean the flange.</para></proceduralStep>
+        <proceduralStep><para>Fit the gasket.</para></proceduralStep>
+        <proceduralStep><para>Lift the unit.</para></proceduralStep>
+      </mainProcedure>
+    </procedure>
+  </content>
+</dmodule>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><dmodule>
+  <identAndStatusSection>
+    <dmAddress><dmAddressItems><dmTitle><techName>Actuator</techName></dmTitle></dmAddressItems></dmAddress>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <table>
+        <tgroup cols="2">
+          <tbody>
+            <row><entry>Torque</entry><entry>12 Nm</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <houseList><houseItem>One</houseItem><houseItem>Two</houseItem></houseList>
+      <houseBox><houseItem>Only</houseItem></houseBox>
+    </description>
+  </content>
+</dmodule>
