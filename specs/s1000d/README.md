@@ -31,7 +31,8 @@ example SNS, bike sample data, business-rule templates, functionality matrices,
 patches), is kept in a separate **private** repository, not in this one:
 
 - <https://github.com/curiosity-ai/s1kd-specs> — one folder per issue
-  (`issue-1.7/` … `issue-7/`), with an index in its README.
+  (`issue-1.7/` … `issue-7/`), stored unpacked, with the text of every PDF extracted and
+  each issue's specification text in `text/S1000D_Issue_<issue>.txt`; index in its README.
 
 The material is copyright the S1000D organisation and free from the user portal,
 <https://users.s1000d.org/> (registration required); its redistribution terms are not
@@ -42,7 +43,8 @@ For the clean room, `tools/cleanroom/setup.sh` copies a local clone of that repo
 as `specs/s1000d/spec/`, which is not committed there either:
 
 ```
-specs/s1000d/spec/issue-<issue>/   e.g. specs/s1000d/spec/issue-7/S1000D Issue 7.pdf
+specs/s1000d/spec/issue-<issue>/…              e.g. specs/s1000d/spec/issue-7/S1000D Issue 7.pdf
+specs/s1000d/spec/text/S1000D_Issue_<issue>.txt  the specification as searchable text
 ```
 
 The Issue 4.2 specification CSDB (above) remains the easiest one to search, since its

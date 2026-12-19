@@ -65,7 +65,7 @@ specs/                          the specification the clean room works from
 src/                            MIT: Interfaces, Editor, Editor.Server, and the reimplemented Core + Cli
 tests/S1kdTools.Tests/          the reimplementation's tests
 samples/                        datasets and the editor sample
-tools/cleanroom/                boundary tooling: setup, sync, merge-wave, capture, provenance-audit, unpack-specs
+tools/cleanroom/                boundary tooling: setup, sync, merge-wave, capture, provenance-audit
 ```
 
 ## Build & test
@@ -88,26 +88,30 @@ copyright the S1000D organisation with no published redistribution terms, so **n
 commit any of it to this repository** or to anything public: this repository only
 links to it (`specs/s1000d/README.md`).
 
+It is stored **unpacked**: every zip S1000D ships is replaced by its contents, every
+PDF has its extracted text beside it (`<name>.txt`), and the main specification of each
+issue is in `text/S1000D_Issue_<issue>.txt` (searchable with `grep`). Nothing needs
+unpacking.
+
 It is not attached to a session automatically. To reattach it in a new session:
 
 1. Attach it with the `mcp__claude-code-remote__add_repo` tool
    (`owner: curiosity-ai`, `repo: s1kd-specs`; `access: read` to use it, `push` to
-   change it), then clone it to `/home/user/s1kd-specs` as that tool instructs
-   (`git clone --depth 1 https://github.com/curiosity-ai/s1kd-specs /home/user/s1kd-specs`,
-   ~1.2 GB, allow ~10 minutes) and register it with `register_repo_root`.
-2. `tools/cleanroom/unpack-specs.sh` unpacks Issues 4.2–7 (all nested zips) into
-   `/home/user/s1kd-specs/.unpacked/` and converts each specification PDF to
-   searchable text, `.unpacked/text/S1000D_Issue_<issue>.txt` (needs `pdftotext`, from
-   poppler-utils; installed if missing). `.unpacked/` is git-ignored there.
-3. `tools/cleanroom/setup.sh` does step 2 itself and copies both into the clean
-   workspace as `specs/s1000d/spec/` and `specs/s1000d/spec-unpacked/` (git-ignored
-   there; `sync.sh specs` leaves them alone). Set `S1KD_SPECS` if the clone is
-   elsewhere.
+   change it).
+2. Clone it **shallow** to `/home/user/s1kd-specs`, as that tool instructs:
+   `git clone --depth 1 https://github.com/curiosity-ai/s1kd-specs /home/user/s1kd-specs`
+   (about 2.4 GB; allow 10 minutes or more — a full clone also downloads an earlier
+   zipped revision). Then register it with `register_repo_root`.
+3. `tools/cleanroom/setup.sh` copies it into the clean workspace as
+   `specs/s1000d/spec/` (git-ignored there; `sync.sh specs` leaves it alone). Set
+   `S1KD_SPECS` if the clone is elsewhere.
 
 Uses: the clean room reads the specification text; tests and sweeps over the official
 sample data (the Bike data sets of each issue, the front-matter samples, the example
-SNS) look for it via `S1KD_SPECS` (default `/home/user/s1kd-specs/.unpacked`) and
-**skip** when it is absent, so `dotnet test` and CI still pass without it.
+SNS) find it through `S1KD_SPECS`, then `specs/s1000d/spec` in the repository, then
+`/home/user/s1kd-specs` — a location counts only if it has
+`text/S1000D_Issue_7.txt` — and **skip** when it is absent, so `dotnet test` and CI
+still pass without it.
 
 ## The oracle
 
