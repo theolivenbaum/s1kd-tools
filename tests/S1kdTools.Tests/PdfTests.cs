@@ -11,12 +11,12 @@ public class PdfLibraryTests
     private static string Diff(string dir, string file) => Ex("pdfdiff", dir, file);
 
     private static PdfComparison Compare(string dir, PdfCompareOptions? options = null) =>
-        PdfComparer.Compare(Diff(dir, "rendered.pdf"), Diff(dir, "reference.pdf"), options);
+        PdfComparer.Compare(TestUtil.Disk, Diff(dir, "rendered.pdf"), Diff(dir, "reference.pdf"), options);
 
     [Fact]
     public void Extracts_the_base_fixture()
     {
-        var doc = PdfExtractor.Load(Diff("03-identical-md", "reference.pdf"));
+        var doc = PdfExtractor.Load(TestUtil.Disk, Diff("03-identical-md", "reference.pdf"));
         Assert.Equal(1, doc.PageCount);
         var page = doc.Pages[0];
         Assert.Equal(595.3, page.Width, 1);
@@ -47,7 +47,7 @@ public class PdfLibraryTests
     [Fact]
     public void Two_cells_on_one_baseline_are_two_lines()
     {
-        var page = PdfExtractor.Load(Ex("pdfdump", "14-columns", "columns.pdf")).Pages[0];
+        var page = PdfExtractor.Load(TestUtil.Disk, Ex("pdfdump", "14-columns", "columns.pdf")).Pages[0];
         var left = page.Lines.Single(l => l.Text == "LeftCell");
         var right = page.Lines.Single(l => l.Text == "RightCell");
         Assert.True(right.Bounds.Left - left.Bounds.Left >= 100);
@@ -204,9 +204,9 @@ public class PdfLibraryTests
     [Fact]
     public void Demo_scores_reproduce()
     {
-        var b = PdfComparer.Compare(Diff("05-demo-baseline-md", "baseline.pdf"), Diff("05-demo-baseline-md", "reference.pdf"));
+        var b = PdfComparer.Compare(TestUtil.Disk, Diff("05-demo-baseline-md", "baseline.pdf"), Diff("05-demo-baseline-md", "reference.pdf"));
         Assert.Equal("parity=47.1 pages=2/3 words=601/644 text=0.932 pagetext=0.182 ink=0.217 place=0.062 firstdiff=1", b.ProgressLine);
-        var i = PdfComparer.Compare(Diff("08-demo-summary", "improved.pdf"), Diff("08-demo-summary", "reference.pdf"));
+        var i = PdfComparer.Compare(TestUtil.Disk, Diff("08-demo-summary", "improved.pdf"), Diff("08-demo-summary", "reference.pdf"));
         Assert.Equal("parity=81.5 pages=3/3 words=638/644 text=0.991 pagetext=0.992 ink=0.872 place=0.438 firstdiff=1", i.ProgressLine);
         Assert.True(i.ParityScore > b.ParityScore);
     }
@@ -214,7 +214,7 @@ public class PdfLibraryTests
     [Fact]
     public void Demo_reference_layout_facts()
     {
-        var facts = StyleAnalyser.Analyse(PdfExtractor.Load(Ex("pdfdump", "03-default-reference", "reference.pdf")));
+        var facts = StyleAnalyser.Analyse(PdfExtractor.Load(TestUtil.Disk, Ex("pdfdump", "03-default-reference", "reference.pdf")));
         Assert.Equal("A4", facts.PaperName);
         Assert.InRange(facts.MarginLeft, 69, 72);
         Assert.Equal("Liberation Serif", facts.Body!.Font);
@@ -230,7 +230,7 @@ public class PdfLibraryTests
     [Fact]
     public void Raster_size_at_144_dpi()
     {
-        var page = PdfExtractor.Load(Diff("03-identical-md", "reference.pdf")).Pages[0];
+        var page = PdfExtractor.Load(TestUtil.Disk, Diff("03-identical-md", "reference.pdf")).Pages[0];
         var raster = InkRaster.Render(page);
         Assert.Equal(1191, raster.Width);
         Assert.Equal(1684, raster.Height);

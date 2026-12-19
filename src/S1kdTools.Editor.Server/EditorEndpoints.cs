@@ -1,3 +1,4 @@
+using S1kdTools.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml;
@@ -52,22 +53,27 @@ public static class EditorEndpoints
         ArgumentNullException.ThrowIfNull(options);
 
         services.AddSingleton(options);
+
+        EditProfile profile = options.Profile ?? EditProfile.Default;
+        if (options.Tools is not null) profile = profile.With(options.Tools);
+        IS1kdFileSystem fileSystem = profile.Options.GetFileSystem();
+
         services.AddSingleton(new CsdbLibrary(
             options.CsdbDirectory,
             options.WorkingDirectory ?? options.CsdbDirectory,
-            options.Profile));
+            profile));
 
         // Registered only when there is one, rather than registered as null: a
         // service that resolves to null is a trap for everything downstream, and
         // "no page preview" is a supported way to run rather than a broken one.
         IResourceResolver? stylesheets =
-            options.PresentationStylesheets ?? Folder(options.PresentationDirectory);
+            options.PresentationStylesheets ?? Folder(fileSystem, options.PresentationDirectory);
 
         if (stylesheets is not null)
         {
             services.AddSingleton(new EditorPresentation(stylesheets,
                 options.Graphics
-                ?? ResourceResolvers.Directory(
+                ?? ResourceResolvers.Directory(fileSystem,
                     [options.GraphicsDirectory ?? options.CsdbDirectory],
                     EditorPresentation.GraphicExtensions)));
         }
@@ -96,8 +102,8 @@ public static class EditorEndpoints
         return services;
     }
 
-    private static IResourceResolver? Folder(string? directory) =>
-        directory is null ? null : ResourceResolvers.Directory([directory]);
+    private static IResourceResolver? Folder(IS1kdFileSystem fileSystem, string? directory) =>
+        directory is null ? null : ResourceResolvers.Directory(fileSystem, [directory]);
 
     /// <summary>Map the editor's endpoints under <see cref="EditorOptions.RoutePrefix"/>.</summary>
     public static RouteGroupBuilder MapS1kdEditor(this IEndpointRouteBuilder endpoints)

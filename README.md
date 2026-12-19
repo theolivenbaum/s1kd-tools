@@ -73,6 +73,30 @@ component palette are types in the interfaces package, so a host passes them
 across typed; `EditJson.Options` serializes them as the `S1kdTools.Editor`
 browser components read them.
 
+### Options, file systems and schemas
+
+The library takes nothing from its surroundings — no environment variable, current directory,
+clock or file of its own. A host passes an `S1kdToolsOptions` (in `S1kdTools.Interfaces`): the
+file system paths belong to (`PhysicalFileSystem.Default`, `.At(dir)`, `.Rooted(dir)`, or an
+`InMemoryFileSystem` for documents in and out of memory), the schema provider, extra resources,
+the language/country defaults of new objects and the clock. Every tool runs in-process on them:
+
+```csharp
+var fs = new InMemoryFileSystem().AddFile("/csdb/.defaults", "languageIsoCode en\ncountryIsoCode GB\n");
+fs.CurrentDirectory = "/csdb";
+var options = new S1kdToolsOptions { FileSystem = fs };
+ToolResult r = ToolRegistry.Find("newdm")!.Run(["-#", "EX-A-00-00-00-00A-040A-D", "-t", "Bicycle", "-v"], options);
+IS1kdTools tools = new S1kdToolsGlue(options);          // or S1kdToolsRuntime.Create(options)
+```
+
+The official flat XML schemas of every S1000D issue hosted at s1000d.org (2.3 to 7) ship in
+the **`S1kdTools.Schemas`** package (embedded, Brotli-compressed, about 0.6 MB), which
+`S1kdTools.Core` depends on: `validate`, `appcheck` and the editor's insert check use them for
+objects that cite `http://www.s1000d.org/S1000D_<issue>/xml_schema_flat/<name>.xsd`, with no
+schema files beside the objects and no network. The schema files are copyright ASD and the
+S1000D organisations; their notices are in that package's `NOTICE.md` and `README.md`. See
+`src/S1kdTools.Core/README.md` for the API.
+
 ## Rendering (`s1kd-render`)
 
 `s1kd-render` (new in this edition) renders CSDB objects to a presentation

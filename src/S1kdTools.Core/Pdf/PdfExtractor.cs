@@ -6,16 +6,27 @@ using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Graphics.Colors;
 
+using S1kdTools.IO;
+
 namespace S1kdTools.Pdf;
 
 /// <summary>Reads a PDF (through PdfPig) into the top-left page model. The only place PDF coordinates are seen.</summary>
 public static class PdfExtractor
 {
-    /// <summary>Loads every page of the PDF at <paramref name="path"/>. PdfPig's exceptions propagate.</summary>
-    public static PdfDocumentModel Load(string path)
+    /// <summary>Loads every page of the PDF at <paramref name="path"/> of <paramref name="fileSystem"/>. PdfPig's exceptions propagate.</summary>
+    public static PdfDocumentModel Load(IS1kdFileSystem fileSystem, string path)
     {
+        ArgumentNullException.ThrowIfNull(fileSystem);
         ArgumentNullException.ThrowIfNull(path);
-        using var document = PdfDocument.Open(path, new ParsingOptions { UseLenientParsing = true });
+        return Load(fileSystem.ReadAllBytes(path), path);
+    }
+
+    /// <summary>Loads every page of a PDF held in memory; <paramref name="name"/> is recorded as its path. PdfPig's exceptions propagate.</summary>
+    public static PdfDocumentModel Load(byte[] pdf, string name = "(memory)")
+    {
+        ArgumentNullException.ThrowIfNull(pdf);
+        string path = name;
+        using var document = PdfDocument.Open(pdf, new ParsingOptions { UseLenientParsing = true });
         var pages = new List<PdfPageModel>();
         for (int i = 1; i <= document.NumberOfPages; i++)
             pages.Add(ReadPage(document.GetPage(i)));

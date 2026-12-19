@@ -9,13 +9,13 @@ Status: **all 35 tools and every library area are implemented**; this file is th
 | check | command | result |
 |---|---|---|
 | build | `dotnet build S1kdTools.slnx` | 0 errors, 0 code warnings (NuGet prints NU1902/NU1903 advisories for `SixLabors.ImageSharp` and `System.Security.Cryptography.Pkcs`, transitive through FOP.Sharp) |
-| unit tests | `dotnet test S1kdTools.slnx` | 1 104 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`); material absent (`S1KD_SPECS=<empty dir>`): 993 passed, 27 skipped (the official tests), 0 failed. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
-| examples | `tools/run-examples.py` | 541 passed, 0 failed, 12 deliberate deviations (`DEVIATION` files), 120 listed deviations — cases that differ on purpose because of the S1000D-conformance fixes, to be marked `DEVIATION`, listed with reason and finding in `review/DEVIATIONS-TO-MARK.md` and `deliberate-deviations.txt` (a listed case that matched the oracle would be reported `STALE` and fail); plus 35 editing cases listed the same way (insert options narrowed, F14) |
-| parity sweep | `tests/scripts/parity-sweep.py` | 19 887 runs over all 35 tools: 17 302 identical, 11 recorded deviations, 2 574 differences, every one classified as a deliberate deviation (see "Parity sweep") |
+| unit tests | `dotnet test S1kdTools.slnx` | 1 509 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`); material absent (`S1KD_SPECS=<empty dir>`): 1 398 passed, 27 skipped (the official tests), 0 failed. Of these, 403 run on an `InMemoryFileSystem` (`InMemoryTests`: every simple example transcript and the host operations) and `IndependenceTests` scans Core for ambient state. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
+| examples | `tools/run-examples.py` | 534 passed, 0 failed, 12 deliberate deviations (`DEVIATION` files), 127 listed deviations (7 appcheck cases this wave: their sample objects fail the embedded schema) — cases that differ on purpose because of the S1000D-conformance fixes, to be marked `DEVIATION`, listed with reason and finding in `review/DEVIATIONS-TO-MARK.md` and `deliberate-deviations.txt` (a listed case that matched the oracle would be reported `STALE` and fail); plus 35 editing cases listed the same way (insert options narrowed, F14) |
+| parity sweep | `tests/scripts/parity-sweep.py` | 19 887 runs over all 35 tools: 17 302 identical, 11 recorded deviations, 2 574 differences, every one classified as a deliberate deviation (see "Parity sweep"); unchanged by the options wave (validate's 1 185 now validate against the embedded schemas where the oracle reports them unavailable) |
 | official sweep | `tests/scripts/official-sweep.py` | 16 168 runs: 13 960 identical, 2 208 different, every one a deliberate deviation (see "Official sweep") |
-| editing insert validity | `tests/scripts/edit-insert-validity.py` (120 Bike 6/7 proced/descript/fault/crew modules) | with `S1KD_SCHEMAS`: 0 of 2 290 distinct offered inserts make a valid module invalid; fallback rules alone: 45 of 2 366 (22 combinations; see "Known gaps") |
-| packages | `dotnet pack -c Release` | Interfaces, Core, Cli (a .NET tool, command `s1kd`), Editor.Server: all succeed, each with a README |
-| Editor.Server | builds unchanged against this Core | yes |
+| editing insert validity | `tests/scripts/edit-insert-validity.py` (Bike 6/7 proced/descript/fault/crew modules) | with no environment configuration (embedded schemas): 116 modules, 10 888 options offered, 0 of 2 348 distinct inserts make a valid module invalid; fallback rules alone (an object whose schema is not available): 45 of 2 366 (22 combinations; see "Known gaps") |
+| packages | `dotnet pack -c Release` | Interfaces (27 KB), Schemas (529 KB; licence file `NOTICE.md`), Core (686 KB, depends on Interfaces, Schemas, FOP.Sharp, PdfPig), Cli (8.2 MB, a .NET tool, command `s1kd`), Editor.Server (30 KB): all succeed, each with a README |
+| Editor.Server | builds against this Core | yes, updated to the options API (`EditorOptions.Tools`) |
 
 ## Status by tool and area
 
@@ -29,7 +29,7 @@ targeted probes run while each tool was written.
 | CLI host (dispatch, help, `--version`, multi-call `s1kd-<tool>`) | done | cli 11/11 | help/version/unknown-tool probes | — |
 | acronyms | done | 13/13 | sweep: list `-x`, markup `-m`, `-m -D`, `-P` over all samples; CDATA/entity-run probes; interactive probes | a term in entity text that starts a run is marked up (oracle crashes) |
 | addicn | done | 6/6 | sweep over all samples; cluster/option probes | ICN name that is not an XML name: clean error (oracle crashes) |
-| appcheck | done | 14/22 (8 deliberate deviations) | sweep `-x`, `-a -x`, `-t -x` over all samples; ~45 probes (ACT/CCT/PCT, `-~`, ranges, `valuePattern`, verbosity) | — |
+| appcheck | done | 7/22 (15 deliberate deviations: 8 + 7 whose sample objects fail the embedded schema) | sweep `-x`, `-a -x`, `-t -x` over all samples; ~45 probes (ACT/CCT/PCT, `-~`, ranges, `valuePattern`, verbosity) | — |
 | aspp | done | 17/17 | sweep `-g`, `-p`, `-t`; earlier 1 070 runs incl. `-c`, `-D`, `-F`, 3.0 probes | unreadable `-G`/`.disptext`: clean error |
 | brexcheck | done | 7/13 (6 deliberate deviations) | sweep 3 sets over all samples (earlier 4 sets, 1 576 runs); Bike 4.2–7 with -B -c -n | XPath 2.0 only for/let/some/every |
 | defaults | done | 27/30 (3 deliberate deviations) | sweep `-i`, `-i -t`, `-i -s`, `-J`; 45 earlier probes | `.dmtypes` 923 and Chap 8.4.1 names (F05/F06) |
@@ -61,7 +61,7 @@ targeted probes run while each tool was written.
 | syncrefs | done | 7/7 | sweep default and `-d` over all samples | — |
 | uom | done | 12/13 (1 deliberate deviation) | sweep `-s SI`, `-s US -d`, `-p SI`; dump probes | built-in formulas corrected (F07); presets convert the matching difference units |
 | upissue | done | 8/12 (4 deliberate deviations) | sweep `-d -5`, `-d -5 -i` over all samples and a whole-CSDB `-f` run; earlier 11 sets | issue types per Chap 3.9.5.1; DDN/COM refused; old ICN issue width; UPF QA namespaces |
-| validate | done | 3/11 (8 deliberate deviations) | sweep 3 sets over all samples; Bike 4.2/5.0/6/7 (436 objects) against mirrored official schemas: all valid but one 4.2 IMF with a mis-cased schema URL | `xml.xsd` answered locally (Q-100); the internal DTD subset is parsed (F13, B1); an unavailable schema is an error (B3) |
+| validate | done | 3/11 (8 deliberate deviations) | sweep 3 sets over all samples; Bike 4.2/5.0/6/7 (436 objects) against mirrored official schemas: all valid but one 4.2 IMF with a mis-cased schema URL | `xml.xsd` answered locally (Q-100); the internal DTD subset is parsed (F13, B1); an unavailable schema is an error (B3); S1000D schema URLs answered by the embedded schemas |
 | Core: XmlUtils, Csdb, LineInfo, resources, Icn, EXSLT | done | — | serialiser probes (DOCTYPE, entities, CDATA, latin-1) | — |
 | Core: Applicability, Metadata, BrexCheck | done | — | through the tools above | — |
 | Core: Instance, Aspp, FrontMatter, Neutralizer | done | instance-library 10/10 | through the tools above | — |
@@ -133,7 +133,7 @@ re-run and classified (a script that normalises or re-runs each difference again
 | tool | different | cause (deliberate deviation) |
 |---|---|---|
 | brexcheck | 980 | the built-in default BREX is the patched issue (F 002-00 etc., REVIEW-data F02/F03): with the oracle given the same module (`-b`, or the module beside the objects for `-l`), the reports are identical, apart from 7 runs with S1000D notation rules (F9/F10) |
-| validate | 1 185 | an unavailable schema is an error (REVIEW-samples B3): the sample sets cite schemas by URL |
+| validate | 1 185 | the sample sets cite schemas by S1000D URL: the oracle reports them unavailable; this build validates against the embedded official schemas (this wave; before: an unavailable schema is an error, REVIEW-samples B3) |
 | refs | 401 | real source line numbers (B13); the declared ICN entity file (B14) |
 
 No difference was left unexplained.
@@ -630,8 +630,9 @@ the creation tools' part rules in Core `Creation/CodeRules`.
   valid module invalid (xmllint). New: `EditSession.Model` and the palette decorate through
   `EditInsertOptions.Decorate(model, sourceDocument, profile)`, which keeps an option only where it
   fits — a sibling right after the block, a child as last child. *Fits* is decided by the object's
-  own schema (xsi:noNamespaceSchemaLocation resolved locally by `EditSchemas`: a path, or under
-  `EditSchemas.Directories` / `S1KD_SCHEMAS`, e.g. `specs/s1000d/schemas`; compiled once) through a
+  own schema (xsi:noNamespaceSchemaLocation resolved through the profile's options by
+  `SchemaCompiler`: a file, or an S1000D URL answered by the embedded official schemas; compiled once — this
+  wave; it was `EditSchemas` with `S1KD_SCHEMAS`) through a
   partial `XmlSchemaValidator` over the parent's children with the created element (empty and with
   text) in place; where no schema is found or the parent is already invalid, by the catalogue's new
   `Fits` order rules (step: title?, warning*, caution*, content, sub-steps; levelledPara: title?,
@@ -730,11 +731,9 @@ bundled render argument stay set before an unknown letter; `verticalShiftPt` `-0
   which differ textually from the oracle's (those are off limits to the clean room).
 - validate/repcheck tool instances are shared through `ToolRegistry`; their caches are cleared at the
   start of each `Run`.
-- **Editing: the schema check needs schemas configured.** The insert options are held against the
-  object's own schema only when `EditSchemas` can find it locally: set `S1KD_SCHEMAS` (or
-  `EditSchemas.Directories`) to a directory laid out like the schema URLs, e.g. `specs/s1000d/schemas`;
-  nothing is downloaded. Without it the catalogue's fallback order rules decide, which still offer a few
-  inserts that break a valid module (120 Bike 6/7 proced/descript/fault/crew modules,
+- **Editing: objects whose schema is not available** (no S1000D URL, an unknown issue, a provider
+  without it): the insert options are then decided by the catalogue's fallback order rules, which still
+  offer a few inserts that break a valid module (120 Bike 6/7 proced/descript/fault/crew modules,
   `tests/scripts/edit-insert-validity.py`: 0 of 2 290 distinct inserts invalid with the schemas, 45 of
   2 366 — 22 combinations — on the fallback alone, all but one an "Another X" of an element whose required
   content or attribute only the schema knows: `applic`, `dmRef`, `if`, `choice`, `warningRef`, …).
@@ -799,6 +798,76 @@ bundled render argument stay set before an unknown letter; `verticalShiftPt` `-0
   now runs at 3.0–7 with the exact list of documented invalid skeletons); the stale "newupf (no
   changes)" reason is gone with it. No official test is skipped.
 - `review/DEVIATIONS-TO-MARK.md` regenerated as the complete list: 120 tool cases and 35 editing cases.
+
+## Options, file system and embedded schemas (this wave)
+
+The library is independent of its surroundings: nothing in `src/S1kdTools.Core` reads an
+environment variable, the current directory, the system clock, the console or the disk directly
+(`IndependenceTests` scans the sources; only `IO/PhysicalFileSystem.cs` uses `System.IO.File` and
+`Directory`).
+
+- **`S1kdToolsOptions`** (Interfaces, record, every member optional): `FileSystem`
+  (`IS1kdFileSystem`), `Schemas` (`IS1kdSchemaProvider`), `Resources`, `Language`, `Country`,
+  `TempDirectory`, `Clock` (`TimeProvider`). Core's defaults (`S1kdToolsOptionsExtensions`): the
+  disk with the process's current directory, the embedded official schemas, no resources, `und`/`ZZ`,
+  the file system's current directory, the system clock. The CLI builds its options from `LANG`, the
+  system temporary directory and the disk (`Program.OptionsFromEnvironment`) — the only reader of the
+  environment.
+- **File systems** (`S1kdTools.IO`): `IS1kdFileSystem` (Interfaces); `PhysicalFileSystem.Default` /
+  `.At(dir)` / `.Rooted(root)`, `InMemoryFileSystem`, `FileSystems.WithCurrentDirectory`,
+  `FileSystemExtensions` (`ReadAllText`, `WriteAllBytes`, `CopyFile`, `LoadXml`, `UriOf`, `PathOf`, …),
+  `FileSystemXmlResolver` (stylesheet imports and `document()` back into the file system, never the
+  network). Every Core API that took a path takes a file system (or options) now; `XmlUtils.ReadDoc`
+  reads exactly as `XmlDocument.Load(path)` did (same base URI, internal subset parsed, no external
+  DTD or entity read).
+- **The tools live in Core** (`S1kdTools.Tools`, moved from the CLI assembly unchanged in name): every
+  file a tool reads or writes goes through `ToolIO.Options`; `Tool.Run(args, options, stdin)` runs one
+  in-process and returns a `ToolResult`. `defaults -d` views the file system from the directory instead
+  of changing the process's current directory; `appcheck` writes its temporary copies to
+  `TempDirectory`; `instance -L`/`upissue -r` use `SetReadOnly`; `metadata` takes "modified" from the
+  file system in the clock's time zone; the shell commands of `-e` run in the file system's directory on
+  disk (an in-memory file system cannot serve them).
+- **`S1kdTools.Schemas`** (new package, MIT code; the schema files © ASD/S1000D, notices in its
+  `NOTICE.md` and `README.md`): the flat schemas of 2.3, 3.0, 4.0, 4.0.1, 4.1, 4.2, 5.0, 6 and 7 as
+  plain files in `src/S1kdTools.Schemas/schemas/`, packed per issue into one Brotli stream at build time
+  (55 MB → 0.6 MB, assembly 604 KB) and unpacked lazily. `S1000DSchemas` answers the
+  `http(s)://(www.)s1000d.org/S1000D_<issue>/xml_schema_flat/<name>.xsd` locations (case-insensitive),
+  their relative imports and `http://www.w3.org/2001/xml.xsd`. Core: `SchemaProviders` (`Compose`,
+  `FromFileSystem` — mirror or flat layout, `FromResolver`, `FromDelegate`, `None`, `Official`),
+  `SchemaCompiler` (find + compile + cache; `EditSchemas` and its `S1KD_SCHEMAS` are gone) and
+  `SchemaValidation` (validation as a call). Core references the package, so it comes with Core.
+- **Host operations without the disk** (`InMemoryTests`): creating objects (`newdm`/`newpm`, project
+  `.defaults` as a file of the in-memory file system), schema validation (embedded schemas; also
+  `SchemaValidation.Validate`), BREX checking with a project BREX found by `brexDmRef` in the CSDB and
+  layered on the default (`brexcheck -l`), reference listing (`refs`), `upissue`, `instance`, `flatten`
+  and `fmgen`, editing with the options, and rendering a PDF with an illustration resolved from the
+  in-memory CSDB (`ResourceResolvers.Directory(fs, …)`). The process's current directory holds decoy
+  project files during the test; none is used and nothing is written there. Every one of the 400 simple
+  example transcripts replays identically on an `InMemoryFileSystem` (four that run external programs
+  excluded).
+- **Editor.Server**: `EditorOptions.Tools` (the options; their file system holds the directory
+  settings); `CsdbLibrary` reads and saves through the profile's file system.
+
+Behaviour that changed on purpose (deliberate deviations):
+
+- **validate** resolves an S1000D schema URL to the embedded schema first; before, it needed a file of
+  the URL's name in the current directory and otherwise failed with "schema is not locally resolvable".
+  A file of that name in the current directory is still used for other URLs and for issues not
+  embedded. No example changed (the validate examples that cite S1000D URLs were already deviations).
+- **appcheck** validates every instance against the embedded schema its object cites (it runs validate),
+  so objects that are not schema-valid now fail in every combination. Seven example cases whose sample
+  objects are not valid against the Issue 5.0 schema (`qualityAssurance` misplaced in `dmStatus`) are
+  listed in `deliberate-deviations.txt`: 03, 04, 05, 06, 07, 15, 20. The unit tests of appcheck's
+  applicability logic run with `Schemas = SchemaProviders.None`.
+- **The editor checks inserts against the object's schema out of the box** (it needed `S1KD_SCHEMAS`):
+  `tests/scripts/edit-insert-validity.py` with no environment configuration: 116 Bike 6/7
+  proced/descript/fault/crew modules, 10 888 options offered, 2 348 distinct inserts tried, **0 invalid**.
+  Creating an element for an insert also asks the profile's schema whether it holds text.
+- **Library defaults**: `LANG` is no longer read by the library — a library host's new objects get
+  `und`/`ZZ` unless its options say otherwise (the CLI is unchanged: it passes `LANG`). `ToolIO`
+  without an `openStdin` reads an empty input, not the console.
+- Rendering on a file system that is not the disk resolves external graphics through that file system
+  rather than letting FOP read the disk.
 
 ## Layout notes
 

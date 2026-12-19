@@ -210,10 +210,11 @@ public static class EditInsertOptions
         ArgumentNullException.ThrowIfNull(source);
         Decorate(document, profile);
 
-        var templates = (profile ?? EditProfile.Default).Templates;
+        var p = profile ?? EditProfile.Default;
+        var templates = p.Templates;
         var elements = ElementsByPath(source);
         EditContentCheck? check = null;
-        if (source.DocumentElement is not null && templates.Schema(source) is { } schema)
+        if (source.DocumentElement is not null && templates.Schema(source, p.Schemas) is { } schema)
             check = new EditContentCheck(schema, templates);
 
         foreach (var block in document.AllBlocks())

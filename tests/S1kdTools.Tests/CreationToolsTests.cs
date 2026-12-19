@@ -301,7 +301,7 @@ public class CreationToolsTests
         Assert.Equal(("fr", "CA"), LocaleDefaults.FromLang("fr_CA.UTF-8"));
         Assert.Equal(("C", null), LocaleDefaults.FromLang("C"));
         Assert.Equal((null, null), LocaleDefaults.FromLang(""));
-        Assert.Equal(("en", "US"), LocaleDefaults.Resolve("EN", "us"));
+        Assert.Equal(("en", "US"), LocaleDefaults.Resolve("EN", "us", null));
     }
 
     [Fact]
@@ -344,7 +344,7 @@ public class CreationToolsTests
     [Fact]
     public void BuiltInDefaultsAndUserValues()
     {
-        var doc = ConfigConvert.BuiltInDefaults("en_GB.UTF-8");
+        var doc = ConfigConvert.BuiltInDefaults(new S1kdToolsOptions { Language = "en", Country = "GB" });
         ConfigConvert.ApplyUserDefaults(doc, [("issueNumber", "005"), ("flagOnly", null)]);
         Assert.Equal("countryIsoCode\tGB\ninWork\t01\nissue\t7\nissueNumber\t005\nlanguageIsoCode\ten\nsecurityClassification\t01\nflagOnly\t\n",
             ConfigConvert.ToText(doc, ConfigKind.Defaults));

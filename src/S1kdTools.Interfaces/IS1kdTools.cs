@@ -8,12 +8,15 @@ namespace S1kdTools;
 
 /// <summary>
 /// The S1kdTools features an application uses, implemented by S1kdTools.Core. Get one with
-/// <see cref="S1kdToolsRuntime.TryCreate()"/>: an application compiles against this package alone.
+/// <see cref="S1kdToolsRuntime.TryCreate(S1kdToolsOptions?)"/>: an application compiles against this package alone.
 /// </summary>
 public interface IS1kdTools
 {
     /// <summary>The version of the implementation (S1kdTools.Core), as its assembly states it.</summary>
     string Version { get; }
+
+    /// <summary>The options this instance works with (as given to <see cref="IS1kdToolsProvider.Create"/>; never null).</summary>
+    S1kdToolsOptions Options { get; }
 
     /// <summary>The WYSIWYG editing model: projection, commands, merging.</summary>
     IS1kdEditing Editing { get; }

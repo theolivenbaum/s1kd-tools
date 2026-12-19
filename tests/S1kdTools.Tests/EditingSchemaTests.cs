@@ -3,6 +3,7 @@
 using System.Xml;
 using System.Xml.Schema;
 using S1kdTools.Editing;
+using S1kdTools.Schemas;
 
 namespace S1kdTools.Tests;
 
@@ -238,7 +239,7 @@ public class EditingSchemaTests
     }
 
     [Fact]
-    public void SchemaLocationsResolveLocally()
+    public void SchemaLocationsResolveThroughTheOptions()
     {
         string root = TestUtil.TempDir();
         string flat = Path.Combine(root, "S1000D_7", "xml_schema_flat");
@@ -247,18 +248,28 @@ public class EditingSchemaTests
         File.WriteAllText(proced, StepSchema);
 
         const string Url = "http://www.s1000d.org/S1000D_7/xml_schema_flat/proced.xsd";
-        Assert.Equal(proced, EditSchemas.Locate(Url, null, [root]));          // a mirror of the site
-        Assert.Equal(proced, EditSchemas.Locate(Url, null, [flat]));          // one issue's folder
-        Assert.Null(EditSchemas.Locate(Url, null, []));
-        Assert.Null(EditSchemas.Locate("http://www.s1000d.org/S1000D_6/xml_schema_flat/crew.xsd", null, [root]));
-        Assert.Equal(proced, EditSchemas.Locate(proced, null, []));           // a path
-        Assert.Equal(proced, EditSchemas.Locate(new Uri(proced).AbsoluteUri, null, []));
-        Assert.Equal(proced, EditSchemas.Locate("proced.xsd", new Uri(Path.Combine(flat, "DMC-X.XML")).AbsoluteUri, []));
+        SchemaLoadResult Load(IEnumerable<string> dirs, string location, string? baseUri = null) =>
+            new SchemaCompiler(new S1kdToolsOptions { Schemas = SchemaProviders.FromFileSystem(TestUtil.Disk, dirs) }).Load(location, baseUri);
 
+        Assert.Equal(Url, Load([root], Url).Source);                                     // a mirror of the site
+        Assert.NotNull(Load([flat], Url).Set);                                           // one issue's folder
+        Assert.Null(Load([], Url).Set);                                                  // a provider of its own replaces the official one
+        Assert.Null(Load([root], "http://www.s1000d.org/S1000D_6/xml_schema_flat/crew.xsd").Set);
+        Assert.Equal(proced, Load([], proced).Source);                                   // a path
+        Assert.Equal(proced, Load([], new Uri(proced).AbsoluteUri).Source);
+        Assert.Equal(proced, Load([], "proced.xsd", new Uri(Path.Combine(flat, "DMC-X.XML")).AbsoluteUri).Source);
+
+        var compiler = new SchemaCompiler();
         var doc = XmlUtils.ReadMem(WithSchema(proced, "<content/>"));
-        Assert.NotNull(EditSchemas.For(doc));
-        Assert.Same(EditSchemas.For(doc), EditSchemas.For(doc));               // compiled once
-        Assert.Null(EditSchemas.For(XmlUtils.ReadMem("<dmodule/>")));
+        Assert.NotNull(compiler.For(doc));
+        Assert.Same(compiler.For(doc), compiler.For(doc));                               // compiled once
+        Assert.Null(compiler.For(XmlUtils.ReadMem("<dmodule/>")));
+
+        // Default options: the official schema, embedded, out of the box.
+        var official = compiler.Load(Url);
+        Assert.NotNull(official.Set);
+        Assert.Equal(Url, official.Source);
+        Assert.Same(official.Set, new SchemaCompiler().Load(Url).Set);                   // compiled once per provider
     }
 
     /// <summary>The official Issue 7 procedure schema, when the workspace has it (specs/s1000d/fetch-schemas.sh).</summary>

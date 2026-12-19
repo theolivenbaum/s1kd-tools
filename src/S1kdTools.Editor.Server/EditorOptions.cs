@@ -78,6 +78,15 @@ public sealed class EditorOptions
     /// </summary>
     public IResourceResolver? Graphics { get; init; }
 
+    /// <summary>
+    /// The library options every operation runs with: the file system the directory settings
+    /// are paths of (an in-memory or rooted one keeps the editor off the rest of the disk), the
+    /// schemas inserts are checked against (by default the official S1000D schemas, embedded),
+    /// the resources and the clock. Null: <see cref="S1kdToolsOptions.Default"/>. When given,
+    /// it replaces the options of <see cref="Profile"/>.
+    /// </summary>
+    public S1kdToolsOptions? Tools { get; init; }
+
     /// <summary>The route the endpoints are mapped under.</summary>
     public string RoutePrefix { get; init; } = "/api";
 }

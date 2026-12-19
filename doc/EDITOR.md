@@ -334,6 +334,22 @@ times in the sample CSDB against 38 right. Where the catalogue is silent,
 `<entry>`s has said a third is allowed, so another entry is offered; a `<dmTitle>`
 holding one `<techName>` has said nothing, so nothing is.
 
+What the catalogue proposes is then held against the object itself, at the place it
+would go. An object's own schema decides when it can be found: the
+`xsi:noNamespaceSchemaLocation` is resolved through the profile's options
+(`EditProfile.Options`, `EditProfile.Schemas`) — a file of the options' file system, or an
+S1000D URL answered by the schema provider, by default the official schemas of every issue
+embedded in `S1kdTools.Schemas` — and never fetched. Each option is tried in the
+parent's content with the element as an insert would create it, and kept only if the
+parent stays valid: no warning after the paragraphs of a step, nothing but a sub-step
+after a sub-step, no list beside a paragraph, no paragraph inside a table. Where no
+schema is found, or the parent is invalid already, the catalogue's own order rules
+(`EditTemplateCatalogue.Fits`, overridable) take its place. Either way this only
+narrows what is offered; a command is still applied as given. A new `figure` comes
+with a `graphic` pointing at the placeholder ICN `ICN-00000-00000-001-01`, which the
+insert declares in the document's internal DTD subset, because `infoEntityIdent` is
+required and must name a declared entity; replace it with the real ICN.
+
 That shared list is also what makes the palette honest about the object in front of
 it: `GET /api/documents/{id}/palette` is the catalogue intersected with what this
 object's blocks accept, so a card on the rail and a drop that succeeds cannot

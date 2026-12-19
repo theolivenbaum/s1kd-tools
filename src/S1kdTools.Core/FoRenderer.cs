@@ -3,6 +3,8 @@
 using System.Text;
 using System.Xml;
 
+using S1kdTools.IO;
+
 namespace S1kdTools;
 
 /// <summary>The formats an XSL-FO document can be laid out to. Numerically equal to <see cref="S1kdRenderFormat"/>.</summary>
@@ -20,10 +22,19 @@ public static class FoRenderer
     /// <summary>The XSL-FO namespace.</summary>
     public const string FoNamespace = "http://www.w3.org/1999/XSL/Format";
 
-    /// <summary>Reads XSL-FO from <paramref name="foInput"/> and writes the laid-out result to <paramref name="output"/>. Neither stream is closed.</summary>
+    /// <summary>
+    /// Reads XSL-FO from <paramref name="foInput"/> and writes the laid-out result to <paramref name="output"/>. Neither stream is closed.
+    /// External graphics resolve through <paramref name="resources"/>, else the options' <see cref="S1kdToolsOptions.Resources"/>
+    /// (else the renderer's own lookup). Font directories are directories of the options' file system that are on the
+    /// machine's disk (the renderer reads font files itself); others are ignored.
+    /// </summary>
     public static void Render(Stream foInput, Stream output, RenderFormat format,
-        IReadOnlyList<string>? fontDirs = null, bool native = false, IResourceResolver? resources = null)
+        IReadOnlyList<string>? fontDirs = null, bool native = false, IResourceResolver? resources = null, S1kdToolsOptions? options = null)
     {
+        resources ??= options?.Resources;
+        // A file system that is not the machine's disk: the renderer must not read the disk on its own.
+        if (resources is null && options?.FileSystem is { } own && own is not PhysicalFileSystem { Root: null })
+            resources = ResourceResolvers.FromDelegate(name => own.FileExists(name) ? own.OpenRead(name) : null);
         ArgumentNullException.ThrowIfNull(foInput);
         ArgumentNullException.ThrowIfNull(output);
 
@@ -45,8 +56,8 @@ public static class FoRenderer
             fop.ResourceResolver = Fop.Layout.ResourceResolvers.FromDelegate(resources.Open);
         if (fontDirs is not null)
             foreach (var dir in fontDirs)
-                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
-                    fop.RegisterFontsDirectory(dir);
+                if (!string.IsNullOrEmpty(dir) && options.GetFileSystem() is { } fs && fs.DirectoryExists(dir) && fs.GetPhysicalPath(dir) is { } physical)
+                    fop.RegisterFontsDirectory(ReferenceEquals(fs, PhysicalFileSystem.Default) ? dir : physical);
         if (native)
             fop.ConvertNative(foInput, output);
         else
@@ -55,12 +66,12 @@ public static class FoRenderer
 
     /// <summary>Renders an XSL-FO string; returns the output bytes (UTF-8 text for the text formats).</summary>
     public static byte[] Render(string foXml, RenderFormat format,
-        IReadOnlyList<string>? fontDirs = null, bool native = false, IResourceResolver? resources = null)
+        IReadOnlyList<string>? fontDirs = null, bool native = false, IResourceResolver? resources = null, S1kdToolsOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(foXml);
         using var input = new MemoryStream(new UTF8Encoding(false).GetBytes(foXml));
         using var output = new MemoryStream();
-        Render(input, output, format, fontDirs, native, resources);
+        Render(input, output, format, fontDirs, native, resources, options);
         return output.ToArray();
     }
 

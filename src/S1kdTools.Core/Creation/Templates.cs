@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools.Creation;
 
@@ -29,10 +30,11 @@ public static class Templates
     /// <summary>
     /// Writes templates into an existing directory; false if <paramref name="dir"/> is not a directory.
     /// </summary>
-    public static bool Dump(string dir, params string[] names)
+    public static bool Dump(IS1kdFileSystem fileSystem, string dir, params string[] names)
     {
-        if (!Directory.Exists(dir)) return false;
-        foreach (var n in names) File.WriteAllBytes(Path.Combine(dir, n + ".xml"), Bytes(n));
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        if (!fileSystem.DirectoryExists(dir)) return false;
+        foreach (var n in names) fileSystem.WriteAllBytes(Path.Combine(dir, n + ".xml"), Bytes(n));
         return true;
     }
 
@@ -40,11 +42,12 @@ public static class Templates
     /// The template for a custom directory (<c>-%</c>): <c>&lt;dir&gt;/&lt;name&gt;.xml</c>, or null when that file
     /// does not exist. Parse errors propagate.
     /// </summary>
-    public static XmlDocument? LoadFrom(string dir, string name)
+    public static XmlDocument? LoadFrom(IS1kdFileSystem fileSystem, string dir, string name)
     {
+        ArgumentNullException.ThrowIfNull(fileSystem);
         string path = dir + "/" + name + ".xml";
-        if (!File.Exists(path)) return null;
-        return XmlUtils.ReadDoc(path);
+        if (!fileSystem.FileExists(path)) return null;
+        return XmlUtils.ReadDoc(fileSystem, path);
     }
 
     /// <summary>The built-in <c>.dmtypes</c> (XML form) bytes.</summary>

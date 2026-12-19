@@ -11,7 +11,11 @@ namespace S1kdTools;
 public interface IS1kdToolsProvider
 {
     /// <summary>A new instance of the implementation.</summary>
-    IS1kdTools Create();
+    /// <summary>
+    /// An implementation working with <paramref name="options"/> (file system, schemas, resources,
+    /// defaults, clock); null: the implementation's defaults.
+    /// </summary>
+    IS1kdTools Create(S1kdToolsOptions? options = null);
 }
 
 /// <summary>Names the class of an assembly that implements <see cref="IS1kdToolsProvider"/>, which needs a public parameterless constructor.</summary>
@@ -44,18 +48,19 @@ public static class S1kdToolsRuntime
     public const string ImplementationAssemblyName = "S1kdTools.Core";
 
     /// <summary>An implementation from the loaded assemblies, or from <see cref="ImplementationAssemblyName"/>; null when there is none.</summary>
-    public static IS1kdTools? TryCreate() => TryCreate(AppDomain.CurrentDomain.GetAssemblies(), loadByName: true);
+    public static IS1kdTools? TryCreate(S1kdToolsOptions? options = null) => TryCreate(AppDomain.CurrentDomain.GetAssemblies(), loadByName: true, options);
 
     /// <summary>An implementation from <paramref name="assemblies"/>; null when none of them has one.</summary>
     /// <param name="assemblies">The assemblies to search, in order.</param>
     /// <param name="loadByName">Also try to load <see cref="ImplementationAssemblyName"/> when none of <paramref name="assemblies"/> qualifies.</param>
-    public static IS1kdTools? TryCreate(IEnumerable<Assembly> assemblies, bool loadByName = false)
+    /// <param name="options">The options the implementation works with; null: its defaults.</param>
+    public static IS1kdTools? TryCreate(IEnumerable<Assembly> assemblies, bool loadByName = false, S1kdToolsOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(assemblies);
 
         foreach (var assembly in assemblies)
         {
-            var tools = TryCreate(assembly);
+            var tools = TryCreate(assembly, options);
 
             if (tools is not null) return tools;
         }
@@ -73,12 +78,12 @@ public static class S1kdToolsRuntime
             return null;
         }
 
-        return TryCreate(loaded);
+        return TryCreate(loaded, options);
     }
 
     /// <summary>The implementation <paramref name="assembly"/> names with <see cref="S1kdToolsProviderAttribute"/>, or null.</summary>
     /// <exception cref="InvalidOperationException">The attribute names a class that is not a usable provider.</exception>
-    public static IS1kdTools? TryCreate(Assembly assembly)
+    public static IS1kdTools? TryCreate(Assembly assembly, S1kdToolsOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(assembly);
 
@@ -104,10 +109,10 @@ public static class S1kdToolsRuntime
 
         var provider = (IS1kdToolsProvider)Activator.CreateInstance(attribute.ProviderType)!;
 
-        return provider.Create();
+        return provider.Create(options);
     }
 
-    /// <summary>As <see cref="TryCreate()"/>, but throws when there is no implementation.</summary>
+    /// <summary>As <see cref="TryCreate(S1kdToolsOptions?)"/>, but throws when there is no implementation.</summary>
     /// <exception cref="S1kdToolsNotAvailableException">S1kdTools.Core is not loaded and cannot be loaded.</exception>
-    public static IS1kdTools Create() => TryCreate() ?? throw new S1kdToolsNotAvailableException($"No implementation of S1kdTools is available. Add the {ImplementationAssemblyName} package to the application.");
+    public static IS1kdTools Create(S1kdToolsOptions? options = null) => TryCreate(options) ?? throw new S1kdToolsNotAvailableException($"No implementation of S1kdTools is available. Add the {ImplementationAssemblyName} package to the application.");
 }

@@ -175,7 +175,9 @@ public class ParserToolsTests
     public void AppcheckStandaloneCombinations()
     {
         string work = AppcheckCase("03-standalone");
-        var r = TestUtil.InDirectory(work, () => TestUtil.RunTool(new AppcheckTool(), null, "-x", Dm040));
+        // The sample objects are not valid against the official schema (which validate now has); the
+        // applicability logic is what is tested here, so the schemas are left out.
+        var r = TestUtil.InDirectory(work, () => TestUtil.RunToolWith(new AppcheckTool(), TestUtil.NoSchemas, null, "-x", Dm040));
         Assert.Equal(1, r.Exit);
         var report = XmlUtils.ReadMem(r.Out);
         var combos = report.SelectNodes("//asserts")!.OfType<XmlElement>()

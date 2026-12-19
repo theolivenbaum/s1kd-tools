@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
+    <ProjectReference Include="..\S1kdTools.Schemas\S1kdTools.Schemas.csproj" />
     <PackageReference Include="FOP.Sharp" Version="26.8.4329" />
     <PackageReference Include="PdfPig" Version="0.1.15" />
   </ItemGroup>

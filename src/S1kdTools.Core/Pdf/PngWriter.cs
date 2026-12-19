@@ -4,6 +4,8 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 
+using S1kdTools.IO;
+
 namespace S1kdTools.Pdf;
 
 /// <summary>Minimal 8-bit PNG output: greyscale or RGB, one IDAT, no filtering.</summary>
@@ -11,16 +13,29 @@ public static class PngWriter
 {
     private static readonly uint[] CrcTable = BuildCrcTable();
 
-    public static void WriteGray(string path, int width, int height, byte[] pixels) => Write(path, width, height, pixels, 0, 1);
+    /// <summary>Writes a greyscale PNG file (its directory is created).</summary>
+    public static void WriteGray(IS1kdFileSystem fileSystem, string path, int width, int height, byte[] pixels) => Write(fileSystem, path, width, height, pixels, 0, 1);
 
-    public static void WriteRgb(string path, int width, int height, byte[] pixels) => Write(path, width, height, pixels, 2, 3);
+    /// <summary>Writes an RGB PNG file (its directory is created).</summary>
+    public static void WriteRgb(IS1kdFileSystem fileSystem, string path, int width, int height, byte[] pixels) => Write(fileSystem, path, width, height, pixels, 2, 3);
 
-    private static void Write(string path, int width, int height, byte[] pixels, byte colourType, int bytesPerPixel)
+    /// <summary>Writes a greyscale PNG to a stream (not closed).</summary>
+    public static void WriteGray(Stream output, int width, int height, byte[] pixels) => Write(output, width, height, pixels, 0, 1);
+
+    /// <summary>Writes an RGB PNG to a stream (not closed).</summary>
+    public static void WriteRgb(Stream output, int width, int height, byte[] pixels) => Write(output, width, height, pixels, 2, 3);
+
+    private static void Write(IS1kdFileSystem fileSystem, string path, int width, int height, byte[] pixels, byte colourType, int bytesPerPixel)
     {
-        string? dir = Path.GetDirectoryName(Path.GetFullPath(path));
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        string? dir = Path.GetDirectoryName(fileSystem.GetFullPath(path));
+        if (!string.IsNullOrEmpty(dir)) fileSystem.CreateDirectory(dir);
+        using var file = fileSystem.Create(path);
+        Write(file, width, height, pixels, colourType, bytesPerPixel);
+    }
 
-        using var file = new FileStream(path, FileMode.Create, FileAccess.Write);
+    private static void Write(Stream file, int width, int height, byte[] pixels, byte colourType, int bytesPerPixel)
+    {
         file.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
 
         var ihdr = new byte[13];

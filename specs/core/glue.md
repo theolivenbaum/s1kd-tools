@@ -1,5 +1,11 @@
 # Core: the Interfaces glue (`S1kdTools.Glue`)
 
+> **Since the options/file-system/schemas wave** (see `PROGRESS.md`, "Options, file system and
+> embedded schemas"): every path-taking API takes an `IS1kdFileSystem` (or reads it from
+> `S1kdToolsOptions`), `EditSchemas` is replaced by `SchemaCompiler`/`EditProfile.Schemas`,
+> `IS1kdToolsProvider.Create` takes options, and the 35 tool classes live in Core. Where this
+> file shows an older signature, the clean room's README files and PROGRESS.md are current.
+
 Status: complete for the behaviour of the original as of this writing.
 The contract is MIT and visible to you: `src/S1kdTools.Interfaces` (`IS1kdTools.cs`,
 `S1kdToolsRuntime.cs`, `IResourceResolver.cs`, `Exceptions.cs`, `Editing/*`). This

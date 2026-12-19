@@ -147,8 +147,26 @@ builder.Services.AddS1kdEditor(new EditorOptions
 {
     CsdbDirectory = "csdb",
     Profile = new EditProfile(
-        EditStylesheet.FromFile("editing/house.xsl"),
+        EditStylesheet.FromFile(PhysicalFileSystem.Default, "editing/house.xsl"),
         new HouseCatalogue()),
+});
+```
+
+## Where files are, and which schemas apply
+
+`EditorOptions.Tools` (`S1kdToolsOptions`) is what the library works with: the file system the
+directory settings are paths of — `PhysicalFileSystem.Rooted("/srv/csdb")` keeps the editor off
+the rest of the disk, an `InMemoryFileSystem` serves a CSDB held anywhere else — and the schemas
+inserts are checked against. By default they are the official S1000D schemas embedded in
+`S1kdTools.Schemas`, so an object citing `http://www.s1000d.org/S1000D_<issue>/…` is checked
+against its schema out of the box; `Schemas = SchemaProviders.Compose(projectSchemas,
+SchemaProviders.Official)` puts a project's own first.
+
+```csharp
+builder.Services.AddS1kdEditor(new EditorOptions
+{
+    CsdbDirectory = "/csdb",
+    Tools = new S1kdToolsOptions { FileSystem = PhysicalFileSystem.Rooted("/srv/project") },
 });
 ```
 

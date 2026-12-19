@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+using S1kdTools.IO;
+
 namespace S1kdTools.Pdf;
 
 /// <summary>Tuning for the ink comparison.</summary>
@@ -319,21 +321,21 @@ public static class InkDiff
     }
 
     /// <summary>Writes <c>page-NNN-actual.png</c>, <c>-reference.png</c> and <c>-diff.png</c> into <paramref name="directory"/>.</summary>
-    public static void WriteImages(string directory, int pageNumber, PdfPageModel actual, PdfPageModel reference, InkPageDiff diff, InkDiffOptions options)
+    public static void WriteImages(IS1kdFileSystem fileSystem, string directory, int pageNumber, PdfPageModel actual, PdfPageModel reference, InkPageDiff diff, InkDiffOptions options)
     {
         var canvas = Canvas(actual, reference);
         var ra = InkRaster.Render(actual, options.Dpi, canvas);
         var rb = InkRaster.Render(reference, options.Dpi, canvas);
-        Directory.CreateDirectory(directory);
+        fileSystem.CreateDirectory(directory);
         int W = rb.Width, H = rb.Height;
         string name = $"page-{pageNumber:D3}";
 
         var grayA = new byte[ra.Cells.Length];
         for (int i = 0; i < grayA.Length; i++) grayA[i] = (byte)(255 - ra.Cells[i]);
-        PngWriter.WriteGray(Path.Combine(directory, name + "-actual.png"), ra.Width, ra.Height, grayA);
+        PngWriter.WriteGray(fileSystem, Path.Combine(directory, name + "-actual.png"), ra.Width, ra.Height, grayA);
         var grayB = new byte[rb.Cells.Length];
         for (int i = 0; i < grayB.Length; i++) grayB[i] = (byte)(255 - rb.Cells[i]);
-        PngWriter.WriteGray(Path.Combine(directory, name + "-reference.png"), W, H, grayB);
+        PngWriter.WriteGray(fileSystem, Path.Combine(directory, name + "-reference.png"), W, H, grayB);
 
         var rgb = new byte[(long)W * H * 3];
         for (int i = 0; i < rb.Cells.Length; i++)
@@ -365,6 +367,6 @@ public static class InkDiff
             for (int y = y0; y <= y1; y++) { Red(x0, y); Red(x1, y); }
             for (int x = x0; x <= x1; x++) { Red(x, y0); Red(x, y1); }
         }
-        PngWriter.WriteRgb(Path.Combine(directory, name + "-diff.png"), W, H, rgb);
+        PngWriter.WriteRgb(fileSystem, Path.Combine(directory, name + "-diff.png"), W, H, rgb);
     }
 }

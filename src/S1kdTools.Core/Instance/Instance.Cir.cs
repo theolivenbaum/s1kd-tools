@@ -4,6 +4,8 @@ using System.Collections.Concurrent;
 using System.Xml;
 using System.Xml.Xsl;
 
+using S1kdTools.IO;
+
 namespace S1kdTools;
 
 public static partial class Instance
@@ -148,11 +150,11 @@ public static partial class Instance
     }
 
     /// <summary>Whether the file is a CIR (holds a commonRepository, techRepository or techrep).</summary>
-    public static bool IsCir(string path)
+    public static bool IsCir(IS1kdFileSystem fileSystem, string path)
     {
         try
         {
-            var doc = XmlUtils.ReadDoc(path);
+            var doc = XmlUtils.ReadDoc(fileSystem, path);
             return Descendants(doc).Any(e => e.Name is "commonRepository" or "techRepository" or "techrep");
         }
         catch (Exception e) when (e is XmlException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

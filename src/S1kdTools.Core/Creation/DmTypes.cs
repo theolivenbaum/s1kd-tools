@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools.Creation;
 
@@ -19,10 +20,11 @@ public sealed class DmTypes
     public static DmTypes BuiltIn { get; } = Parse(Templates.DmTypesXml);
 
     /// <summary>The table in a file, or the built-in table when <paramref name="path"/> is null or does not exist.</summary>
-    public static DmTypes Load(string? path)
+    public static DmTypes Load(IS1kdFileSystem fileSystem, string? path)
     {
-        if (path is null || !File.Exists(path)) return BuiltIn;
-        try { return Parse(File.ReadAllBytes(path)); }
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        if (path is null || !fileSystem.FileExists(path)) return BuiltIn;
+        try { return Parse(fileSystem.ReadAllBytes(path)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return BuiltIn; }
     }
 

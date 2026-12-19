@@ -3,6 +3,7 @@
 using System.Collections.Concurrent;
 using System.Xml;
 using System.Xml.Xsl;
+using S1kdTools.IO;
 
 namespace S1kdTools.Creation;
 
@@ -36,7 +37,7 @@ public static class DownIssue
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
         using var reader = XmlReader.Create(stream, settings, ResourceXmlResolver.OpaqueBaseUri + n);
         var xslt = new XslCompiledTransform();
-        xslt.Load(reader, XsltSettings.Default, new ResourceXmlResolver(resources, allowFileSystem: false));
+        xslt.Load(reader, XsltSettings.Default, new ResourceXmlResolver(resources));
         return xslt;
     });
 
@@ -139,10 +140,10 @@ public static class NewOutput
     /// The path for a generated name and an optional <c>-@</c>: inside an existing directory
     /// (<c>&lt;dir&gt;/&lt;name&gt;</c>, the directory exactly as given), else the <c>-@</c> path itself.
     /// </summary>
-    public static string Resolve(string generatedName, string? outPath)
+    public static string Resolve(IS1kdFileSystem fileSystem, string generatedName, string? outPath)
     {
         if (outPath is null) return generatedName;
-        if (Directory.Exists(outPath)) return outPath + "/" + generatedName;
+        if (fileSystem.DirectoryExists(outPath)) return outPath + "/" + generatedName;
         return outPath;
     }
 }

@@ -166,7 +166,9 @@ public class ConformanceApplicCirTests
         Directory.CreateDirectory(work);
         foreach (var f in Directory.GetFiles(TestUtil.Sample("specs", "examples", "appcheck", "19-all-no-cct"), "DMC-*"))
             File.Copy(f, Path.Combine(work, Path.GetFileName(f)));
-        var r = Run(work, "appcheck", "-a", "-A", "DMC-EX-A-00-00-00-00A-00WA-D_001-00_EN-CA.XML", "-C", "nofile.xml", "-x", "DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML");
+        // Without schemas: the sample is not valid against the official schema, and the applicability logic is what is tested.
+        var r = TestUtil.InDirectory(work, () => TestUtil.RunToolWith(ToolRegistry.Find("appcheck")!, TestUtil.NoSchemas, null,
+            "-a", "-A", "DMC-EX-A-00-00-00-00A-00WA-D_001-00_EN-CA.XML", "-C", "nofile.xml", "-x", "DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML"));
         // The oracle finds version B invalid because the conditions (no CCT, unassigned) count as false.
         Assert.Contains("<asserts valid=\"yes\"><assign applicPropertyIdent=\"version\" applicPropertyType=\"prodattr\" applicPropertyValue=\"B\" />", r.Out);
     }

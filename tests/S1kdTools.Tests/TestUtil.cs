@@ -27,6 +27,9 @@ internal static class TestUtil
         return dir;
     }
 
+    /// <summary>The machine's disk, as the tests' paths are.</summary>
+    public static S1kdTools.IO.IS1kdFileSystem Disk => S1kdTools.IO.PhysicalFileSystem.Default;
+
     public sealed record Result(int Exit, string Out, string Err);
 
     /// <summary>Runs a tool in-process with the given stdin text.</summary>
@@ -34,17 +37,27 @@ internal static class TestUtil
     {
         var o = new StringWriter { NewLine = "\n" };
         var e = new StringWriter { NewLine = "\n" };
-        var io = new ToolIO(o, e, ToolIO.StdinFrom(stdin ?? ""));
+        var io = new ToolIO(o, e, ToolIO.StdinFrom(stdin ?? ""), options: Program.OptionsFromEnvironment());
         int exit = tool.Run(args, io);
         return new Result(exit, o.ToString(), e.ToString());
     }
+
+    /// <summary>Runs a tool in-process with the given options.</summary>
+    public static Result RunToolWith(Tool tool, S1kdToolsOptions options, string? stdin, params string[] args)
+    {
+        var r = tool.Run(args, options, stdin);
+        return new Result(r.ExitCode, r.Stdout, r.Stderr);
+    }
+
+    /// <summary>The CLI's options without any schema: for tests of appcheck's applicability logic on objects that are not schema-valid.</summary>
+    public static S1kdToolsOptions NoSchemas => Program.OptionsFromEnvironment() with { Schemas = S1kdTools.Schemas.SchemaProviders.None };
 
     /// <summary>Runs the host's dispatch in-process.</summary>
     public static Result Dispatch(string invokedName, params string[] args)
     {
         var o = new StringWriter { NewLine = "\n" };
         var e = new StringWriter { NewLine = "\n" };
-        int exit = Program.Dispatch(invokedName, args, new ToolIO(o, e, ToolIO.StdinFrom("")));
+        int exit = Program.Dispatch(invokedName, args, new ToolIO(o, e, ToolIO.StdinFrom(""), options: Program.OptionsFromEnvironment()));
         return new Result(exit, o.ToString(), e.ToString());
     }
 

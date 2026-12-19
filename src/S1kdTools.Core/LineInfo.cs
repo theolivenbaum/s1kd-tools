@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools;
 
@@ -30,12 +31,12 @@ public sealed class LineInfo
     }
 
     /// <summary>As <see cref="Build"/>, reading the source from a file; empty if it cannot be read.</summary>
-    public static LineInfo BuildFromFile(XmlDocument doc, string path)
+    public static LineInfo BuildFromFile(XmlDocument doc, IS1kdFileSystem fileSystem, string path)
     {
         string text;
         try
         {
-            text = File.ReadAllText(path);
+            text = fileSystem.ReadAllText(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

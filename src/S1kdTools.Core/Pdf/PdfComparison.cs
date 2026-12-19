@@ -2,6 +2,8 @@
 
 using System.Globalization;
 
+using S1kdTools.IO;
+
 namespace S1kdTools.Pdf;
 
 /// <summary>Options for a whole-document comparison.</summary>
@@ -17,6 +19,9 @@ public sealed class PdfCompareOptions
 
     /// <summary>Where per-page PNGs go; null for none.</summary>
     public string? ImageDirectory { get; set; }
+
+    /// <summary>The file system <see cref="ImageDirectory"/> is written to; null: the machine's disk.</summary>
+    public IS1kdFileSystem? FileSystem { get; set; }
 }
 
 /// <summary>One page slot of the comparison.</summary>
@@ -63,8 +68,9 @@ public static class PdfComparer
 {
     public const double PageCountWeight = 20, TextWeight = 30, PageTextWeight = 10, InkAmountWeight = 10, InkPlacementWeight = 30;
 
-    public static PdfComparison Compare(string actualPath, string referencePath, PdfCompareOptions? options = null) =>
-        Compare(PdfExtractor.Load(actualPath), PdfExtractor.Load(referencePath), options);
+    /// <summary>Compares two PDF files of <paramref name="fileSystem"/>.</summary>
+    public static PdfComparison Compare(IS1kdFileSystem fileSystem, string actualPath, string referencePath, PdfCompareOptions? options = null) =>
+        Compare(PdfExtractor.Load(fileSystem, actualPath), PdfExtractor.Load(fileSystem, referencePath), options);
 
     /// <summary>1 − |ratio − 1|, clamped to 0..1; 0 for an infinite or undefined ratio.</summary>
     public static double AmountAgreement(double ratio) =>
@@ -84,7 +90,7 @@ public static class PdfComparer
 
         if (options.ImageDirectory is { } dir)
             foreach (var p in pages.Where(p => p.Detailed && p.InActual && p.InReference))
-                InkDiff.WriteImages(dir, p.Number, actual.Pages[p.Number - 1], reference.Pages[p.Number - 1], p.Ink!, options.Ink);
+                InkDiff.WriteImages(options.FileSystem ?? PhysicalFileSystem.Default, dir, p.Number, actual.Pages[p.Number - 1], reference.Pages[p.Number - 1], p.Ink!, options.Ink);
 
         var actualStyle = StyleAnalyser.Analyse(actual);
         var referenceStyle = StyleAnalyser.Analyse(reference);

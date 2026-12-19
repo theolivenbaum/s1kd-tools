@@ -2,6 +2,8 @@
 
 using System.Globalization;
 
+using S1kdTools.IO;
+
 namespace S1kdTools;
 
 /// <summary>CSDB naming conventions and S1000D value helpers.</summary>
@@ -192,20 +194,21 @@ public static class Csdb
         return name[u + 5] == '0' && name[u + 6] == '0';
     }
 
-    /// <summary>Finds <paramref name="name"/> in the start directory or any ancestor.</summary>
-    public static bool FindConfig(string name, out string path, string? startDir = null)
+    /// <summary>Finds <paramref name="name"/> in the start directory (default: the file system's current directory) or any ancestor.</summary>
+    public static bool FindConfig(IS1kdFileSystem fileSystem, string name, out string path, string? startDir = null)
     {
-        var dir = new DirectoryInfo(Path.GetFullPath(startDir ?? Directory.GetCurrentDirectory()));
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        string? dir = fileSystem.GetFullPath(startDir ?? fileSystem.CurrentDirectory);
 
         while (dir is not null)
         {
-            string candidate = Path.Combine(dir.FullName, name);
-            if (File.Exists(candidate))
+            string candidate = Path.Combine(dir, name);
+            if (fileSystem.FileExists(candidate))
             {
                 path = candidate;
                 return true;
             }
-            dir = dir.Parent;
+            dir = Path.GetDirectoryName(dir);
         }
 
         path = name;

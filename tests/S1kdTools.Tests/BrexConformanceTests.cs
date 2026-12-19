@@ -318,14 +318,14 @@ public class BrexConformanceTests
             TestUtil.RunTool(new NewdmTool(), null, "-#", "EX-A-00-00-00-00A-040A-D", "-n", "001", "-w", "00", "-L", "EN", "-C", "US", "-t", "T", "-i", "I", "-q", "-f");
             TestUtil.RunTool(new NewcomTool(), null, "-#", "EX-12345-2026-00001-Q", "-q");
             TestUtil.RunTool(new NewdmTool(), null, "-#", "EX-A-00-00-00-00A-041A-D", "-n", "001", "-w", "00", "-L", "EN", "-C", "US", "-t", "T", "-i", "I", "-q", "-$", "6");
-            string Sdc(string file) => ((XmlElement)XmlUtils.ReadDoc(file).SelectSingleNode("//brexDmRef//dmCode")!).GetAttribute("systemDiffCode");
+            string Sdc(string file) => ((XmlElement)XmlUtils.ReadDoc(TestUtil.Disk, file).SelectSingleNode("//brexDmRef//dmCode")!).GetAttribute("systemDiffCode");
             Assert.Equal("J", Sdc("DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-US.XML"));
             Assert.Equal("J", Sdc(Directory.GetFiles(".", "COM-*.XML").Single()));
             Assert.Equal("H", Sdc("DMC-EX-A-00-00-00-00A-041A-D_001-00_EN-US.XML"));
 
             // A project BREX given with -b is kept.
             TestUtil.RunTool(new NewdmTool(), null, "-#", "EX-A-00-00-00-00A-042A-D", "-n", "001", "-w", "00", "-L", "EN", "-C", "US", "-t", "T", "-i", "I", "-q", "-b", "PROJ-A-04-10-0301-00A-022A-D");
-            Assert.Equal("PROJ", ((XmlElement)XmlUtils.ReadDoc("DMC-EX-A-00-00-00-00A-042A-D_001-00_EN-US.XML").SelectSingleNode("//brexDmRef//dmCode")!).GetAttribute("modelIdentCode"));
+            Assert.Equal("PROJ", ((XmlElement)XmlUtils.ReadDoc(TestUtil.Disk, "DMC-EX-A-00-00-00-00A-042A-D_001-00_EN-US.XML").SelectSingleNode("//brexDmRef//dmCode")!).GetAttribute("modelIdentCode"));
             return 0;
         });
     }
