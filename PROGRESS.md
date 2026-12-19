@@ -7,6 +7,10 @@ prints NU1902/NU1903 advisories for `SixLabors.ImageSharp` and
 Test: `dotnet test S1kdTools.slnx` — 125 tests, all passing (wave-2 render branch: 193, all passing).
 Test: `dotnet test S1kdTools.slnx` — 170 tests, all passing.
 Test: `dotnet test S1kdTools.slnx` — all passing (355 on the editing branch).
+Test: `dotnet test S1kdTools.slnx` — 125 tests, all passing (wave-2 render branch: 193, all passing;
+wave-3 instance branch: 240, all passing).
+Test: `dotnet test S1kdTools.slnx` — 125 tests, all passing (wave-2 render branch: 193, all passing; wave-3 reference branch: 249, all passing).
+Test: `dotnet test S1kdTools.slnx` — 279 tests, all passing (wave-3 parsertools branch).
 
 ## Projects
 
@@ -48,6 +52,9 @@ from `specs/s1000d/default-brex/` (byte-for-byte, not copied) as `brexcheck/<fil
 | Editing | editing.md | **done** (wave 2) | EditingExampleTests, EditingApiTests, GlueTests | see "Editing (wave 2)" below: own `edit.xsl`/`edit-common.xsl`, projection, insert options, catalogue, palette, commands, session, revision, text merge, rebase; B1/B3/B4/B5 fixed |
 | Pdf (`S1kdTools.Pdf`) | pdf.md | not started | | |
 | Instance | instance.md | not started | | |
+| Instance (`S1kdTools.Instance`, `FilterMode`) | instance.md | done (wave 3, instance) | InstanceLibraryTests, InstanceGroupToolTests | every member of §2 with its signature; libs1kd parity examples 01–10 are xUnit tests (all pass). 16 CIR stylesheets and 5 structural ones (flatten alts, acronyms pre/post, add required, empty PM entries) written from the prose rules as XSLT under `Resources/instance/`; also tool-level setters (`SetExtension`, `SetCode`, `SetTitles`, `SetLanguage`, `SetIssue`, `SetIssueDate`, `SetIssueType`, `SetSecurity`, `SetRemarks`) |
+| Aspp (`S1kdTools.Aspp`, `DispTextConfig`) | aspp.md | done (wave 3, instance) | InstanceGroupToolTests | display-text engine, presentation applicability, tags, delete; built-in `.disptext` embedded byte-exact |
+| FrontMatter (`S1kdTools.FrontMatter`) | fmgen.md | done (wave 3, instance) | InstanceGroupToolTests | `.fmtypes` (text/XML), the 10 front-matter stylesheets (`Resources/fmgen/`, shared `common.xsl`/`acronyms.xsl` via an embedded-resource resolver), XProc `p:pipeline`/`p:xslt`, title-page merge, issue date |
 
 ## Editing (wave 2)
 
@@ -126,6 +133,25 @@ registered in `ToolRegistry.Implemented`.
 | repcheck | done | 10/10 | batch-compare on the fossig, s1000d-spec, s1kd-tools-doc csdbs × 5 sets (`-R '*'`, `-A`, `-L`, `-r -T -f -^`, `-a`): 1950 identical; whole-directory `-R '*' -A -x -a -T -v -v`: identical; read-error/list/verbosity probes identical. Extraction is our own stylesheet (`Resources/repcheck/cirrefs.xsl` + `cirrefs-indirect.xsl` for `-A`), which `-D` prints and `-X` accepts |
 | upissue | done | 12/12 | 79 sample modules at once × 11 option sets (official/inwork, RFUs, `-u`, `-4 -^ -0`, `-R -r -Q -1 -2`, `-z -w -i`, `-e`, `-m` variants, `-N`, `-l -d`): all identical (files, stdout, stderr, exit); probes for `-m`, stdin, XML without issue info identical (Q-101) |
 | all other 29 | pending (exit 70) | — | — |
+| instance | done | 53/53 | identical to the oracle: s1kd-tools-doc (322 runs: filtering modes, -6/-#, -F/-M/-Z/-j/-4, -H, -w/-0, -R '*'/-Q/-y), fossig + s1kd-tools-doc (348 runs: every metadata setter, -O/-N/-5/-7 auto-naming incl. DML, -G/-Y, -C/-X, -U/-K/-^), s1000d-spec (1660 runs: -A -6 -#, -F -M -Z -j, -H all, -O naming, -R '*' -Q), and 37 hand-written issue 3.0 probes (inlineapplics/refapplic, avee/dmaddres naming, setters, -@, -8, -L, errors); the only differences are the two deliberate fixes below |
+| aspp | done | 17/17 | identical: fossig + s1kd-tools-doc (406 runs: -g, -g -c, -p, -t, -D, -F), s1000d-spec (664 runs), 12 issue 3.0 probes (differences: the -G fix; -x error text names the scratch path) |
+| flatten | done | 17/17 | identical on the PMs of all three datasets (21 runs: default, -c, -x -u, -R -u -v, -m -D, -N -i, -p -x) and with -d/-I/-r from a parent directory, debug verbosity |
+| fmgen | done | 26/26 | identical on the flattened PMs of fossig, s1kd-tools-doc and s1000d-spec: every built-in type with -t, and every front-matter DM of the datasets through auto type selection (53 runs) |
+| all other 27 | pending (exit 70) | — | — |
+| refs | done (wave 3) | 30/30 | `tests/scripts/batch-compare.py` over samples/datasets/s1000d-spec (332 modules): identical for the default run and `-x -a`, `-i -f`, `-w`, `-U -I`, `-X`, `-o -c`, `-M -N -n`, `-t … -s`, `-R -f` (≈ 3 300 runs); fossig, s1kd-tools-doc, s1kd2db with `-x -a -r -H`, `-X -r`, `-R -B -K`; ~40 hand probes (hotspots with `-a`/`-X`/`-U`, `-K -X`, `-e` with `-a`, where-used matching rules, `-w` with stdin) |
+| mvref | done (wave 3) | 10/10 | identical on s1000d-spec: `-v -f -d .` over the whole CSDB (DM and PM sources), batch `-v -s … -t …` over every module, probes for unreadable sources/objects, `-d` with `-s`/`-t` |
+| syncrefs | done (wave 3) | 7/7 | identical on s1000d-spec (default and `-d`), fossig, s1kd-tools-doc |
+| sns | done (wave 3) | 8/8 | identical on the s1kd-tools-doc BREX/CSDB: default, `-n -d`, `-s`, `-m`, `-p`, two operands |
+| index | done (wave 3) | 9/9 | identical on s1000d-spec and fossig with a five-definition flags file (`-I`, `-i -I`, `-D`; 1 000 runs) |
+| icncatalog | done (wave 3) | 8/9 (04 is the crash this build fixes, below) | identical on s1000d-spec and fossig with a catalog of patterns, a media and a single entry (default and `-m`); probes of PUBLIC notations, `\0`, undefined back-references, invalid regexes, SYSTEM DOCTYPE + ISO-8859-1 + standalone |
+| acronyms | done (wave 3) | 13/13 | list mode (all formats, `-p`, `-^`, `-T`) identical on fossig and s1kd-tools-doc; markup `-M` (19-acronym list), `-!`, `-D`, `-P` identical over s1000d-spec, fossig, s1kd-tools-doc (1 560 runs); interactive `-I` probes with answers on stdin; probes for namespaces, entities, CDATA, empty elements |
+| uom | done (wave 3) | 13/13 | identical on the only dataset module with quantities (xsl-stylesheets tests) for `-s SI`, `-s US -d`, `-p SI`, `-p euro -s US -d`, `-p imperial -u in -t mm -F`; s1000d-spec batch `-s SI -p SI`; preformat probes (wrapInto, tolerances, groups, nested quantities, leading zeros, exponents) |
+| all other 23 | pending (exit 70) | — | — |
+| appcheck | done (wave 3) | 22/22 | batch-compare over all 394 sample XML files × 6 option sets (standalone, `-a`, `-t`, `-c -s -n -R -D`, `-c -u -~ -^ -T`, all with `-x`): 2364 identical; ~45 hand-written probes (ACT/CCT/PCT lookup and reporting, `-A/-C/-P` unreadable, `-~` dependencies, `-^`, ranges, `valuePattern`, 3.0 names, `-e`/`-b`, verbosity, option errors) identical |
+| ref | done (wave 3) | 20/21 (12 = the SMC ≤ 3.0 crash, fixed deliberately) | batch-compare over 394 sample files × 12 option sets (`-i -l -t -d -u`, `-S`, `-R -u`, `-g`, `-$ 4.0/3.0/2.2` with file data, `-T all` plain/`-g`/`-c -g -i -l`/`-x`): 4728 identical (24 runs that hit a concurrent rebuild re-run identical); ~50 probes (`-T` per type and with `-x`/`-o`/`-f`/`-$`/`-u`, `-r` with `-S/-R/-f/-o/-$`, `.externalpubs`, code-suffix parsing, invalid codes, option errors) identical |
+| neutralize | done (wave 3) | 9/9 | batch-compare over 394 sample files × 3 sets (default, `-n`, `-D`): 1182 identical; a probe document exercising every XLink/RDF rule's edge cases (3.0 refs, empty idents/titles, behaviours, CSN fallbacks, nested `pm`, prolog/DOCTYPE, latin-1) identical for default, `-n`, `-D` and `-n | -D` |
+| addicn | done (wave 3) | 6/6 | batch-compare over 394 sample files × 3 sets: 1182 identical; option/cluster/long-option probes identical; only difference: an ICN that is not an XML name (`-`, `.png`) is a clean error (the oracle crashes) |
+| all other 25 | pending (exit 70) | — | — |
 
 ## Examples (`tools/run-examples.py cli metadata ls brexcheck validate repcheck upissue`)
 
@@ -135,9 +161,46 @@ the schema paths captured relative to `specs/examples/<tool>/<case>` (validate 0
 resolve. `CheckToolsTests.ReplaysExample` also replays in-process every ls, brexcheck,
 validate, repcheck and upissue case whose `cmd` is one plain `s1kd <tool> ...` command.
 
+Wave 3 instance group (`tools/run-examples.py instance aspp flatten fmgen`): 113 passed, 0 failed.
+
 Wave 2 render/PDF (`tools/run-examples.py render pdfdiff pdfdump`): 89 passed, 1 failed —
 `render/12-fo-html-stdin-to-stdout`, whose `cmd` lacks the `< a.fo` its transcript was captured
 with (Q-300; identical to the oracle through `compare.py --stdin a.fo`).
+
+## Wave 3 parser-class tools (appcheck, ref, neutralize, addicn)
+
+`tools/run-examples.py appcheck ref neutralize addicn`: 57 passed, 1 failed (`ref/12-smc-downgrade-crash`,
+whose transcript is the oracle's crash; see below). `ParserToolsTests` replays in-process every case
+whose `cmd` is one plain command and adds targeted tests. The harness gained two things the
+transcripts need: `<cwd>` in an expected file stands for the run directory (like `<DIR>`), and a case
+file named `stdin` is the command's standard input (`ref/16`).
+
+Implementation notes:
+- **neutralize** runs four stylesheets of our own (`Resources/neutralize/{xlink,rdf,namespace,delete}.xsl`)
+  through `XslCompiledTransform` (`S1kdTools.Neutralizer` in Core), so namespace-declaration placement
+  matches the oracle naturally.
+- **ref**'s text-node lists are data (`Resources/ref/elems/*.txt`, one element name per line). The
+  code-from-ident rules (ref.md 4.2) and the issue conversion (4.6) are C# in `RefTool`, written from
+  the spec and from oracle probing (the newdm down-issue stylesheets are not used).
+- **appcheck** filters in-process (no `instance` tool), writes each filtered copy to
+  `/tmp/s1kd-appcheck-<32 hex>.XML` and runs `validate` (and `brexcheck` / `-e` tools) in-process
+  through `ToolRegistry`.
+
+Bug decisions:
+- Reproduced for parity (the examples assert them): neutralize `-n`/`-D` empty attribute values, `refpm`
+  losing its content, `refdm` href without `URN:S1000D:`, CSN `subSubSystemCode` fallback, list mode
+  without `-f`/`-o` writing nothing, DOCTYPE dropped; ref's 4.x PM with a non-standard file name
+  (`PMC-_…` invalid), code values lost at ≤ 3.0, learn code only from two fields, language only after the
+  second `_`, case of file vs code language, `-R -r` replacing `sourceDmIdent`, silent exit 2 for a missing
+  option value; appcheck's assume-false filtering, line numbers 0, no-op options; addicn's two
+  serialisations, exit 0 on read errors, the encoding echo.
+- **Fixed** (crashes become clean errors): ref `URN:S1000D:` with options is a code with no file (the
+  oracle crashes); ref `-$` ≤ 3.0 of an SMC/SME reference or a `DME-` reference prints
+  `ref: ERROR: <element> cannot be converted to issue <iss>.` and exits 2 (oracle: exit 134); addicn with an
+  ICN name that is not a valid entity name prints `s1kd-addicn: ERROR: Could not add ICN <arg>: <message>`
+  and exits 2 (oracle: unhandled exception). ref `-r` reading the source from stdin reads it once and reuses
+  it for every operand.
+- Spec/oracle differences found while probing: `specs/questions/Q-700-parser-tools-spec-corrections.md`.
 
 ## Differential-testing helpers
 
@@ -175,8 +238,90 @@ with (Q-300; identical to the oracle through `compare.py --stdin a.fo`).
   (render.md §9 defines it), `cmd` runs with an empty stdin, and PNGs under `expected-files` are
   compared decoded (size, colour type, pixels), as `specs/examples/pdfdiff/README.md` asks.
 
+## Instance group (wave 3): decisions
+
+- **Bugs reproduced for parity**: `-9` without `-a`/`-A` does nothing (§8.1); `-@` does not restore
+  the instance's own metadata (§8.2); `-Q` leaves an object that is itself a container alone (§8.3);
+  `-~` is unknown, `-2` only feeds `-H` (§8.4); `-4` empties `internalRefTargetType` on refs not
+  targeting alts (§8.6); `-M` loses dangling `acronymTerm`s and merges id-less acronyms (§8.7);
+  `-U`/`-K` substring containment (§8.13); `refapplic` never cleaned (§8.14); inconsistent message
+  prefixes (§8.10). aspp: `conditionType` rules never match (cond looked up in the object), labels only
+  for whole-value enumerations, unreadable inputs/tables leave exit 0, `-,` prints an error and exits 0.
+  fmgen: outermost annotated ancestor decides applicability, TOC `tocEntry` keeps the original
+  `applicRefId`, HIGH drops RFU text. flatten: `-u` dedupes inside inlined DMs; language upper-cased.
+- **Crashes fixed with clean errors (deliberate deviations)**:
+  - instance `-C` with the default `-X /` on a document with an XML declaration (oracle: unhandled
+    exception, exit 134): the comment is inserted right after the declaration.
+  - instance `-X` with a malformed or non-node-set expression (oracle: unhandled `XPathException`, exit
+    134): `instance: ERROR: Invalid XPath expression: <xpath>`, exit 7, before any object is processed.
+  - aspp unreadable `-G` / `.disptext` (oracle: crash): `aspp: ERROR: Could not read <file>: <reason>`, exit 2.
+  - flatten simple mode with an unreadable input (oracle: crash): `flatten: ERROR: Could not read <file>: <reason>`,
+    the file is skipped, exit 0.
+  - fmgen unreadable `-F` file (oracle: unhandled `FileNotFoundException`): `s1kd-fmgen: ERROR: Could not read <file>: <reason>`, exit 2.
+- **Searches** (`instance` §3.1/§4.7): candidates are sorted by name and the last (latest issue) is taken;
+  `-R '*'` lists CIRs in name order. Equal to the oracle whenever its directory listing is in name order.
+  `aspp -c` enumerates with the platform's file-name pattern (unsorted, like the oracle).
+- `instance -D <type>` and `fmgen -D <TYPE>` print this build's own stylesheets (written from the prose;
+  the oracle's are off limits and were never looked at).
+- CIR resolution, alts flattening, acronym passes, `-Z` and empty-PM-entry removal run as XSLT identity
+  transforms, as in the oracle: this is what makes `<a></a>` come out `<a />` and attributes precede
+  namespace declarations on the rebuilt root (example 28).
+- fmgen's `generate-id()` values (`ID0EA`, `ID0EBFBA`, …) come from running the built-in stylesheets with
+  `XslCompiledTransform` over the (delete-filtered) `XmlDocument`; they match the oracle everywhere tested.
+
 ## Open questions
 
+- `specs/questions/Q-400-instance-unknown-short-options.md` — cli.md §7.3 says instance ignores unknown short options; it rejects them (exit 7).
+- `specs/questions/Q-401-instance-set-orig-default.md` — `-g` is not `-G -`; field splitting of `-G`.
+- `specs/questions/Q-402-fmgen-copied-elements.md` — which fmgen output elements are source copies (namespace declarations).
+## Wave 3 reference group (`tools/run-examples.py refs mvref syncrefs sns index icncatalog acronyms uom`)
+
+98 passed, 1 failed (`icncatalog/04-undeclared-notation-crash`, deliberately: see below). xUnit:
+`ReferenceToolsTests` replays the 42 cases whose `cmd` is a single command in-process, plus
+targeted tests per tool. Code: `src/S1kdTools.Cli/Tools/{Refs,Mvref,Syncrefs,Sns,Index,IcnCatalog,Acronyms,Uom}Tool.cs`;
+`src/S1kdTools.Core/XPathVariables.cs` (an `XsltContext` binding `$id` and `-J` prefixes for `refs -j`);
+built-in data `src/S1kdTools.Core/Resources/uom/{uom,uomdisplay}.xml` (from `uom -,` / `uom -.`, byte-identical
+dumps). The uom presets are tables in `UomTool` (uom.md §7). No stylesheet text is embedded: the acronyms
+"stylesheets" are DOM code, and the one thing their XSLT pass does to a whole document (entities expanded,
+CDATA as text, `<a></a>` → `<a />`, namespace declarations after attributes, redundant ones dropped) is
+reproduced by running the root through an identity `XslCompiledTransform` written here.
+
+Harness changes (shared `tools/run-examples.py`): a case's `stdin` file is fed as stdin (Q-500), and `<cwd>`
+in a transcript is the run directory when `cmd` does not sed it in itself (Q-501).
+
+### Decisions on documented bugs of the original
+
+| tool | bug | decision |
+|---|---|---|
+| icncatalog | a notation the catalog does not declare (or declares with no ids) makes the DTD rebuild throw: unhandled exception, exit 134 (§4.4) | **fixed**: `s1kd-icncatalog: ERROR: Could not resolve ICN references in <path>: notation '<n>' has no public or system identifier in the ICN catalog.` (unless `-q`), the object is skipped, the run continues, exit **3** |
+| icncatalog | (found by probing, not in the spec) an entity name built from a URI that is not an XML name (`\1` → `2-…`, `\0` → `3ICN…`) crashes the same way | **fixed** the same way (`… '<name>' is not a valid entity name.`, exit 3) |
+| icncatalog | pattern entities named after the URI base name; content outside the root dropped; `s1kd-IcnCatalogTool` in the undefined-reference message; encoding echoed from the source | reproduced |
+| refs | line numbers always 0; `-T` lists nothing; ICN entities not resolved; CSN items never matched to IPD items, `Item ` for CSN values | reproduced |
+| mvref | `-l` with `-s` reads no list and updates nothing; without `-t` matching refs are stripped; `-d` registers every object of the directory | reproduced; also (observed) a target of the other kind (DM target for a PM ref) counts as no target, and every *readable* object is registered (`Registering …` printed) even without an address |
+| syncrefs | 3.0 `reftp` copied twice; grouped mode drops `dmRef`/`pmRef`/`externalPubRef`; only the last element child of `content` is searched | reproduced |
+| sns | untitled entries run together when printing; "hard link" copies | reproduced |
+| index | end-of-text boundary quirk; unknown options ignored | reproduced |
+| acronyms | Issue 3.0 renames lose attribute values (`acrotype=""`, `xrefid=""`); `-!` then `-D`/`-P` loses repeats; unknown options ignored | reproduced |
+| uom | `s1kd-uom_DUPLICATE` wrappers left in the output; list lines not cut at TAB; unit attributes rewritten when a value cannot be converted | reproduced |
+
+### Observed behaviour the specs do not state (worth a spec note)
+
+- refs `-X` tags only element references (`dmRef`, `pmRef`, …), CSN items (owner) and hotspots; an ICN
+  attribute reference is counted unmatched but not tagged. Matched hotspots are printed even with `-U`.
+- refs where-used: `?` is a wildcard only in the *target* code (a reference's own `_???-??` does not match a
+  real issue); `-w -` takes `-` as a literal code and does not read stdin.
+- acronyms list mode: the normalised acronym carries its in-scope namespace declarations (it is an XSLT
+  copy); a 4.x term/definition keeps its attributes (e.g. `id`), a 3.0 `acroterm`/`acrodef` keeps none; `-d`/`-t`
+  use the text values. Markup targets only true text nodes (not CDATA, not text inside entity references).
+- uom `-,` with requests keeps the newline after the root (`…</uom>\n` + the stdout newline).
+- icncatalog's empty catalog template ends with a newline (`<icnCatalog />\n`).
+
+## Open questions
+
+- `specs/questions/Q-500-examples-stdin-file.md` — five cases carry a `stdin` file their `cmd` does not redirect.
+- `specs/questions/Q-501-cwd-placeholder.md` — `<cwd>` in `icncatalog/08` (and neutralize, addicn) with no sed in `cmd`.
+
+- `specs/questions/Q-700-parser-tools-spec-corrections.md` — appcheck/ref/neutralize/addicn behaviours where the oracle differs from the specs (we follow the oracle).
 - `specs/questions/Q-300-render-12-stdin-redirect-missing.md` — render example 12's `cmd` has no `< a.fo`.
 - `specs/questions/Q-001-examples-need-bash.md` — examples using bash-only syntax vs the
   dash-based harness.

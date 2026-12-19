@@ -249,10 +249,10 @@ classes and the probes that reveal which class a tool is in.
 
 | behaviour | tools |
 |---|---|
-| `<prefix>: ERROR: Unknown option: <arg>` on stderr, non-zero exit | most tools (exit code per tool: 2 for most; 1 for appcheck, newcom, validate; 3 for newupf; 8 for newpm; 7 for an unknown long option in instance, whose message is `Unknown or unsupported option: <arg>`) |
+| `<prefix>: ERROR: Unknown option: <arg>` on stderr, non-zero exit | most tools (exit code per tool: 2 for most; 1 for appcheck, newcom, validate; 3 for newupf; 8 for newpm; 7 for any unknown option, short or long, in instance, whose message is `Unknown or unsupported option: <arg>` — Q-400) |
 | same message but exit **0** | repcheck |
 | show the tool's usage on stdout, exit 0 | metadata |
-| silently ignored (any unrecognised argument that starts with `-` and is longer than one character); with no other operand the tool then reads stdin | index, acronyms; defaults for unknown *long* options only (an unknown short letter is an error, exit 2); instance for unknown *short* options only (unknown long options are errors, exit 7) |
+| silently ignored (any unrecognised argument that starts with `-` and is longer than one character); with no other operand the tool then reads stdin | index, acronyms; defaults for unknown *long* options only (an unknown short letter is an error, exit 2) |
 
 `refs` is in the first row: any unknown option, short or long, is an error with exit 2
 (`refs: ERROR: Unknown option: -Mc`). Beware that `-Z` is a real `refs` option

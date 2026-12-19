@@ -55,15 +55,31 @@ public static class ToolRegistry
     /// <summary>The tools implemented in this build, by name.</summary>
     private static readonly Dictionary<string, Func<Tool>> Implemented = new(StringComparer.Ordinal)
     {
+        ["addicn"] = () => new AddicnTool(),
+        ["appcheck"] = () => new AppcheckTool(),
         ["brexcheck"] = () => new BrexcheckTool(),
         ["ls"] = () => new LsTool(),
+        ["neutralize"] = () => new NeutralizeTool(),
         ["metadata"] = () => new MetadataTool(),
+        ["ref"] = () => new RefTool(),
         ["render"] = () => new RenderTool(),
         ["pdfdump"] = () => new PdfDumpTool(),
         ["pdfdiff"] = () => new PdfDiffTool(),
         ["repcheck"] = () => new RepcheckTool(),
         ["upissue"] = () => new UpissueTool(),
         ["validate"] = () => new ValidateTool(),
+        ["instance"] = () => new InstanceTool(),
+        ["aspp"] = () => new AsppTool(),
+        ["flatten"] = () => new FlattenTool(),
+        ["fmgen"] = () => new FmgenTool(),
+        ["refs"] = () => new RefsTool(),
+        ["mvref"] = () => new MvrefTool(),
+        ["syncrefs"] = () => new SyncrefsTool(),
+        ["sns"] = () => new SnsTool(),
+        ["index"] = () => new IndexTool(),
+        ["icncatalog"] = () => new IcnCatalogTool(),
+        ["uom"] = () => new UomTool(),
+        ["acronyms"] = () => new AcronymsTool(),
     };
 
     /// <summary>Every tool, ordered by name.</summary>

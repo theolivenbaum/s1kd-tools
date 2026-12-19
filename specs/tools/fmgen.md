@@ -213,6 +213,22 @@ followed by `-` and `@inWork` only if `inWork` is not `00` (e.g. `003-01`, or `0
 *DATE-TEXT* = `year-month-day` of `pmAddressItems/issueDate` as written.
 Generated elements have no white space between them.
 
+**Copies versus new elements** (Q-402). Where a rule below says an element is a copy
+of a source element, it is a true copy: it keeps the namespace declarations in scope on
+the source, so on CSDBs whose objects declare namespaces on their root (`xmlns:xsi`,
+`xmlns:dc`, …) those declarations reappear on the copy. Elements the rules *build* carry
+none. Specifically:
+
+* copies (attributes as the rule selects, in-scope namespaces kept): the TOC `dmRef`
+  (from the PM's `dmRef`); the TOC `dmTitle` (from the data module's `dmTitle`, its
+  attributes dropped); the HIGH `reasonForUpdate` (from the source RFU); the LOEDM
+  `dmRef` for a reference that does not resolve;
+* built: `tocEntry`, `title`, every built `dmRef`/`dmRefIdent`/`dmRefAddressItems`,
+  the `frontMatter*` elements, and the `applic` of the applicability block;
+* the first `applic` of the applicability block contains copies of the **element**
+  children of `pmStatus/applic` only (its white-space text nodes are not copied); the
+  PM's annotations are copied whole.
+
 **Applicability block** (TOC, HIGH, LOEDM). A `referencedApplicGroup` containing
 first `<applic id="G(pm)">` with copies of the children of
 `pmStatus/applic`, then copies of every `content/referencedApplicGroup/applic` of the

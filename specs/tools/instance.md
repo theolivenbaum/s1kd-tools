@@ -561,11 +561,18 @@ resolution, repository idents end up between it and `security`.
 
 ### 4.9 Originator (`-g`, `-G`)
 
-`-g` ≡ `-G -`. Spec `ORIGCODE[/ORIGNAME[|RPCCODE[/RPCNAME]]]`, split field by field:
-ORIGCODE up to the first `/`; ORIGNAME from there up to the next `|`; RPCCODE up to
-the next `/`; RPCNAME the rest. An empty or absent field means "leave unchanged". A
-field equal to `-` means the default: code `S1KDI`, name `s1kd-instance tool`.
-With plain `-g` the originator gets both defaults and the RPC is untouched.
+`-g` sets the originator code **and** name to their defaults (code `S1KDI`, name
+`s1kd-instance tool`) and leaves the RPC untouched. It is *not* the same as `-G -`,
+which sets only the code to its default (the name field is absent, so unchanged) —
+Q-401.
+
+Spec `ORIGCODE[/ORIGNAME[|RPCCODE[/RPCNAME]]]`, cut strictly in sequence: ORIGCODE is
+everything up to the first `/` (a `|` before the first `/` is part of the code);
+ORIGNAME from there up to the next `|`; RPCCODE up to the next `/`; RPCNAME the rest
+(which may contain `/`). An empty or absent field means "leave unchanged"; a field equal
+to `-` means that field's default. Examples: `12345|67890/P` → code `12345|67890`,
+name `P`; `|x` → code `|x`; `1/2/3|4/5/6` → code `1`, name `2/3`, RPC code `4`, RPC
+name `5/6`.
 
 Target: the first `originator` (3.0 `orig`); if absent and an RPC
 (`responsiblePartnerCompany`, 3.0 `rpc`) exists, a new `originator` (`orig`) is

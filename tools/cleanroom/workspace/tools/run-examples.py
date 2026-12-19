@@ -102,7 +102,10 @@ def main():
                 s = os.path.join(cdir, f)
                 (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, os.path.join(work, f))
             cmd = read(os.path.join(cdir, "cmd")).strip()
-            p = subprocess.run(["bash", "-c", cmd], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
+            # A case may carry a `stdin` file: the transcript was captured with it as stdin (Q-500).
+            stdin_path = os.path.join(cdir, "stdin")
+            with open(stdin_path, "rb") if os.path.isfile(stdin_path) else open(os.devnull, "rb") as fin:
+                p = subprocess.run(["bash", "-c", cmd], cwd=work, env=env, stdin=fin, capture_output=True, timeout=600)
             fails = []
             exp_exit = read(os.path.join(cdir, "expected.exit"))
             if exp_exit is not None and int(exp_exit.strip() or 0) != p.returncode:
@@ -112,6 +115,9 @@ def main():
                 if exp is not None:
                     # <DIR> in a transcript stands for the directory the command ran in.
                     exp = exp.replace("<DIR>", work)
+                    # Some transcripts write <cwd> for the same thing without a sed in `cmd` (Q-501).
+                    if "<cwd>" not in cmd:
+                        exp = exp.replace("<cwd>", work)
                 if exp is not None and exp != got.decode("utf-8", "replace"):
                     fails.append(name)
             ef = os.path.join(cdir, "expected-files")
