@@ -4,11 +4,13 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AssemblyName>S1kdTools.Core.Original</AssemblyName>
+    <RootNamespace>S1kdTools</RootNamespace>
   </PropertyGroup>
 
   <!-- NuGet package metadata. Produced via `dotnet pack -c Release`. -->
   <PropertyGroup>
-    <IsPackable>true</IsPackable>
+    <IsPackable>false</IsPackable>
     <PackageId>S1kdTools.Core</PackageId>
     <Version>0.1.0</Version>
     <Authors>s1kd-tools contributors</Authors>
@@ -24,12 +26,12 @@
 
   <!-- The contract this library implements (S1kdTools.Glue), and which an application may reference alone. -->
   <ItemGroup>
-    <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
+    <ProjectReference Include="..\..\..\src\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Ship the repository README at the package root. -->
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    
   </ItemGroup>
 
   <!-- Embed every file under Resources/ (templates, XSLT, data files) so tools

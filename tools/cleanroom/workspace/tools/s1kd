@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the reimplementation (build it first: dotnet build src/S1kdTools.Cli).
+d=$(dirname "$(readlink -f "$0")")/../src/S1kdTools.Cli/bin/Debug/net10.0
+exec /root/.dotnet/dotnet "$d/s1kd.dll" "$@"

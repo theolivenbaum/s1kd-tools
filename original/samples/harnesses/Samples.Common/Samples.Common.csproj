@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\S1kdTools.Cli\S1kdTools.Cli.csproj" />
+    <ProjectReference Include="..\..\..\src\S1kdTools.Cli.Original\S1kdTools.Cli.Original.csproj" />
   </ItemGroup>
 
 </Project>

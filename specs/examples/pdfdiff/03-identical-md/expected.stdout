@@ -1,0 +1,59 @@
+# PDF comparison report
+
+- **this rendering** — `rendered.pdf` — 1 page(s), 47 words
+- **reference** — `reference.pdf` — 1 page(s), 47 words
+
+**The two renderings agree on every page.**
+
+## Parity score — 100.0 / 100
+
+| component | weight | agreement | points |
+|---|---:|---:|---:|
+| page count | 20 | 100.0 % | 20.0 |
+| text (document-wide, pagination-blind) | 30 | 100.0 % | 30.0 |
+| text (per page) | 10 | 100.0 % | 10.0 |
+| ink quantity | 10 | 100.0 % | 10.0 |
+| ink placement (IoU) | 30 | 100.0 % | 30.0 |
+
+```
+parity=100.0 pages=1/1 words=47/47 text=1.000 pagetext=1.000 ink=1.000 place=1.000 firstdiff=none
+```
+
+Track the components, not just the total. They fail in a fixed order: text agreement has to reach 1.0 before page count can, and page count before ink placement means anything — a page compared against the wrong page scores nonsense.
+
+## Document metrics
+
+| metric | this rendering | reference | delta |
+|---|---:|---:|---:|
+| pages | 1 | 1 | — |
+| words | 47 | 47 | — |
+| words per page (mean) | 47.0 | 47.0 | — |
+| text lines | 4 | 4 | — |
+| ink coverage per page (mean %) | 1.42 | 1.42 | — |
+| differing pixels per page (mean %) | 0.00 | — | — |
+| ink placement IoU (mean) | 1.000 | 1.000 | +0.000 |
+| clustered difference regions | 0 | 0 | — |
+| paper | A4 | A4 | — |
+| body style | Liberation Serif 10.0pt | Liberation Serif 10.0pt | — |
+| margins L/R/T/B (pt) | 56.7/63.9/59.1/739.8 | 56.7/63.9/59.1/739.8 | — |
+| leading (pt) | 12.0 | 12.0 | — |
+
+First page that differs: **none**.
+
+## Per-page metrics
+
+`ink%` is the share of the page carrying ink; `IoU` is how much of the combined ink lands in the same place on both sides; `diff%` is the share of pixels that differ; `shift` is the best-fit vertical displacement of the whole page.
+
+| page | words | ref words | text | ink% | ref ink% | ink ratio | IoU | diff% | shift | regions | verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 47 | 47 | 100 % | 1.42 | 1.42 | 1.000 | 1.000 | 0.00 | 0.0pt | 0 | MATCH |
+
+## Style differences
+
+None: paper, margins, fonts, leading, running heads and graphic counts all agree.
+
+## What to change next
+
+Nothing: the two renderings agree.
+
+

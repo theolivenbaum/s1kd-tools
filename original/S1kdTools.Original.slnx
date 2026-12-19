@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="../src/S1kdTools.Interfaces/S1kdTools.Interfaces.csproj" />
+    <Project Path="src/S1kdTools.Core.Original/S1kdTools.Core.Original.csproj" />
+    <Project Path="src/S1kdTools.Cli.Original/S1kdTools.Cli.Original.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/S1kdTools.Tests.Original/S1kdTools.Tests.Original.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/harnesses/Samples.Common/Samples.Common.csproj" />
+    <Project Path="samples/harnesses/Samples.Fossig/Samples.Fossig.csproj" />
+    <Project Path="samples/harnesses/Samples.S1000DSpec/Samples.S1000DSpec.csproj" />
+    <Project Path="samples/harnesses/Samples.ToolsDoc/Samples.ToolsDoc.csproj" />
+    <Project Path="samples/harnesses/Samples.XslStylesheets/Samples.XslStylesheets.csproj" />
+    <Project Path="samples/harnesses/Samples.S1kd2db/Samples.S1kd2db.csproj" />
+    <Project Path="samples/harnesses/Samples.PdfDiff/Samples.PdfDiff.csproj" />
+  </Folder>
+</Solution>

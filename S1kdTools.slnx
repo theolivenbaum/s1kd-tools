@@ -1,21 +1,9 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/S1kdTools.Cli/S1kdTools.Cli.csproj" />
-    <Project Path="src/S1kdTools.Core/S1kdTools.Core.csproj" />
-    <Project Path="src/S1kdTools.Editor.Server/S1kdTools.Editor.Server.csproj" />
     <Project Path="src/S1kdTools.Interfaces/S1kdTools.Interfaces.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/S1kdTools.Tests/S1kdTools.Tests.csproj" />
+    <Project Path="src/S1kdTools.Editor.Server/S1kdTools.Editor.Server.csproj" />
   </Folder>
   <Folder Name="/samples/">
-    <Project Path="samples/harnesses/Samples.Common/Samples.Common.csproj" />
-    <Project Path="samples/harnesses/Samples.Fossig/Samples.Fossig.csproj" />
-    <Project Path="samples/harnesses/Samples.S1000DSpec/Samples.S1000DSpec.csproj" />
-    <Project Path="samples/harnesses/Samples.ToolsDoc/Samples.ToolsDoc.csproj" />
-    <Project Path="samples/harnesses/Samples.XslStylesheets/Samples.XslStylesheets.csproj" />
-    <Project Path="samples/harnesses/Samples.S1kd2db/Samples.S1kd2db.csproj" />
-    <Project Path="samples/harnesses/Samples.PdfDiff/Samples.PdfDiff.csproj" />
     <Project Path="samples/editor/S1kdTools.EditorServer/S1kdTools.EditorServer.csproj" />
   </Folder>
 </Solution>

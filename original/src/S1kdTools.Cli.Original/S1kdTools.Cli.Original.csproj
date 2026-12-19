@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\S1kdTools.Core\S1kdTools.Core.csproj" />
+    <ProjectReference Include="..\S1kdTools.Core.Original\S1kdTools.Core.Original.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>s1kd</AssemblyName>
+    <AssemblyName>s1kd-original</AssemblyName>
     <RootNamespace>S1kdTools.Cli</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -17,7 +17,7 @@
        `dotnet tool install -g S1kdTools.Cli`, then run `s1kd <tool> [args]`.
        Produced via `dotnet pack -c Release`; the pipeline supplies the version. -->
   <PropertyGroup>
-    <IsPackable>true</IsPackable>
+    <IsPackable>false</IsPackable>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>s1kd</ToolCommandName>
     <PackageId>S1kdTools.Cli</PackageId>
@@ -37,7 +37,7 @@
 
   <ItemGroup>
     <!-- Ship the repository README at the package root. -->
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    
   </ItemGroup>
 
   <!-- Single-file publish support. These RIDs let

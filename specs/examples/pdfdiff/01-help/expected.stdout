@@ -1,0 +1,33 @@
+Usage: s1kd-pdfdiff [options] <rendered.pdf> <reference.pdf>
+
+Compare a PDF you produced against a reference PDF from another toolchain, and
+report the differences as stylesheet properties: page count, words per page, ink
+per page, where on the page the ink differs, and what changed line by line.
+
+Metrics always cover the whole document. Detailed findings stop at the FIRST
+divergent page, because differences cascade and later pages usually restate the
+same cause. Use -a to detail every divergent page.
+
+Options:
+  -o, --out <file>        Write the report here instead of to stdout.
+  -f, --format <fmt>      md (default), json, or summary (the progress line).
+  -j, --json <file>       Also write the JSON report here.
+  -I, --images <dir>      Write per-page PNGs: rendered, reference, and the
+                          reference with differing regions boxed in red.
+  -a, --all-pages         Detail every divergent page, not just the first.
+  -p, --detail-pages <n>  Detail the first <n> divergent pages. Default 1.
+  -l, --max-lines <n>     Line-level entries per detailed page. Default 80.
+  -d, --dpi <n>           Ink raster resolution. Default 144 (2 cells per point).
+  -t, --threshold <n>     Ink levels (0-255) closer than this are equal. Default 20.
+  -D, --dilate <pt>       Join differing pixels this far apart. Default 1.5pt.
+  -m, --min-region <f>    Ignore regions smaller than this share of the page.
+                          Default 0.0004.
+  -T, --tolerance <pt>    Displacement below this is not a move. Default 0.75pt.
+  -F, --fail-under <n>    Exit 1 when the parity score is below <n>, rather than
+                          on any difference at all. Use this as a build gate.
+  -q, --quiet             Print only the one-line progress summary.
+  -h, -?, --help          Show usage message.
+      --version           Show version information.
+
+Exit status: 0 when the renderings agree (or the score clears --fail-under),
+1 when they differ, 2 on a usage or input error.
