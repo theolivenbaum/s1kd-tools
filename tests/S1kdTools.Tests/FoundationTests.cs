@@ -208,10 +208,10 @@ public class CsdbTests
         Directory.CreateDirectory(Path.Combine(root, "a", "b", ".defaults")); // a directory does not count
         File.WriteAllText(Path.Combine(root, "a", ".defaults"), "");
 
-        Assert.True(Csdb.FindConfig(".defaults", out string found, deep));
+        Assert.True(Csdb.FindConfig(TestUtil.Disk, ".defaults", out string found, deep));
         Assert.Equal(Path.Combine(root, "a", ".defaults"), found);
 
-        Assert.False(Csdb.FindConfig(".nothing-here-" + Guid.NewGuid().ToString("N"), out string missing, deep));
+        Assert.False(Csdb.FindConfig(TestUtil.Disk, ".nothing-here-" + Guid.NewGuid().ToString("N"), out string missing, deep));
         Assert.StartsWith(".nothing-here-", missing);
     }
 }
@@ -247,7 +247,7 @@ public class LineInfoTests
     public void AnUnreadableFileGivesAnEmptyMap()
     {
         var doc = XmlUtils.ReadMem("<a/>");
-        var info = LineInfo.BuildFromFile(doc, Path.Combine(TestUtil.TempDir(), "missing.xml"));
+        var info = LineInfo.BuildFromFile(doc, TestUtil.Disk, Path.Combine(TestUtil.TempDir(), "missing.xml"));
         Assert.Equal(0, info.LineOf(doc.DocumentElement));
     }
 }
@@ -275,13 +275,13 @@ public class ResourceTests
     {
         string dir = TestUtil.TempDir();
         File.WriteAllText(Path.Combine(dir, "ICN-1.PNG"), "png");
-        var r = ResourceResolvers.Directory([dir], [".png"]);
+        var r = ResourceResolvers.Directory(TestUtil.Disk, [dir], [".png"]);
         using (var s = r.Open("ICN-1")) Assert.NotNull(s);
         Assert.Equal(Path.Combine(dir, "ICN-1.PNG"), r.LocalPath("../../ICN-1"));
         Assert.Null(r.Open("../secret"));
         Assert.Null(r.LocalPath("dir/"));
         Assert.Null(r.LocalPath(" "));
-        Assert.Throws<ArgumentNullException>(() => ResourceResolvers.Directory((IEnumerable<string>)null!));
+        Assert.Throws<ArgumentNullException>(() => ResourceResolvers.Directory(TestUtil.Disk, (IEnumerable<string>)null!));
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public class ResourceTests
         string a = TestUtil.TempDir(), b = TestUtil.TempDir();
         File.WriteAllText(Path.Combine(a, "x.png"), "a");
         File.WriteAllText(Path.Combine(b, "x"), "b");
-        var r = ResourceResolvers.Directory([a, b], [".png"]);
+        var r = ResourceResolvers.Directory(TestUtil.Disk, [a, b], [".png"]);
         Assert.Equal(Path.Combine(a, "x.png"), r.LocalPath("x"));
     }
 
@@ -300,7 +300,7 @@ public class ResourceTests
         string dir = TestUtil.TempDir();
         File.WriteAllText(Path.Combine(dir, "x"), "file");
         var bytes = ResourceResolvers.FromDelegate(n => n == "x" ? new MemoryStream([1, 2]) : null);
-        var files = ResourceResolvers.Directory(dir);
+        var files = ResourceResolvers.Directory(TestUtil.Disk, dir);
 
         var composed = ResourceResolvers.Compose(null, bytes, files);
         Assert.Null(composed.LocalPath("x"));

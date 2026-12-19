@@ -17,21 +17,21 @@ public static class Exslt
     public const string SetsNamespace = "http://exslt.org/sets";
     public const string CommonNamespace = "http://exslt.org/common";
 
-    /// <summary>A new argument list with every module registered.</summary>
-    public static XsltArgumentList CreateArgumentList()
+    /// <summary>A new argument list with every module registered (dates by the options' clock).</summary>
+    public static XsltArgumentList CreateArgumentList(S1kdToolsOptions? options = null)
     {
         var args = new XsltArgumentList();
-        Register(args);
+        Register(args, options);
         return args;
     }
 
-    /// <summary>Adds one extension object per EXSLT namespace.</summary>
-    public static void Register(XsltArgumentList args)
+    /// <summary>Adds one extension object per EXSLT namespace (dates by the options' clock).</summary>
+    public static void Register(XsltArgumentList args, S1kdToolsOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         args.AddExtensionObject(StringsNamespace, new ExsltStrings());
         args.AddExtensionObject(MathNamespace, new ExsltMath());
-        args.AddExtensionObject(DatesNamespace, new ExsltDates());
+        args.AddExtensionObject(DatesNamespace, new ExsltDates(options.GetClock()));
         args.AddExtensionObject(SetsNamespace, new ExsltSets());
         args.AddExtensionObject(CommonNamespace, new ExsltCommon());
     }
@@ -53,9 +53,13 @@ public static class Exslt
     }
 
     /// <summary>Runs a transform with every module registered and the given parameters; parses the output.</summary>
-    public static XmlDocument Transform(XslCompiledTransform xslt, IXPathNavigable input, params (string name, object value)[] params_)
+    public static XmlDocument Transform(XslCompiledTransform xslt, IXPathNavigable input, params (string name, object value)[] params_) =>
+        Transform(xslt, input, null, params_);
+
+    /// <summary>As <see cref="Transform(XslCompiledTransform, IXPathNavigable, ValueTuple{string, object}[])"/>, with dates by the options' clock.</summary>
+    public static XmlDocument Transform(XslCompiledTransform xslt, IXPathNavigable input, S1kdToolsOptions? options, params (string name, object value)[] params_)
     {
-        var args = CreateArgumentList();
+        var args = CreateArgumentList(options);
         foreach (var (name, value) in params_) args.AddParam(name, "", value);
 
         var sb = new StringBuilder();
@@ -203,25 +207,29 @@ public sealed class ExsltMath
     }
 }
 
-/// <summary>EXSLT dates and times (<c>http://exslt.org/dates-and-times</c>).</summary>
-public sealed class ExsltDates
+/// <summary>EXSLT dates and times (<c>http://exslt.org/dates-and-times</c>); "now" is the given clock's local time.</summary>
+public sealed class ExsltDates(TimeProvider? clock = null)
 {
-    private static DateTime Parse(string? s)
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+
+    private DateTime Now => _clock.GetLocalNow().DateTime;
+
+    private DateTime Parse(string? s)
     {
-        if (string.IsNullOrWhiteSpace(s)) return DateTime.Now;
-        return DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var d) ? d : DateTime.Now;
+        if (string.IsNullOrWhiteSpace(s)) return Now;
+        return DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var d) ? d : Now;
     }
 
-    public string datetime() => DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture);
+    public string datetime() => _clock.GetLocalNow().ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture);
     public string date() => date("");
     public string date(string dt) => Parse(dt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     public string time() => time("");
     public string time(string dt) => Parse(dt).ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-    public double year() => DateTime.Now.Year;
+    public double year() => Now.Year;
     public double year(string dt) => Parse(dt).Year;
-    public double month() => DateTime.Now.Month;
+    public double month() => Now.Month;
     public double month(string dt) => Parse(dt).Month;
-    public double day() => DateTime.Now.Day;
+    public double day() => Now.Day;
     public double day(string dt) => Parse(dt).Day;
     public double hour(string dt) => Parse(dt).Hour;
     public double minute(string dt) => Parse(dt).Minute;

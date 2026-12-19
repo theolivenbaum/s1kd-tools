@@ -40,7 +40,7 @@ public class MetadataTests
     [Fact]
     public void Issue42DataModule()
     {
-        var doc = XmlUtils.ReadDoc(DemoDm);
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, DemoDm);
         Assert.Equal("S1KDPDF-A-00-00-00-00A-040A-D", Metadata.Get(doc, "dmCode"));
         Assert.Equal("S1KDPDF-A-00-00-00-00A-040A-D", Metadata.Get(doc, "code"));
         Assert.Equal("001-00", Metadata.Get(doc, "issueInfo"));
@@ -57,7 +57,7 @@ public class MetadataTests
     [Fact]
     public void Issue30Brex()
     {
-        var doc = XmlUtils.ReadDoc(Brex30);
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, Brex30);
         Assert.Equal("AE-A-04-10-0301-00A-022A-D", Metadata.Get(doc, "dmCode"));
         Assert.Equal("AE-A-04-10-0301-00A-022A-D", Metadata.Get(doc, "brex"));
         Assert.Equal("changed", Metadata.Get(doc, "issueType"));
@@ -207,7 +207,7 @@ public class MetadataTests
     [Fact]
     public void LegacyEdits()
     {
-        var doc = XmlUtils.ReadDoc(Brex30);
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, Brex30);
         Assert.True(Metadata.Set(doc, "modelIdentCode", "ZZ"));
         Assert.Equal("ZZ", doc.SelectSingleNode("//modelic")!.InnerText);
         Assert.True(Metadata.Set(doc, "issueNumber", "004"));

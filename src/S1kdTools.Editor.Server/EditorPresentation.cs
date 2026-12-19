@@ -1,3 +1,4 @@
+using S1kdTools.IO;
 using System.Collections.Concurrent;
 using System.Text;
 using System.Xml;
@@ -63,9 +64,10 @@ public sealed class EditorPresentation
 
     /// <param name="stylesheetDirectory">The folder holding the presentation stylesheets.</param>
     /// <param name="graphicsDirectory">Where the ICNs live.</param>
-    public EditorPresentation(string stylesheetDirectory, string graphicsDirectory)
-        : this(ResourceResolvers.Directory([stylesheetDirectory]),
-               ResourceResolvers.Directory([graphicsDirectory], GraphicExtensions))
+    /// <param name="fileSystem">The file system both are directories of; null: the machine's disk.</param>
+    public EditorPresentation(string stylesheetDirectory, string graphicsDirectory, IS1kdFileSystem? fileSystem = null)
+        : this(ResourceResolvers.Directory(fileSystem ?? PhysicalFileSystem.Default, [stylesheetDirectory]),
+               ResourceResolvers.Directory(fileSystem ?? PhysicalFileSystem.Default, [graphicsDirectory], GraphicExtensions))
     {
     }
 
@@ -241,8 +243,9 @@ public sealed class EditorPresentation
             // A stylesheet that is on disk keeps its own address, so a relative
             // href beside it resolves the ordinary way; one that came from a
             // resolver has no address and its hrefs go back through the resolver.
-            string baseUri = _stylesheets.LocalPath(name) is string path
-                ? new Uri(Path.GetFullPath(path)).AbsoluteUri
+            string? local = _stylesheets.LocalPath(name);
+            string baseUri = local is not null
+                ? new Uri(Path.GetFullPath(local)).AbsoluteUri
                 : ResourceXmlResolver.OpaqueBaseUri + Uri.EscapeDataString(name);
 
             using XmlReader reader = XmlReader.Create(stream, new XmlReaderSettings
@@ -252,7 +255,9 @@ public sealed class EditorPresentation
             }, baseUri);
 
             var xslt = new XslCompiledTransform();
-            xslt.Load(reader, XsltSettings.Default, new ResourceXmlResolver(_stylesheets));
+            // A stylesheet on disk may import a file beside it that the resolver does not list.
+            xslt.Load(reader, XsltSettings.Default,
+                new ResourceXmlResolver(_stylesheets, local is not null ? PhysicalFileSystem.Default : null));
             return xslt;
         });
 

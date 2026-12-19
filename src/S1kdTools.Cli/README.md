@@ -11,7 +11,13 @@ and by comparing its behaviour with a compiled reference program; it shares no c
 original s1kd-tools. The options, messages, exit codes and output formats of each tool follow
 that program's; the few deliberate differences (crashes of the reference program turned into
 clean errors) are listed in the repository's `PROGRESS.md`. Built on
-[S1kdTools.Core](https://www.nuget.org/packages/S1kdTools.Core).
+[S1kdTools.Core](https://www.nuget.org/packages/S1kdTools.Core), where the tools themselves live
+(`S1kdTools.Tools`, runnable in-process by a library host); this program is the edge that reads its
+surroundings: the files on disk relative to the current directory, `LANG` for the language and country of
+new objects, the system temporary directory and clock. Objects citing the official S1000D schema URLs are
+validated against the schemas embedded in
+[S1kdTools.Schemas](https://www.nuget.org/packages/S1kdTools.Schemas) — no schema files beside them and no
+network needed.
 
 ## Install
 

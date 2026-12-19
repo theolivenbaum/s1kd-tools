@@ -49,9 +49,10 @@ public static class ConfigConvert
     }
 
     /// <summary>The built-in <c>.defaults</c>, with language and country from <c>LANG</c> (not truncated or re-cased).</summary>
-    public static XmlDocument BuiltInDefaults(string? lang)
+    public static XmlDocument BuiltInDefaults(S1kdToolsOptions? options)
     {
-        var (l, c) = LocaleDefaults.FromLang(lang);
+        string? l = string.IsNullOrEmpty(options?.Language) ? null : options.Language;
+        string? c = string.IsNullOrEmpty(options?.Country) ? null : options.Country;
         var doc = NewDocument(ConfigKind.Defaults);
         AddEntry(doc, ConfigKind.Defaults, ("ident", "countryIsoCode"), ("value", c ?? "ZZ"));
         AddEntry(doc, ConfigKind.Defaults, ("ident", "inWork"), ("value", "01"));

@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.XPath;
 using System.Xml.Xsl;
+using S1kdTools.IO;
 
 namespace S1kdTools;
 
@@ -67,10 +68,11 @@ public static class FrontMatter
     // ------------------------------------------------------------------ .fmtypes
 
     /// <summary>Reads a <c>.fmtypes</c> file (XML, else text); relative stylesheet paths are resolved against its directory.</summary>
-    public static List<FmTypeEntry> ReadFmTypes(string path)
+    public static List<FmTypeEntry> ReadFmTypes(IS1kdFileSystem fileSystem, string path)
     {
-        string text = File.ReadAllText(path);
-        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        string text = fileSystem.ReadAllText(path);
+        string dir = Path.GetDirectoryName(fileSystem.GetFullPath(path)) ?? ".";
         XmlDocument? xml = null;
         try { xml = XmlUtils.ReadMem(text); }
         catch (XmlException) { }
@@ -129,7 +131,22 @@ public static class FrontMatter
     {
         if (string.IsNullOrEmpty(xsl)) return xsl;
         if (dir is null || Path.IsPathRooted(xsl)) return xsl;
-        return Path.GetFullPath(Path.Combine(dir, xsl));
+        return Normalize(Path.Combine(dir, xsl));
+    }
+
+    /// <summary>Removes <c>.</c> and <c>..</c> segments of an absolute path (no file system access).</summary>
+    private static string Normalize(string path)
+    {
+        char sep = Path.DirectorySeparatorChar;
+        string root = Path.GetPathRoot(path) ?? "";
+        var parts = new List<string>();
+        foreach (var seg in path[root.Length..].Split('/', sep))
+        {
+            if (seg.Length == 0 || seg == ".") continue;
+            if (seg == "..") { if (parts.Count > 0) parts.RemoveAt(parts.Count - 1); continue; }
+            parts.Add(seg);
+        }
+        return root + string.Join(sep, parts);
     }
 
     /// <summary>The first entry whose info code is a non-empty prefix of <paramref name="code"/>.</summary>
@@ -173,11 +190,13 @@ public static class FrontMatter
 
     /// <summary>
     /// Generates front matter of <paramref name="type"/>. The stylesheet is <paramref name="xslPath"/> (an XSLT
-    /// file or an XProc pipeline) if given, else the built-in one. Returns the generated document, or null with the error.
+    /// file or an XProc pipeline of the options' file system; its imports and the pipeline's documents are read
+    /// from there too) if given, else the built-in one. Returns the generated document, or null with the error.
     /// </summary>
     public static XmlDocument? Generate(XmlDocument pm, string type, string? xslPath, IReadOnlyList<KeyValuePair<string, string>> parameters,
-        bool ignoreDeleted, out FrontMatterError error)
+        bool ignoreDeleted, S1kdToolsOptions? options, out FrontMatterError error)
     {
+        var fs = options.GetFileSystem();
         error = FrontMatterError.None;
         var source = ignoreDeleted ? RemoveDeleted(pm) : pm;
 
@@ -198,17 +217,17 @@ public static class FrontMatter
                 return Run(BuiltinTransform(type), source, baseParams);
             }
 
-            if (!File.Exists(xslPath))
+            if (!fs.FileExists(xslPath))
             {
                 error = FrontMatterError.StylesheetNotFound;
                 return null;
             }
 
-            var styleDoc = XmlUtils.ReadDoc(xslPath);
+            var styleDoc = XmlUtils.ReadDoc(fs, xslPath);
             if (styleDoc.DocumentElement is { LocalName: "pipeline", NamespaceURI: XProcNs } pipeline)
-                return RunPipeline(pipeline, xslPath, source, baseParams, ref error);
+                return RunPipeline(fs, pipeline, xslPath, source, baseParams, ref error);
 
-            return Run(Compile(styleDoc, xslPath), source, baseParams);
+            return Run(Compile(fs, styleDoc, xslPath), source, baseParams);
         }
         catch (Exception e) when (e is XmlException or XsltException or XPathException or IOException or UnauthorizedAccessException)
         {
@@ -217,7 +236,7 @@ public static class FrontMatter
         }
     }
 
-    private static XmlDocument? RunPipeline(XmlElement pipeline, string pipelinePath, XmlDocument source,
+    private static XmlDocument? RunPipeline(IS1kdFileSystem fs, XmlElement pipeline, string pipelinePath, XmlDocument source,
         List<KeyValuePair<string, object>> baseParams, ref FrontMatterError error)
     {
         var current = source;
@@ -232,13 +251,13 @@ public static class FrontMatter
             {
                 string href = first.GetAttribute("href");
                 string path = href.Length == 0 ? pipelinePath
-                    : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pipelinePath)) ?? ".", href);
-                if (!File.Exists(path))
+                    : Path.Combine(Path.GetDirectoryName(fs.GetFullPath(pipelinePath)) ?? ".", href);
+                if (!fs.FileExists(path))
                 {
                     error = FrontMatterError.StylesheetNotFound;
                     return null;
                 }
-                xsl = Compile(XmlUtils.ReadDoc(path), path);
+                xsl = Compile(fs, XmlUtils.ReadDoc(fs, path), path);
             }
             else if (first is { LocalName: "inline", NamespaceURI: XProcNs })
             {
@@ -247,7 +266,7 @@ public static class FrontMatter
                 {
                     var d = XmlUtils.NewDocument();
                     d.AppendChild(d.ImportNode(sheet, true));
-                    xsl = Compile(d, pipelinePath);
+                    xsl = Compile(fs, d, pipelinePath);
                 }
             }
             if (xsl is null) continue;
@@ -281,12 +300,12 @@ public static class FrontMatter
         }
     }
 
-    private static XslCompiledTransform Compile(XmlDocument styleDoc, string path)
+    private static XslCompiledTransform Compile(IS1kdFileSystem fs, XmlDocument styleDoc, string path)
     {
         var xsl = new XslCompiledTransform();
-        string baseUri = new Uri(Path.GetFullPath(path)).AbsoluteUri;
+        string baseUri = fs.UriOf(path).AbsoluteUri;
         using var reader = XmlReader.Create(new StringReader(styleDoc.OuterXml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore }, baseUri);
-        xsl.Load(reader, XsltSettings.TrustedXslt, new XmlUrlResolver());
+        xsl.Load(reader, XsltSettings.TrustedXslt, new FileSystemXmlResolver(fs));
         return xsl;
     }
 
@@ -375,7 +394,7 @@ public static class FrontMatter
     }
 
     /// <summary>Sets the issue date of a data module: <c>pm</c> (from the PM), <c>-</c> (today) or <c>Y-M-D</c>. False when malformed.</summary>
-    public static bool SetIssueDate(XmlDocument dm, XmlDocument pm, string date)
+    public static bool SetIssueDate(XmlDocument dm, XmlDocument pm, string date, S1kdToolsOptions? options = null)
     {
         var target = Instance.FirstDescendant(dm, "issueDate", "issdate");
         string y, m, d;
@@ -387,7 +406,7 @@ public static class FrontMatter
         }
         else if (date == "-")
         {
-            var now = DateTime.Now;
+            var now = options.LocalNow();
             y = now.Year.ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
             m = now.Month.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
             d = now.Day.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);

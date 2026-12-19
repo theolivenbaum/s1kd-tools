@@ -589,14 +589,14 @@ public static partial class Instance
     public static bool IsValidIssueDate(string date) => date == "-" || DateRe.IsMatch(date);
 
     /// <summary>Sets the issue date (<c>-</c> is today).</summary>
-    public static void SetIssueDate(XmlDocument doc, string date)
+    public static void SetIssueDate(XmlDocument doc, string date, S1kdToolsOptions? options = null)
     {
         var el = FirstDescendant(doc, "issueDate", "issdate");
         if (el is null) return;
         string y, m, d;
         if (date == "-")
         {
-            var now = DateTime.Now;
+            var now = options.LocalNow();
             y = now.Year.ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
             m = now.Month.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
             d = now.Day.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);

@@ -178,7 +178,7 @@ public class BrexCheckTests
         Assert.Equal("J", ((XmlElement)brex.SelectSingleNode("//dmIdent/dmCode")!).GetAttribute("systemDiffCode"));
         Assert.NotNull(brex.SelectSingleNode("//structureObjectRule"));
 
-        var doc = XmlUtils.ReadDoc(TestUtil.Sample("specs", "examples", "validate", "09-valid-sample", "DMC-S1KDTOOLS-A-32-00-00-00A-040A-D_EN-CA.XML"));
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, TestUtil.Sample("specs", "examples", "validate", "09-valid-sample", "DMC-S1KDTOOLS-A-32-00-00-00A-040A-D_EN-CA.XML"));
         BrexCheck.CheckDefault(doc, BrexCheckOptions.Values | BrexCheckOptions.Notations, out var report);
         Assert.Equal("DMC-S1000D-G-04-10-0301-00A-022A-D", ((XmlElement)report.SelectSingleNode("//brex")!).GetAttribute("path"));
         Assert.Empty(report.SelectNodes("//xpathError")!.OfType<XmlNode>());

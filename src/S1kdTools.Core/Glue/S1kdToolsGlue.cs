@@ -10,10 +10,30 @@ using S1kdTools.Editing;
 
 namespace S1kdTools.Glue;
 
-/// <summary>Core's implementation of the <see cref="IS1kdTools"/> contract.</summary>
+/// <summary>
+/// Core's implementation of the <see cref="IS1kdTools"/> contract. Everything it does goes through
+/// its <see cref="Options"/>: the default editing profile checks inserts against the options'
+/// schemas, rendering resolves graphics through the options' resources when given none.
+/// </summary>
 public sealed class S1kdToolsGlue : IS1kdToolsProvider, IS1kdTools, IS1kdEditing, IS1kdBrex, IS1kdRendering
 {
-    public IS1kdTools Create() => new S1kdToolsGlue();
+    private readonly EditProfile _defaultProfile;
+
+    /// <summary>An instance with the default options (what <see cref="S1kdToolsRuntime"/> creates first).</summary>
+    public S1kdToolsGlue() : this(S1kdToolsOptions.Default) { }
+
+    /// <summary>An instance working with <paramref name="options"/>.</summary>
+    public S1kdToolsGlue(S1kdToolsOptions options)
+    {
+        Options = options ?? throw new ArgumentNullException(nameof(options));
+        _defaultProfile = ReferenceEquals(options, S1kdToolsOptions.Default) ? EditProfile.Default : EditProfile.Default.With(options);
+    }
+
+    /// <summary>A new instance with <paramref name="options"/>, or this instance's options when null.</summary>
+    public IS1kdTools Create(S1kdToolsOptions? options = null) => new S1kdToolsGlue(options ?? Options);
+
+    /// <inheritdoc />
+    public S1kdToolsOptions Options { get; }
 
     public string Version
     {
@@ -36,9 +56,9 @@ public sealed class S1kdToolsGlue : IS1kdToolsProvider, IS1kdTools, IS1kdEditing
 
     // ----- editing -----
 
-    private static EditProfile ProfileOf(IS1kdEditProfile? profile) => profile switch
+    private EditProfile ProfileOf(IS1kdEditProfile? profile) => profile switch
     {
-        null => EditProfile.Default,
+        null => _defaultProfile,
         EditProfile p => p,
         _ => throw new ArgumentException(
             $"{profile.GetType().FullName} is not a profile this library made; use {nameof(IS1kdEditing.CreateProfile)} or {nameof(IS1kdEditing.DefaultProfile)}.",
@@ -51,10 +71,10 @@ public sealed class S1kdToolsGlue : IS1kdToolsProvider, IS1kdTools, IS1kdEditing
         public string Xml { get; } = xml;
     }
 
-    public IS1kdEditProfile DefaultProfile => EditProfile.Default;
+    public IS1kdEditProfile DefaultProfile => _defaultProfile;
 
     public IS1kdEditProfile CreateProfile(Stream stylesheet, string name, IResourceResolver? imports = null) =>
-        EditProfile.Default.With(EditStylesheet.FromStream(stylesheet, name, imports: imports));
+        _defaultProfile.With(EditStylesheet.FromStream(stylesheet, name, imports: imports));
 
     public IS1kdEditView Project(string xml, IS1kdEditProfile? profile = null)
     {
@@ -62,7 +82,7 @@ public sealed class S1kdToolsGlue : IS1kdToolsProvider, IS1kdTools, IS1kdEditing
         return new View(session.Model, session.Xml);
     }
 
-    public string Normalize(string xml) => EditSession.Parse(xml).Xml;
+    public string Normalize(string xml) => EditSession.Parse(xml, _defaultProfile).Xml;
 
     public string Apply(string xml, IReadOnlyList<EditCommand> commands, IS1kdEditProfile? profile = null)
     {
@@ -120,10 +140,10 @@ public sealed class S1kdToolsGlue : IS1kdToolsProvider, IS1kdTools, IS1kdEditing
         using var reader = XmlReader.Create(stream, settings, ResourceXmlResolver.OpaqueBaseUri + Uri.EscapeDataString(name));
 
         var xslt = new XslCompiledTransform();
-        xslt.Load(reader, XsltSettings.Default, new ResourceXmlResolver(stylesheets, allowFileSystem: false));
+        xslt.Load(reader, XsltSettings.Default, new ResourceXmlResolver(stylesheets));
         return xslt;
     }
 
     public void Render(Stream fo, Stream output, S1kdRenderFormat format, IResourceResolver? resources = null) =>
-        FoRenderer.Render(fo, output, (RenderFormat)(int)format, resources: resources);
+        FoRenderer.Render(fo, output, (RenderFormat)(int)format, resources: resources, options: Options);
 }

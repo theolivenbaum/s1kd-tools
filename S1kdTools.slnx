@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/S1kdTools.Interfaces/S1kdTools.Interfaces.csproj" />
+    <Project Path="src/S1kdTools.Schemas/S1kdTools.Schemas.csproj" />
     <Project Path="src/S1kdTools.Core/S1kdTools.Core.csproj" />
     <Project Path="src/S1kdTools.Cli/S1kdTools.Cli.csproj" />
     <Project Path="src/S1kdTools.Editor.Server/S1kdTools.Editor.Server.csproj" />

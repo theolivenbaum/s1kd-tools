@@ -3,28 +3,48 @@
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Xsl;
+using S1kdTools.IO;
+using S1kdTools.Schemas;
 
 namespace S1kdTools.Editing;
 
-/// <summary>Which S1000D dialect an editor speaks: an editing stylesheet and a template catalogue.</summary>
+/// <summary>
+/// Which S1000D dialect an editor speaks — an editing stylesheet and a template catalogue — and
+/// the options it works with: the file system <see cref="EditSession.Open"/> reads from and the
+/// schemas inserts are checked against (<see cref="S1kdToolsOptions.Schemas"/>, by default the
+/// official S1000D schemas, so an object citing an S1000D schema URL is checked out of the box).
+/// </summary>
 public sealed class EditProfile : IS1kdEditProfile
 {
     private static readonly Lazy<EditProfile> DefaultProfile = new(() => new EditProfile());
 
+    /// <summary>The default stylesheet and catalogue, with default options.</summary>
     public static EditProfile Default => DefaultProfile.Value;
 
-    public EditProfile(EditStylesheet? stylesheet = null, EditTemplateCatalogue? templates = null)
+    private readonly Lazy<SchemaCompiler> _schemas;
+
+    public EditProfile(EditStylesheet? stylesheet = null, EditTemplateCatalogue? templates = null, S1kdToolsOptions? options = null)
     {
         Stylesheet = stylesheet ?? EditStylesheet.Default;
         Templates = templates ?? EditTemplateCatalogue.Default;
+        Options = options ?? S1kdToolsOptions.Default;
+        _schemas = new Lazy<SchemaCompiler>(() => new SchemaCompiler(Options), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     public EditStylesheet Stylesheet { get; }
     public EditTemplateCatalogue Templates { get; }
+
+    /// <summary>The options: file system, schemas, clock.</summary>
+    public S1kdToolsOptions Options { get; }
+
+    /// <summary>Finds and compiles the schemas objects cite (through <see cref="Options"/>; compiled schemas are kept).</summary>
+    public SchemaCompiler Schemas => _schemas.Value;
+
     public string Name => Stylesheet.Name;
 
-    public EditProfile With(EditStylesheet stylesheet) => new(stylesheet, Templates);
-    public EditProfile With(EditTemplateCatalogue templates) => new(Stylesheet, templates);
+    public EditProfile With(EditStylesheet stylesheet) => new(stylesheet, Templates, Options);
+    public EditProfile With(EditTemplateCatalogue templates) => new(Stylesheet, templates, Options);
+    public EditProfile With(S1kdToolsOptions options) => new(Stylesheet, Templates, options ?? throw new ArgumentNullException(nameof(options)));
 }
 
 /// <summary>Where an editing projection comes from. Compiled on first use, once.</summary>
@@ -60,39 +80,51 @@ public sealed class EditStylesheet
         });
     }
 
-    public static EditStylesheet FromFile(string path, IResourceResolver? imports = null)
+    /// <summary>
+    /// A stylesheet file of <paramref name="fileSystem"/>; its imports resolve through
+    /// <paramref name="imports"/>, then beside it in the same file system, then the embedded stylesheets.
+    /// </summary>
+    public static EditStylesheet FromFile(IS1kdFileSystem fileSystem, string path, IResourceResolver? imports = null)
     {
+        ArgumentNullException.ThrowIfNull(fileSystem);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        string full = Path.GetFullPath(path);
+        string full = fileSystem.GetFullPath(path);
         return new EditStylesheet(full, () =>
         {
-            if (!File.Exists(full)) throw new FileNotFoundException($"Editing stylesheet not found: {full}", full);
-            using var stream = File.OpenRead(full);
-            return Compile(stream, new Uri(full).AbsoluteUri, new ImportResolver(imports, null));
+            if (!fileSystem.FileExists(full)) throw new FileNotFoundException($"Editing stylesheet not found: {full}", full);
+            using var stream = fileSystem.OpenRead(full);
+            return Compile(stream, fileSystem.UriOf(full).AbsoluteUri, new ImportResolver(imports, null, fileSystem));
         });
     }
 
-    public static EditStylesheet FromXml(string xml, string? baseDirectory = null, string name = "(inline)", IResourceResolver? imports = null)
+    /// <summary>
+    /// A stylesheet given as text. Its imports resolve through <paramref name="imports"/>, then in
+    /// <paramref name="baseDirectory"/> of <paramref name="fileSystem"/> when both are given (the
+    /// machine's disk when only the directory is), then the embedded stylesheets.
+    /// </summary>
+    public static EditStylesheet FromXml(string xml, string? baseDirectory = null, string name = "(inline)", IResourceResolver? imports = null, IS1kdFileSystem? fileSystem = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        return FromText(xml, name, imports, baseDirectory);
+        return FromText(xml, name, imports, baseDirectory, fileSystem);
     }
 
-    public static EditStylesheet FromStream(Stream stream, string name = "(stream)", IResourceResolver? imports = null, string? baseDirectory = null)
+    /// <summary>A stylesheet read (and closed) from a stream; imports as <see cref="FromXml"/>.</summary>
+    public static EditStylesheet FromStream(Stream stream, string name = "(stream)", IResourceResolver? imports = null, string? baseDirectory = null, IS1kdFileSystem? fileSystem = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         string text;
         using (stream)
         using (var reader = new StreamReader(stream, detectEncodingFromByteOrderMarks: true))
             text = reader.ReadToEnd();
-        return FromText(text, name, imports, baseDirectory);
+        return FromText(text, name, imports, baseDirectory, fileSystem);
     }
 
-    private static EditStylesheet FromText(string text, string name, IResourceResolver? imports, string? baseDirectory) =>
+    private static EditStylesheet FromText(string text, string name, IResourceResolver? imports, string? baseDirectory, IS1kdFileSystem? fileSystem) =>
         new(name, () =>
         {
             using var reader = new StringReader(text);
-            return Compile(reader, OpaqueUri(name), new ImportResolver(imports, baseDirectory));
+            var fs = fileSystem ?? (baseDirectory is not null ? PhysicalFileSystem.Default : null);
+            return Compile(reader, OpaqueUri(name), new ImportResolver(imports, baseDirectory, fs));
         });
 
     public static EditStylesheet FromTransform(XslCompiledTransform compiled, string name = "(compiled)")
@@ -128,9 +160,10 @@ public sealed class EditStylesheet
 
     /// <summary>
     /// Resolves an editing stylesheet's imports by leaf name: the caller's resolver, then a file
-    /// beside the importing stylesheet, then the base directory, then the stylesheets embedded here.
+    /// beside the importing stylesheet, then the base directory (both in <paramref name="fs"/>, when
+    /// there is one), then the stylesheets embedded here.
     /// </summary>
-    private sealed class ImportResolver(IResourceResolver? imports, string? baseDirectory) : XmlResolver
+    private sealed class ImportResolver(IResourceResolver? imports, string? baseDirectory, IS1kdFileSystem? fs = null) : XmlResolver
     {
         public override Uri ResolveUri(Uri? baseUri, string? relativeUri)
         {
@@ -145,13 +178,13 @@ public sealed class EditStylesheet
 
             if (leaf.Length > 0 && imports?.Open(leaf) is { } fromResolver) return fromResolver;
 
-            if (absoluteUri.IsAbsoluteUri && absoluteUri.IsFile && File.Exists(absoluteUri.LocalPath))
-                return File.OpenRead(absoluteUri.LocalPath);
+            if (fs is not null && fs.PathOf(absoluteUri) is { } beside && fs.FileExists(beside))
+                return fs.OpenRead(beside);
 
-            if (baseDirectory is not null && leaf.Length > 0)
+            if (fs is not null && baseDirectory is not null && leaf.Length > 0)
             {
                 string candidate = Path.Combine(baseDirectory, leaf);
-                if (File.Exists(candidate)) return File.OpenRead(candidate);
+                if (fs.FileExists(candidate)) return fs.OpenRead(candidate);
             }
 
             if (leaf.Length > 0 && EmbeddedResources.Open("editing/" + leaf) is { } embedded) return embedded;
@@ -244,10 +277,12 @@ public class EditTemplateCatalogue
     };
 
     /// <summary>
-    /// The schema an object's inserts are checked against (<see cref="EditSchemas.For"/> by
-    /// default); null leaves the decision to <see cref="Fits"/>.
+    /// The schema an object's inserts are checked against: by default the one its
+    /// <c>xsi:noNamespaceSchemaLocation</c> names, found through <paramref name="schemas"/> (the
+    /// profile's <see cref="EditProfile.Schemas"/>); null leaves the decision to <see cref="Fits"/>.
     /// </summary>
-    public virtual XmlSchemaSet? Schema(XmlDocument doc) => EditSchemas.For(doc);
+    public virtual XmlSchemaSet? Schema(XmlDocument doc, SchemaCompiler schemas) =>
+        (schemas ?? throw new ArgumentNullException(nameof(schemas))).For(doc);
 
     /// <summary>
     /// The catalogue's own order rules, used where the object's schema is not available: may
@@ -376,7 +411,7 @@ public class EditTemplateCatalogue
         _ => Unranked,
     };
 
-    public virtual XmlElement Create(XmlDocument doc, string element, string text = "")
+    public virtual XmlElement Create(XmlDocument doc, string element, string text = "", XmlSchemaSet? schema = null)
     {
         ArgumentNullException.ThrowIfNull(doc);
         if (string.IsNullOrWhiteSpace(element)) throw new EditCommandException("The insert command names no element.");
@@ -399,11 +434,11 @@ public class EditTemplateCatalogue
                 return Wrap(doc, element, Text(doc, "title", text), doc.CreateElement("para"));
             case "randomList":
             case "sequentialList":
-                return Wrap(doc, element, Create(doc, "listItem", text));
+                return Wrap(doc, element, Create(doc, "listItem", text, schema));
             case "listItem":
                 return Wrap(doc, element, Text(doc, "para", text));
             case "definitionList":
-                return Wrap(doc, element, Create(doc, "definitionListItem", text));
+                return Wrap(doc, element, Create(doc, "definitionListItem", text, schema));
             case "definitionListItem":
                 return Wrap(doc, element, Text(doc, "listItemTerm", text), doc.CreateElement("listItemDefinition"));
             case "figure":
@@ -446,7 +481,7 @@ public class EditTemplateCatalogue
                 // para, simplePara, notePara, warningAndCautionPara, title, reqCond, name,
                 // shortName, reqQuantity, descrForPart, and anything else. Where the object's schema
                 // says the element holds no text (element-only or empty content), the text is left out.
-                return Text(doc, element, text.Length > 0 && !HoldsText(doc, element) ? "" : text);
+                return Text(doc, element, text.Length > 0 && !HoldsText(schema, element) ? "" : text);
         }
     }
 
@@ -459,9 +494,9 @@ public class EditTemplateCatalogue
     /// Whether the object's schema lets <paramref name="element"/> (its global declaration) hold
     /// text; true when there is no schema or no such declaration.
     /// </summary>
-    private bool HoldsText(XmlDocument doc, string element)
+    private static bool HoldsText(XmlSchemaSet? schema, string element)
     {
-        if (Schema(doc) is not { } schema) return true;
+        if (schema is null) return true;
         if (schema.GlobalElements[new XmlQualifiedName(element)] is not XmlSchemaElement { ElementSchemaType: { } type }) return true;
         return type is not XmlSchemaComplexType complex
             || complex.IsMixed

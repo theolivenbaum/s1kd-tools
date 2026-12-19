@@ -22,7 +22,12 @@ public sealed class EditSession
         Profile = profile ?? EditProfile.Default;
     }
 
-    public static EditSession Open(string path, EditProfile? profile = null) => new(XmlUtils.ReadDoc(path), profile);
+    /// <summary>Opens the object at <paramref name="path"/> of the profile's file system (<see cref="EditProfile.Options"/>).</summary>
+    public static EditSession Open(string path, EditProfile? profile = null)
+    {
+        var p = profile ?? EditProfile.Default;
+        return new(XmlUtils.ReadDoc(p.Options.GetFileSystem(), path), p);
+    }
 
     public static EditSession Parse(string xml, EditProfile? profile = null) => new(XmlUtils.ReadMem(xml), profile);
 

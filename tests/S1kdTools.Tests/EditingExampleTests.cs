@@ -139,7 +139,7 @@ public class EditingExampleTests
     public void HouseStylesheetMatches()
     {
         string dir = Dir("house", "01-import-and-override");
-        var profile = new EditProfile(EditStylesheet.FromFile(Path.Combine(dir, "house.xsl")));
+        var profile = new EditProfile(EditStylesheet.FromFile(TestUtil.Disk, Path.Combine(dir, "house.xsl")));
         var doc = XmlUtils.ReadMem(Read(Path.Combine(dir, "input.xml")));
 
         AssertXmlEquivalent(Read(Path.Combine(dir, "projection.xml")), EditProjection.Transform(doc, profile).OuterXml, "house");

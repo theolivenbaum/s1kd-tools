@@ -1,5 +1,11 @@
 # Core: the public API surface consumers rely on
 
+> **Since the options/file-system/schemas wave** (see `PROGRESS.md`, "Options, file system and
+> embedded schemas"): every path-taking API takes an `IS1kdFileSystem` (or reads it from
+> `S1kdToolsOptions`), `EditSchemas` is replaced by `SchemaCompiler`/`EditProfile.Schemas`,
+> `IS1kdToolsProvider.Create` takes options, and the 35 tool classes live in Core. Where this
+> file shows an older signature, the clean room's README files and PROGRESS.md are current.
+
 What `S1kdTools.Core` must expose so that the MIT code in this repository — the interfaces'
 run-time discovery (`src/S1kdTools.Interfaces`), the editor back-end
 (`src/S1kdTools.Editor.Server`) and, through it, the sample host

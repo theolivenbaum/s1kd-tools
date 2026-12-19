@@ -53,7 +53,7 @@ internal sealed class EditContentCheck
                 try
                 {
                     // Created as an insert would create it (detached; the document is not changed).
-                    created = _templates.Create(parent.OwnerDocument!, element, text);
+                    created = _templates.Create(parent.OwnerDocument!, element, text, _schemas);
                 }
                 catch (Exception e) when (e is XmlException or EditCommandException or ArgumentException or InvalidOperationException)
                 {

@@ -20,13 +20,33 @@ public static class Program
 
         try
         {
-            return Dispatch(InvokedName(), args, new ToolIO(stdout, stderr, openStdout: Console.OpenStandardOutput));
+            var io = new ToolIO(stdout, stderr, Console.OpenStandardInput, Console.OpenStandardOutput, OptionsFromEnvironment());
+            return Dispatch(InvokedName(), args, io);
         }
         finally
         {
             stdout.Flush();
             stderr.Flush();
         }
+    }
+
+    /// <summary>
+    /// The options the command-line program runs the tools with. The program is the only place that
+    /// reads its surroundings: the machine's disk with the process's current directory, <c>LANG</c> for
+    /// the language and country of new objects, the system's temporary directory and clock. The
+    /// schemas are the official ones embedded in the library.
+    /// </summary>
+    public static S1kdToolsOptions OptionsFromEnvironment()
+    {
+        var (language, country) = Creation.LocaleDefaults.FromLang(Environment.GetEnvironmentVariable("LANG"));
+        return new S1kdToolsOptions
+        {
+            FileSystem = IO.PhysicalFileSystem.Default,
+            Language = language,
+            Country = country,
+            TempDirectory = Path.GetTempPath(),
+            Clock = TimeProvider.System,
+        };
     }
 
     /// <summary>The name the executable was started under, without directory or extension.</summary>

@@ -2,6 +2,7 @@
 
 using System.Text;
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools;
 
@@ -13,12 +14,11 @@ public static class XmlUtils
     /// <summary>An empty document that preserves whitespace.</summary>
     public static XmlDocument NewDocument() => new() { PreserveWhitespace = true };
 
-    /// <summary>Loads a file (relative to the current directory).</summary>
-    public static XmlDocument ReadDoc(string path)
+    /// <summary>Loads a file of <paramref name="fileSystem"/> (relative paths against its current directory); its base URI is the file's URI.</summary>
+    public static XmlDocument ReadDoc(IS1kdFileSystem fileSystem, string path)
     {
-        var doc = NewDocument();
-        doc.Load(path);
-        return doc;
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        return fileSystem.LoadXml(path);
     }
 
     /// <summary>Parses a string.</summary>
@@ -55,11 +55,12 @@ public static class XmlUtils
         writer.Flush();
     }
 
-    /// <summary>Serialises <paramref name="doc"/> to the file <paramref name="path"/> (created or truncated).</summary>
-    public static void SaveDoc(XmlDocument doc, string path)
+    /// <summary>Serialises <paramref name="doc"/> to the file <paramref name="path"/> of <paramref name="fileSystem"/> (created or truncated).</summary>
+    public static void SaveDoc(XmlDocument doc, IS1kdFileSystem fileSystem, string path)
     {
+        ArgumentNullException.ThrowIfNull(fileSystem);
         var bytes = ToBytes(doc);
-        File.WriteAllBytes(path, bytes);
+        fileSystem.WriteAllBytes(path, bytes);
     }
 
     /// <summary>The serialised bytes.</summary>

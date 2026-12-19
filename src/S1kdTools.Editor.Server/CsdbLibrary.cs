@@ -1,3 +1,4 @@
+using S1kdTools.IO;
 using System.Collections.Concurrent;
 using S1kdTools.Editing;
 
@@ -36,28 +37,31 @@ public sealed class CsdbLibrary
     public CsdbLibrary(string directory, string workingDirectory, EditProfile? profile = null)
     {
         Profile = profile ?? EditProfile.Default;
+        _fs = Profile.Options.GetFileSystem();
 
-        Directory = Path.GetFullPath(directory);
-        WorkingDirectory = Path.GetFullPath(workingDirectory);
+        Directory = _fs.GetFullPath(directory);
+        WorkingDirectory = _fs.GetFullPath(workingDirectory);
 
-        if (!System.IO.Directory.Exists(Directory))
+        if (!_fs.DirectoryExists(Directory))
         {
             throw new DirectoryNotFoundException($"No CSDB at {Directory}.");
         }
 
-        System.IO.Directory.CreateDirectory(WorkingDirectory);
+        _fs.CreateDirectory(WorkingDirectory);
 
-        foreach (string file in System.IO.Directory
+        foreach (string file in _fs
                      .EnumerateFiles(Directory)
                      .Where(IsCsdbObject)
                      .OrderBy(f => f, StringComparer.Ordinal))
         {
             string id = Path.GetFileNameWithoutExtension(file);
-            _documents[id] = new DocumentEntry(id, file, Profile);
+            _documents[id] = new DocumentEntry(id, file, Profile, _fs);
         }
     }
 
-    /// <summary>The CSDB the sample reads.</summary>
+    private readonly IS1kdFileSystem _fs;
+
+    /// <summary>The CSDB the sample reads (a path of the profile's file system).</summary>
     public string Directory { get; }
 
     /// <summary>Where saved copies are written.</summary>
@@ -113,7 +117,7 @@ public sealed class CsdbLibrary
         Path.GetExtension(file).Equals(".xml", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>One document and the session open on it.</summary>
-    private sealed class DocumentEntry(string id, string path, EditProfile profile)
+    private sealed class DocumentEntry(string id, string path, EditProfile profile, IS1kdFileSystem fs)
     {
         private readonly Lock _gate = new();
         private EditSession? _session;
@@ -228,7 +232,7 @@ public sealed class CsdbLibrary
             lock (_gate)
             {
                 EditSession session = Session();
-                File.WriteAllText(Path.Combine(workingDirectory, Path.GetFileName(path)), session.Xml);
+                fs.WriteAllText(Path.Combine(workingDirectory, Path.GetFileName(path)), session.Xml);
                 _dirty = false;
                 _savedAt = DateTimeOffset.UtcNow;
                 return Snapshot(session);

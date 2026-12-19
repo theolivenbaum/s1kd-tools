@@ -30,7 +30,7 @@ public class InstanceLibraryTests
     [InlineData("08-rich-Prune", "DMC-EX-A-00-00-00-00A-040A-D_001-00_EN-CA.XML", FilterMode.Prune)]
     public void FilterMatchesTheCapturedResult(string name, string file, FilterMode mode)
     {
-        var doc = XmlUtils.ReadDoc(Case(name, file));
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, Case(name, file));
         string before = XmlUtils.ToXmlString(doc);
         var result = Instance.Filter(doc, VersionA(), mode);
         Assert.Equal(Expected(name), XmlUtils.ToXmlString(result));
@@ -48,7 +48,7 @@ public class InstanceLibraryTests
     [Fact]
     public void EmptyDefinitionsGiveAnIdenticalCopy()
     {
-        var doc = XmlUtils.ReadDoc(Case("10-no-definitions", "test.xml"));
+        var doc = XmlUtils.ReadDoc(TestUtil.Disk, Case("10-no-definitions", "test.xml"));
         var result = Instance.Filter(doc, new Applicability(), FilterMode.Reduce);
         Assert.NotSame(doc, result);
         Assert.Equal(Expected("10-no-definitions"), XmlUtils.ToXmlString(result));

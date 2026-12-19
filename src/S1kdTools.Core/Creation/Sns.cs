@@ -2,6 +2,8 @@
 
 using System.Xml;
 
+using S1kdTools.IO;
+
 namespace S1kdTools.Creation;
 
 /// <summary>Standard numbering system lookups for tech names (newdm.md §4.6, §7.3).</summary>
@@ -84,7 +86,7 @@ public static class SnsTitles
     /// <c>DMC-</c>+code (or the code, if it starts with <c>DMC-</c>), case-insensitively, <c>?</c> matching any
     /// character; the greatest file name (ordinal, case-insensitive) wins. Null if none.
     /// </summary>
-    public static string? FindByCode(string dir, string code)
+    public static string? FindByCode(IS1kdFileSystem fileSystem, string dir, string code)
     {
         string pattern = code.StartsWith("DMC-", StringComparison.Ordinal) ? code : "DMC-" + code;
         string? best = null;
@@ -92,7 +94,7 @@ public static class SnsTitles
         IEnumerable<string> files;
         try
         {
-            files = Directory.EnumerateFiles(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0, IgnoreInaccessible = true });
+            files = fileSystem.EnumerateFiles(dir, recursive: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
         foreach (var f in files)

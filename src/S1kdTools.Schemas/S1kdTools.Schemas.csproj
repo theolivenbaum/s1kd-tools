@@ -1,0 +1,118 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>S1kdTools.Schemas</RootNamespace>
+    <AssemblyName>S1kdTools.Schemas</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>0.1.0</Version>
+    <IsPackable>true</IsPackable>
+    <PackageId>S1kdTools.Schemas</PackageId>
+    <Authors>S1kdTools contributors</Authors>
+    <Company>S1kdTools contributors</Company>
+    <Title>S1kdTools.Schemas: the official S1000D XML schemas, embedded</Title>
+    <Description>The official flat XML schemas of every S1000D issue hosted at s1000d.org (2.3, 3.0, 4.0, 4.0.1, 4.1, 4.2, 5.0, 6 and 7), embedded compressed in an assembly with a provider that answers the http://www.s1000d.org/S1000D_&lt;issue&gt;/xml_schema_flat/&lt;name&gt;.xsd locations CSDB objects cite, without network access. The code is MIT; the schema files are copyright ASD and the other S1000D organisations and are distributed with their notices (see NOTICE.md). Used by S1kdTools.Core for validation and the editor's schema checks.</Description>
+    <PackageTags>s1000d;xsd;xml-schema;csdb;technical-publications</PackageTags>
+    <PackageLicenseFile>NOTICE.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/theolivenbaum/s1kd-tools</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/theolivenbaum/s1kd-tools</PackageProjectUrl>
+    <Copyright>Code: S1kdTools contributors (MIT). Schema files: ASD and the S1000D organisations (see NOTICE.md).</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="NOTICE.md" Pack="true" PackagePath="\" />
+    <None Include="LICENSE" Pack="true" PackagePath="\" />
+    <None Remove="schemas\**\*" />
+    <EmbeddedResource Include="NOTICE.md" LogicalName="S1kdTools.Schemas/NOTICE.md" />
+  </ItemGroup>
+
+  <!--
+    The schema files stay plain in schemas/S1000D_<issue>/xml_schema_flat/ (diffable). At build time each
+    issue's folder is packed into one compressed blob, embedded as S1kdTools.Schemas/S1000D_<issue>.bin and
+    unpacked lazily at run time (S1000DSchemas). Blob format: one byte, 'B' (Brotli) or 'D' (Deflate, used
+    only when MSBuild runs on .NET Framework, which has no Brotli), then the compressed stream of records
+    [int32 name length][UTF-8 name][int32 data length][data], little-endian, files in ordinal name order.
+    One Brotli stream per issue lets the files' shared declarations compress against each other:
+    55 MB of XSD become about 0.6 MB.
+  -->
+  <ItemGroup>
+    <S1000DIssue Include="2-3;3-0;4-0;4-0-1;4-1;4-2;5-0;6;7" />
+    <S1000DSchemaFile Include="schemas\**\*.xsd" />
+  </ItemGroup>
+
+  <UsingTask TaskName="PackS1000DSchemaIssue" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourceDirectory ParameterType="System.String" Required="true" />
+      <DestinationFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var files = Directory.GetFiles(SourceDirectory).OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal).ToArray();
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(DestinationFile)));
+        using (var output = File.Create(DestinationFile))
+        {
+            Stream compressor = null;
+            try
+            {
+                var brotli = System.Reflection.Assembly.Load("System.IO.Compression.Brotli");
+                var optionsType = brotli.GetType("System.IO.Compression.BrotliCompressionOptions");
+                var streamType = brotli.GetType("System.IO.Compression.BrotliStream");
+                if (optionsType != null && streamType != null)
+                {
+                    var options = Activator.CreateInstance(optionsType);
+                    optionsType.GetProperty("Quality").SetValue(options, 9);
+                    compressor = (Stream)Activator.CreateInstance(streamType, output, options, true);
+                    output.WriteByte((byte)'B');
+                }
+            }
+            catch (Exception) { compressor = null; }
+            if (compressor == null)
+            {
+                output.WriteByte((byte)'D');
+                compressor = new DeflateStream(output, CompressionLevel.Optimal, true);
+            }
+            using (compressor)
+            using (var writer = new BinaryWriter(compressor, new UTF8Encoding(false), true))
+            {
+                foreach (var file in files)
+                {
+                    byte[] name = new UTF8Encoding(false).GetBytes(Path.GetFileName(file));
+                    byte[] data = File.ReadAllBytes(file);
+                    writer.Write(name.Length);
+                    writer.Write(name);
+                    writer.Write(data.Length);
+                    writer.Write(data);
+                }
+            }
+        }
+        Log.LogMessage(MessageImportance.Low, "Packed " + files.Length + " schemas of " + SourceDirectory + " into " + DestinationFile);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PackS1000DSchemas" BeforeTargets="BeforeBuild" Inputs="@(S1000DSchemaFile);$(MSBuildProjectFullPath)" Outputs="@(S1000DIssue->'$(IntermediateOutputPath)schemas\S1000D_%(Identity).bin')">
+    <PackS1000DSchemaIssue SourceDirectory="$(MSBuildProjectDirectory)\schemas\S1000D_%(S1000DIssue.Identity)\xml_schema_flat" DestinationFile="$(IntermediateOutputPath)schemas\S1000D_%(S1000DIssue.Identity).bin" />
+  </Target>
+
+  <Target Name="EmbedS1000DSchemas" AfterTargets="PackS1000DSchemas" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)schemas\S1000D_%(S1000DIssue.Identity).bin" LogicalName="S1kdTools.Schemas/S1000D_%(S1000DIssue.Identity).bin" />
+      <FileWrites Include="$(IntermediateOutputPath)schemas\S1000D_%(S1000DIssue.Identity).bin" />
+    </ItemGroup>
+  </Target>
+
+</Project>

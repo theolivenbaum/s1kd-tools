@@ -207,7 +207,7 @@ public class EditingApiTests
     public void MissingFileStylesheetFailsAtFirstUse()
     {
         string dir = TestUtil.TempDir();
-        var sheet = EditStylesheet.FromFile(Path.Combine(dir, "house.xsl"));
+        var sheet = EditStylesheet.FromFile(TestUtil.Disk, Path.Combine(dir, "house.xsl"));
         Assert.Equal(Path.Combine(dir, "house.xsl"), sheet.Name);
         var e = Assert.Throws<FileNotFoundException>(() => EditSession.Parse(Fixture, new EditProfile(sheet)).Model);
         Assert.Contains("house.xsl", e.Message);
@@ -248,9 +248,9 @@ public class EditingApiTests
 
         string Heading(EditStylesheet s) => EditSession.Parse(input, new EditProfile(s)).Model.AllBlocks().Single(b => b.Element == "note").Heading;
 
-        Assert.Equal("BESIDE", Heading(EditStylesheet.FromFile(Path.Combine(dir, "house.xsl"))));
+        Assert.Equal("BESIDE", Heading(EditStylesheet.FromFile(TestUtil.Disk, Path.Combine(dir, "house.xsl"))));
         var resolver = ResourceResolvers.FromDelegate(n => n == "rules.xsl" ? new MemoryStream(Encoding.UTF8.GetBytes(RulesSheet("RESOLVER"))) : null);
-        Assert.Equal("RESOLVER", Heading(EditStylesheet.FromFile(Path.Combine(dir, "house.xsl"), resolver)));
+        Assert.Equal("RESOLVER", Heading(EditStylesheet.FromFile(TestUtil.Disk, Path.Combine(dir, "house.xsl"), resolver)));
 
         // FromXml finds its imports in the base directory.
         string text = File.ReadAllText(Path.Combine(dir, "house.xsl"));
@@ -284,8 +284,8 @@ public class EditingApiTests
         public override IReadOnlyList<InsertOption> SiblingOptions(string parent) =>
             parent == "proceduralStep" ? [.. base.SiblingOptions(parent), Hazard] : base.SiblingOptions(parent);
 
-        public override XmlElement Create(XmlDocument doc, string element, string text = "") =>
-            element == "houseHazard" ? Wrap(doc, element, Text(doc, "warningAndCautionPara", text)) : base.Create(doc, element, text);
+        public override XmlElement Create(XmlDocument doc, string element, string text = "", System.Xml.Schema.XmlSchemaSet? schema = null) =>
+            element == "houseHazard" ? Wrap(doc, element, Text(doc, "warningAndCautionPara", text)) : base.Create(doc, element, text, schema);
 
         public override string Summary(string element) => element == "houseHazard" ? "A house hazard." : base.Summary(element);
     }

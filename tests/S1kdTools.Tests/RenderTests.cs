@@ -136,7 +136,7 @@ public class FoRendererTests
         string path = Path.Combine(dir, "img.pdf");
         File.WriteAllBytes(path, FoRenderer.Render(fo, RenderFormat.Pdf, resources: resolver));
         Assert.True(resolver.Opened > 0);
-        var doc = Pdf.PdfExtractor.Load(path);
+        var doc = Pdf.PdfExtractor.Load(TestUtil.Disk, path);
         Assert.Contains(doc.Pages[0].Graphics, g => g.Kind == Pdf.MarkKind.Image);
     }
 }
@@ -278,7 +278,7 @@ public class RenderToolTests
         Assert.Equal(0, Run(dir, "-F", "a.fo").Exit);
         Assert.StartsWith("%PDF-", File.ReadAllText(Path.Combine(dir, "a.pdf")));
         Assert.Equal(0, Run(dir, "-F", "-o", "x.pdf", "a.fo", "a.fo").Exit);
-        Assert.Equal(2, Pdf.PdfExtractor.Load(Path.Combine(dir, "x.pdf")).PageCount);
+        Assert.Equal(2, Pdf.PdfExtractor.Load(TestUtil.Disk, Path.Combine(dir, "x.pdf")).PageCount);
     }
 
     [Theory]

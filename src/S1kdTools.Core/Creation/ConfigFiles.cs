@@ -2,6 +2,7 @@
 
 using System.Text;
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools.Creation;
 
@@ -24,16 +25,33 @@ public sealed class DefaultsFile
         return null;
     }
 
+    /// <summary>The entries of a <c>.defaults</c> file's content (XML or text, as <see cref="Read"/>) — for project defaults that are not files.</summary>
+    public static DefaultsFile Parse(byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        return FromBytes(bytes);
+    }
+
+    /// <summary>Entries given directly (key, value), in order — project defaults as data.</summary>
+    public static DefaultsFile FromEntries(IEnumerable<KeyValuePair<string, string>> entries) =>
+        new((entries ?? throw new ArgumentNullException(nameof(entries))).ToList());
+
     /// <summary>
     /// Reads a file: as XML (element children of the root with <c>ident</c> and <c>value</c>) if it
     /// parses, else as text (key, whitespace, value = rest of line). A missing file gives no entries.
     /// </summary>
-    public static DefaultsFile Read(string? path)
+    public static DefaultsFile Read(IS1kdFileSystem fileSystem, string? path)
     {
-        if (path is null || !File.Exists(path)) return Empty;
+        ArgumentNullException.ThrowIfNull(fileSystem);
+        if (path is null || !fileSystem.FileExists(path)) return Empty;
         byte[] bytes;
-        try { bytes = File.ReadAllBytes(path); }
+        try { bytes = fileSystem.ReadAllBytes(path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Empty; }
+        return FromBytes(bytes);
+    }
+
+    private static DefaultsFile FromBytes(byte[] bytes)
+    {
         var entries = new List<KeyValuePair<string, string>>();
         if (ConfigText.TryParseXml(bytes) is { DocumentElement: { } root })
         {
@@ -55,12 +73,12 @@ public sealed class DefaultsFile
 
     /// <summary>
     /// The <c>.defaults</c> file a tool uses: <paramref name="explicitPath"/> if given (whether or not it
-    /// exists), else the first <c>.defaults</c> in the current directory or an ancestor, else null.
+    /// exists), else the first <c>.defaults</c> in the file system's current directory or an ancestor, else null.
     /// </summary>
-    public static string? Locate(string? explicitPath)
+    public static string? Locate(IS1kdFileSystem fileSystem, string? explicitPath)
     {
         if (explicitPath is not null) return explicitPath;
-        return Csdb.FindConfig(".defaults", out var p) ? p : null;
+        return Csdb.FindConfig(fileSystem, ".defaults", out var p) ? p : null;
     }
 }
 
@@ -120,7 +138,7 @@ public static class ConfigText
     }
 }
 
-/// <summary>Language and country from the environment (new-common.md §4).</summary>
+/// <summary>Language and country defaults (new-common.md §4): from the request, else the options (the CLI fills them from <c>LANG</c>).</summary>
 public static class LocaleDefaults
 {
     /// <summary>
@@ -143,14 +161,16 @@ public static class LocaleDefaults
     }
 
     /// <summary>
-    /// Fills a missing language/country as the <c>new*</c> tools do: from <c>LANG</c> (truncated to
+    /// Fills a missing language/country as the <c>new*</c> tools do: from
+    /// <see cref="S1kdToolsOptions.Language"/>/<see cref="S1kdToolsOptions.Country"/> (truncated to
     /// 3 and 2 characters), else <c>und</c>/<c>ZZ</c>; then lower-cases the language and upper-cases the country.
     /// </summary>
-    public static (string Language, string Country) Resolve(string? language, string? country)
+    public static (string Language, string Country) Resolve(string? language, string? country, S1kdToolsOptions? options)
     {
         if (string.IsNullOrEmpty(language) || string.IsNullOrEmpty(country))
         {
-            var (l, c) = FromLang(Environment.GetEnvironmentVariable("LANG"));
+            string? l = string.IsNullOrEmpty(options?.Language) ? null : options.Language;
+            string? c = string.IsNullOrEmpty(options?.Country) ? null : options.Country;
             if (string.IsNullOrEmpty(language)) language = l is null ? "und" : Truncate(l, 3);
             if (string.IsNullOrEmpty(country)) country = c is null ? "ZZ" : Truncate(c, 2);
         }
@@ -164,10 +184,10 @@ public static class LocaleDefaults
 /// <summary>Issue dates (new-common.md §5).</summary>
 public static class IssueDates
 {
-    /// <summary>Today's local date as year, month, day strings (4, 2, 2 digits).</summary>
-    public static (string Year, string Month, string Day) Today()
+    /// <summary>Today's local date by the options' clock, as year, month, day strings (4, 2, 2 digits).</summary>
+    public static (string Year, string Month, string Day) Today(S1kdToolsOptions? options)
     {
-        var now = DateTime.Now;
+        var now = options.LocalNow();
         return (now.Year.ToString("D4"), now.Month.ToString("D2"), now.Day.ToString("D2"));
     }
 

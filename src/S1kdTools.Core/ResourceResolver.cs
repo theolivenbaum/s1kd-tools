@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Xml;
+using S1kdTools.IO;
 
 namespace S1kdTools;
 
@@ -10,18 +11,23 @@ public static class ResourceResolvers
     /// <summary>A resolver that has nothing.</summary>
     public static IResourceResolver None { get; } = new NoneResolver();
 
-    /// <summary>Files in one or more directories, searched in order; only a name's leaf is used.</summary>
-    public static IResourceResolver Directory(IEnumerable<string> directories, IEnumerable<string>? extensions = null)
+    /// <summary>
+    /// Files in one or more directories of <paramref name="fileSystem"/>, searched in order; only a
+    /// name's leaf is used. Relative directories are made absolute against the file system's current
+    /// directory now. <see cref="IResourceResolver.LocalPath"/> answers only for files on the machine's disk.
+    /// </summary>
+    public static IResourceResolver Directory(IS1kdFileSystem fileSystem, IEnumerable<string> directories, IEnumerable<string>? extensions = null)
     {
+        ArgumentNullException.ThrowIfNull(fileSystem);
         ArgumentNullException.ThrowIfNull(directories);
-        var dirs = directories.Where(d => !string.IsNullOrWhiteSpace(d)).Select(Path.GetFullPath).ToList();
+        var dirs = directories.Where(d => !string.IsNullOrWhiteSpace(d)).Select(fileSystem.GetFullPath).ToList();
         var exts = extensions?.ToList() ?? [];
-        return new DirectoryResolver(dirs, exts);
+        return new DirectoryResolver(fileSystem, dirs, exts);
     }
 
-    /// <summary>Files in one or more directories, with no extensions tried.</summary>
-    public static IResourceResolver Directory(params string[] directories) =>
-        Directory((IEnumerable<string>)directories, null);
+    /// <summary>Files in one or more directories of <paramref name="fileSystem"/>, with no extensions tried.</summary>
+    public static IResourceResolver Directory(IS1kdFileSystem fileSystem, params string[] directories) =>
+        Directory(fileSystem, (IEnumerable<string>)directories, null);
 
     /// <summary>The library's embedded resources under <paramref name="prefix"/>.</summary>
     public static IResourceResolver Embedded(string prefix = "") => new EmbeddedResolver(prefix);
@@ -43,15 +49,17 @@ public static class ResourceResolvers
         public string? LocalPath(string name) => null;
     }
 
-    private sealed class DirectoryResolver(List<string> directories, List<string> extensions) : IResourceResolver
+    private sealed class DirectoryResolver(IS1kdFileSystem fs, List<string> directories, List<string> extensions) : IResourceResolver
     {
         public Stream? Open(string name)
         {
-            string? path = LocalPath(name);
-            return path is null ? null : File.OpenRead(path);
+            string? path = Find(name);
+            return path is null ? null : fs.OpenRead(path);
         }
 
-        public string? LocalPath(string name)
+        public string? LocalPath(string name) => Find(name) is { } path ? fs.GetPhysicalPath(path) : null;
+
+        private string? Find(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
             int cut = Math.Max(name.LastIndexOf('/'), name.LastIndexOf('\\'));
@@ -61,14 +69,14 @@ public static class ResourceResolvers
             foreach (var dir in directories)
             {
                 string candidate = Path.Combine(dir, leaf);
-                if (File.Exists(candidate)) return candidate;
+                if (fs.FileExists(candidate)) return candidate;
 
                 foreach (var ext in extensions)
                 {
                     string upper = candidate + ext.ToUpperInvariant();
-                    if (File.Exists(upper)) return upper;
+                    if (fs.FileExists(upper)) return upper;
                     string lower = candidate + ext.ToLowerInvariant();
-                    if (File.Exists(lower)) return lower;
+                    if (fs.FileExists(lower)) return lower;
                 }
             }
 
@@ -125,12 +133,16 @@ public sealed class ResourceXmlResolver : XmlResolver
     public const string OpaqueBaseUri = "s1kd-resource:///";
 
     private readonly IResourceResolver _resources;
-    private readonly bool _allowFileSystem;
+    private readonly IS1kdFileSystem? _fileSystem;
 
-    public ResourceXmlResolver(IResourceResolver resources, bool allowFileSystem = true)
+    /// <summary>
+    /// Names resolve through <paramref name="resources"/> by leaf; a <c>file:</c> URI it does not have is
+    /// read from <paramref name="fileSystem"/> when one is given (never from anywhere else).
+    /// </summary>
+    public ResourceXmlResolver(IResourceResolver resources, IS1kdFileSystem? fileSystem = null)
     {
         _resources = resources ?? throw new ArgumentNullException(nameof(resources));
-        _allowFileSystem = allowFileSystem;
+        _fileSystem = fileSystem;
     }
 
     public override Uri ResolveUri(Uri? baseUri, string? relativeUri) =>
@@ -148,8 +160,8 @@ public sealed class ResourceXmlResolver : XmlResolver
         var stream = _resources.Open(leaf);
         if (stream is not null) return stream;
 
-        if (_allowFileSystem && absoluteUri.IsAbsoluteUri && absoluteUri.IsFile && File.Exists(absoluteUri.LocalPath))
-            return File.OpenRead(absoluteUri.LocalPath);
+        if (_fileSystem is not null && _fileSystem.PathOf(absoluteUri) is { } path && _fileSystem.FileExists(path))
+            return _fileSystem.OpenRead(path);
 
         throw new FileNotFoundException($"'{leaf}' was not found by the resource resolver.", leaf);
     }

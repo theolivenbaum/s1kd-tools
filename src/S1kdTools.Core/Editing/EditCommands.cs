@@ -29,7 +29,7 @@ public static class EditCommands
                 SetAttr(Resolve(doc, command.Path), command.Name, command.Value);
                 break;
             case EditOps.Insert:
-                Insert(doc, Resolve(doc, command.Path), command, (profile ?? EditProfile.Default).Templates);
+                Insert(doc, Resolve(doc, command.Path), command, profile ?? EditProfile.Default);
                 break;
             case EditOps.Delete:
                 Delete(Resolve(doc, command.Path));
@@ -183,12 +183,13 @@ public static class EditCommands
 
     // ----- insert -----
 
-    private static void Insert(XmlDocument doc, XmlElement anchor, EditCommand command, EditTemplateCatalogue templates)
+    private static void Insert(XmlDocument doc, XmlElement anchor, EditCommand command, EditProfile profile)
     {
+        var templates = profile.Templates;
         XmlElement created;
         try
         {
-            created = templates.Create(doc, command.Element, command.Text ?? "");
+            created = templates.Create(doc, command.Element, command.Text ?? "", templates.Schema(doc, profile.Schemas));
         }
         catch (XmlException e)
         {
