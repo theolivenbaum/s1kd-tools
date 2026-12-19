@@ -1,0 +1,1 @@
+for f in SI euro imperial nope; do s1kd uom -p $f Q.XML; done; s1kd uom -p imperial -u in -t cm Q.XML; s1kd uom -p SI -d -u in -t cm Q.XML; s1kd uom -p X -P disp.xml Q.XML

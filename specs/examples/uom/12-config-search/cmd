@@ -1,0 +1,1 @@
+mkdir sub; mv Q.XML sub/; cp my.uom .uom; cp disp.xml .uomdisplay; cd sub; s1kd uom Q.XML; s1kd uom -p X Q.XML

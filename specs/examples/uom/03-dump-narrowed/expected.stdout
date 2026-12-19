@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<uom><convert from="in" to="cm" formula="$value * 2.54" format="0.0" /><convert from="kg" to="lbm" formula="$value * 2.205" /></uom>
+
+<?xml version="1.0" encoding="utf-8"?>
+<uom>
+  <convert from="1/degC" to="1/degC" />

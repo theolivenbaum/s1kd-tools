@@ -1,0 +1,1 @@
+s1kd uom -u kg -t lbm -u in -t cm -F 0.0 -, ; s1kd uom -U my.uom -,  | head -3

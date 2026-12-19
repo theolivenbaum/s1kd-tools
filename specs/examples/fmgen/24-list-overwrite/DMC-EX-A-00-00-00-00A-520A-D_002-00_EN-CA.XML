@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="520" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="002" inWork="00"/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="02" day="03"/>
+        <dmTitle>
+          <techName>Pump</techName>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="new">
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="12345"/>
+      <originator enterpriseCode="12345"/>
+      <applic><displayText><simplePara>All</simplePara></displayText></applic>
+      <qualityAssurance><unverified/></qualityAssurance>
+      <reasonForUpdate updateHighlight="1">Plain text <simplePara>New module.</simplePara></reasonForUpdate>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para>A <acronym><acronymTerm>BCD</acronymTerm><acronymDefinition>B c d</acronymDefinition></acronym> and <acronym><acronymTerm>ECU2</acronymTerm><acronymDefinition>Engine control unit</acronymDefinition></acronym>.</para>
+      <table><title>Pump data</title><tgroup cols="1"><tbody><row><entry><para>y</para></entry></row></tbody></tgroup></table>
+      <para changeType="delete">Deleted para <acronym><acronymTerm>DEL</acronymTerm><acronymDefinition>Deleted acronym</acronymDefinition></acronym>.</para>
+    </description>
+  </content>
+</dmodule>

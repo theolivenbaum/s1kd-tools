@@ -1,0 +1,1 @@
+s1kd neutralize DM.XML > N.XML; s1kd neutralize -D N.XML; s1kd neutralize -n DM.XML > NN.XML; s1kd neutralize -D NN.XML

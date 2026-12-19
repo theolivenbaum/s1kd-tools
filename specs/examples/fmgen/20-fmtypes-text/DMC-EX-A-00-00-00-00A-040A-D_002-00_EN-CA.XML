@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+  <identAndStatusSection>
+    <dmAddress>
+      <dmIdent>
+        <dmCode modelIdentCode="EX" systemDiffCode="A" systemCode="00" subSystemCode="0" subSubSystemCode="0" assyCode="00" disassyCode="00" disassyCodeVariant="A" infoCode="040" infoCodeVariant="A" itemLocationCode="D"/>
+        <language languageIsoCode="en" countryIsoCode="CA"/>
+        <issueInfo issueNumber="002" inWork="00"/>
+      </dmIdent>
+      <dmAddressItems>
+        <issueDate year="2026" month="02" day="03"/>
+        <dmTitle>
+          <techName>Engine</techName>
+          <infoName>Description</infoName>
+          <infoNameVariant>Overview</infoNameVariant>
+        </dmTitle>
+      </dmAddressItems>
+    </dmAddress>
+    <dmStatus issueType="changed">
+      <security securityClassification="01"/>
+      <responsiblePartnerCompany enterpriseCode="12345"/>
+      <originator enterpriseCode="12345"/>
+      <applic><displayText><simplePara>All</simplePara></displayText></applic>
+      <qualityAssurance><unverified/></qualityAssurance>
+      <reasonForUpdate id="rfu-1" updateReasonType="urt02" updateHighlight="1"><simplePara>Added torque values.</simplePara></reasonForUpdate>
+      <reasonForUpdate id="rfu-2" updateHighlight="0"><simplePara>Typo.</simplePara></reasonForUpdate>
+    </dmStatus>
+  </identAndStatusSection>
+  <content>
+    <description>
+      <para>The <acronym acronymType="at01"><acronymTerm>ECU</acronymTerm><acronymDefinition>Engine control unit</acronymDefinition></acronym> and the <acronym><acronymTerm>abc</acronymTerm><acronymDefinition>A b c</acronymDefinition></acronym>.</para>
+      <para>Again <acronym><acronymTerm>ECU</acronymTerm><acronymDefinition>Engine control unit</acronymDefinition></acronym>, and <acronym acronymType="at02"><acronymTerm>Torque</acronymTerm><acronymDefinition>Twisting force</acronymDefinition></acronym>, <acronym acronymType="at03"><acronymTerm>Nm</acronymTerm><acronymDefinition>Newton metre</acronymDefinition></acronym>, <acronym acronymType="at04"><acronymTerm>approx.</acronymTerm><acronymDefinition>approximately</acronymDefinition></acronym>.</para>
+      <figure id="fig-1"><title>Engine overview</title><graphic infoEntityIdent="ICN-EX-A-000000-A-12345-00001-A-001-01"/></figure>
+      <figure><title>Engine again</title><graphic infoEntityIdent="ICN-EX-A-000000-A-12345-00001-A-001-01"/><graphic infoEntityIdent="ICN-EX-A-000000-A-12345-00002-A-001-01"/></figure>
+      <table><title>Engine data</title><tgroup cols="1"><tbody><row><entry><para>x</para></entry></row></tbody></tgroup></table>
+      <table><tgroup cols="1"><tbody><row><entry><para>untitled</para></entry></row></tbody></tgroup></table>
+    </description>
+  </content>
+</dmodule>

@@ -1,0 +1,28 @@
+Usage: s1kd-uom [-dflqv,.h?] [-D <fmt>] [-F <fmt>] [-u <uom> -t <uom> [-e <expr>] [-F <fmt>] ...] [-p <fmt> [-P <path>]] [-s <name>|-S <path> ...] [-U <path>] [<object>...]
+
+  -D, --duplicate-format <fmt>  Custom format for duplicate quantities (-d).
+  -d, --duplicate               Include conversions as duplicate quantities in parenthesis.
+  -e, --formula <expr>          Specify formula for a conversion.
+  -F, --format <fmt>            Number format for converted values.
+  -f, --overwrite               Overwrite input objects.
+  -h, -?, --help                Show help/usage message.
+  -l, --list                    Treat input as list of CSDB objects.
+  -P, --uomdisplay <path>       Use custom UOM display file.
+  -p, --preformat <fmt>         Preformat quantity data.
+  -q, --quiet                   Quiet mode.
+  -S, --set <path>              Apply a custom set of conversions.
+  -s, --preset <name>           Apply a predefined set of conversions.
+  -t, --to <uom>                UOM to convert to.
+  -U, --uom <path>              Use custom .uom file.
+  -u, --from <uom>              UOM to convert from.
+  -v, --verbose                 Verbose output.
+  -,, --dump-uom                Dump default .uom file.
+  -., --dump-uomdisplay         Dump default UOM preformatting file.
+  --version                     Show version information.
+  <object>                      CSDB object to convert quantities in.
+s1kd-uom (s1kd-tools) 1.20.0
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 2]

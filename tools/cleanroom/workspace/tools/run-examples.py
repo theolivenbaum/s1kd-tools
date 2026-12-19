@@ -13,7 +13,7 @@ import os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EX = os.path.join(ROOT, "specs", "examples")
-EXPECTED = {"cmd", "expected.stdout", "expected.stderr", "expected.exit", "expected-files", "README.md", "NOTES.md"}
+EXPECTED = {"cmd", "expected.stdout", "expected.stderr", "expected.exit", "expected-files", "expected.deleted", "README.md", "NOTES.md", "NOTE"}
 
 
 def read(p):
@@ -62,6 +62,10 @@ def main():
                         rel = os.path.relpath(os.path.join(base, f), ef)
                         if read(os.path.join(ef, rel)) != read(os.path.join(work, rel)):
                             fails.append("file " + rel)
+            gone = read(os.path.join(cdir, "expected.deleted"))
+            for rel in (gone or "").split():
+                if os.path.exists(os.path.join(work, rel)):
+                    fails.append("not deleted " + rel)
             name = f"{tool}/{case}"
             if fails:
                 bad += 1

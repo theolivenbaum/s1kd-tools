@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">12</quantityValue><quantityTolerance quantityUnitOfMeasure="in" quantityToleranceType="plusminus">0.5</quantityTolerance></quantityGroup></quantity>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="g"><quantityValue>1,234,567,891.0</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="g"><quantityValue>2,000,000.0</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A 12 in ± 0_5 in.</para>
+<para>B 212 degF.</para>
+<para>C 1,234,567,891.0 g2,000,000.0 g.</para>
+<para>D 100 USD and min:3 m2</para>
+<para>E abc in</para>
+</description></content></dmodule>
+

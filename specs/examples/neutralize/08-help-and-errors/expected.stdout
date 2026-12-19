@@ -1,0 +1,17 @@
+Usage: s1kd-neutralize [-o <file>] [-Dflnqvh?] [<object>...]
+
+Options:
+  -D, --delete      Remove neutral metadata.
+  -f, --overwrite   Overwrite CSDB objects automatically.
+  -h, -?, --help    Show usage message.
+  -l, --list        Treat input as list of CSDB objects.
+  -n, --namespace   Include IETP namespaces on elements.
+  -o, --out <file>  Output to <file> instead of stdout.
+  -q, --quiet       Quiet mode.
+  -v, --verbose     Verbose output.
+  --version         Show version information.
+s1kd-neutralize (s1kd-tools) 1.11.0
+[exit 2]
+[exit 2]
+[exit 2]
+[exit 0]

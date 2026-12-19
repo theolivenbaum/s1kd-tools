@@ -1,0 +1,1 @@
+s1kd uom -h; s1kd uom --version; s1kd uom -Z; echo "[exit $?]"; s1kd uom -u; echo "[exit $?]"; s1kd uom -t cm; echo "[exit $?]"; s1kd uom -e x; echo "[exit $?]"; s1kd uom -q -t cm; echo "[exit $?]"

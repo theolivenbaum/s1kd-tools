@@ -1,0 +1,1 @@
+s1kd neutralize -h; s1kd neutralize --version; s1kd neutralize -x; echo "[exit $?]"; s1kd neutralize -qx; echo "[exit $?]"; s1kd neutralize -o; echo "[exit $?]"; s1kd neutralize missing.xml; echo "[exit $?]"

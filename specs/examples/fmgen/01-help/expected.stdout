@@ -1,0 +1,19 @@
+Usage: s1kd-fmgen [-D <TYPE>] [-F <FMTYPES>] [-I <date>] [-P <PM>] [-p <name>=<val> ...] [-t <TYPE>] [-x <XSL>] [-,flqvh?] [<DM>...]
+
+Options:
+  -,, --dump-fmtypes-xml      Dump the built-in .fmtypes file in XML format.
+  -., --dump-fmtypes          Dump the built-in .fmtypes file in simple text format.
+  -D, --dump-xsl <TYPE>       Dump the built-in XSLT for a type of front matter.
+  -F, --fmtypes <FMTYPES>     Specify .fmtypes file.
+  -f, --overwrite             Overwrite input data modules.
+  -h, -?, --help              Show usage message.
+  -I, --date <date>           Set the issue date of the generated front matter.
+  -l, --list                  Treat input as list of data modules.
+  -P, --pm <PM>               Generate front matter from the specified PM.
+  -p, --param <name>=<value>  Pass parameters to the XSLT used to generate the front matter.
+  -q, --quiet                 Quiet mode.
+  -t, --type <TYPE>           Generate the specified type of front matter.
+  -v, --verbose               Verbose output.
+  -x, --xsl <XSL>             Override built-in or user-configured XSLT.
+  --version                   Show version information.
+  <DM>                        Generate front matter content based on the specified data modules.

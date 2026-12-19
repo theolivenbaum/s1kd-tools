@@ -1,0 +1,1 @@
+mkdir -p sub && cp DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML FLAT.XML sub/ && printf '005 LOT\n' > .fmtypes && cd sub && s1kd fmgen -P FLAT.XML -v DMC-EX-A-00-00-00-00A-005A-D_002-00_EN-CA.XML | grep -o 'listItemTerm>[^<]*'

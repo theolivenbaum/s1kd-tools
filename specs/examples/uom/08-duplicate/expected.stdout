@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dmodule><content><description>
+<para>A <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">12</quantityValue><quantityTolerance quantityUnitOfMeasure="in" quantityToleranceType="plusminus">0.5</quantityTolerance></quantityGroup></quantity><s1kd-uom_DUPLICATE> (<quantity><quantityGroup><quantityValue quantityUnitOfMeasure="cm">30.48</quantityValue><quantityTolerance quantityUnitOfMeasure="cm" quantityToleranceType="plusminus">1.27</quantityTolerance></quantityGroup></quantity>)</s1kd-uom_DUPLICATE>.</para>
+<para>B <quantity><quantityGroup quantityUnitOfMeasure="degF"><quantityValue>212</quantityValue></quantityGroup></quantity><s1kd-uom_DUPLICATE> (<quantity><quantityGroup quantityUnitOfMeasure="degC"><quantityValue>100</quantityValue></quantityGroup></quantity>)</s1kd-uom_DUPLICATE>.</para>
+<para>C <quantity><quantityGroup quantityGroupType="minimum" quantityUnitOfMeasure="kg"><quantityValue>1234567.891</quantityValue></quantityGroup><quantityGroup quantityGroupType="maximum" quantityUnitOfMeasure="kg"><quantityValue>2000</quantityValue></quantityGroup></quantity>.</para>
+<para>D <quantity quantityTypeSpecifics="USD">100</quantity> and <quantity><quantityGroup quantityGroupType="minimum"><quantityValue quantityUnitOfMeasure="m2">3</quantityValue></quantityGroup></quantity></para>
+<para>E <quantity><quantityGroup><quantityValue quantityUnitOfMeasure="in">abc</quantityValue></quantityGroup></quantity></para>
+</description></content></dmodule>
+
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><qty><qtygrp qtyuom="in"><qtyvalue>10</qtyvalue><qtytolerance qtyuom="in">1</qtytolerance></qtygrp></qty> <quantity quantityUnitOfMeasure="in">2</quantity><s1kd-uom_DUPLICATE>	[<quantity quantityUnitOfMeasure="mm">50.8</quantity>]
+</s1kd-uom_DUPLICATE> <quantity quantityTypeSpecifics="in">3</quantity><s1kd-uom_DUPLICATE>	[<quantity quantityTypeSpecifics="mm">76.2</quantity>]
+</s1kd-uom_DUPLICATE></para></content></dmodule>
+<?xml version="1.0" encoding="utf-8"?><dmodule><content><para><qty><qtygrp qtyuom="in"><qtyvalue>10</qtyvalue><qtytolerance qtyuom="in">1</qtytolerance></qtygrp></qty> <quantity quantityUnitOfMeasure="in">2</quantity><s1kd-uom_DUPLICATE>&lt;<quantity quantityUnitOfMeasure="mm">50.8</quantity>&gt;</s1kd-uom_DUPLICATE> <quantity quantityTypeSpecifics="in">3</quantity><s1kd-uom_DUPLICATE>&lt;<quantity quantityTypeSpecifics="mm">76.2</quantity>&gt;</s1kd-uom_DUPLICATE></para></content></dmodule>
