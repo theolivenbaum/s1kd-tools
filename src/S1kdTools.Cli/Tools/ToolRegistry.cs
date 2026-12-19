@@ -55,10 +55,15 @@ public static class ToolRegistry
     /// <summary>The tools implemented in this build, by name.</summary>
     private static readonly Dictionary<string, Func<Tool>> Implemented = new(StringComparer.Ordinal)
     {
+        ["brexcheck"] = () => new BrexcheckTool(),
+        ["ls"] = () => new LsTool(),
         ["metadata"] = () => new MetadataTool(),
         ["render"] = () => new RenderTool(),
         ["pdfdump"] = () => new PdfDumpTool(),
         ["pdfdiff"] = () => new PdfDiffTool(),
+        ["repcheck"] = () => new RepcheckTool(),
+        ["upissue"] = () => new UpissueTool(),
+        ["validate"] = () => new ValidateTool(),
     };
 
     /// <summary>Every tool, ordered by name.</summary>

@@ -286,6 +286,14 @@ remove marks.
 Output: with `-f` the file is overwritten in place; otherwise the document is
 written to **stdout** followed by `\n`. No renaming, no `-5`, no INFO line.
 
+Further `-m` rules, confirmed against the oracle (Q-101):
+
+- the maximum issue/inwork checks of §4.2 are **not** made in `-m` mode
+  (`upissue -m` on an object with `inWork="99"` prints it and exits 0);
+- `-d` is ignored in `-m` mode (with `-f` the source is overwritten in place);
+- with stdin input, `-m` writes the file named `-` (overwrite is forced for stdin,
+  §3), not stdout.
+
 ### 4.9 File names and writing
 
 Let *new name* = the operand, and unless `-N`: if the operand contains a `_` (XML
@@ -323,6 +331,11 @@ Then (also with `-d`): verbose → `upissue: INFO: Upissued <operand> to <new na
 on stderr; `-5` → `<new name>` on stdout.
 
 ## 5. Outputs
+
+`-q` suppresses **every** error message the tool prints, including the maximum
+issue/inwork messages and "Filename does not contain issue info" (Q-101;
+`examples/upissue/09-errors`).
+
 
 * stdout: `-5` names; `-m` documents (without `-f`).
 * stderr: the messages above, each ending in `\n`.

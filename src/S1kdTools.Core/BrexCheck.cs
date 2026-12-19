@@ -51,7 +51,7 @@ public readonly struct BrexModule
 }
 
 /// <summary>Checking CSDB objects against BREX data modules.</summary>
-public static class BrexCheck
+public static partial class BrexCheck
 {
     private const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
@@ -94,20 +94,4 @@ public static class BrexCheck
         var brex = LoadDefaultBrex(code) ?? throw new InvalidOperationException($"No default BREX found for {code}.");
         return Check(doc, brex, opts, doc.BaseURI, code, out report);
     }
-
-    public static int Check(XmlDocument doc, XmlDocument brex, BrexCheckOptions opts, out XmlDocument report) =>
-        Check(doc, brex, opts, doc.BaseURI, brex.BaseURI, out report);
-
-    public static int Check(XmlDocument doc, XmlDocument brex, BrexCheckOptions opts, string docPath, string brexPath, out XmlDocument report) =>
-        Check(doc, [new BrexModule(brex, brexPath)], opts, docPath, false, null, out report);
-
-    public static int Check(XmlDocument doc, IReadOnlyList<BrexModule> brexChain, BrexCheckOptions opts, string docPath, out XmlDocument report) =>
-        Check(doc, brexChain, opts, docPath, false, null, out report);
-
-    public static int Check(XmlDocument doc, IReadOnlyList<BrexModule> brexChain, BrexCheckOptions opts, string docPath, bool layered, out XmlDocument report) =>
-        Check(doc, brexChain, opts, docPath, layered, null, out report);
-
-    public static int Check(XmlDocument doc, IReadOnlyList<BrexModule> brexChain, BrexCheckOptions opts, string docPath, bool layered,
-                            BrexSeverityLevels? brsl, out XmlDocument report) =>
-        throw new NotImplementedException("BREX checking is not implemented yet (wave 2).");
 }

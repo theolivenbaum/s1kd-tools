@@ -69,7 +69,9 @@ def same_file(expected, got):
     deflate stream inside depends on the zlib build (specs/examples/pdfdiff/README.md)."""
     if expected.lower().endswith(".png"):
         e = png_pixels(expected)
-        return e is not None and e == png_pixels(got)
+        if e is not None:
+            return e == png_pixels(got)
+        # Not a decodable PNG (e.g. a placeholder ICN file): compare bytes.
     return read(expected) == read(got)
 
 
@@ -88,7 +90,12 @@ def main():
             cdir = os.path.join(tdir, case)
             if not os.path.isfile(os.path.join(cdir, "cmd")):
                 continue
-            work = tempfile.mkdtemp(prefix="ex-", dir="/tmp/cleanroom")
+            # The case runs at <scratch>/examples/<tool>/<case>, beside <scratch>/s1000d, so that
+            # commands naming ../../../s1000d/schemas (as captured in specs/examples) resolve.
+            scratch = tempfile.mkdtemp(prefix="ex-", dir="/tmp/cleanroom")
+            os.symlink(os.path.join(ROOT, "specs", "s1000d"), os.path.join(scratch, "s1000d"))
+            work = os.path.join(scratch, "examples", tool, case)
+            os.makedirs(work)
             for f in os.listdir(cdir):
                 if f in EXPECTED:
                     continue
@@ -126,7 +133,7 @@ def main():
                 ok += 1
                 if verbose:
                     print(f"ok   {name}")
-                shutil.rmtree(work, ignore_errors=True)
+                shutil.rmtree(scratch, ignore_errors=True)
     print(f"{ok} passed, {bad} failed")
     sys.exit(1 if bad else 0)
 

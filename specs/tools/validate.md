@@ -96,7 +96,8 @@ If the file cannot be read or parsed:
   `Root element is missing.`, `Could not find file '<absolute path>'.` (the absolute
   path of the missing file). In the report: a `document` with one `error` whose
   `line` is the parser's line number (0 for I/O errors) and whose message is the
-  first line of the exception message. Counts as an error.
+  first line of the exception message. Counts as an error. No `-f` line and no `-v`
+  `FAILED` line are printed for such an object (Q-101).
 
 ### 4.2 Pre-processing
 
@@ -143,9 +144,15 @@ The reference is mapped to a **local file**, with no network access and no cache
 The schema file is compiled as a no-namespace XSD; its `xs:import`/`xs:include`
 `schemaLocation`s resolve relative to the schema file (so the S1000D flat schemas
 need their siblings `xlink.xsd`, `rdf.xsd`, `dc.xsd` beside them; the
-`http://www.w3.org/2001/xml.xsd` import is satisfied by the .NET built-in `xml`
-namespace and needs no download). A schema that cannot be compiled is also
-*unavailable*, with the compiler's message as reason.
+`http://www.w3.org/2001/xml.xsd` import is **fetched from the network** by the oracle,
+whose schema compiler uses a URL-capable resolver for imports; offline, compilation of
+any S1000D flat schema fails). A schema that cannot be compiled is also *unavailable*,
+with the compiler's message as reason.
+
+*Clean-room decision (Q-100):* the reimplementation does not use the network; it answers
+that one URL with a local schema declaring the `xml:` attributes. This gives the same
+result as the oracle when the network is available and a working validator when it is
+not. Imports of any other remote URL are not fetched.
 
 So the clean room's official schemas (`specs/s1000d/schemas/<issue>/xml_schema_flat/`,
 created by `specs/s1000d/fetch-schemas.sh`) are used either with
