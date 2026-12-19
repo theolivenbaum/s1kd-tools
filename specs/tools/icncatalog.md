@@ -71,7 +71,7 @@ Location: `-c <file>`; otherwise `.icncatalog` searched in the current directory
 and its parents (first found; its full path is used); if none, the name
 `.icncatalog` (current directory). If `-C` is given or the file does not exist, an
 empty catalog is used (built-in template: `<?xml version="1.0"?>` newline
-`<icnCatalog/>`). An existing but unparsable file: stderr
+`<icnCatalog/>` newline — the template **ends with a newline after the root**). An existing but unparsable file: stderr
 `s1kd-icncatalog: ERROR: Could not read catalog <file>: <parser message>`
 (message text is the .NET XML exception message; unless quiet), exit 1.
 
@@ -222,7 +222,12 @@ without it.
 
 Catalog (and DTD-less objects): `<?xml version="1.0" encoding="utf-8"?>`, then the
 document as parsed (whitespace kept: a newline after the original declaration is
-kept), empty elements `<x />`; stdout adds `\n`.
+kept), empty elements `<x />`; stdout adds `\n`. For the catalog, everything after
+its root is kept too (whitespace, comments). Because the built-in template ends with
+a newline, `s1kd icncatalog -C` prints
+`<?xml version="1.0" encoding="utf-8"?>\n<icnCatalog />\n\n` (a blank line at the
+end), and `-C -a …` ends `</icnCatalog>\n\n`. A catalog file that ends right after
+`</icnCatalog>` gives a single `\n` (`s1kd-oracle icncatalog -C | od -c`).
 
 ## 6. Exit codes
 
@@ -235,7 +240,8 @@ kept), empty elements `<x />`; stdout adds `\n`.
 
 ## 7. Built-in data
 
-`icncatalog.xml` — the empty catalog template (`<icnCatalog/>`), output by `-C`.
+`icncatalog.xml` — the empty catalog template (`<?xml version="1.0"?>`, newline,
+`<icnCatalog/>`, newline), output by `-C` (§5 for the resulting trailing blank line).
 
 ## 8. Known deviations / bugs
 

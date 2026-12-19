@@ -254,7 +254,13 @@ followed by the document as parsed (whitespace kept), empty elements `<x />`.
 Dumps (`-,`, `-.`): the table document serialised the same way + `\n`. `-,` prints
 the **narrowed** table if conversions were requested (e.g. `s1kd uom -u kg -t lbm -,`
 → `<uom><convert from="kg" to="lbm" formula="$value * 2.205" /></uom>`, whitespace
-gone), and always starts from the built-in table (`-U`/`.uom` ignored). `-.` prints
+inside the root gone), and always starts from the built-in table (`-U`/`.uom`
+ignored). In every dump (full, narrowed, and `-.`) the declaration is followed by a
+newline, and the **newline that follows the root in the built-in document is kept**.
+So the output ends with `</uom>` + `\n` (the document's own) + `\n` (the stdout
+newline), i.e. a blank line at the end, and the narrowed dump is exactly
+`<?xml version="1.0" encoding="utf-8"?>\n<uom><convert … /></uom>\n\n`
+(`s1kd-oracle uom -u kg -t lbm -, | od -c`). `-.` likewise ends `</uomDisplay>\n\n`. `-.` prints
 the built-in display table (`-P`/`.uomdisplay` ignored). `-,` wins over `-.`.
 
 ## 6. Exit codes

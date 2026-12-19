@@ -420,7 +420,12 @@ once):
      if none is found the target is counted as 1 unmatched and nothing else
      happens;
    - else (missing file or not XML) the argument itself is the code (so
-     `s1kd refs -w DMC-EX-A-00-00-01-00A-040A-D` works).
+     `s1kd refs -w DMC-EX-A-00-00-01-00A-040A-D` works). This includes `-`: in
+     where-used mode `-` is **not** stdin but the literal code `-` (which agrees with
+     no reference, so nothing is printed, exit 0; `s1kd-oracle refs -w -v - < DM.XML`
+     prints only `refs: INFO: Searching for references to -...`). `refs -w` with no
+     target at all behaves the same way. Use `-l` to give targets on stdin
+     (`… | s1kd refs -w -l`).
 3. Scan the `-d` directory (recursively with `-r`) for files whose base name
    classifies (by prefix and `.XML` extension, case-insensitive extension) as a
    comment (`COM-`), DM (`DMC-`), DML (`DML-`), PM (`PMC-`) or SMC
@@ -430,9 +435,18 @@ once):
 4. For each candidate, list its references (§4.2) considering the kinds
    comment, DM, DML, PM, SMC, ICN, source, repository, IPD and external pub
    (not hotspots, fragments, CSN items), with the target code: a reference is
-   considered only if its own code agrees with the target code over the length
-   of the reference's code (case-insensitive; `?` in the target matches
-   anything). Its code is then **replaced by the target code** and resolved in the
+   considered only if its own code agrees with the target code, character by
+   character, case-insensitively, over the length of the **shorter** of the two (a
+   reference code without issue/language thus agrees with a target that has them,
+   and a short target such as `DMC-EX` agrees with every reference whose code starts
+   with it). A `?` is a wildcard **only in the target code**: it matches any
+   character of the reference's code. A `?` in the reference's own code (the
+   `_???-??` given to a reference that has a language but no issue, §4.4.1) is an
+   ordinary character, so it does **not** match a real issue in the target: with a
+   target whose ident is `…-D_003-00_EN-CA`, a reference written with only
+   `<language languageIsoCode="en" countryIsoCode="CA"/>` (code `…-D_???-??_EN-CA`)
+   is not listed, while one written with no issue and no language (code `…-D`) is.
+   With the target code `DMC-EX-A-00-00-0?-00A-040A-D`, both are listed. Its code is then **replaced by the target code** and resolved in the
    `-d` directory.
    - matched: print the candidate path on its own line (`<src>\n`); in `-x`/`-t`
      mode the usual record is printed with the target code. With `-R`, run
@@ -512,7 +526,9 @@ For a `graphic` with at least one `hotspot` child:
   If it selects at least one node the hotspot is matched. An XPath that fails to
   compile/evaluate counts as no match.
 - Matched: printed (unless `-u`/`-X`) with fragment = APS ID and file = the ICN
-  file. Unmatched: as §4.5 with fragment = APS ID; the "file" column in `-a`
+  file. **`-U`/`-I` do not suppress this**: hotspots are never updated, so a matched
+  hotspot is printed on stdout even in update mode, ahead of the written document
+  (`s1kd-oracle refs -U -H DM.XML` prints `ICN-….SVG#h1` and then the document). Unmatched: as §4.5 with fragment = APS ID; the "file" column in `-a`
   mode is the ICN file if it was read, else nothing; `-X` tags the `hotspot`
   element.
 - Each unmatched hotspot counts 1.
@@ -521,7 +537,15 @@ For a `graphic` with at least one `hotspot` child:
 
 **Tag (`-X`)**: a `<?unmatched?>` processing instruction is inserted as the
 **first child** of the unmatched reference element (for attribute-based
-references, nothing is tagged except as stated for CSN items and hotspots). The
+references, nothing is tagged except as stated for CSN items and hotspots). So the
+only things ever tagged are element references (`dmRef`, `pmRef`, `commentRef`,
+`dmlRef`, `scormContentPackageRef`, `externalPubRef`, `infoEntityRef`, the source
+idents, `refdm`/`refpm` …), the element owning an unmatched CSN item, and unmatched
+`hotspot` elements. An unmatched **ICN attribute** reference (`graphic`/`symbol`
+`infoEntityIdent`, `boardno`, …) is counted as unmatched (exit 1) but its element
+gets **no** `<?unmatched?>` (`s1kd-oracle refs -X -G -H DM.XML` on a DM with one
+unresolvable `graphic` and one `graphic` with an unmatched hotspot tags only the
+`hotspot`). The
 document is then written (stdout or `-F`). Matched references are not printed
 in this mode.
 

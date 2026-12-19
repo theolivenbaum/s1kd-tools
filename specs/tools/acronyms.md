@@ -138,7 +138,18 @@ quiet), exit 1.
    its value lost: `acronymType=""`** in the oracle), then the term (`acronymTerm`
    or 3.0 `acroterm`, renamed) and the definition (`acronymDefinition` / 3.0
    `acrodef`), whose content (text and child elements) is copied. All modules'
-   acronyms are concatenated in input order.
+   acronyms are concatenated in input order. Details that affect `-x` output:
+   - The `acronym` element's other attributes (e.g. its `id`) are dropped. A 4.x
+     `acronymTerm`/`acronymDefinition` is copied **with all its attributes** (`id`,
+     and namespaced ones too), so `<acronymTerm id="t1">` stays `<acronymTerm
+     id="t1">`. A 3.0 `acroterm`/`acrodef` is renamed with **no** attributes.
+   - The new `acronym` element carries a declaration for **every namespace in
+     scope** at the source `acronym`, except the `xml` namespace, written after its
+     type attribute. So an acronym from a module whose root declares `xmlns:xsi` is
+     written `<acronym acronymType="at01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">`,
+     and one declared in a root with `xmlns:xsi` and `xmlns:foo` gets both, in
+     the source's declaration order. The children do not repeat them.
+   (`s1kd-oracle acronyms -x` on a 4.x module and a 3.0 module shows all of this.)
 2. **Unique + sort**: an acronym is dropped when its term equals the term of *some*
    earlier acronym, its definition equals the definition of *some* earlier acronym
    (not necessarily the same one), and it either has no type or its type equals the
@@ -162,6 +173,10 @@ quiet), exit 1.
      </definitionListItem>` per acronym (type dropped).
    - `-t`: `<table><tgroup cols="2"><tbody>` with one `<row><entry><para>TERM
      </para></entry><entry><para>DEF</para></entry></row>` per acronym.
+   - In `-d` and `-t`, TERM and DEF are the **text content** of the term and the
+     definition (all descendant text concatenated). Child elements are not copied
+     and attributes are not kept: `Alpha <emphasis>Bravo</emphasis> Charlie`
+     becomes `<para>Alpha Bravo Charlie</para>`.
    - XML is serialised `<?xml version="1.0" encoding="utf-8"?>` immediately followed
      by the root (no newline), unindented; with `-p` indented by two spaces, one
      element per line (declaration on its own line). Empty: `<acronyms />`.
@@ -179,6 +194,28 @@ quiet), exit 1.
      text node that is a direct child of `para`, `notePara`, `warningAndCautionPara`,
      `attentionListItemPara`, `title`, `listItemTerm`, `term`, `termTitle`,
      `emphasis`, `changeInline`, `change`; or the `-X` XPath.
+   - **What "a text node" is here** (the selection follows the XPath data model,
+     but the scan and split work on the document's own nodes): a run of adjacent
+     character-data children of one element counts as **one** XPath text node. The
+     run may mix text, CDATA sections and the text of entity references, which the
+     document keeps unexpanded. Only the **first physical node** of the run is
+     scanned and split, using its own value. The rest of the run is left as it is:
+     - `<para>ABC <![CDATA[ABC two]]></para>`: only `ABC ` is scanned, so only the
+       first `ABC` is marked up.
+     - `<para><![CDATA[ABC]]> tail ABC</para>`: the CDATA is scanned (CDATA is
+       not skipped) and marked up; the `ABC` in ` tail ABC` is not.
+     - `<para>x &e; y</para>`: only `x ` is scanned, so a term in `&e;` or in ` y`
+       is not marked up.
+     - Text after an element starts a new run: in `<para>&e;<emphasis>q</emphasis>
+       ABC four</para>`, ` ABC four` is scanned.
+     - If the first physical node is text **inside an entity reference** (the
+       element's content starts with `&e;`), that node is read-only. When its
+       value contains a match, the oracle **crashes** (unhandled
+       `InvalidOperationException: This node is read-only`, exit 134, no output).
+       When it contains no match, nothing happens.
+     Test with `s1kd-oracle acronyms -m T.XML`, where `T.XML` declares
+     `<!ENTITY e "see ABC here">` in its internal subset and the `.acronyms` defines
+     `ABC`.
    - In each text node scan positions `i` from 0 while `i + len(term) <= len(text)`.
      A match needs: the character before (`i == 0` counts as a space) is one of
      space, `(`, `/`, `"`, `'`, newline; the substring equals the term exactly
@@ -213,7 +250,13 @@ quiet), exit 1.
    `acroterm`, `acronymDefinition` → `acrodef`, attribute `acronymType` →
    `acrotype` and `internalRefId` → `xrefid` — **in the oracle the renamed
    attributes have empty values** (`acrotype=""`, `xrefid=""`); see §8.
-5. The transformed root replaces the original root (DOCTYPE and prolog kept).
+5. The transformed root replaces the original root (DOCTYPE and prolog kept). The
+   root is rebuilt by the resolution pass, so inside it every **CDATA section is
+   written as ordinary (escaped) text** and every **entity reference is replaced by
+   its expanded text**, whether or not anything was marked up. The DOCTYPE still
+   declares the entity. (`<para><![CDATA[no term]]></para>` comes out as
+   `<para>no term</para>`, and `<para>&e; ABC three</para>` with `e` = `see it` as
+   `<para>see it ABC three</para>`.)
    Namespace declarations on rewritten elements are emitted after their other
    attributes (e.g. `<dmodule xsi:noNamespaceSchemaLocation="x.xsd"
    xmlns:xsi="…">`).
@@ -304,6 +347,10 @@ The transformed root replaces the original root; output as in §4.2.6 (`-f`, `-o
 - Interactive prompts share stdout with the document output; answers are read from
   stdin, so a module cannot be piped on stdin in interactive mode.
 - Unknown options are ignored.
+- Markup scans only the first physical node of each run of adjacent character data
+  (§4.2 step 2), so a term after a CDATA boundary or an entity reference in the same
+  run is not marked up. A match in entity-reference text that starts an element's
+  content crashes the oracle (exit 134). Both are bugs of the original.
 
 ## 8. Test scenarios (`specs/examples/acronyms/`)
 
