@@ -17,7 +17,7 @@ await editor.OpenAsync("DMC-AE100-A-27-81-00-00A-720A-A_002-00_EN-GB");
 | `EditorClient` | The session: open, apply, undo, redo, save, revert, check, and the page's URL. |
 | `S1kdEditorSurface` | The editing surface — the object drawn as its page, typed into in place. |
 | `S1kdEditor` | The surface plus a command bar: history, save, text formatting, check. |
-| `S1kdComponentPalette` | The components this object can take, as cards to drag into it. |
+| `S1kdComponentPalette` | The components this object can take, in a Tesserae `Toolbox` (grouped, searchable, closable to a rail of icons) to drag or click into it. |
 | `S1kdSourcePane` | The same document as XML, in Monaco, writing through the same session. |
 | `S1kdPdfPreview` | The same document laid out as the PDF it will be published as. |
 
