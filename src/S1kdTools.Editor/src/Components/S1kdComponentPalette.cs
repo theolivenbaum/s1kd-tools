@@ -9,37 +9,37 @@ using static Transpose.Core.dom;
 namespace S1kdTools.Editor
 {
     /// <summary>
-    /// The things an author can add to a data module, as a rail of cards to drag
-    /// into it.
+    /// The things an author can add to a data module, as a Tesserae <see cref="Toolbox"/>
+    /// to drag or click them into it: open, a row per component with its icon, name and
+    /// what it is for, grouped and searchable; closed, a rail of icons beside the page.
     ///
     /// <b>Nothing in this list is written here.</b> The server derives it from the
     /// same template table the gutter's insert menu uses, and hands back a real
-    /// projected block for each entry — so every card is drawn by
+    /// projected block for each entry — so every preview is drawn by
     /// <see cref="BlockRenderer"/>, the surface's own renderer, from blocks the
-    /// editing stylesheet produced. A card therefore shows what dropping it will
-    /// actually make: change the stylesheet and the card changes with it, and an
-    /// element added to the templates appears here without being named twice.
+    /// editing stylesheet produced. A preview therefore shows what dropping it will
+    /// actually make: change the stylesheet and the preview changes with it, and an
+    /// element added to the templates appears here without being named twice. Only
+    /// the grouping is decided here, by the kind of block the server says an entry
+    /// makes; the order inside a group is the server's.
     ///
-    /// <b>Dragging is not the only way in.</b> A card is also a button: clicking it
-    /// inserts after whichever block the author was last in. That is not a
-    /// convenience — a palette that can only be used by dragging cannot be used
-    /// with a keyboard at all.
+    /// <b>Dragging is not the only way in.</b> A component is also a button: clicking
+    /// it, or Enter on it, inserts after whichever block the author was last in. That
+    /// is not a convenience — a palette that can only be used by dragging cannot be
+    /// used with a keyboard at all.
     ///
-    /// The cards are <see cref="ContextCard"/>s because that is what they are: a
-    /// named thing with an icon, a line about what it is for, and a preview behind
-    /// it. Their <i>preview</i> is a tooltip rather than part of the card, because a
-    /// rail wide enough to show a table and a parts row at their real shape is a
-    /// rail too wide to keep open beside a page.
+    /// The <i>preview</i> is a tooltip rather than part of the row, because a rail
+    /// wide enough to show a table and a parts row at their real shape is a rail too
+    /// wide to keep open beside a page.
     /// </summary>
     public sealed class S1kdComponentPalette : IComponent
     {
         private readonly EditorClient _client;
         private readonly S1kdEditorSurface _surface;
-        private readonly Stack _root;
-        private readonly Stack _cards;
+        private readonly Toolbox _toolbox;
         private readonly TextBlock _status;
 
-        /// <summary>The document the cards on show were built for, or null for none.</summary>
+        /// <summary>The document the components on show were built for, or null for none.</summary>
         private string _loadedFor;
 
         private bool _loading;
@@ -50,33 +50,36 @@ namespace S1kdTools.Editor
             _client = client;
             _surface = surface;
 
-            _cards = VStack().WS().Class("s1kd-palette-cards");
             _status = TextBlock("Loading…").Tiny().Secondary();
 
-            // Height from the host, width from the host: a rail is a piece of the
-            // application's layout, and a component that decides how wide it is
-            // cannot be put anywhere its author did not foresee.
-            _root = VStack().HS().Class("s1kd-palette").Children(
-                TextBlock("Components").Tiny().SemiBold().Secondary().Class("s1kd-palette-head"),
-                VStack().S().ScrollY().Children(_cards),
-                _status.Class("s1kd-palette-status"));
+            // Height from the host; the width is the toolbox's, open or closed, so a
+            // host gives it room rather than a width (--tss-toolbox-width to change it).
+            _toolbox = UI.Toolbox()
+                .Title("Components")
+                .Searchable("Find a component…")
+                .EmptyMessage("")
+                .Footer(_status)
+                .Class("s1kd-palette");
 
             // What may be added depends on the object that is open, so the rail is
             // rebuilt when a different one is. Every other state change - a typed
             // word, an undo - leaves the answer the same and is ignored, because
-            // rebuilding costs a request and a projection per card.
+            // rebuilding costs a request and a projection per entry.
             _client.StateChanged += _ => LoadAsync().FireAndForget();
         }
 
+        /// <summary>The toolbox the components are in: open or close it, or follow it with <c>OnToggle</c>.</summary>
+        public Toolbox Toolbox => _toolbox;
+
         /// <inheritdoc/>
-        public HTMLElement Render() => _root.Render();
+        public HTMLElement Render() => _toolbox.Render();
 
         /// <summary>
-        /// Fetch what the open document can take and build the cards.
+        /// Fetch what the open document can take and build the toolbox.
         ///
         /// Once per document rather than once per page: a rail is only useful if
-        /// every card on it can actually land somewhere in the object being edited.
-        /// Called again whenever a different one is opened.
+        /// every component on it can actually land somewhere in the object being
+        /// edited. Called again whenever a different one is opened.
         /// </summary>
         public async Task LoadAsync()
         {
@@ -91,7 +94,7 @@ namespace S1kdTools.Editor
             {
                 IPaletteEntry[] entries = await _client.PaletteAsync();
 
-                _cards.Clear();
+                _toolbox.Clear();
                 _loadedFor = wanted;
 
                 if (entries is null || entries.Length == 0)
@@ -106,9 +109,24 @@ namespace S1kdTools.Editor
                     return;
                 }
 
+                var groups = new System.Collections.Generic.Dictionary<string, ToolboxGroup>();
+
                 for (var i = 0; i < entries.Length; i++)
                 {
-                    _cards.Add(Card(entries[i]));
+                    string title = GroupFor(entries[i].kind);
+
+                    if (!groups.TryGetValue(title, out var group))
+                    {
+                        group = ToolboxGroup(title);
+                        groups[title] = group;
+                    }
+
+                    group.Add(Item(entries[i]));
+                }
+
+                foreach (string title in GroupOrder)
+                {
+                    if (groups.TryGetValue(title, out var group)) _toolbox.Add(group);
                 }
 
                 _status.Text = "Drag a component into the page, or click to add it where you were.";
@@ -119,69 +137,23 @@ namespace S1kdTools.Editor
             }
         }
 
-        private IComponent Card(IPaletteEntry entry)
+        private ToolboxItem Item(IPaletteEntry entry)
         {
-            // Not compact: a compact card puts the name and the line about it on one
-            // row, and in a rail this narrow that turns every card into an ellipsis.
-            // The label is allowed the full width for the same reason - a card
-            // reading "Support equi…" is a card that has to be hovered to be read.
-            ContextCard card = ContextCard(entry.label, IconFor(entry.kind))
-                .SetSubLabel(entry.summary)
-                .MaxLabelWidth(100.percent())
-                .NoRemove();
-
-            // The preview is the projection, drawn by the surface's own renderer,
-            // wrapped in the page's own class so it inherits the page's type and
-            // spacing rather than the tooltip's.
-            HTMLElement preview = Div(Att("s1kd-page s1kd-palette-preview"),
-                BlockRenderer.Draw(entry.preview, BlockRenderer.Mode.Preview));
-
-            card.Tooltip(Raw(preview), interactive: false, maxWidth: 460);
-
-            HTMLElement element = card.Render();
-            element.classList.add("s1kd-palette-card");
-            element.setAttribute("draggable", "true");
-            element.setAttribute("data-element", entry.element);
-            element.setAttribute("role", "button");
-            element.setAttribute("tabindex", "0");
-            element.setAttribute("aria-label", "Add " + entry.label);
-
-            element.addEventListener("dragstart", e =>
-            {
-                var drag = e as DragEvent;
-                PaletteDrag.Begin(entry.element, entry.label);
-
-                if (drag is object && drag.dataTransfer is object)
-                {
-                    // Firefox will not start a drag at all unless something is set,
-                    // and the payload is also what makes the drop meaningful to
-                    // anything outside this page.
-                    drag.dataTransfer.setData("text/plain", entry.element);
-                    drag.dataTransfer.effectAllowed = "copy";
-                }
-
-                element.classList.add("s1kd-palette-dragging");
-            });
-
-            element.addEventListener("dragend", _ =>
-            {
-                PaletteDrag.End();
-                element.classList.remove("s1kd-palette-dragging");
-            });
-
-            element.addEventListener("click", _ => AddAsync(entry).FireAndForget());
-
-            element.addEventListener("keydown", e =>
-            {
-                var key = e as KeyboardEvent;
-                if (key is object && (key.key == "Enter" || key.key == " "))
-                {
-                    key.preventDefault();
-                    AddAsync(entry).FireAndForget();
-                }
-            });
-
-            return Raw(element);
+            return ToolboxItem(IconFor(entry.kind), entry.label, entry.summary)
+                .SetKey(entry.element)
+                .SetKeywords(entry.element)
+                // The preview is the projection, drawn by the surface's own renderer,
+                // wrapped in the page's own class so it inherits the page's type and
+                // spacing rather than the tooltip's.
+                .Preview(() => Raw(Div(Att("s1kd-page s1kd-palette-preview"),
+                    BlockRenderer.Draw(entry.preview, BlockRenderer.Mode.Preview))))
+                // Firefox will not start a drag at all unless something is set, and
+                // the payload is also what makes the drop meaningful to anything
+                // outside this page.
+                .DragData(entry.element)
+                .OnDragStart((_, __) => PaletteDrag.Begin(entry.element, entry.label))
+                .OnDragEnd((_, __) => PaletteDrag.End())
+                .OnClick(_ => AddAsync(entry).FireAndForget());
         }
 
         /// <summary>
@@ -195,6 +167,43 @@ namespace S1kdTools.Editor
                 Toast().Warning(
                     entry.label + " cannot go there",
                     "Put the caret in the part of the data module it belongs in, then try again.");
+            }
+        }
+
+        private const string GroupText = "Text";
+        private const string GroupNotices = "Notices";
+        private const string GroupProcedure = "Procedure";
+        private const string GroupFiguresAndTables = "Figures & tables";
+        private const string GroupOther = "Other";
+
+        private static readonly string[] GroupOrder = { GroupText, GroupNotices, GroupProcedure, GroupFiguresAndTables, GroupOther };
+
+        /// <summary>The group an entry is listed in, by the kind of block it makes.</summary>
+        private static string GroupFor(string kind)
+        {
+            switch (kind)
+            {
+                case BlockKinds.Para:
+                case BlockKinds.Title:
+                case BlockKinds.Section:
+                case BlockKinds.List:
+                case BlockKinds.ListItem:
+                    return GroupText;
+                case BlockKinds.Warning:
+                case BlockKinds.Caution:
+                case BlockKinds.Note:
+                case BlockKinds.Attention:
+                    return GroupNotices;
+                case BlockKinds.Step:
+                case BlockKinds.Requirement:
+                    return GroupProcedure;
+                case BlockKinds.Figure:
+                case BlockKinds.Graphic:
+                case BlockKinds.Table:
+                case BlockKinds.Row:
+                    return GroupFiguresAndTables;
+                default:
+                    return GroupOther;
             }
         }
 
@@ -216,6 +225,7 @@ namespace S1kdTools.Editor
                 case BlockKinds.Title: return UIcons.Heading;
                 case BlockKinds.Section: return UIcons.Heading;
                 case BlockKinds.Figure: return UIcons.Picture;
+                case BlockKinds.Graphic: return UIcons.Picture;
                 case BlockKinds.Table: return UIcons.Table;
                 case BlockKinds.Row: return UIcons.Grid;
                 case BlockKinds.List: return UIcons.List;

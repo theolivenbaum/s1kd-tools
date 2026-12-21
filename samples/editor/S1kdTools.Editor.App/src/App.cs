@@ -97,7 +97,7 @@ namespace S1kdTools.Editor.App
                     // belongs to the act of writing, not to this document, so it
                     // does not move or reload when a different one is opened.
                     () => HStack().S().Children(
-                        _palette.HS().W(236.px()).NoShrink(),
+                        _palette.HS().NoShrink(),
                         VStack().HS().W(1).Grow().Children(_editor)),
                     cached: true)
                 .SegmentedPivot(SourceTab, SegmentTitle("Source", UIcons.FileCode),
