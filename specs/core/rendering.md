@@ -15,7 +15,7 @@ process). The .NET port lays FO out in-process with the NuGet package **FOP.Shar
 over it plus one algorithm of its own: merging several FO documents into one
 (`MergeFo`).
 
-**Use the same package and version: `FOP.Sharp` 26.8.4329.** Every byte of text,
+**Use the same package and version: `FOP.Sharp` 26.12.9693.** Every byte of text,
 Markdown and HTML output, every PDF layout decision, and the error messages that the
 `render` tool prints (`Document does not contain an fo:root element.`) come from
 FOP.Sharp; with the same version your output is the original's. Version 26.8.4328 or

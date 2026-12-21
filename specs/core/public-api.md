@@ -26,7 +26,7 @@ area files (`foundation.md`, `applicability.md`, `metadata.md`), not here.
 | Root namespace | `S1kdTools` | — |
 | Namespaces | `S1kdTools` (XML, CSDB, metadata, applicability, BREX, rendering, resources), `S1kdTools.Editing` (editing engine), `S1kdTools.Pdf` (PDF comparison), `S1kdTools.Xslt` (EXSLT shim), `S1kdTools.Glue` (the provider) | Editor.Server writes `using S1kdTools;` and `using S1kdTools.Editing;` and uses the types below unqualified. Note `S1kdTools.IResourceResolver`, `S1kdTools.Editing.EditCommand`, `EditDocument`, `PaletteEntry`, the exceptions etc. live in the **interfaces** assembly under these same namespaces; Core must not redefine them. |
 | Project reference | `src/S1kdTools.Interfaces` | Core implements its contract. |
-| NuGet: rendering | **`FOP.Sharp` 26.8.4329** (C# port of Apache FOP; ≥ 26.8.4328 is required for the resource hook used by `FoRenderer.Render(..., resources)`) | third-party, may be used by the clean room |
+| NuGet: rendering | **`FOP.Sharp` 26.12.9693** (C# port of Apache FOP; ≥ 26.8.4328 is required for the resource hook used by `FoRenderer.Render(..., resources)`) | third-party, may be used by the clean room |
 | NuGet: PDF reading | **`PdfPig` 0.1.15** (Apache-2.0, pure managed) | for `pdfdiff` / `pdfdump` (`specs/core/pdf.md`) |
 | Embedded resources | everything under the project's `Resources/` folder, addressed as `"<folder>/<file>"` | `foundation.md` §5; `EditStylesheet.DefaultResource = "editing/edit.xsl"` |
 | Package metadata (original) | PackageId `S1kdTools.Core`, version 0.1.0 | the reimplementation is MIT, so its licence expression differs |
