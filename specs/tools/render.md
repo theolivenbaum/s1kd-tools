@@ -1,7 +1,7 @@
 # Tool: `render` (`s1kd-render`)
 
 Status: complete for the behaviour of the original as of this writing.
-Library: `specs/core/rendering.md` (`FoRenderer`, FOP.Sharp 26.8.4329).
+Library: `specs/core/rendering.md` (`FoRenderer`, FOP.Sharp 26.12.9693).
 Host conventions (dispatch, multi-call name `s1kd-render`, the tool list line):
 `specs/cli.md`. Transcripts: `specs/examples/render/`.
 
