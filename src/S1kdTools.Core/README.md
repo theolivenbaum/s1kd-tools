@@ -9,8 +9,8 @@ code with the original s1kd-tools. It is the library behind the `s1kd` command-l
 ([S1kdTools.Cli](https://www.nuget.org/packages/S1kdTools.Cli)) and the implementation that
 [S1kdTools.Interfaces](https://www.nuget.org/packages/S1kdTools.Interfaces) finds at run time.
 
-Target: net10.0. Dependencies: `S1kdTools.Interfaces`, `S1kdTools.Schemas` (the official
-S1000D schemas, embedded), `FOP.Sharp` (XSL-FO rendering), `PdfPig` (PDF reading). All
+Target: net11.0. Dependencies: `S1kdTools.Interfaces`, `S1kdTools.Schemas` (the official
+S1000D schemas, embedded), `FOP.Sharp` (XSL-FO rendering), `X-Ray.Pdf` (PDF reading). All
 stylesheets, templates and data files are embedded resources.
 
 ## The library takes nothing from its surroundings

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+using System.Text;
+
 using S1kdTools.Pdf;
 using S1kdTools.Tools;
 
@@ -311,10 +313,28 @@ public class PdfToolTests
         File.WriteAllText(bad, "not a pdf\n");
         var r = TestUtil.RunTool(new PdfDiffTool(), "", bad, bad);
         Assert.Equal(2, r.Exit);
-        Assert.StartsWith("s1kd-pdfdiff: ERROR: ", r.Err);
+        Assert.StartsWith("s1kd-pdfdiff: ERROR: not a PDF file", r.Err);
         r = TestUtil.RunTool(new PdfDumpTool(), "", bad);
         Assert.Equal(2, r.Exit);
-        Assert.StartsWith("s1kd-pdfdump: ERROR: ", r.Err);
+        Assert.StartsWith("s1kd-pdfdump: ERROR: not a PDF file", r.Err);
+    }
+
+    [Fact]
+    public void Password_protected_input_is_a_clean_error()
+    {
+        string file = Path.Combine(TestUtil.TempDir(), "locked.pdf");
+        string zeros = new('0', 64);
+        File.WriteAllBytes(file, SyntheticPdf.Page("", trailer: $"/ID[<00><00>]/Encrypt<</Filter/Standard/V 1/R 2/P -4/O<{zeros}>/U<{zeros}>>>"));
+        foreach (var (r, name) in new[]
+        {
+            (TestUtil.RunTool(new PdfDiffTool(), "", file, file), "pdfdiff"),
+            (TestUtil.RunTool(new PdfDumpTool(), "", file), "pdfdump"),
+        })
+        {
+            Assert.Equal(2, r.Exit);
+            Assert.StartsWith($"s1kd-{name}: ERROR: ", r.Err);
+            Assert.Contains("password", r.Err);
+        }
     }
 
     [Fact]
@@ -357,5 +377,164 @@ public class PdfToolTests
         Assert.Equal([1, 4, 5, 6], PdfDumpTool.ParsePageSpec("1,4-6", out _)!.Order());
         Assert.Equal([2, 3], PdfDumpTool.ParsePageSpec(" 3 - 2 ", out _)!.Order());
         Assert.Empty(PdfDumpTool.ParsePageSpec(",", out _)!);
+    }
+}
+
+/// <summary>PDFs written here, for what the FO-rendered fixtures never contain.</summary>
+public class PdfExtractorTests
+{
+    private const string Heading = "BT /F1 12 Tf 60 700 Td (Heading of the page) Tj ET 60 640 200 40 re f";
+
+    private static PdfPageModel Read(string content, string page = "") =>
+        Assert.Single(PdfExtractor.Load(SyntheticPdf.Page(content, page)).Pages);
+
+    private static void Near(Rect expected, Rect actual, double tolerance = 0.5)
+    {
+        Assert.Equal(expected.Left, actual.Left, tolerance);
+        Assert.Equal(expected.Top, actual.Top, tolerance);
+        Assert.Equal(expected.Right, actual.Right, tolerance);
+        Assert.Equal(expected.Bottom, actual.Bottom, tolerance);
+    }
+
+    [Fact]
+    public void A_line_stands_on_its_baseline()
+    {
+        var line = Assert.Single(Read(Heading).Lines);
+        Assert.Equal("Heading of the page", line.Text);
+        Assert.Equal("Helvetica 12.0pt #000000", line.StyleKey);
+        Assert.Equal(142, line.Baseline, 3);
+        Near(Rect.FromEdges(60, 133.3, 168.1, 142), line.Bounds);
+        Assert.Equal(4, line.Words.Count);
+        Assert.Equal(16, line.GlyphCount);
+    }
+
+    [Fact]
+    public void Positions_are_measured_from_the_crop_box()
+    {
+        var page = Read(Heading, "/CropBox[30 40 500 800]");
+        Assert.Equal((470.0, 760.0), (page.Width, page.Height));
+        Assert.Equal(100, Assert.Single(page.Lines).Baseline, 3);
+        Assert.Equal(30, page.Lines[0].Bounds.Left, 3);
+        Near(Rect.FromEdges(30, 120, 230, 160), Assert.Single(page.Graphics).Bounds, 0.01);
+    }
+
+    [Theory]
+    [InlineData(90, 842, 595, 640, 60, 680, 260)]
+    [InlineData(180, 595, 842, 335, 640, 535, 680)]
+    [InlineData(270, 842, 595, 162, 335, 202, 535)]
+    public void A_turned_page_is_read_as_it_is_displayed(int rotation, double width, double height, double left, double top, double right, double bottom)
+    {
+        var page = Read(Heading, $"/Rotate {rotation}");
+        Assert.Equal((width, height, rotation), (page.Width, page.Height, page.Rotation));
+        Assert.Equal("Heading of the page", Assert.Single(page.Lines).Text);
+        Near(Rect.FromEdges(left, top, right, bottom), Assert.Single(page.Graphics).Bounds, 0.01);
+    }
+
+    [Fact]
+    public void Turned_text_is_read_along_its_own_baseline()
+    {
+        var page = Read("BT /F1 10 Tf 0 1 -1 0 300 400 Tm (Up the side) Tj 1 0 0 1 60 500 Tm (Level) Tj 1 0 0 1 310 450 Tm (Beside) Tj ET");
+        Assert.Equal(["Level", "Beside", "Up the side"], page.Lines.Select(l => l.Text));
+        var turned = page.Lines[2].Bounds;
+        Assert.True(turned.Height > 4 * turned.Width);
+        Assert.Equal(442, turned.Bottom, 0.5);
+        Assert.Equal(300, turned.Right, 0.5);
+    }
+
+    [Theory]
+    [InlineData("1 0 0 rg", "#ff0000")]
+    [InlineData("0.6 g", "#999999")]
+    [InlineData("0 0 0 1 k", "#000000")]
+    [InlineData("0.3 0.2 0.1 0.4 k", "#6b7a8a")]
+    [InlineData("/Pattern cs /P1 scn", "#000000")]
+    public void Colours(string op, string expected)
+    {
+        var page = Read($"{op} {Heading}");
+        Assert.Equal(expected, page.Lines[0].Color);
+        Assert.Equal(expected, page.Graphics[0].Color);
+    }
+
+    [Fact]
+    public void Marks()
+    {
+        var page = Read("""
+            50 700 m 300 700 l S
+            q 1 0 0 1 100 100 cm 0 0 m 0 40 100 40 100 0 c S Q
+            300 300 50 50 re W n
+            1 g 50 500 100 100 re f 0 g
+            q 0 80 -40 0 200 200 cm BI /W 1 /H 1 /IM true /BPC 1 ID x EI Q
+            """);
+        Assert.Equal([MarkKind.Rule, MarkKind.Stroke, MarkKind.Image], page.Graphics.Select(g => g.Kind));
+        // The box of a curve is that of what is drawn, not of its control points.
+        Near(Rect.FromEdges(100, 712, 200, 742), page.Graphics[1].Bounds, 0.01);
+        Near(Rect.FromEdges(160, 562, 200, 642), page.Graphics[2].Bounds, 0.01);
+    }
+
+    [Fact]
+    public void Words_end_at_visible_gaps()
+    {
+        Assert.Equal("ab cd", Assert.Single(Read("BT /F1 10 Tf 50 700 Td [(ab)-200(cd)] TJ ET").Lines).Text);
+        Assert.Equal("abcd", Assert.Single(Read("BT /F1 10 Tf 50 700 Td [(ab)-100(cd)] TJ ET").Lines).Text);
+    }
+
+    [Fact]
+    public void An_underscore_hangs_below_the_baseline_only_by_itself()
+    {
+        Assert.Equal(142, Read("BT /F1 12 Tf 60 700 Td (a_b) Tj ET").Lines[0].Bounds.Bottom, 3);
+        Assert.True(Read("BT /F1 12 Tf 60 700 Td (___) Tj ET").Lines[0].Bounds.Bottom > 142.5);
+    }
+
+    [Fact]
+    public void Damaged_files_are_read_or_refused_but_never_crash()
+    {
+        byte[] pdf = File.ReadAllBytes(TestUtil.Sample("specs", "examples", "pdfdiff", "03-identical-md", "reference.pdf"));
+        var random = new Random(5);
+        var damaged = new List<byte[]>();
+        for (int i = 0; i < 40; i++) damaged.Add(pdf[..(pdf.Length * i / 40)]);
+        for (int i = 0; i < 60; i++)
+        {
+            byte[] copy = [.. pdf];
+            for (int n = 0; n < 1 + i; n++) copy[random.Next(copy.Length)] = (byte)random.Next(256);
+            damaged.Add(copy);
+        }
+        foreach (byte[] file in damaged)
+        {
+            try
+            {
+                PdfExtractor.Load(file);
+            }
+            catch (Exception e) when (PdfToolSupport.IsLoadError(e))
+            {
+            }
+        }
+    }
+}
+
+/// <summary>Writes a one-page PDF (595 x 842, Helvetica as F1) from a content stream.</summary>
+internal static class SyntheticPdf
+{
+    public static byte[] Page(string content, string page = "", string trailer = "")
+    {
+        string[] objects =
+        [
+            "<</Type/Catalog/Pages 2 0 R>>",
+            "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            $"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]{page}/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>/Pattern<</P1 6 0 R>>>>>>",
+            $"<</Length {content.Length}>>stream\n{content}\nendstream",
+            "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+            "<</Type/Pattern/PatternType 1/PaintType 1/TilingType 1/BBox[0 0 4 4]/XStep 4/YStep 4/Resources<<>>/Length 23>>stream\n1 0 0 rg 0 0 2 2 re f   \nendstream",
+        ];
+        var pdf = new StringBuilder("%PDF-1.7\n");
+        var offsets = new List<int>();
+        for (int i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(pdf.Length);
+            pdf.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        int start = pdf.Length;
+        pdf.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets) pdf.Append($"{offset:D10} 00000 n \n");
+        pdf.Append($"trailer\n<</Size {objects.Length + 1}/Root 1 0 R{trailer}>>\nstartxref\n{start}\n%%EOF\n");
+        return Encoding.Latin1.GetBytes(pdf.ToString());
     }
 }

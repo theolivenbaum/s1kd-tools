@@ -7,7 +7,7 @@ vocabulary a stylesheet is written in, so that each round of work is aimed at a 
 property rather than at a picture.
 
 Neither has a counterpart in the upstream C s1kd-tools. Both are pure C# — the PDF is
-parsed by [PdfPig](https://github.com/UglyToad/PdfPig) (managed, Apache-2.0), and the
+parsed by [X-Ray.Pdf](https://github.com/curiosity-ai/x-ray-others/tree/main/XRay.Pdf) (managed, MIT), and the
 rasterisation, diffing, clustering and PNG output are in `S1kdTools.Core/Pdf/`. There is no
 native rasteriser, no external process and no scripting runtime involved.
 

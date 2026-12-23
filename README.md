@@ -24,6 +24,9 @@ deliberate difference from the original are in `PROGRESS.md`.
 
 ## Building
 
+The .NET 11 SDK is needed: the library, the CLI and the tests target net11.0
+(`S1kdTools.Interfaces` and `S1kdTools.Schemas` target net8.0).
+
 ```
 dotnet build              # build the solution (S1kdTools.slnx)
 dotnet test               # run the test suite
@@ -50,7 +53,7 @@ dotnet publish src/S1kdTools.Cli -c Release -r linux-x64 \
 
 Supported RIDs include `linux-x64`, `linux-arm64`, `win-x64`, `win-arm64`,
 `osx-x64`, `osx-arm64`. The published single file (`s1kd` / `s1kd.exe`) lands
-in `src/S1kdTools.Cli/bin/Release/net10.0/<RID>/publish/`. The embedded XSLT,
+in `src/S1kdTools.Cli/bin/Release/net11.0/<RID>/publish/`. The embedded XSLT,
 templates and data resources are read from the assembly's manifest, so they
 resolve correctly when bundled into the single-file host.
 
@@ -158,7 +161,7 @@ structure dump of both sides, and the document-wide style differences stated as
 the XSL-FO properties that set them. Detail stops at the first divergent page
 by default because differences cascade; `-a` details them all.
 
-Both tools are pure C# — [PdfPig](https://github.com/UglyToad/PdfPig) parses
+Both tools are pure C# — [X-Ray.Pdf](https://github.com/curiosity-ai/x-ray-others/tree/main/XRay.Pdf) parses
 the PDF, and the rasterisation, clustering and PNG output are in
 `S1kdTools.Core/Pdf/`. No native rasteriser, no external process.
 

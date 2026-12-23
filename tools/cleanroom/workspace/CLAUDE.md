@@ -50,7 +50,7 @@ merge, XPathOf — run it without arguments for usage).
    stylesheets (`aspp -,`, `fmgen -D`, `instance -D` and their long forms). Data
    dumps (templates, `.dmtypes`, `.uom`, …) are allowed.
 4. Write original code. Use the BCL (`System.Xml`, `System.Xml.Xsl`,
-   `System.Xml.Schema`) and the NuGet packages the spec names (FOP.Sharp, PdfPig).
+   `System.Xml.Schema`) and the NuGet packages the spec names (FOP.Sharp, X-Ray.Pdf).
    Any stylesheet you need, you write yourself from the spec's description.
 5. Licence: everything you write is **MIT** (`<PackageLicenseExpression>MIT</PackageLicenseExpression>`).
 6. Commit your work to this workspace's git repository in coherent steps
@@ -58,7 +58,7 @@ merge, XPathOf — run it without arguments for usage).
 
 ## How to work
 
-- Target `net10.0`, `Nullable` and `ImplicitUsings` enabled, warnings treated seriously.
+- Target `net11.0`, `Nullable` and `ImplicitUsings` enabled, warnings treated seriously.
 - Core is the library (pure, testable); the CLI is a thin consumer. Tools are classes
   with a `Run(args, stdin, stdout, stderr)`-style entry point so tests run in-process.
 - `S1kdTools.Editor.Server` must build against your Core unchanged: its use of Core is

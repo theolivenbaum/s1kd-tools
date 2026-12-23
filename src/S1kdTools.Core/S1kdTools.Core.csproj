@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>S1kdTools</RootNamespace>
@@ -12,7 +12,7 @@
     <Authors>S1kdTools contributors</Authors>
     <Company>S1kdTools contributors</Company>
     <Title>S1kdTools.Core: an S1000D CSDB library</Title>
-    <Description>An independent, MIT-licensed .NET implementation of the s1kd-tools library for S1000D technical publications: reading and writing CSDB objects, file names and codes, applicability, metadata, BREX checking, filtered instances, front matter, object creation from templates, block editing with undo and merge, XSL-FO rendering (FOP.Sharp) and PDF comparison (PdfPig). Implements S1kdTools.Interfaces.</Description>
+    <Description>An independent, MIT-licensed .NET implementation of the s1kd-tools library for S1000D technical publications: reading and writing CSDB objects, file names and codes, applicability, metadata, BREX checking, filtered instances, front matter, object creation from templates, block editing with undo and merge, XSL-FO rendering (FOP.Sharp) and PDF comparison (X-Ray.Pdf). Implements S1kdTools.Interfaces.</Description>
     <PackageTags>s1000d;csdb;technical-publications;xml;brex;xsl-fo</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -22,8 +22,8 @@
   <ItemGroup>
     <ProjectReference Include="..\S1kdTools.Interfaces\S1kdTools.Interfaces.csproj" />
     <ProjectReference Include="..\S1kdTools.Schemas\S1kdTools.Schemas.csproj" />
-    <PackageReference Include="FOP.Sharp" Version="26.12.9693" />
-    <PackageReference Include="PdfPig" Version="0.1.15" />
+    <PackageReference Include="FOP.Sharp" Version="26.12.9845" />
+    <PackageReference Include="X-Ray.Pdf" Version="26.12.9842" />
   </ItemGroup>
 
   <!-- Every file under Resources/ is embedded, addressed by its forward-slash path relative to Resources/. -->

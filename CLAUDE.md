@@ -41,7 +41,7 @@ never see `original/`, its git history, or anything derived from it except
   first full pass: 512 of 6,642 substantial lines (7.7%) — 215 public signatures the
   spec prescribes, 139 XSLT lines that are S1000D element lists, 32 message texts, and
   ~125 short idiomatic lines and catalogue entries built from the spec's tables. After the
-  S1000D-conformance fix round: 513 of 7,252 (7.1%), the "other" group unchanged at 112. After the options/file-system/schemas wave: 491 of 7,499 (6.5%), "other" 106.
+  S1000D-conformance fix round: 513 of 7,252 (7.1%), the "other" group unchanged at 112. After the options/file-system/schemas wave: 491 of 7,499 (6.5%), "other" 106. After the move to X-Ray.Pdf: 489 of 7,594 (6.4%), "other" 105.
   Re-run it after clean-room work; a jump in the "other" group is worth a look.
 
 Consequences for anyone working here:

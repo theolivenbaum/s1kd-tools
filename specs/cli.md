@@ -30,7 +30,7 @@ Packaging facts (from the original's project file, relevant to drop-in parity):
 | property | value |
 |---|---|
 | executable / tool command name | `s1kd` (packed as a .NET global tool, package id `S1kdTools.Cli`, version `0.1.0`) |
-| target framework | net10.0 |
+| target framework | net11.0 (the original: net10.0) |
 | `InvariantGlobalization` | true (culture-independent formatting everywhere) |
 | root namespace of tool classes | `S1kdTools.Tools` (not a public contract; see §4) |
 

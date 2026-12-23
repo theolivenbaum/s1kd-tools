@@ -15,10 +15,29 @@ such documents: a synthetic ink raster per page, a pixel diff clustered into reg
 line-by-line structural diff, a style-property diff, a parity score out of 100, and
 Markdown/JSON reports. There is no C counterpart; it is .NET-only.
 
-Everything is pure managed code. PDF parsing is **PdfPig 0.1.15** (NuGet `PdfPig`,
-Apache-2.0). The clean room should use the same package and version: line grouping,
-word boxes, font names and path bounds all come from PdfPig and any difference in its
-output changes every number downstream.
+Everything is pure managed code. The original parses PDF with PdfPig 0.1.15, and this
+document describes its results in PdfPig's terms.
+
+**Decision (December 2026): the reimplementation reads PDF with `X-Ray.Pdf`** (NuGet,
+MIT, pure managed, net11.0, namespace `XRay.Pdf`; 26.12.9842 or later), not with PdfPig.
+The names of PdfPig's API below therefore say *what quantity is meant*, not what to call:
+
+* a **letter** is one shown glyph with its Unicode text, font name, bold / italic /
+  weight, point size (the size as drawn on the page, text matrix included), fill colour,
+  and start of baseline;
+* a **word** is a run of letters separated by a space or a visible gap, with the union of
+  its letters' boxes as its box. A letter's box is horizontally its advance and
+  vertically its glyph outline; where the package gives another vertical extent, prefer
+  the outline, because region and ink results depend on it;
+* a **path** is one painted path with its fill or stroke colour and the bounds of its
+  geometry without line width; an **image** is one drawn image with the box it covers.
+
+Exact equality with the oracle is no longer required for the numbers that come out of the
+reading library. Required: same lines with the same text, font, size, weight, colour and
+order; positions and boxes within 0.5 pt; same marks and kinds; and in the examples of
+`pdfdiff` and `pdfdump` the same exit code, findings, and pages reported as different,
+with scores within 0.5. Record any example that differs, with the reason, in
+`PROGRESS.md`.
 
 ## 2. Conventions that hold everywhere
 
@@ -95,10 +114,13 @@ Exceptions from PdfPig are **not** caught here (see the tools for what happens).
 
 ### 4.2 Page frame
 
-From `page.CropBox.Bounds` (a PdfPig rectangle): `originX = Left`, `originTop = Top`,
-`Width`, `Height`. A PdfPig rectangle `r` maps to
-`Rect.FromEdges(r.Left − originX, originTop − r.Top, r.Right − originX, originTop − r.Bottom)`.
-`Number` = `page.Number`, `Rotation` = `page.Rotation.Value`. Rotation is not applied.
+The frame is the **page as displayed**: the crop box, turned by the page's `/Rotate`, with its
+top left corner at 0,0 and y growing downwards. `Width` and `Height` are those of the displayed
+page (exchanged for a rotation of 90 or 270). The offset of a crop box that does not start at 0,0
+is subtracted once. `Number` is the 1-based page number and `Rotation` the page's rotation in degrees.
+
+(The original subtracted the crop box offset twice and moved the marks of a turned page out of the
+page; the reimplementation deliberately does not. See Q-800.)
 
 ### 4.3 Words → lines
 
@@ -107,6 +129,9 @@ From `page.CropBox.Bounds` (a PdfPig rectangle): `originX = Left`, `originTop = 
    letters.
 2. For each kept word: **baseline** = `originTop − median(letter.StartBaseLine.Y over its letters)`;
    **bounds** = mapped `word.BoundingBox`.
+   The bottom of a word's box is its baseline (descenders are not included; only a word made of
+   underscores alone lies below it), its top the highest glyph outline, and its right edge the larger
+   of the last letter's advance and its outline's right edge.
 3. Sort the words by baseline ascending, then by bounds-left ascending.
 4. Walk them in that order, accumulating a "current" group. Before adding a word to a
    non-empty group, compute the group's dominant size *S* (see 4.5, over all letters of
@@ -145,6 +170,7 @@ For the words of one run, ordered by left edge, with all their letters:
   group key; 0 when there are no letters.
 * **Dominant font**: group by normalised `letter.FontDetails.Name`; most frequent.
 * **Dominant colour**: group by `#rrggbb` of `letter.Color`; most frequent.
+  CMYK becomes red = (1 − c)(1 − k), green = (1 − m)(1 − k), blue = (1 − y)(1 − k); for graphics too.
 * **`NormaliseFontName(name)`** (public): null or empty → `(unknown)`; if the name is
   longer than 7 characters and its 7th character (index 6) is `+`, drop the first 7
   characters (the subset tag). `VDMHZV+Liberation Serif` → `Liberation Serif`;

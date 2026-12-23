@@ -211,7 +211,7 @@ public sealed class PdfDiffTool : Tool
         }
         catch (Exception e) when (PdfToolSupport.IsLoadError(e))
         {
-            Error(io, e.Message);
+            Error(io, PdfToolSupport.LoadErrorMessage(e));
             return ExitError;
         }
     }
