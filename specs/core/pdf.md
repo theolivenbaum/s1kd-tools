@@ -114,10 +114,13 @@ Exceptions from PdfPig are **not** caught here (see the tools for what happens).
 
 ### 4.2 Page frame
 
-From `page.CropBox.Bounds` (a PdfPig rectangle): `originX = Left`, `originTop = Top`,
-`Width`, `Height`. A PdfPig rectangle `r` maps to
-`Rect.FromEdges(r.Left − originX, originTop − r.Top, r.Right − originX, originTop − r.Bottom)`.
-`Number` = `page.Number`, `Rotation` = `page.Rotation.Value`. Rotation is not applied.
+The frame is the **page as displayed**: the crop box, turned by the page's `/Rotate`, with its
+top left corner at 0,0 and y growing downwards. `Width` and `Height` are those of the displayed
+page (exchanged for a rotation of 90 or 270). The offset of a crop box that does not start at 0,0
+is subtracted once. `Number` is the 1-based page number and `Rotation` the page's rotation in degrees.
+
+(The original subtracted the crop box offset twice and moved the marks of a turned page out of the
+page; the reimplementation deliberately does not. See Q-800.)
 
 ### 4.3 Words → lines
 
@@ -126,6 +129,9 @@ From `page.CropBox.Bounds` (a PdfPig rectangle): `originX = Left`, `originTop = 
    letters.
 2. For each kept word: **baseline** = `originTop − median(letter.StartBaseLine.Y over its letters)`;
    **bounds** = mapped `word.BoundingBox`.
+   The bottom of a word's box is its baseline (descenders are not included; only a word made of
+   underscores alone lies below it), its top the highest glyph outline, and its right edge the larger
+   of the last letter's advance and its outline's right edge.
 3. Sort the words by baseline ascending, then by bounds-left ascending.
 4. Walk them in that order, accumulating a "current" group. Before adding a word to a
    non-empty group, compute the group's dominant size *S* (see 4.5, over all letters of
@@ -164,6 +170,7 @@ For the words of one run, ordered by left edge, with all their letters:
   group key; 0 when there are no letters.
 * **Dominant font**: group by normalised `letter.FontDetails.Name`; most frequent.
 * **Dominant colour**: group by `#rrggbb` of `letter.Color`; most frequent.
+  CMYK becomes red = (1 − c)(1 − k), green = (1 − m)(1 − k), blue = (1 − y)(1 − k); for graphics too.
 * **`NormaliseFontName(name)`** (public): null or empty → `(unknown)`; if the name is
   longer than 7 characters and its 7th character (index 6) is `+`, drop the first 7
   characters (the subset tag). `VDMHZV+Liberation Serif` → `Liberation Serif`;

@@ -1,20 +1,20 @@
 # PROGRESS
 
 Clean-room reimplementation of **S1kdTools.Core** (library) and **S1kdTools.Cli** (the `s1kd`
-program), MIT, net10.0, written from `specs/` and by differential testing against the oracle.
+program), MIT, net11.0 (Interfaces and Schemas: net8.0), written from `specs/` and by differential testing against the oracle.
 Status: **all 35 tools and every library area are implemented**; this file is the final status.
 
 ## Numbers
 
 | check | command | result |
 |---|---|---|
-| build | `dotnet build S1kdTools.slnx` | 0 errors, 0 code warnings (NuGet prints NU1902/NU1903 advisories for `SixLabors.ImageSharp` and `System.Security.Cryptography.Pkcs`, transitive through FOP.Sharp) |
-| unit tests | `dotnet test S1kdTools.slnx` | 1 509 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`); material absent (`S1KD_SPECS=<empty dir>`): 1 398 passed, 27 skipped (the official tests), 0 failed. Of these, 403 run on an `InMemoryFileSystem` (`InMemoryTests`: every simple example transcript and the host operations) and `IndependenceTests` scans Core for ambient state. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
+| build | `dotnet build S1kdTools.slnx` | 0 errors, 0 warnings (.NET 11 SDK) |
+| unit tests | `dotnet test S1kdTools.slnx` | 1 509 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`; measured before the move to X-Ray.Pdf, which added 16 tests); material absent (`S1KD_SPECS=<empty dir>`): 1 414 passed, 27 skipped (the official tests), 0 failed. Of these, 403 run on an `InMemoryFileSystem` (`InMemoryTests`: every simple example transcript and the host operations) and `IndependenceTests` scans Core for ambient state. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
 | examples | `tools/run-examples.py` | 534 passed, 0 failed, 12 deliberate deviations (`DEVIATION` files), 127 listed deviations (7 appcheck cases this wave: their sample objects fail the embedded schema) — cases that differ on purpose because of the S1000D-conformance fixes, to be marked `DEVIATION`, listed with reason and finding in `review/DEVIATIONS-TO-MARK.md` and `deliberate-deviations.txt` (a listed case that matched the oracle would be reported `STALE` and fail); plus 35 editing cases listed the same way (insert options narrowed, F14) |
 | parity sweep | `tests/scripts/parity-sweep.py` | 19 887 runs over all 35 tools: 17 302 identical, 11 recorded deviations, 2 574 differences, every one classified as a deliberate deviation (see "Parity sweep"); unchanged by the options wave (validate's 1 185 now validate against the embedded schemas where the oracle reports them unavailable) |
 | official sweep | `tests/scripts/official-sweep.py` | 16 168 runs: 13 960 identical, 2 208 different, every one a deliberate deviation (see "Official sweep") |
 | editing insert validity | `tests/scripts/edit-insert-validity.py` (Bike 6/7 proced/descript/fault/crew modules) | with no environment configuration (embedded schemas): 116 modules, 10 888 options offered, 0 of 2 348 distinct inserts make a valid module invalid; fallback rules alone (an object whose schema is not available): 45 of 2 366 (22 combinations; see "Known gaps") |
-| packages | `dotnet pack -c Release` | Interfaces (27 KB), Schemas (529 KB; licence file `NOTICE.md`), Core (686 KB, depends on Interfaces, Schemas, FOP.Sharp, PdfPig), Cli (8.2 MB, a .NET tool, command `s1kd`), Editor.Server (30 KB): all succeed, each with a README |
+| packages | `dotnet pack -c Release` | Interfaces (27 KB), Schemas (529 KB; licence file `NOTICE.md`), Core (695 KB, depends on Interfaces, Schemas, FOP.Sharp, X-Ray.Pdf), Cli (172 MB, a .NET tool, command `s1kd`; nearly all of it SkiaSharp's native libraries and their Windows .pdb files, which come with FOP.Sharp), Editor.Server (30 KB): all succeed, each with a README |
 | Editor.Server | builds against this Core | yes, updated to the options API (`EditorOptions.Tools`) |
 
 ## Status by tool and area
@@ -51,8 +51,8 @@ targeted probes run while each tool was written.
 | newpm | done | 15/24 (9 deliberate deviations) | sweep 2 cases; earlier probes | write failure: clean error (exit 134 kept) |
 | newsmc | done | 13/17 (4 deliberate deviations) | sweep 1 case; earlier probes | write failure: clean error (exit 134 kept) |
 | newupf | done | 14/15 (1 deliberate deviation) | sweep 3 runs on fossig modules; earlier probes (identical/swapped inputs, control indicators) | `'` in an identifying value works; write/read failures: clean error |
-| pdfdiff | done | 42/42 | sweep: 4 comparisons of oracle-rendered demo PDFs (text, json, `-a`); earlier demo and editor-CSDB runs | non-PDF input: clean error |
-| pdfdump | done | 28/28 | sweep 3 runs (`-J`, `-p`); earlier 30 editor-CSDB renders | non-PDF input: clean error |
+| pdfdiff | done | 42/42 | sweep: 4 comparisons of oracle-rendered demo PDFs (text, json, `-a`); earlier demo and editor-CSDB runs | non-PDF and password-protected input: clean error; PDFs that are not FO output, see below |
+| pdfdump | done | 28/28 | sweep 3 runs (`-J`, `-p`); earlier 30 editor-CSDB renders | non-PDF and password-protected input: clean error; PDFs that are not FO output, see below |
 | ref | done | 19/21 (2 deliberate deviations) | sweep 4 sets over all samples; 72 code-suffix probes, DME downgrades; earlier ~50 probes | SMC/SME and learn-code references to ≤ 3.0: clean error exit 2; `URN:` with options; `-r` from stdin read once |
 | refs | done | 23/30 (7 deliberate deviations) | sweep default, `-x -a`, `-i -f`; earlier ≈ 3 300 runs, where-used probes | real line numbers; ICN entity files; `-R -s` ICNs once |
 | render | done | 21/21 | sweep text/md/html with the three demo stylesheets; PDFs via pdfdiff (parity 100) | — |
@@ -443,8 +443,26 @@ documented bug the spec allows us to fix, or a stylesheet the clean room had to 
   46, 72 … is built in), and Support and training equipment (category tables, not checked).
 
 **pdfdiff, pdfdump**
-- Non-PDF input: `s1kd-<tool>: ERROR: Could not find the version header comment at the start of the
-  document.`, exit 2 (oracle: unhandled `PdfDocumentFormatException`).
+- Non-PDF input: `s1kd-<tool>: ERROR: not a PDF file, or too damaged to read (…)`, exit 2 (oracle:
+  unhandled exception). A file that needs a password: exit 2 with X-Ray.Pdf's message. A truncated file is
+  read as far as its objects are intact.
+- **PDF is read with X-Ray.Pdf** (`specs/core/pdf.md` §1); the oracle uses another library. All 69 pdfdiff and
+  pdfdump examples are the same byte for byte, and in 39 PDFs, nearly all rendered from FO (examples, samples, editor
+  datasets; 1 955 lines) every line, word, mark, style and colour is the same, positions within 0.001 pt.
+  Files FO does not produce differ where the oracle's reading is wrong or a guess:
+  - a crop box that does not start at 0,0: the oracle subtracts its corner twice; here once;
+  - `/Rotate`: here text and marks are in the frame of the page as displayed. The oracle places turned
+    pages outside that frame and reads their text letter by letter;
+  - text turned on the page: whole words and lines along its own baseline, listed after the horizontal lines
+    (oracle: single letters);
+  - letter-spaced text: a gap over 0.15 em ends a word. The oracle's limit moves with the text around it;
+  - fonts that are not embedded: glyph boxes come from the substitute font X-Ray.Pdf carries (its Liberation
+    fonts). Tops of letters move by up to 0.12 em for Courier and 0.06 em for Helvetica and Times,
+    of punctuation by up to 0.17 em; for fonts that are not standard the oracle takes the box of the whole
+    font for every letter;
+  - a path used only for clipping is no mark (oracle: a black stroke); boxes of turned images and paths are
+    upright (oracle: can have negative height);
+  - pattern colours are read (oracle: the file fails with exit 2).
 
 **ref**
 - `-$` 3.0 or older of an SMC/SME reference: `ref: ERROR: <element> cannot be converted to issue

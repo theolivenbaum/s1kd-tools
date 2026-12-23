@@ -1,19 +1,26 @@
 // SPDX-License-Identifier: MIT
 
 using System.Globalization;
-using UglyToad.PdfPig;
-using UglyToad.PdfPig.Content;
-using UglyToad.PdfPig.Core;
-using UglyToad.PdfPig.Graphics.Colors;
 
 using S1kdTools.IO;
 
+using XRay.Pdf;
+
 namespace S1kdTools.Pdf;
 
-/// <summary>Reads a PDF (through PdfPig) into the top-left page model. The only place PDF coordinates are seen.</summary>
+/// <summary>Reads a PDF (through X-Ray.Pdf) into the top-left page model. The only place PDF coordinates are seen.</summary>
 public static class PdfExtractor
 {
-    /// <summary>Loads every page of the PDF at <paramref name="path"/> of <paramref name="fileSystem"/>. PdfPig's exceptions propagate.</summary>
+    // One engine for the process, as the package asks for. No fonts of the operating system: the boxes of
+    // text in fonts that are not embedded must not depend on the machine.
+    private static readonly Lazy<PdfEngine> Engine = new(() => new PdfEngine(new PdfOptions()
+        .UseStandard14Fonts()
+        .UsePredefinedCMaps()
+        .UseSystemFontResolver(null)
+        .WithSystemFontIndexPath(null)
+        .UseColorManagement(new PlainColorManagement())));
+
+    /// <summary>Loads every page of the PDF at <paramref name="path"/> of <paramref name="fileSystem"/>. See <see cref="Load(byte[], string)"/> for the exceptions.</summary>
     public static PdfDocumentModel Load(IS1kdFileSystem fileSystem, string path)
     {
         ArgumentNullException.ThrowIfNull(fileSystem);
@@ -21,16 +28,19 @@ public static class PdfExtractor
         return Load(fileSystem.ReadAllBytes(path), path);
     }
 
-    /// <summary>Loads every page of a PDF held in memory; <paramref name="name"/> is recorded as its path. PdfPig's exceptions propagate.</summary>
+    /// <summary>
+    /// Loads every page of a PDF held in memory; <paramref name="name"/> is recorded as its path. X-Ray.Pdf's
+    /// exceptions propagate: <see cref="XRay.Pdf.Diagnostics.DiagnosticException"/> for data that is not a PDF,
+    /// <see cref="XRay.Pdf.Security.PdfPasswordException"/> for a file that needs a password.
+    /// </summary>
     public static PdfDocumentModel Load(byte[] pdf, string name = "(memory)")
     {
         ArgumentNullException.ThrowIfNull(pdf);
-        string path = name;
-        using var document = PdfDocument.Open(pdf, new ParsingOptions { UseLenientParsing = true });
+        using var document = Engine.Value.Open(pdf);
         var pages = new List<PdfPageModel>();
-        for (int i = 1; i <= document.NumberOfPages; i++)
-            pages.Add(ReadPage(document.GetPage(i)));
-        return new PdfDocumentModel { Path = path, Pages = pages };
+        for (int i = 0; i < document.Pages.Count; i++)
+            pages.Add(ReadPage(document.Pages[i], i + 1));
+        return new PdfDocumentModel { Path = name, Pages = pages };
     }
 
     /// <summary>Drops a 6-letter subset tag (<c>ABCDEF+</c>); <c>(unknown)</c> for null or empty.</summary>
@@ -55,128 +65,170 @@ public static class PdfExtractor
     internal static double Darkness(double r, double g, double b) =>
         PdfMath.Clamp01(1 - (0.299 * r + 0.587 * g + 0.114 * b));
 
-    internal static double DarknessOf(IColor? color)
+    // A word with its place along and across its own reading direction: for ordinary horizontal text, Start
+    // and End are its left and right edges and Across is the distance of its baseline from the page top.
+    private sealed record WordInfo(string Text, Rect Bounds, double Start, double End, double Across, double Baseline, IReadOnlyList<PdfLetter> Letters);
+
+    private static PdfPageModel ReadPage(PdfPage page, int number)
     {
-        if (color is null) return 1.0;
-        var (r, g, b) = color.ToRGBValues();
-        return Darkness(PdfMath.Clamp01(r), PdfMath.Clamp01(g), PdfMath.Clamp01(b));
-    }
+        var content = PdfPageReader.Read(page);
 
-    internal static string HexOf(IColor? color)
-    {
-        if (color is null) return "#000000";
-        var (r, g, b) = color.ToRGBValues();
-        static int Channel(double v) => (int)Math.Round(PdfMath.Clamp01(v) * 255);
-        return string.Create(CultureInfo.InvariantCulture, $"#{Channel(r):x2}{Channel(g):x2}{Channel(b):x2}");
-    }
-
-    private sealed record Frame(double OriginX, double OriginTop)
-    {
-        public Rect Map(PdfRectangle r) => Rect.FromEdges(r.Left - OriginX, OriginTop - r.Top, r.Right - OriginX, OriginTop - r.Bottom);
-    }
-
-    private sealed record WordInfo(string Text, Rect Bounds, double Baseline, IReadOnlyList<Letter> Letters);
-
-    private static PdfPageModel ReadPage(Page page)
-    {
-        var crop = page.CropBox.Bounds;
-        var frame = new Frame(crop.Left, crop.Top);
-
-        var words = new List<WordInfo>();
-        foreach (var word in page.GetWords())
-        {
-            if (string.IsNullOrWhiteSpace(word.Text) || word.Letters.Count == 0) continue;
-            double baseline = frame.OriginTop - PdfMath.Median(word.Letters.Select(l => l.StartBaseLine.Y));
-            words.Add(new WordInfo(word.Text, frame.Map(word.BoundingBox), baseline, word.Letters.ToList()));
-        }
-        words = words.OrderBy(w => w.Baseline).ThenBy(w => w.Bounds.Left).ToList();
-
+        // Horizontal text first, then each other reading direction by itself: letters of turned text share
+        // no baseline with the lines they stand beside.
         var lines = new List<TextLine>();
-        var group = new List<WordInfo>();
-        foreach (var w in words)
-        {
-            if (group.Count > 0)
-            {
-                double size = DominantSize(group.SelectMany(g => g.Letters));
-                double tolerance = Math.Max(0.8, 0.35 * size);
-                if (w.Baseline - group[^1].Baseline > tolerance)
-                {
-                    SplitColumns(group, lines);
-                    group = new List<WordInfo>();
-                }
-            }
-            group.Add(w);
-        }
-        if (group.Count > 0) SplitColumns(group, lines);
+        foreach (var direction in content.Letters.GroupBy(l => l.Direction).OrderBy(g => g.Key))
+            BuildLines(BuildWords(direction, direction.Key), lines);
 
         var graphics = new List<GraphicMark>();
-        foreach (var path in page.Paths)
+        foreach (var path in content.Paths)
         {
-            var box = path.GetBoundingRectangle();
-            if (box is null) continue;
-            var color = path.IsFilled ? path.FillColor : path.StrokeColor;
-            double darkness = DarknessOf(color);
+            double darkness = Darkness(path.Color.R, path.Color.G, path.Color.B);
             if (darkness < 0.04) continue;
-            var r = frame.Map(box.Value);
+            var r = path.Bounds;
             double w = r.Width, h = r.Height;
             if (w <= 0 && h <= 0) continue;
             double thin = Math.Min(w, h), along = Math.Max(w, h);
             var kind = thin <= 3.0 && along >= 4 * thin ? MarkKind.Rule : path.IsFilled ? MarkKind.Fill : MarkKind.Stroke;
-            graphics.Add(new GraphicMark { Kind = kind, Bounds = r, Color = HexOf(color), Darkness = darkness });
+            graphics.Add(new GraphicMark { Kind = kind, Bounds = r, Color = path.Color.Hex, Darkness = darkness });
         }
-        foreach (var image in page.GetImages())
-            graphics.Add(new GraphicMark { Kind = MarkKind.Image, Bounds = frame.Map(image.BoundingBox), Color = "(image)", Darkness = 0.5 });
+        foreach (var image in content.Images)
+            graphics.Add(new GraphicMark { Kind = MarkKind.Image, Bounds = image, Color = "(image)", Darkness = 0.5 });
 
         return new PdfPageModel
         {
-            Number = page.Number,
-            Width = crop.Width,
-            Height = crop.Height,
-            Rotation = page.Rotation.Value,
+            Number = number,
+            Width = content.Width,
+            Height = content.Height,
+            Rotation = content.Rotation,
             Lines = lines,
             Graphics = graphics,
         };
     }
 
-    private static double DominantSize(IEnumerable<Letter> letters)
+    /// <summary>
+    /// The words of the letters of one reading direction. Letters are taken row by row (half a point of
+    /// difference in baseline starts another row) and along the row; a word ends at white space, at a
+    /// visible gap, and where the size changes.
+    /// </summary>
+    private static List<WordInfo> BuildWords(IEnumerable<PdfLetter> letters, int direction)
     {
-        var any = false;
-        var keys = letters.Select(l => { any = true; return Math.Round(l.PointSize, 1); }).ToList();
-        return any ? PdfMath.MostFrequent(keys) : 0;
+        var (sin, cos) = direction % 90 == 0
+            ? direction switch { 0 => (0.0, 1.0), 90 => (1.0, 0.0), 180 => (0.0, -1.0), _ => (-1.0, 0.0) }
+            : Math.SinCos(direction * Math.PI / 180);
+        double Along(double x, double y) => x * cos + y * sin;
+        double Across(PdfLetter l) => l.Y * cos - l.X * sin;
+
+        var words = new List<WordInfo>();
+        var word = new List<PdfLetter>();
+        void Close()
+        {
+            if (word.Count == 0) return;
+            string text = string.Concat(word.Select(l => l.Text));
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                // An underscore inside a word does not take the word's box below the baseline.
+                bool standing = word.Any(l => !l.IsBelowBaseline);
+                Rect BoxOf(PdfLetter l) => standing && l.IsBelowBaseline ? l.Foot : l.Bounds;
+                var bounds = BoxOf(word[0]);
+                foreach (var l in word.Skip(1)) bounds = bounds.Union(BoxOf(l));
+                bool horizontal = direction == 0;
+                words.Add(new WordInfo(text, bounds,
+                    horizontal ? bounds.Left : word.Min(l => Along(l.X, l.Y)),
+                    horizontal ? bounds.Right : word.Max(l => Along(l.EndX, l.EndY)),
+                    PdfMath.Median(word.Select(Across)), PdfMath.Median(word.Select(l => l.Y)), word.ToList()));
+            }
+            word.Clear();
+        }
+
+        var rows = new List<List<PdfLetter>>();
+        double last = double.NegativeInfinity;
+        foreach (var l in letters.OrderBy(Across))
+        {
+            double across = Across(l);
+            if (rows.Count == 0 || across - last > 0.5) rows.Add([]);
+            rows[^1].Add(l);
+            last = across;
+        }
+
+        foreach (var row in rows)
+        {
+            PdfLetter? previous = null;
+            foreach (var l in row.OrderBy(l => Along(l.X, l.Y)))
+            {
+                if (string.IsNullOrWhiteSpace(l.Text))
+                {
+                    Close();
+                    previous = null;
+                    continue;
+                }
+                if (previous is { } p)
+                {
+                    double gap = Along(l.X, l.Y) - Along(p.EndX, p.EndY);
+                    if (gap > WordGap * Math.Max(p.Size, l.Size) || Math.Abs(p.Size - l.Size) > 0.1) Close();
+                }
+                word.Add(l);
+                previous = l;
+            }
+            Close();
+        }
+        return words;
+    }
+
+    /// <summary>
+    /// The gap between two letters, in ems, that separates words when no space character does. Letter-spaced
+    /// text with more than this between its letters is read as single letters.
+    /// </summary>
+    private const double WordGap = 0.15;
+
+    private static void BuildLines(List<WordInfo> words, List<TextLine> lines)
+    {
+        var group = new List<WordInfo>();
+        foreach (var w in words.OrderBy(w => w.Across).ThenBy(w => w.Start))
+        {
+            if (group.Count > 0)
+            {
+                double tolerance = Math.Max(0.8, 0.35 * DominantSize(group.SelectMany(g => g.Letters)));
+                if (w.Across - group[^1].Across > tolerance)
+                {
+                    SplitColumns(group, lines);
+                    group = [];
+                }
+            }
+            group.Add(w);
+        }
+        if (group.Count > 0) SplitColumns(group, lines);
+    }
+
+    private static double DominantSize(IEnumerable<PdfLetter> letters)
+    {
+        var keys = letters.Select(l => Math.Round(l.Size, 1)).ToList();
+        return keys.Count > 0 ? PdfMath.MostFrequent(keys) : 0;
     }
 
     private static void SplitColumns(List<WordInfo> group, List<TextLine> lines)
     {
-        var ordered = group.OrderBy(w => w.Bounds.Left).ToList();
-        double size = DominantSize(ordered.SelectMany(w => w.Letters));
-        double columnGap = Math.Max(10.0, 2.5 * size);
+        var ordered = group.OrderBy(w => w.Start).ToList();
+        double columnGap = Math.Max(10.0, 2.5 * DominantSize(ordered.SelectMany(w => w.Letters)));
         var run = new List<WordInfo>();
         foreach (var w in ordered)
         {
-            if (run.Count > 0 && w.Bounds.Left - run[^1].Bounds.Right > columnGap)
+            if (run.Count > 0 && w.Start - run[^1].End > columnGap)
             {
                 lines.Add(BuildLine(run));
-                run = new List<WordInfo>();
+                run = [];
             }
             run.Add(w);
         }
         if (run.Count > 0) lines.Add(BuildLine(run));
     }
 
-    private static TextLine BuildLine(List<WordInfo> run)
+    private static TextLine BuildLine(List<WordInfo> words)
     {
-        var words = run.OrderBy(w => w.Bounds.Left).ToList();
         var letters = words.SelectMany(w => w.Letters).ToList();
         var bounds = words[0].Bounds;
         foreach (var w in words.Skip(1)) bounds = bounds.Union(w.Bounds);
 
-        string font = letters.Count == 0 ? "(unknown)" : PdfMath.MostFrequent(letters.Select(l => NormaliseFontName(l.FontDetails?.Name)))!;
-        string color = letters.Count == 0 ? "#000000" : PdfMath.MostFrequent(letters.Select(l => HexOf(l.Color)))!;
-        bool bold = font.Contains("bold", StringComparison.OrdinalIgnoreCase) || font.Contains("black", StringComparison.OrdinalIgnoreCase) ||
-                    letters.Any(l => l.FontDetails is { } d && (d.IsBold || d.Weight >= 600));
-        bool italic = font.Contains("italic", StringComparison.OrdinalIgnoreCase) || font.Contains("oblique", StringComparison.OrdinalIgnoreCase) ||
-                      letters.Any(l => l.FontDetails is { IsItalic: true });
-
+        string font = PdfMath.MostFrequent(letters.Select(l => NormaliseFontName(l.Font.Name)))!;
         return new TextLine
         {
             Text = string.Join(" ", words.Select(w => w.Text)),
@@ -184,9 +236,11 @@ public static class PdfExtractor
             Baseline = PdfMath.Median(words.Select(w => w.Baseline)),
             FontName = font,
             FontSize = Math.Round(DominantSize(letters), 1),
-            Bold = bold,
-            Italic = italic,
-            Color = color,
+            Bold = font.Contains("bold", StringComparison.OrdinalIgnoreCase) || font.Contains("black", StringComparison.OrdinalIgnoreCase) ||
+                   letters.Any(l => l.Font.IsBold),
+            Italic = font.Contains("italic", StringComparison.OrdinalIgnoreCase) || font.Contains("oblique", StringComparison.OrdinalIgnoreCase) ||
+                     letters.Any(l => l.Font.IsItalic),
+            Color = PdfMath.MostFrequent(letters.Select(l => l.Color.Hex))!,
             Words = words.Select(w => new WordBox { Text = w.Text, Bounds = w.Bounds }).ToList(),
             GlyphCount = letters.Count,
         };
