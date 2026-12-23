@@ -30,7 +30,7 @@ fi
 rm -rf "$CLEAN"; mkdir -p "$CLEAN/src" "$CLEAN/samples" "$CLEAN/tests" /tmp/cleanroom
 X="--exclude bin/ --exclude obj/"
 rsync -a $X "$REPO/src/S1kdTools.Interfaces" "$REPO/src/S1kdTools.Editor.Server" "$REPO/src/S1kdTools.Editor" "$CLEAN/src/"
-for d in S1kdTools.Core S1kdTools.Cli; do [ -d "$REPO/src/$d" ] && rsync -a $X "$REPO/src/$d" "$CLEAN/src/"; done
+for d in S1kdTools.Core S1kdTools.Cli S1kdTools.Schemas; do [ -d "$REPO/src/$d" ] && rsync -a $X "$REPO/src/$d" "$CLEAN/src/"; done
 [ -d "$REPO/tests/S1kdTools.Tests" ] && rsync -a $X "$REPO/tests/S1kdTools.Tests" "$CLEAN/tests/"
 rsync -a $X "$REPO/samples/datasets" "$REPO/samples/editor" "$REPO/samples/README.md" "$CLEAN/samples/"
 rsync -a "$REPO/doc" "$REPO/specs" "$CLEAN/"

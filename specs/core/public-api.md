@@ -22,12 +22,12 @@ area files (`foundation.md`, `applicability.md`, `metadata.md`), not here.
 |---|---|---|
 | Assembly name | **`S1kdTools.Core`** | `S1kdToolsRuntime.ImplementationAssemblyName` is `"S1kdTools.Core"`: an application compiled against the interfaces alone loads Core by this name. |
 | Project path | `src/S1kdTools.Core/S1kdTools.Core.csproj` | `src/S1kdTools.Editor.Server/S1kdTools.Editor.Server.csproj` has a `ProjectReference` to `..\S1kdTools.Core\S1kdTools.Core.csproj`. |
-| Target framework | net10.0 (net8.0-compatible APIs preferred) | Editor.Server and the tests are net10.0. |
+| Target framework | **net11.0** (the original: net10.0) | `X-Ray.Pdf` needs it. Core, Cli, Editor.Server, the tests and the sample host move together; Interfaces and Schemas stay net8.0. |
 | Root namespace | `S1kdTools` | — |
 | Namespaces | `S1kdTools` (XML, CSDB, metadata, applicability, BREX, rendering, resources), `S1kdTools.Editing` (editing engine), `S1kdTools.Pdf` (PDF comparison), `S1kdTools.Xslt` (EXSLT shim), `S1kdTools.Glue` (the provider) | Editor.Server writes `using S1kdTools;` and `using S1kdTools.Editing;` and uses the types below unqualified. Note `S1kdTools.IResourceResolver`, `S1kdTools.Editing.EditCommand`, `EditDocument`, `PaletteEntry`, the exceptions etc. live in the **interfaces** assembly under these same namespaces; Core must not redefine them. |
 | Project reference | `src/S1kdTools.Interfaces` | Core implements its contract. |
 | NuGet: rendering | **`FOP.Sharp` 26.12.9693** (C# port of Apache FOP; ≥ 26.8.4328 is required for the resource hook used by `FoRenderer.Render(..., resources)`) | third-party, may be used by the clean room |
-| NuGet: PDF reading | **`PdfPig` 0.1.15** (Apache-2.0, pure managed) | for `pdfdiff` / `pdfdump` (`specs/core/pdf.md`) |
+| NuGet: PDF reading | **`X-Ray.Pdf` 26.12.9842** (MIT, pure managed; the original uses PdfPig 0.1.15) | for `pdfdiff` / `pdfdump` (`specs/core/pdf.md`) |
 | Embedded resources | everything under the project's `Resources/` folder, addressed as `"<folder>/<file>"` | `foundation.md` §5; `EditStylesheet.DefaultResource = "editing/edit.xsl"` |
 | Package metadata (original) | PackageId `S1kdTools.Core`, version 0.1.0 | the reimplementation is MIT, so its licence expression differs |
 

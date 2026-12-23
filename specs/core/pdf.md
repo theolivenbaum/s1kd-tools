@@ -15,10 +15,29 @@ such documents: a synthetic ink raster per page, a pixel diff clustered into reg
 line-by-line structural diff, a style-property diff, a parity score out of 100, and
 Markdown/JSON reports. There is no C counterpart; it is .NET-only.
 
-Everything is pure managed code. PDF parsing is **PdfPig 0.1.15** (NuGet `PdfPig`,
-Apache-2.0). The clean room should use the same package and version: line grouping,
-word boxes, font names and path bounds all come from PdfPig and any difference in its
-output changes every number downstream.
+Everything is pure managed code. The original parses PDF with PdfPig 0.1.15, and this
+document describes its results in PdfPig's terms.
+
+**Decision (December 2026): the reimplementation reads PDF with `X-Ray.Pdf`** (NuGet,
+MIT, pure managed, net11.0, namespace `XRay.Pdf`; 26.12.9842 or later), not with PdfPig.
+The names of PdfPig's API below therefore say *what quantity is meant*, not what to call:
+
+* a **letter** is one shown glyph with its Unicode text, font name, bold / italic /
+  weight, point size (the size as drawn on the page, text matrix included), fill colour,
+  and start of baseline;
+* a **word** is a run of letters separated by a space or a visible gap, with the union of
+  its letters' boxes as its box. A letter's box is horizontally its advance and
+  vertically its glyph outline; where the package gives another vertical extent, prefer
+  the outline, because region and ink results depend on it;
+* a **path** is one painted path with its fill or stroke colour and the bounds of its
+  geometry without line width; an **image** is one drawn image with the box it covers.
+
+Exact equality with the oracle is no longer required for the numbers that come out of the
+reading library. Required: same lines with the same text, font, size, weight, colour and
+order; positions and boxes within 0.5 pt; same marks and kinds; and in the examples of
+`pdfdiff` and `pdfdump` the same exit code, findings, and pages reported as different,
+with scores within 0.5. Record any example that differs, with the reason, in
+`PROGRESS.md`.
 
 ## 2. Conventions that hold everywhere
 

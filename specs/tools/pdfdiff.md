@@ -177,7 +177,8 @@ Error messages go to stderr, one line each, prefixed `s1kd-pdfdiff: ERROR: `:
 comment at the start of the document."), which is not among the caught exception types:
 the process dies with an unhandled-exception stack trace on stderr and exit code 134
 (SIGABRT). The clean room may instead report `s1kd-pdfdiff: ERROR: {message}` and exit 2;
-note the choice if you do.
+note the choice if you do. (The reimplementation reads with `X-Ray.Pdf`, `specs/core/pdf.md` §1:
+do the latter, for that package's exceptions.)
 
 ## 7. Built-in data
 
