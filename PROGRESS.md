@@ -9,7 +9,7 @@ Status: **all 35 tools and every library area are implemented**; this file is th
 | check | command | result |
 |---|---|---|
 | build | `dotnet build S1kdTools.slnx` | 0 errors, 0 warnings (.NET 11 SDK) |
-| unit tests | `dotnet test S1kdTools.slnx` | 1 509 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`; measured before the move to X-Ray.Pdf, which added 16 tests); material absent (`S1KD_SPECS=<empty dir>`): 1 414 passed, 27 skipped (the official tests), 0 failed. Of these, 403 run on an `InMemoryFileSystem` (`InMemoryTests`: every simple example transcript and the host operations) and `IndependenceTests` scans Core for ambient state. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
+| unit tests | `dotnet test S1kdTools.slnx` | 1 509 passed, 0 failed, 0 skipped with the official material present (`specs/s1000d/spec`; measured before the move to X-Ray.Pdf, which added 17 tests); material absent (`S1KD_SPECS=<empty dir>`): 1 415 passed, 27 skipped (the official tests), 0 failed. Of these, 403 run on an `InMemoryFileSystem` (`InMemoryTests`: every simple example transcript and the host operations) and `IndependenceTests` scans Core for ambient state. The example replays skip a case with a `DEVIATION` file or listed in `tests/S1kdTools.Tests/deliberate-deviations.txt`; the editing example tests compare a listed case up to narrowed insert options and every other case exactly |
 | examples | `tools/run-examples.py` | 534 passed, 0 failed, 12 deliberate deviations (`DEVIATION` files), 127 listed deviations (7 appcheck cases this wave: their sample objects fail the embedded schema) — cases that differ on purpose because of the S1000D-conformance fixes, to be marked `DEVIATION`, listed with reason and finding in `review/DEVIATIONS-TO-MARK.md` and `deliberate-deviations.txt` (a listed case that matched the oracle would be reported `STALE` and fail); plus 35 editing cases listed the same way (insert options narrowed, F14) |
 | parity sweep | `tests/scripts/parity-sweep.py` | 19 887 runs over all 35 tools: 17 302 identical, 11 recorded deviations, 2 574 differences, every one classified as a deliberate deviation (see "Parity sweep"); unchanged by the options wave (validate's 1 185 now validate against the embedded schemas where the oracle reports them unavailable) |
 | official sweep | `tests/scripts/official-sweep.py` | 16 168 runs: 13 960 identical, 2 208 different, every one a deliberate deviation (see "Official sweep") |
@@ -463,6 +463,13 @@ documented bug the spec allows us to fix, or a stylesheet the clean room had to 
   - a path used only for clipping is no mark (oracle: a black stroke); boxes of turned images and paths are
     upright (oracle: can have negative height);
   - pattern colours are read (oracle: the file fails with exit 2).
+
+**render**
+- PDFs are written by FOP.Sharp 26.12.9845, which draws with X-Ray.Pdf. Compared with 26.12.9693 over 98 pages
+  of the sample data: same pages, lines, positions of lines and marks; line widths within 0.7 pt. A stylesheet
+  with an internal link to a later page works (it failed with exit 1), and links go to the page of their target.
+- Font names in the PDF are now PostScript names (`LiberationSerif`, not `Liberation Serif`), so pdfdiff of
+  a new rendering against one made by an earlier version, or by the oracle, reports the font names as different.
 
 **ref**
 - `-$` 3.0 or older of an SMC/SME reference: `ref: ERROR: <element> cannot be converted to issue

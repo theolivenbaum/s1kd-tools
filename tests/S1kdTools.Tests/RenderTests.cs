@@ -28,6 +28,19 @@ public class FoRendererTests
     }
 
     [Fact]
+    public void An_internal_link_goes_to_the_page_of_its_target()
+    {
+        string fo = MinimalFo.Replace("<fo:block>First body paragraph.</fo:block>",
+            "<fo:block><fo:basic-link internal-destination=\"far\">Go</fo:basic-link></fo:block>" +
+            "<fo:block break-before=\"page\">Between</fo:block><fo:block break-before=\"page\" id=\"far\">Target</fo:block>");
+        var engine = new XRay.Pdf.PdfEngine(new XRay.Pdf.PdfOptions());
+        using var pdf = engine.Open(FoRenderer.Render(fo, RenderFormat.Pdf));
+        var link = Assert.Single(pdf.Pages[0].Annotations.OfType<XRay.Pdf.Annotations.PdfLinkAnnotation>());
+        var target = link.Destination ?? ((XRay.Pdf.PdfGoToAction)link.Action!).Destination;
+        Assert.Equal(2, Assert.IsType<XRay.Pdf.PdfExplicitDestination>(target).PageIndex);
+    }
+
+    [Fact]
     public void Text_formats_carry_the_content()
     {
         Assert.Contains("First body paragraph.", Text(FoRenderer.Render(MinimalFo, RenderFormat.Text)));
